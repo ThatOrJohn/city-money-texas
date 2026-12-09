@@ -117,3 +117,14 @@ def test_compare_uses_latest_complete_year(site_json):
         assert pr["paid"] == pytest.approx(c["paid"] / c["population"], abs=0.01)
         assert pr["paid_excluding_pass_through"] < pr["paid"]
         assert c["coverage"]
+
+
+def test_compare_debt_history(site_json):
+    from core.publish import compare_summary
+    summary, _ = site_json
+    (c,) = compare_summary([summary])["cities"]
+    years = {y["fiscal_year"]: y for y in c["debt_history"]}
+    assert len(years) == len(summary["debt"]["years"])
+    y21 = years[2021]
+    assert y21["population"] == 119_468
+    assert y21["per_resident"] == pytest.approx(y21["principal"] / 119_468, abs=0.01)

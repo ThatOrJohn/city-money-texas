@@ -1,5 +1,5 @@
 // The comparison page: per-resident figures for every city, from data/compare.json.
-import { barChart } from "./charts.js";
+import { barChart, columnChart } from "./charts.js";
 import { cityNav, h, table } from "./dom.js";
 import * as f from "./format.js";
 
@@ -86,6 +86,8 @@ function render({ cities }) {
     return fig;
   }));
 
+  renderDebt(cities);
+
   $("compare-table").replaceChildren(table({
     caption: "Per-resident figures by city, latest complete fiscal year",
     sortable: true,
@@ -105,12 +107,64 @@ function render({ cities }) {
   }));
 }
 
+/** Small multiples: bond principal per resident by state fiscal year, one shared scale. */
+function renderDebt(cities) {
+  const max = Math.max(...cities.flatMap((c) => c.debt_history.map((y) => y.per_resident ?? 0)));
+  const first = cities[0].debt_history[0];
+  const last = cities[0].debt_history.at(-1);
+  $("debt-intro").textContent =
+    "Bond principal still owed, divided by the state's population figure for the same year, " +
+    `from ${f.date(first.as_of)} to ${f.date(last.as_of)}. The charts share one scale.`;
+  $("debt-charts").replaceChildren(...cities.map((c) => {
+    const years = c.debt_history;
+    const labels = years.map((y) => `${y.fiscal_year}`);
+    const perRes = (i) => (years[i].per_resident == null ? "not published" : f.moneyFull(years[i].per_resident));
+    const chart = h("div", { class: "chart" });
+    const fig = h("figure", { class: "chart-card" },
+      h("h3", { class: "chart-title" }, h("a", { href: `./?city=${c.jurisdiction}#debt` }, c.name)),
+      chart);
+    requestAnimationFrame(() => columnChart(chart, {
+      labels: labels.map((l) => `\u2019${l.slice(2)}`),
+      series: [{ name: "Per resident", cls: "s1", values: years.map((y) => y.per_resident) }],
+      max, height: 140, valueLabels: "last",
+      format: f.moneyFull, tickFormat: (v) => (v ? `$${(v / 1000).toFixed(0)}k` : "$0"),
+      ariaLabel: `${c.name}: bond principal per resident`,
+      describe: (i) => `${labels[i]}: ${perRes(i)}`,
+      tooltip: (i) => ({
+        title: `${c.name}, as of ${f.date(years[i].as_of)}`,
+        rows: [
+          { cls: "s1", name: "per resident", value: perRes(i) },
+          { name: "principal owed", value: f.money(years[i].principal) },
+          { name: "residents", value: years[i].population ? f.count(years[i].population) : "not published" },
+        ],
+      }),
+    }));
+    return fig;
+  }));
+
+  const notes = [];
+  for (const c of cities) {
+    const ys = c.debt_history;
+    for (let i = 1; i < ys.length; i++) {
+      const a = ys[i - 1].population;
+      const b = ys[i].population;
+      if (a && b && Math.abs(b - a) > a * 0.05) {
+        notes.push(`${c.name}: the state's population figure changes from ${f.count(a)} (${ys[i - 1].fiscal_year}) ` +
+          `to ${f.count(b)} (${ys[i].fiscal_year}), probably with the switch to 2020 Census counts, ` +
+          "so the per-resident figure shifts with it.");
+      }
+    }
+  }
+  notes.push("Principal only. Interest still owed comes on top; each city's page shows it.");
+  $("debt-notes").replaceChildren(...notes.map((n) => h("li", {}, n)));
+}
+
 async function main() {
   const status = $("load-status");
   try {
     const [cities, compare] = await Promise.all([getJSON("./data/cities.json"), getJSON("./data/compare.json")]);
     cityNav($("city-nav"), cities, "compare");
-    for (const id of ["caveats", "measures", "all"]) $(id).hidden = false;
+    for (const id of ["caveats", "measures", "debt", "all"]) $(id).hidden = false;
     render(compare);
     status.remove();
   } catch (err) {

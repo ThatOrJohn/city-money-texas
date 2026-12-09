@@ -124,6 +124,7 @@ window.addEventListener("scroll", () => { if (!tooltip()?.hidden) closeActive();
  * opts.tooltip      (i) => tooltip content (see fillTooltip)
  * opts.describe     (i) => accessible label for column i
  * opts.height       plot height in px (axis band is added below)
+ * opts.max          optional y maximum, so small multiples share one scale
  */
 export function columnChart(container, opts) {
   const draw = () => render(container, opts);
@@ -145,7 +146,7 @@ function render(container, opts) {
   const width = Math.max(280, container.clientWidth || 600);
   const plotH = opts.height ?? 240;
   const totals = labels.map((_, i) => series.reduce((s, ser) => s + (ser.values[i] ?? 0), 0));
-  const ticks = niceTicks(Math.max(...totals));
+  const ticks = niceTicks(Math.max(opts.max ?? 0, ...totals));
   const top = ticks[ticks.length - 1];
   const tickText = ticks.map(opts.tickFormat ?? format);
   const left = 8 + Math.max(...tickText.map((t) => t.length)) * 7;

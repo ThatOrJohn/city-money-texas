@@ -259,6 +259,12 @@ def compare_summary(summaries: list[dict[str, Any]]) -> dict[str, Any]:
             "pass_through_share": round(passed / paid, 3) if paid else None,
             "records": s["sources"]["payments"].get("records"),
             "coverage": p.get("coverage"),
+            "debt_history": [
+                {"fiscal_year": y["fiscal_year"], "as_of": y["as_of"], "principal": y["principal"],
+                 "population": y.get("population"),
+                 "per_resident": _money(y["principal"] / y["population"]) if y.get("population") else None}
+                for y in s["debt"]["years"]
+            ],
         })
     return {"version": SUMMARY_VERSION, "cities": sorted(cities, key=lambda c: -c["population"])}
 
