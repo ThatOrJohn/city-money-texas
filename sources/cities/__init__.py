@@ -1,9 +1,10 @@
 """City adapters. Adding a city = adding a package here and an entry in CITIES."""
 
 from sources.cities.austin import payments as austin
+from sources.cities.dallas import payments as dallas
 from sources.cities.houston import payments as houston
 from sources.cities.round_rock import payments as round_rock
 
 # jurisdiction -> adapter module exposing RULES_PATH and
 # load_city(raw_dir, rules=None, refresh=False) -> core.totals.CityPayments
-CITIES = {"round_rock": round_rock, "austin": austin, "houston": houston}
+CITIES = {"round_rock": round_rock, "austin": austin, "houston": houston, "dallas": dallas}

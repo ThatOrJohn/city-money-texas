@@ -1,0 +1,117 @@
+# Dallas: city-specific knowledge used by the adapter and core/categorize.py.
+jurisdiction: dallas
+display_name: Dallas
+fiscal_year_start_month: 10   # FY26 = Oct 2025 - Sep 2026
+
+source:
+  name: City of Dallas, Vendor Payments for Fiscal Year 2019 - Present (Dallas Open Data)
+  url: https://www.dallasopendata.com/d/x5ih-idh7
+  records: vendor payment records   # what the site calls these records ("as listed in its ...")
+
+# Site copy for the comparison page: what these payment records include.
+coverage: >-
+  Vendor payments only: no payroll, no pension contributions and no bond payments, which
+  Dallas sends by wire. Includes Dallas Water Utilities and Love Field.
+
+# Site copy: how payments are sorted into the categories below.
+category_basis: >-
+  Payments are sorted into categories using the expense type ("object") the city records
+  for each payment.
+
+socrata:
+  domain: www.dallasopendata.com
+  dataset_id: x5ih-idh7
+first_fiscal_year: 2019       # the data starts in FY2016; the site starts with FY2019 like Austin
+
+# Fields: department (department), category_group_published (objectgroup, e.g. Capital
+# Outlay), category_published (object, e.g. Waterworks Mains). First match wins, so land and
+# equipment come before the Capital Outlay catch-all. 7 colors: 6 categories plus the default.
+categories:
+  - name: Districts & other public bodies
+    category_published_equals:
+      - Public Improvement District Mgmt Fee   # assessments collected and passed to PID managers
+      - Appraisal Dist Support                 # Dallas Central Appraisal District
+      - Ww Treatment- Tra                      # Trinity River Authority wastewater treatment
+    pass_through: true
+    description: >-
+      Money passed to other bodies: property-owner assessments the city collects for
+      public improvement districts and sends to the groups that run them, the Dallas
+      Central Appraisal District, and the Trinity River Authority, which treats some of
+      the city's wastewater.
+  - name: Employee benefit plans
+    category_published_contains: ["VOLUNTARY BENEFITS", "VOLUNTARY PMTS", "EMPLOYEE DENTAL"]
+    pass_through: true
+    description: >-
+      Dental, vision and other plan payments, much of it withheld from employees' pay and
+      sent on to the plans. Pension contributions and payroll taxes go by wire and aren't
+      in these records.
+  - name: Land & real estate
+    category_published_equals: [Property Purchase Price, Rents (Lease)]
+    category_published_contains: [LAND]
+    description: >-
+      Land and property purchases, and rent for offices and other space.
+  - name: Equipment & technology
+    category_published_contains:
+      [MOTOR VEHICLES, TRUCKS, HEAVY APPARATUS, MACH TOOL, INST APPARATUS, EQUIP, RADIO,
+       SOFTWARE, IT CLOUD, IT MANAGED, DATA PROCESSING, DATA CIRCUIT, MOBILE PHONE]
+    description: >-
+      Vehicles, fire trucks, radios, machinery and other equipment, plus software, cloud
+      services, IT contractors and phone and data lines. Equipment repairs are included.
+  - name: Construction & design
+    category_group_published_equals: [Capital Outlay]
+    category_published_equals: [Water Relocation, Sewer Relocation, Streets Roadways&Highways]
+    description: >-
+      Construction of streets, water and sewer mains, treatment plants, buildings and
+      other projects, and the engineering and architecture work that designs them.
+  - name: Grants & economic development
+    category_published_contains: [GRANT, DEVELOPMENT LOANS, RENTAL ASSISTANCE]
+    description: >-
+      Economic development grants and Chapter 380 incentive agreements with businesses,
+      grants to nonprofits, housing development loans and rental assistance.
+default_category: Everything else
+default_category_description: >-
+  All other payments: contractor and professional services, supplies and chemicals,
+  repairs, temporary staff, security, utilities, advertising, claims and more.
+
+payee_aliases: {}
+
+# City-specific notes shown in the site's gaps panel.
+caveats:
+  - >-
+    These records list payments to vendors. Payroll, pension contributions, payroll taxes
+    and bond payments are sent by wire and aren't included, so departments that mostly
+    spend on staff, like Police and Fire, look small here, and there's no debt service
+    category.
+  - >-
+    The city says some payments are withheld from the public data "due to requirements
+    for vendor anonymity". They don't appear at all, so they can't be counted here.
+  - >-
+    Some lines are negative: refunds, credits and voided payments. They're netted into
+    the totals.
+  - >-
+    Dallas published its wire payments separately for fiscal year 2024 only, mixed with
+    investment purchases and reversals, so they aren't added here.
+
+# Departments renamed in FY2025 (old name -> current name), so a department's years line up.
+# Only renames that are clear from the names and the dollar trail; merges and splits, such
+# as Purchasing -> Procurement Services, are left as they are.
+department_aliases:
+  City Attorney: City Attorney's Office
+  City Auditor: City Auditor's Office
+  City Secretary: City Secretary's Office
+  Communication & Info Svcs: Information and Technology Services
+  Dallas Fire Department: Dallas Fire-Rescue
+  Dallas Police Dept: Dallas Police Department
+  Data Analytics and Business Intelligence: Office of Data Analytics and Business Intelligence
+  Equipment & Fleet Management: Equipment and Fleet Management
+  Housing/Community Services: Housing and Community Development
+  Management Services: Office of Management Services
+  Mayor & Council: Mayor and City Council
+  Office Of Cultural Affairs: Office of Arts and Culture
+  Office of Budget: Office of Budget and Management Services
+  Park & Recreation: Park and Recreation
+  Planning & Urban Design: Planning and Urban Design
+  Public Works & Transporation: Transportation and Public Works
+  Risk Management: Office of Risk Management
+  Sanitation Svcs: Sanitation Services
+  Water Utilities: Dallas Water Utilities

@@ -1,6 +1,6 @@
 # city-money-texas
 
-Plain-language views of how Texas cities' money moves: where it comes from (sales tax), what the city has borrowed (bond debt), and where it actually goes (payments). Covers Round Rock, Austin and Houston so far.
+Plain-language views of how Texas cities' money moves: where it comes from (sales tax), what the city has borrowed (bond debt), and where it actually goes (payments). Covers Round Rock, Austin, Houston and Dallas so far.
 
 Live site: https://thatorjohn.github.io/city-money-texas/
 
@@ -15,6 +15,7 @@ Payments are cash going out, not the budget. Some payments are pass-throughs (he
 | Payments, Round Rock | [Round Rock check registers](https://www.roundrocktexas.gov/city-departments/finance/financial-reports/) (annual Excel files) | FY2023–FY2026 (Oct–Sep) |
 | Payments, Austin | [Austin eCheckbook](https://data.austintexas.gov/d/8c6z-qnmj), data.austintexas.gov `8c6z-qnmj` (totals fetched from the API) | FY2019 to date (Oct–Sep) |
 | Payments, Houston | [Houston checkbook](https://data.houstontx.gov/dataset/checkbook), data.houstontx.gov (CKAN; totals computed on the portal with SQL) | FY2019 to date (Jul–Jun) |
+| Payments, Dallas | [Vendor Payments for Fiscal Year 2019 - Present](https://www.dallasopendata.com/d/x5ih-idh7), www.dallasopendata.com (Socrata; totals grouped on the portal) | FY2019 to date (Oct–Sep) |
 | Sales-tax revenue | Texas Comptroller, data.texas.gov [`vfba-b57j`](https://data.texas.gov/d/vfba-b57j) | Monthly, 2013 on, every Texas city |
 | Debt outstanding, population, tax rate | Texas Bond Review Board, data.texas.gov [`3qmf-seku`](https://data.texas.gov/d/3qmf-seku) | Yearly (as of Aug 31), FY2016 on, every Texas city |
 
@@ -48,6 +49,13 @@ Austin's cache can also be built offline from a downloaded copy of the full eChe
 ```sh
 uv run python -m sources.cities.austin seed /path/to/8c6z-qnmj.csv
 uv run python -m sources.cities.austin fetch   # or from the API
+```
+
+Houston's and Dallas's totals are fetched the same way, from their own portals:
+
+```sh
+uv run python -m sources.cities.houston fetch   # data/raw/houston/
+uv run python -m sources.cities.dallas fetch    # data/raw/dallas/
 ```
 
 ## Layout
