@@ -7,3 +7,8 @@ data/out/
 site/node_modules/
 site/dist/
 site/public/data/
+
+# Fort Worth source spreadsheets (~15 MB each): `python -m sources.cities.fort_worth seed`
+# turns them into the committed cache next to them.
+data/raw/fort_worth/*.xlsx
+data/raw/fort_worth/*.xls

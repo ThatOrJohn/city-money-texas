@@ -1,0 +1,105 @@
+# Fort Worth: city-specific knowledge used by the adapter and core/categorize.py.
+jurisdiction: fort_worth
+display_name: Fort Worth
+# Where the city sits on the site's Texas map (city hall, longitude/latitude), and
+# which side of the dot its name goes on.
+map: {lon: -97.3308, lat: 32.7555, label: left}
+fiscal_year_start_month: 10   # FY26 = Oct 2025 - Sep 2026
+
+source:
+  name: City of Fort Worth, Accounts Payable Payment Register
+  url: https://www.fortworthtexas.gov/departments/finance/check-register
+  records: accounts payable payment register   # what the site calls these records
+
+# Site copy for the comparison page: what these payment records include.
+coverage: >-
+  Includes pension contributions, payroll taxes and other paycheck withholdings, employee
+  health payments and bond payments, but not salaries. Includes the water utility and the
+  regional water and wastewater authorities Fort Worth buys from.
+
+# Site copy: how payments are sorted into the categories below.
+category_basis: >-
+  Payments are sorted into categories using the accounting code and fund the city records
+  for each payment.
+
+# Annual spreadsheets from the source page, one per fiscal year (by payment date). The site
+# blocks automated downloads, so they are saved by hand into data/raw/fort_worth/ and turned
+# into the committed cache with `uv run python -m sources.cities.fort_worth seed`.
+files:
+  2021: fiscal-year-2021.xlsx
+  2022: fiscal_2022.xlsx
+  2023: fiscal-2023.xlsx
+  2024: z_ap_checkbook-fy24-vchrlines.xlsx
+  2025: z_ap_checkbook-fy25-vchrlines.xlsx
+  2026: z_ap_checkbook-fy26_ran-2026.11.24.xlsx
+
+# Fields: account_code (Account, e.g. 5810100), category_published (Acct Descr), fund (Fund
+# Descr), payee_raw (Supplier Name). First match wins. 7 colors: 6 categories plus the default.
+categories:
+  - name: Debt service
+    account_starts_with: ["581"]   # principal, interest, issuance costs
+    pass_through: true
+    description: >-
+      Payments to the banks that pay the city's bondholders: principal and interest on
+      money the city borrowed, for both city and water-system bonds.
+  - name: Pensions, health & payroll deductions
+    # 2090xxx payroll deductions sent on (retirement fund, IRS withholding and Medicare,
+    # 457 plans, health trusts, garnishments); 55201xx/55202xx health claims, claims
+    # administration, workers' comp and retiree Medicare Advantage premiums.
+    account_starts_with: ["2090", "5520103", "5520115", "5520211", "5520214"]
+    pass_through: true
+    description: >-
+      The city's and employees' contributions to the Employees' Retirement Fund, income
+      tax and Medicare withheld from paychecks and sent to the IRS, other paycheck
+      deductions, and employee and retiree health claims and premiums. Salaries
+      themselves are not in these records.
+  - name: Water, wastewater & energy
+    # 5560xxx raw water purchases, 5410xxx electricity, gas and network utilities.
+    account_starts_with: ["5560", "5410"]
+    payee_contains: [TARRANT REGIONAL WATER, TRINITY RIVER AUTHORITY]
+    pass_through: true
+    description: >-
+      Raw water bought from the Tarrant Regional Water District, wastewater treatment by
+      the Trinity River Authority, and electricity and gas for city buildings, streetlights
+      and plants.
+  - name: Construction, land & equipment
+    account_starts_with: ["57"]   # capital outlay: improvements, land, buildings, equipment
+    description: >-
+      Capital spending: construction of streets, water and sewer lines, buildings and parks,
+      land purchases, and vehicles and other equipment the city expects to use for years.
+  - name: Tourism, events & incentives
+    # 5330301 economic incentive agreements, 2055012 state event trust fund reimbursements.
+    account_starts_with: ["5330301", "2055012"]
+    payee_contains: [CONVENTION & VISITORS BUREAU, TOURISM PUBLIC IMPROVEMENT, EVENT FACILITIES FORT WORTH]
+    description: >-
+      Economic development agreements that return part of a business's taxes, state event
+      trust fund money passed to the organizers of rodeos, horse shows and other events,
+      and payments to Visit Fort Worth (the convention and visitors bureau), the tourism
+      improvement district and the company that runs the city's event venues.
+  - name: Grants & community programs
+    fund_equals: [Grants Operating Federal, Grants Operating State, Grants Operating Other]
+    account_starts_with: ["1025000"]   # "Cash Held By Others": money passed to partner agencies
+    description: >-
+      Programs paid from federal and state grants, such as housing, homelessness and public
+      health, and money the city passes to partner agencies such as United Way of Tarrant
+      County and the Fort Worth Housing Authority.
+default_category: Everything else
+default_category_description: >-
+  All other payments: trash and recycling contracts, other contractors and professional
+  services, supplies and chemicals, repairs, insurance, fuel and more.
+
+payee_aliases: {}
+
+# City-specific notes shown in the site's gaps panel.
+caveats:
+  - >-
+    The city says information that "could reveal protected privacy details is excluded".
+    Those payments don't appear at all, so they can't be counted here.
+  - >-
+    The register lists payments to vendors and others, including pension, tax and health
+    payments made on employees' behalf. Salaries are not in it.
+  - >-
+    Some lines are negative: refunds and credits. They're netted into the totals.
+  - >-
+    The city publishes these spreadsheets once and doesn't update them, and they may not
+    match the budget or the annual financial report.

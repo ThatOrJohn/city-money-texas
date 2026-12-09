@@ -99,12 +99,14 @@ def main() -> None:
     write_compare(OUT, summaries)
 
 
-def city_index() -> list[dict[str, str]]:
+def city_index() -> list[dict]:
     """Cities that have site output, named as their rules.yaml names them."""
     cities = []
     for jurisdiction, adapter in CITIES.items():
         if (OUT / jurisdiction / "summary.json").exists():
-            cities.append({"jurisdiction": jurisdiction, "name": load_rules(adapter.RULES_PATH)["display_name"]})
+            rules = load_rules(adapter.RULES_PATH)
+            cities.append({"jurisdiction": jurisdiction, "name": rules["display_name"],
+                           **({"map": rules["map"]} if "map" in rules else {})})
     return cities
 
 

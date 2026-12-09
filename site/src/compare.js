@@ -1,6 +1,7 @@
 // The comparison page: per-resident figures for every city, from data/compare.json.
 import { barChart, columnChart } from "./charts.js";
 import { cityNav, h, table } from "./dom.js";
+import { texasMap } from "./texasmap.js";
 import * as f from "./format.js";
 
 const $ = (id) => document.getElementById(id);
@@ -164,6 +165,7 @@ async function main() {
   try {
     const [cities, compare] = await Promise.all([getJSON("./data/cities.json"), getJSON("./data/compare.json")]);
     cityNav($("city-nav"), cities, "compare");
+    texasMap($("texas-map"), cities, "compare");
     for (const id of ["caveats", "measures", "debt", "all"]) $(id).hidden = false;
     render(compare);
     status.remove();

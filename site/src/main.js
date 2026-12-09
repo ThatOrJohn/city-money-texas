@@ -1,5 +1,6 @@
 import { columnChart, legend } from "./charts.js";
 import { cityNav, h, sourceLine, table } from "./dom.js";
+import { texasMap } from "./texasmap.js";
 import * as f from "./format.js";
 
 const $ = (id) => document.getElementById(id);
@@ -562,7 +563,10 @@ async function main() {
   const city = cityFromURL();
   const status = $("load-status");
   try {
-    getJSON("./data/cities.json").then((cities) => cityNav($("city-nav"), cities, city)).catch(console.error);
+    getJSON("./data/cities.json").then((cities) => {
+      cityNav($("city-nav"), cities, city);
+      texasMap($("texas-map"), cities, city);
+    }).catch(console.error);
     const summary = await getJSON(`./data/${city}/summary.json`);
     document.title = `${summary.name} · City Money Texas`;
     $("page-title").textContent = summary.name;

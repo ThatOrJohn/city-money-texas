@@ -130,6 +130,32 @@ h1 {
 }
 .byline { margin: 1rem 0 0; font-size: 0.875rem; color: var(--ink-2); }
 
+/* Texas outline with the cities covered: beside the title on wide screens, under it on
+   narrow ones. A line drawing on the page, like the charts. */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 2.5rem; }
+.texas-map { margin: 1.5rem 0 0; inline-size: min(17rem, 75%); }
+.texas-map svg { display: block; inline-size: 100%; block-size: auto; overflow: visible; }
+.texas-map .outline {
+  fill: none; stroke: var(--ink-2); stroke-width: 0.9; stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.texas-map a { text-decoration: none; }
+.texas-map .dot { fill: var(--ink-2); }
+.texas-map .ring { fill: none; stroke: var(--ink); stroke-width: 1.25; }
+.texas-map .here .dot { fill: var(--ink); }
+.texas-map text {
+  font-family: var(--sans); font-size: 10.5px; fill: var(--ink-2);
+  paint-order: stroke; stroke: var(--plane); stroke-width: 3px; stroke-linejoin: round;
+}
+.texas-map .here text { fill: var(--ink); font-weight: 700; }
+.texas-map a:hover text { fill: var(--ink); text-decoration: underline; }
+.texas-map figcaption { margin-block-start: 0.5rem; font-size: 0.8125rem; color: var(--ink-2); }
+@media (min-width: 52rem) {
+  .hero { grid-template-columns: minmax(0, 1fr) 17rem; }
+  .hero > :not(.texas-map) { grid-column: 1; }
+  .texas-map { grid-column: 2; grid-row: 1 / span 4; align-self: end; inline-size: 100%; margin: 0; }
+}
+
 /* ---------- On-this-page index ---------- */
 .section-nav {
   position: sticky; inset-block-start: 0; z-index: 5; background: var(--plane);

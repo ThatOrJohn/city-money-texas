@@ -1,6 +1,9 @@
 # Dallas: city-specific knowledge used by the adapter and core/categorize.py.
 jurisdiction: dallas
 display_name: Dallas
+# Where the city sits on the site's Texas map (city hall, longitude/latitude), and
+# which side of the dot its name goes on.
+map: {lon: -96.7970, lat: 32.7767, label: right}
 fiscal_year_start_month: 10   # FY26 = Oct 2025 - Sep 2026
 
 source:

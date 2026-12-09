@@ -1,0 +1,8 @@
+[
+{"declared_rows": null, "file": "fiscal-year-2021.xlsx", "first_date": "2020-10-01", "fiscal_year": 2021, "last_date": "2021-09-30", "rows": 163544},
+{"declared_rows": null, "file": "fiscal_2022.xlsx", "first_date": "2021-10-01", "fiscal_year": 2022, "last_date": "2022-09-30", "rows": 177198},
+{"declared_rows": 187195, "file": "fiscal-2023.xlsx", "first_date": "2022-10-04", "fiscal_year": 2023, "last_date": "2023-09-30", "rows": 187195},
+{"declared_rows": 215455, "file": "z_ap_checkbook-fy24-vchrlines.xlsx", "first_date": "2023-10-02", "fiscal_year": 2024, "last_date": "2024-09-30", "rows": 215455},
+{"declared_rows": 231800, "file": "z_ap_checkbook-fy25-vchrlines.xlsx", "first_date": "2024-10-01", "fiscal_year": 2025, "last_date": "2025-09-30", "rows": 231800},
+{"declared_rows": 237456, "file": "z_ap_checkbook-fy26_ran-2026.11.24.xlsx", "first_date": "2025-10-01", "fiscal_year": 2026, "last_date": "2026-09-30", "rows": 237456}
+]
