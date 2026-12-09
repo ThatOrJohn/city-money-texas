@@ -241,6 +241,146 @@ function render(container, opts) {
   container.replaceChildren(svg);
 }
 
+// ---------- Line chart ----------
+
+/** Round ticks covering [min, max], always including zero. */
+function niceRange(min, max, count = 4) {
+  min = Math.min(0, min);
+  max = Math.max(0, max);
+  const raw = (max - min) / count || 1;
+  const pow = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * pow).find((s) => s >= raw);
+  const ticks = [];
+  for (let v = Math.floor(min / step) * step; v <= Math.ceil(max / step) * step + step / 2; v += step) {
+    ticks.push(Math.round(v * 1e6) / 1e6);
+  }
+  return ticks;
+}
+
+/**
+ * Lines on one shared y scale (never two), with a crosshair and one tooltip per x position.
+ * opts.labels       x labels
+ * opts.series       [{name, cls, values}]; cls names a color class (s1..s7, neutral)
+ * opts.tickFormat   y tick formatter
+ * opts.endLabel     (series, value) => text written at the line's end; dropped when two
+ *                   end labels would collide (the legend and tooltip still name them)
+ * opts.endLabelShort optional shorter end label for narrow charts
+ * opts.tooltip, opts.describe, opts.ariaLabel, opts.height: as in columnChart
+ */
+export function lineChart(container, opts) {
+  const draw = () => renderLines(container, opts);
+  draw();
+  let lastWidth = container.clientWidth;
+  new ResizeObserver(() => {
+    if (container.clientWidth !== lastWidth) {
+      lastWidth = container.clientWidth;
+      draw();
+    }
+  }).observe(container);
+}
+
+function renderLines(container, opts) {
+  const { labels, series } = opts;
+  const n = labels.length;
+  const width = Math.max(280, container.clientWidth || 600);
+  const plotH = opts.height ?? 200;
+  const values = series.flatMap((s) => s.values).filter((v) => v != null);
+  const ticks = niceRange(Math.min(...values), Math.max(...values));
+  const lo = ticks[0];
+  const hi = ticks.at(-1);
+  const tickText = ticks.map(opts.tickFormat);
+  const left = 8 + Math.max(...tickText.map((t) => t.length)) * 7;
+  const rightFor = (texts) => 16 + Math.max(0, ...texts.map((e) => e.length)) * 6.5;
+  let ends = series.map((s) => opts.endLabel?.(s, s.values[n - 1]) ?? "");
+  // On narrow screens, keep at least 60% of the width for the plot: fall back to the short
+  // end label (the legend still names each line).
+  if (opts.endLabelShort && width - left - rightFor(ends) < width * 0.6) {
+    ends = series.map((s) => opts.endLabelShort(s, s.values[n - 1]));
+  }
+  const margin = { top: 12, bottom: 30, left, right: rightFor(ends) };
+  const plotW = width - margin.left - margin.right;
+  const height = margin.top + plotH + margin.bottom;
+  const y = (v) => margin.top + ((hi - v) / (hi - lo)) * plotH;
+  const band = plotW / n;
+  const x = (i) => margin.left + band * (i + 0.5);
+
+  const svg = el("svg", { viewBox: `0 0 ${width} ${height}`, width, height, role: "group" });
+  if (opts.ariaLabel) svg.setAttribute("aria-label", `${opts.ariaLabel}. Use the arrow keys to move between years.`);
+
+  ticks.forEach((t, i) => {
+    const ty = Math.round(y(t)) + 0.5;
+    el("line", { class: t === 0 ? "baseline" : "gridline", x1: margin.left, x2: width - margin.right + 4, y1: ty, y2: ty }, svg);
+    const label = el("text", { class: "tick-label", x: margin.left - 8, y: ty, "text-anchor": "end", "dominant-baseline": "middle" }, svg);
+    label.textContent = tickText[i];
+  });
+  const labelW = Math.max(...labels.map((l) => l.length)) * 7 + 8;
+  const every = Math.max(1, Math.ceil(labelW / band));
+  labels.forEach((label, i) => {
+    if ((n - 1 - i) % every !== 0) return;
+    const t = el("text", { class: "x-label", x: x(i), y: margin.top + plotH + 18, "text-anchor": "middle" }, svg);
+    t.textContent = label;
+  });
+
+  const cross = el("line", { class: "crosshair", x1: 0, x2: 0, y1: margin.top, y2: margin.top + plotH, visibility: "hidden" }, svg);
+  const marks = el("g", {}, svg);
+  series.forEach((s) => {
+    let d = "";
+    let pen = false; // a missing value breaks the line rather than bridging the gap
+    s.values.forEach((v, i) => {
+      if (v == null) { pen = false; return; }
+      d += `${pen ? "L" : "M"}${x(i)},${y(v)}`;
+      pen = true;
+    });
+    el("path", { class: `line ${s.cls}`, d }, marks);
+  });
+  // End dots with a surface ring, then the end labels if they sit apart.
+  const endYs = series.map((s) => y(s.values[n - 1]));
+  const apart = endYs.every((a, k) => endYs.every((b, j) => j === k || Math.abs(a - b) >= 16));
+  series.forEach((s, k) => {
+    if (s.values[n - 1] == null) return;
+    el("circle", { class: `dot ${s.cls}`, cx: x(n - 1), cy: endYs[k], r: 4 }, marks);
+    if (apart && ends[k]) {
+      const t = el("text", { class: "end-label", x: x(n - 1) + 10, y: endYs[k], "dominant-baseline": "middle" }, svg);
+      t.textContent = ends[k];
+    }
+  });
+  const hover = el("g", {}, svg); // dots for the hovered year
+
+  const focusIndex = Math.min(focusIndexes.get(container) ?? n - 1, n - 1);
+  const hits = labels.map((_, i) => {
+    const hit = el("rect", {
+      class: "hit", x: margin.left + band * i, y: margin.top, width: band, height: plotH,
+      tabindex: i === focusIndex ? "0" : "-1", role: "img", "aria-label": opts.describe?.(i) ?? labels[i],
+    }, svg);
+    const close = () => { cross.setAttribute("visibility", "hidden"); hover.replaceChildren(); };
+    const open = () => {
+      cross.setAttribute("x1", x(i));
+      cross.setAttribute("x2", x(i));
+      cross.setAttribute("visibility", "visible");
+      hover.replaceChildren();
+      series.forEach((s) => {
+        if (s.values[i] != null) el("circle", { class: `dot ${s.cls}`, cx: x(i), cy: y(s.values[i]), r: 4 }, hover);
+      });
+      openTooltip(opts.tooltip(i), hit, close);
+    };
+    hit.addEventListener("pointerenter", open);
+    hit.addEventListener("pointerleave", scheduleHide);
+    hit.addEventListener("focus", open);
+    hit.addEventListener("blur", closeActive);
+    hit.addEventListener("keydown", (e) => {
+      const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const j = Math.max(0, Math.min(n - 1, to));
+      focusIndexes.set(container, j);
+      hits.forEach((other, k) => other.setAttribute("tabindex", k === j ? "0" : "-1"));
+      hits[j].focus();
+    });
+    return hit;
+  });
+  container.replaceChildren(svg);
+}
+
 // ---------- Horizontal bar chart ----------
 
 /**

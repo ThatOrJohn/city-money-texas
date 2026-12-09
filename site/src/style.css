@@ -14,6 +14,9 @@
   --border-light: #dcdcdc;     --border-dark: #3a3a3a;
   --link-light: #1757ac;       --link-dark: #84b9f3;
   --context-light: #c9c9c9;    --context-dark: #4a4a4a;
+  /* The uncolored default category ("Everything else"): a mid gray that stays visible as a
+     segment; checked against every slot with the dataviz validator. */
+  --other-light: #a3a3a3;      --other-dark: #6b6b6b;
   --callout-light: #f3f3f1;    --callout-dark: #232323;
 
   --s1-light: #257de0; --s1-dark: #338ced;
@@ -28,7 +31,7 @@
   --plane: var(--plane-light); --surface: var(--surface-light);
   --ink: var(--ink-light); --ink-2: var(--ink-2-light);
   --grid: var(--grid-light); --axis: var(--axis-light); --border: var(--border-light);
-  --link: var(--link-light); --context: var(--context-light); --callout: var(--callout-light);
+  --link: var(--link-light); --context: var(--context-light); --other: var(--other-light); --callout: var(--callout-light);
   --s1: var(--s1-light); --s2: var(--s2-light); --s3: var(--s3-light); --s4: var(--s4-light);
   --s5: var(--s5-light); --s6: var(--s6-light); --s7: var(--s7-light);
 
@@ -36,7 +39,7 @@
     --plane: var(--plane-dark); --surface: var(--surface-dark);
     --ink: var(--ink-dark); --ink-2: var(--ink-2-dark);
     --grid: var(--grid-dark); --axis: var(--axis-dark); --border: var(--border-dark);
-    --link: var(--link-dark); --context: var(--context-dark); --callout: var(--callout-dark);
+    --link: var(--link-dark); --context: var(--context-dark); --other: var(--other-dark); --callout: var(--callout-dark);
     --s1: var(--s1-dark); --s2: var(--s2-dark); --s3: var(--s3-dark); --s4: var(--s4-dark);
     --s5: var(--s5-dark); --s6: var(--s6-dark); --s7: var(--s7-dark);
   }
@@ -51,6 +54,7 @@
     --border: light-dark(var(--border-light), var(--border-dark));
     --link: light-dark(var(--link-light), var(--link-dark));
     --context: light-dark(var(--context-light), var(--context-dark));
+    --other: light-dark(var(--other-light), var(--other-dark));
     --callout: light-dark(var(--callout-light), var(--callout-dark));
     --s1: light-dark(var(--s1-light), var(--s1-dark));
     --s2: light-dark(var(--s2-light), var(--s2-dark));
@@ -223,6 +227,7 @@ h3 { text-wrap: balance; }
 .tile-value {
   margin: 0.25rem 0 0.125rem; font-size: clamp(1.75rem, 1.4rem + 1vw, 2.375rem); font-weight: 700;
   line-height: 1.1; letter-spacing: -0.02em;
+  font-variant-numeric: proportional-nums; /* large standalone numbers: tabular digits look loose */
 }
 .tile-detail { margin: 0; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
 
@@ -251,10 +256,18 @@ h3 { text-wrap: balance; }
 .s6 { fill: var(--s6); background: var(--s6); }
 .s7 { fill: var(--s7); background: var(--s7); }
 .context { fill: var(--context); background: var(--context); }
+.other { fill: var(--other); background: var(--other); }
+/* A neutral series (a reference line beside a colored one): secondary ink, not a category hue. */
+.neutral { fill: var(--ink-2); background: var(--ink-2); }
 
 /* SVG chart chrome */
 .gridline { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdges; }
-.baseline { stroke: var(--ink); stroke-width: 1; shape-rendering: crispEdges; }
+.baseline { stroke: var(--axis); stroke-width: 1; shape-rendering: crispEdges; }
+.line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.line.s1 { stroke: var(--s1); } .line.neutral { stroke: var(--ink-2); }
+.dot { stroke: var(--surface); stroke-width: 4; paint-order: stroke; } /* 2px surface ring outside the fill */
+.crosshair { stroke: var(--axis); stroke-width: 1; shape-rendering: crispEdges; }
+.end-label { fill: var(--ink); font-size: 0.75rem; font-weight: 700; }
 .tick-label { fill: var(--ink-2); font-size: 0.75rem; }
 .x-label { fill: var(--ink-2); font-size: 0.75rem; }
 .value-label { fill: var(--ink); font-size: 0.75rem; font-weight: 700; }

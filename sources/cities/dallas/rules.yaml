@@ -71,6 +71,20 @@ categories:
     description: >-
       Economic development grants and Chapter 380 incentive agreements with businesses,
       grants to nonprofits, housing development loans and rental assistance.
+# Spending chart: categories bottom to top, each with its palette slot (1-7). Slots mean
+# the same thing in every city where they can (1 construction, 2 debt service, 3 pensions
+# and benefits, 4 grants and incentives, 5 other public bodies, 6 utilities or equipment,
+# 7 land, payroll or tourism), so a category keeps its color as cities and years change.
+# The default category goes on top in gray. Neighbors must not be a pair that fails the
+# palette check (tests/test_publish.py lists them).
+chart_stack:
+  Construction & design: 1
+  Employee benefit plans: 3
+  Grants & economic development: 4
+  Districts & other public bodies: 5
+  Equipment & technology: 6
+  Land & real estate: 7
+
 default_category: Everything else
 default_category_description: >-
   All other payments: contractor and professional services, supplies and chemicals,

@@ -128,7 +128,7 @@ function renderDebt(cities) {
       labels: labels.map((l) => `\u2019${l.slice(2)}`),
       series: [{ name: "Per resident", cls: "s1", values: years.map((y) => y.per_resident) }],
       max, height: 140, valueLabels: "last",
-      format: f.moneyFull, tickFormat: (v) => (v ? `$${(v / 1000).toFixed(0)}k` : "$0"),
+      format: f.moneyFull, tickFormat: f.moneyTick,
       ariaLabel: `${c.name}: bond principal per resident`,
       describe: (i) => `${labels[i]}: ${perRes(i)}`,
       tooltip: (i) => ({

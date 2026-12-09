@@ -1,4 +1,4 @@
-import { columnChart, legend } from "./charts.js";
+import { columnChart, legend, lineChart } from "./charts.js";
 import { cityNav, h, sourceLine, table } from "./dom.js";
 import { texasMap } from "./texasmap.js";
 import * as f from "./format.js";
@@ -61,13 +61,10 @@ function fyRangeText(startMonth) {
 
 // ---------- Payments ----------
 
-/** Categories with a stable stack order (largest growth on top) and color slot. */
+/** Categories bottom to top, each with its color from the city's rules (chart_stack), so a
+ *  category keeps its color across years, refreshes and cities. The default category is gray. */
 function stackedCategories(p) {
-  const { first, last } = yearSpan(p);
-  const sorted = [...p.categories].sort(
-    (a, b) => (a.amount[last] - a.amount[first]) - (b.amount[last] - b.amount[first]));
-  // Slots follow stack position, so neighbors in the stack are neighbors in the validated order.
-  return sorted.map((c, k) => ({ ...c, cls: SLOTS[k] }));
+  return p.categories.map((c) => ({ ...c, cls: c.color ? SLOTS[c.color - 1] : "other" }));
 }
 
 function renderOverview(s, cats) {
@@ -138,8 +135,8 @@ function renderSpending(s, cats) {
   columnChart($("spending-chart"), {
     labels,
     series: cats.map((c) => ({ name: c.name, cls: c.cls, values: c.amount })),
-    // Every total fits up to six columns; beyond that, label the compared years only.
-    valueLabels: fys.length <= 6 ? "all" : [first, last],
+    // Label the two compared years only; the tooltip and table carry the rest.
+    valueLabels: [first, last],
     format: f.money,
     tickFormat: f.moneyTick,
     ariaLabel: "Stacked columns: payments by category for each fiscal year",
@@ -340,6 +337,64 @@ function renderSalesTax(s) {
   }
   notes.push("Each payment is counted in the month the state paid the city. It reflects sales from about two months earlier.");
   $("sales-tax-note").textContent = notes.join(" ");
+}
+
+/** Payments and sales tax as percent change from the same first year, on one shared scale.
+ *  The two differ in size by 5–20 times, so dollars would need two axes; change since a
+ *  common year doesn't. Complete years with both a full payment year and 12 months of tax. */
+function renderGrowth(s) {
+  const p = s.payments;
+  const { complete } = yearSpan(p);
+  const tax = new Map((s.sales_tax.by_fiscal_year ?? []).filter((r) => r.months === 12).map((r) => [r.fiscal_year, r.amount]));
+  const years = p.fiscal_years.map((fy, i) => ({ fy, paid: p.totals.amount[i], tax: tax.get(fy) }))
+    .filter((r, i) => complete[i] && r.tax != null);
+  if (s.sales_tax.status !== "ok" || years.length < 3) {
+    $("growth-figure").hidden = true;
+    return;
+  }
+  const base = years[0];
+  const change = (v, b) => (v - b) / b;
+  const pct = (x) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.round(Math.abs(x) * 100)}%`;
+  const labels = years.map((r) => f.fy(r.fy));
+  const series = [
+    { name: "Payments", cls: "neutral", values: years.map((r) => change(r.paid, base.paid)) },
+    { name: "Sales tax", cls: "s1", values: years.map((r) => change(r.tax, base.tax)) },
+  ];
+  $("growth-chart-title").textContent = `Payments and sales tax, change since ${labels[0]}`;
+  $("growth-chart-subtitle").textContent =
+    `Each line is the percent change from its own ${labels[0]} amount (${f.money(base.paid)} in payments, ` +
+    `${f.money(base.tax)} in sales tax), so two amounts of very different size share one scale. ` +
+    "Sales tax is one source of revenue among several; payments include borrowed money and pass-throughs.";
+  legend($("growth-legend"), series.map(({ name, cls }) => ({ name, cls })));
+  lineChart($("growth-chart"), {
+    labels,
+    series,
+    tickFormat: pct,
+    endLabel: (ser, v) => `${ser.name} ${pct(v)}`,
+    endLabelShort: (ser, v) => pct(v),
+    ariaLabel: `Lines: percent change in payments and sales tax since ${labels[0]}`,
+    describe: (i) => `${labels[i]}: payments ${pct(series[0].values[i])} (${f.money(years[i].paid)}), ` +
+      `sales tax ${pct(series[1].values[i])} (${f.money(years[i].tax)})`,
+    tooltip: (i) => ({
+      title: `${labels[i]}, change since ${labels[0]}`,
+      rows: [
+        { cls: "neutral", name: `payments (${f.money(years[i].paid)})`, value: pct(series[0].values[i]) },
+        { cls: "s1", name: `sales tax (${f.money(years[i].tax)})`, value: pct(series[1].values[i]) },
+      ],
+    }),
+  });
+  $("growth-table").replaceChildren(table({
+    caption: `Payments and sales tax by fiscal year, with change since ${labels[0]}`,
+    columns: [{ label: "Fiscal year" }, { label: "Payments", num: true }, { label: "Change", num: true },
+      { label: "Sales tax", num: true }, { label: "Change", num: true }],
+    rows: years.map((r, i) => [labels[i], f.moneyFull(r.paid), pct(series[0].values[i]),
+      f.moneyFull(r.tax), pct(series[1].values[i])]),
+  }));
+  const pay = s.sources.payments;
+  const st = s.sources.sales_tax;
+  $("growth-source").replaceChildren("Sources: ", h("a", { href: pay.url, rel: "noopener" }, pay.name),
+    ` (payments through ${f.date(pay.as_of)}) and `, h("a", { href: st.url, rel: "noopener" }, st.name),
+    ` (sales tax through ${f.month(s.sales_tax.last_period)}).`);
 }
 
 // ---------- Debt ----------
@@ -582,6 +637,7 @@ async function main() {
     $("departments").hidden = !renderDepartments(summary);
     $("nav-departments").hidden = $("departments").hidden;
     renderSalesTax(summary);
+    renderGrowth(summary);
     renderDebt(summary);
     renderGaps(summary);
     lazySearch(city);

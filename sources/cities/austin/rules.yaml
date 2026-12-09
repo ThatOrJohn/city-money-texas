@@ -75,6 +75,20 @@ categories:
     description: >-
       Vehicles, radios and other equipment the city buys as long-lasting assets, plus
       software, cloud services, computer maintenance and IT contractors.
+# Spending chart: categories bottom to top, each with its palette slot (1-7). Slots mean
+# the same thing in every city where they can (1 construction, 2 debt service, 3 pensions
+# and benefits, 4 grants and incentives, 5 other public bodies, 6 utilities or equipment,
+# 7 land, payroll or tourism), so a category keeps its color as cities and years change.
+# The default category goes on top in gray. Neighbors must not be a pair that fails the
+# palette check (tests/test_publish.py lists them).
+chart_stack:
+  Construction & design: 1
+  Debt service: 2
+  Land & real estate: 7
+  Grants & loans: 4
+  Austin Transit Partnership: 5
+  Equipment & technology: 6
+
 default_category: Everything else
 default_category_description: >-
   All other payments: supplies, fuel, chemicals, professional and security services,

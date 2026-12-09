@@ -128,3 +128,38 @@ def test_compare_debt_history(site_json):
     y21 = years[2021]
     assert y21["population"] == 119_468
     assert y21["per_resident"] == pytest.approx(y21["principal"] / 119_468, abs=0.01)
+
+
+# Palette slots that must not touch in a stack: these pairs fail the dataviz palette check
+# (colorblind or normal-vision separation) in light or dark mode. Computed with the dataviz
+# skill's validate_palette.js on every pair of the 7 slots in site/src/style.css; the gray
+# default category passes beside every slot.
+FAILING_NEIGHBORS = {(1, 7), (2, 4), (2, 5), (2, 6), (3, 5), (3, 6), (4, 6)}
+
+
+@pytest.mark.parametrize("city", ["round_rock", "austin", "houston", "dallas", "fort_worth"])
+def test_chart_stack_neighbors_pass_palette_check(city):
+    import yaml
+    from pathlib import Path
+
+    from core.publish import chart_stack
+
+    rules = yaml.safe_load((Path("sources/cities") / city / "rules.yaml").read_text())
+    order, colors = chart_stack(rules)
+    slots = [colors[n] for n in order[:-1]]
+    for a, b in zip(slots, slots[1:]):
+        assert tuple(sorted((a, b))) not in FAILING_NEIGHBORS, f"{city}: slots {a} and {b} touch"
+
+
+def test_shared_category_names_share_a_color():
+    import yaml
+    from pathlib import Path
+
+    from core.publish import chart_stack
+
+    seen: dict[str, tuple[str, int]] = {}
+    for rules_path in sorted(Path("sources/cities").glob("*/rules.yaml")):
+        _, colors = chart_stack(yaml.safe_load(rules_path.read_text()))
+        for name, slot in colors.items():
+            other = seen.setdefault(name, (rules_path.parent.name, slot))
+            assert other[1] == slot, f"{name}: slot {slot} in {rules_path.parent.name}, {other[1]} in {other[0]}"

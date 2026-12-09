@@ -42,11 +42,25 @@ def _fiscal_years(city: CityPayments) -> list[int]:
     return sorted(int(f) for f in city.category_totals["fiscal_year"].unique())
 
 
+def chart_stack(rules: dict[str, Any]) -> tuple[list[str], dict[str, int]]:
+    """Categories bottom to top with their palette slots, from rules['chart_stack'].
+
+    Without one, categories stack in rules order on slots 1, 2, 3, ... The default category
+    always goes on top, uncolored (the site draws it gray)."""
+    names = [r["name"] for r in rules["categories"]]
+    stack = rules.get("chart_stack") or {n: i + 1 for i, n in enumerate(names)}
+    if sorted(stack) != sorted(names):
+        raise ValueError(f"chart_stack must list every category once: {sorted(set(names) ^ set(stack))}")
+    if len(set(stack.values())) != len(stack) or not all(1 <= s <= 7 for s in stack.values()):
+        raise ValueError(f"chart_stack slots must be distinct, from 1 to 7: {stack}")
+    return [*stack, rules["default_category"]], dict(stack)
+
+
 def payments_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any]:
     fys = _fiscal_years(city)
     start = rules["fiscal_year_start_month"]
     category_meta = {r["name"]: r for r in rules["categories"]}
-    order = [r["name"] for r in rules["categories"]] + [rules["default_category"]]
+    order, colors = chart_stack(rules)
     ct = city.category_totals.set_index(["category", "fiscal_year"])
 
     def series(name: str, column: str, cast=float) -> list:
@@ -60,6 +74,7 @@ def payments_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any
         categories.append({
             "name": name,
             "pass_through": bool(meta.get("pass_through", False)) if meta else False,
+            "color": colors.get(name),  # palette slot 1-7; None = the gray default category
             "description": _clean(meta.get("description") if meta else rules.get("default_category_description")),
             "amount": [_money(v) for v in series(name, "amount")],
             "lines": series(name, "lines", int),

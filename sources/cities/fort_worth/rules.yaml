@@ -83,6 +83,20 @@ categories:
       Programs paid from federal and state grants, such as housing, homelessness and public
       health, and money the city passes to partner agencies such as United Way of Tarrant
       County and the Fort Worth Housing Authority.
+# Spending chart: categories bottom to top, each with its palette slot (1-7). Slots mean
+# the same thing in every city where they can (1 construction, 2 debt service, 3 pensions
+# and benefits, 4 grants and incentives, 5 other public bodies, 6 utilities or equipment,
+# 7 land, payroll or tourism), so a category keeps its color as cities and years change.
+# The default category goes on top in gray. Neighbors must not be a pair that fails the
+# palette check (tests/test_publish.py lists them).
+chart_stack:
+  Construction, land & equipment: 1
+  Debt service: 2
+  Pensions, health & payroll deductions: 3
+  Grants & community programs: 4
+  Tourism, events & incentives: 7
+  Water, wastewater & energy: 6
+
 default_category: Everything else
 default_category_description: >-
   All other payments: trash and recycling contracts, other contractors and professional
