@@ -28,6 +28,9 @@ export const moneyCents = (x) => centsMoney.format(x);
 /** +$200.0M / -$5.3M */
 export const moneyDelta = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + compactMoney.format(Math.abs(x));
 export const count = (x) => whole.format(x);
+const sharePct = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 0 });
+/** 42% (part of a whole, no sign). */
+export const pctShare = (part, whole_) => sharePct.format(whole_ ? part / whole_ : 0);
 /** +76% */
 export const pctChange = (from, to) => signedPct.format(from ? (to - from) / from : 0);
 

@@ -18,6 +18,7 @@ from typing import Any
 import pandas as pd
 
 from core.normalize import fiscal_year
+from core.categorize import pass_through_categories
 from core.totals import CityPayments, fiscal_year_end
 
 SUMMARY_VERSION = 2
@@ -81,6 +82,32 @@ def payments_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any
         },
         "as_of": _date(city.as_of),
     }
+
+
+def departments_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any]:
+    """Payments by the department the city recorded, with each department's main categories."""
+    dt = city.department_totals
+    if dt is None or dt.empty:
+        return {"status": "not_published"}
+    fys = _fiscal_years(city)
+    pass_through = set(pass_through_categories(rules))
+    by_fy = dt.pivot_table(index="department", columns="fiscal_year", values="amount", aggfunc="sum", fill_value=0)
+    lines = dt.groupby("department")["lines"].sum()
+    rows = []
+    for dept in by_fy.index:
+        d = dt[dt["department"] == dept]
+        cats = d.groupby("category")["amount"].sum().sort_values(ascending=False)
+        total = cats.sum()
+        main = [{"name": c, "share": round(float(a / total), 3), "pass_through": c in pass_through}
+                for c, a in cats.items() if total > 0 and a / total >= 0.2][:2]
+        rows.append({
+            "name": dept,
+            "amount": [_money(by_fy.loc[dept, fy]) if fy in by_fy.columns else 0.0 for fy in fys],
+            "lines": int(lines[dept]),
+            "main_categories": main,
+        })
+    rows.sort(key=lambda r: -sum(r["amount"]))
+    return {"status": "ok", "fiscal_years": fys, "rows": rows}
 
 
 def revenue_summary(revenue: pd.DataFrame, rules: dict[str, Any]) -> dict[str, Any]:
@@ -198,6 +225,7 @@ def write_site_json(out_dir: Path, *, rules: dict[str, Any], city: CityPayments,
         "name": rules["display_name"],
         "sources": sources,
         "payments": payments_summary(city, rules),
+        "departments": departments_summary(city, rules),
         "sales_tax": revenue_summary(revenue, rules),
         "debt": debt_summary(debt),
         "gaps": gaps_summary(city, rules),

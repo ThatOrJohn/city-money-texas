@@ -63,6 +63,16 @@ PAYEE_TOTALS_COLUMNS = {
     "redacted_lines": "int64",
 }
 
+# Only for cities that publish a department on each payment.
+DEPARTMENT_TOTALS_COLUMNS = {
+    "jurisdiction": "string",
+    "fiscal_year": "int64",
+    "department": "string",
+    "category": "string",  # our category; a department's rows can span several
+    "amount": "Float64",
+    "lines": "int64",
+}
+
 REVENUE_COLUMNS = {
     "jurisdiction": "string",
     "source": "string",  # e.g. sales_tax

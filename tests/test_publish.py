@@ -99,4 +99,5 @@ def test_none_reported(tmp_path, rr_rules, rr_payments):
                     debt=conform(pd.DataFrame(), DEBT_COLUMNS), sources=SOURCES)
     summary = json.loads((tmp_path / "summary.json").read_text())
     assert summary["sales_tax"] == {"status": "none_reported"}
+    assert summary["departments"] == {"status": "not_published"}
     assert summary["debt"] == {"status": "none_reported"}

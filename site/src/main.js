@@ -95,6 +95,14 @@ function renderOverview(s, cats) {
         base?.months === 12 ? `${f.pctChange(base.amount, cur.amount)} since ${f.fy(fys[first])} (${f.money(base.amount)})` : null));
     }
   }
+  const pop = s.debt.status === "ok" ? s.debt.years.findLast((y) => y.population) : null;
+  if (pop) {
+    const salesFy = s.sales_tax.status === "ok"
+      ? s.sales_tax.by_fiscal_year.find((r) => r.fiscal_year === fys[last] && r.months === 12) : null;
+    tiles.push(tile(`Per resident in ${f.fy(fys[last])}`, `${f.moneyFull(total[last] / pop.population)} paid out`,
+      (salesFy ? `${f.moneyFull(salesFy.amount / pop.population)} in sales tax received · ` : "") +
+      `${f.count(pop.population)} residents (state figure, ${f.date(pop.as_of)})`));
+  }
   if (s.debt.status === "ok") {
     const d = s.debt.years.at(-1);
     tiles.push(tile("Bond principal owed", f.money(d.principal),
@@ -173,6 +181,51 @@ function renderSpending(s, cats) {
     h("span", { class: `swatch ${c.cls}`, "aria-hidden": "true" }),
     h("dt", {}, c.name, c.pass_through ? h("span", { class: "tag" }, "Pass-through") : null),
     h("dd", {}, c.description ?? ""))));
+}
+
+// ---------- Departments ----------
+
+function renderDepartments(s) {
+  const d = s.departments;
+  if (d?.status !== "ok") return false;
+  const p = s.payments;
+  const names = yearNames(p);
+  const { complete, first, last } = yearSpan(p);
+  const partial = complete.indexOf(false);
+  const prev = last > first ? last - 1 : null;
+  const shown = [first, prev, last, partial >= 0 ? partial : null].filter((i, k, a) => i !== null && a.indexOf(i) === k);
+
+  const top = [...d.rows].sort((a, b) => b.amount[last] - a.amount[last]);
+  const sum = (i) => d.rows.reduce((a, r) => a + r.amount[i], 0);
+  const top5 = top.slice(0, 5).reduce((a, r) => a + r.amount[last], 0);
+  $("departments-intro").textContent =
+    `${s.name} records which department made each payment. In ${names[last]}, five of ${f.count(d.rows.length)} ` +
+    `departments made ${f.pctShare(top5, sum(last))} of payments: ${top.slice(0, 5).map((r) => r.name).join(", ")}. ` +
+    "A department's payments include money it passes on, such as bond payments. Select a column heading to sort.";
+
+  const catNote = (r) => {
+    const cats = r.main_categories;
+    const tag = (c) => `${c.name}${c.pass_through ? " (pass-through)" : ""}`;
+    if (!cats.length) return null;
+    if (cats[0].share >= 0.995) return `All ${tag(cats[0])}`;
+    return cats.map((c) => `${f.pctShare(c.share, 1)} ${tag(c)}`).join(", ");
+  };
+  $("departments-table").replaceChildren(table({
+    caption: `Payments by department (dollars, ${names[first]}–${names.at(-1)})`,
+    sortable: true,
+    sortedBy: { index: shown.indexOf(last) + 1, direction: "descending" },
+    columns: [{ label: "Department" }, ...shown.map((i) => ({ label: names[i], num: true })),
+      { label: `Change ${names[first]}–${names[last]}`, num: true }],
+    rows: top.map((r) => [
+      { text: r.name, value: r.name, note: catNote(r) },
+      ...shown.map((i) => ({ text: r.amount[i] ? f.moneyFull(r.amount[i]) : "–", value: r.amount[i] })),
+      { text: f.moneyDelta(r.amount[last] - r.amount[first]), value: r.amount[last] - r.amount[first] },
+    ]),
+    footer: [["All departments", ...shown.map((i) => f.moneyFull(sum(i))), f.moneyDelta(sum(last) - sum(first))]],
+  }));
+  $("departments-source").replaceChildren(...sourceLine(s.sources.payments,
+    `Payments through ${f.date(s.sources.payments.as_of)}`));
+  return true;
 }
 
 // ---------- Sales tax ----------
@@ -372,6 +425,16 @@ function renderGaps(s) {
 
 /** Load the payee list when the search section comes near the screen, or on first focus. */
 function lazySearch(city) {
+  const q = new URLSearchParams(location.search).get("q");
+  const input = $("search-input");
+  if (q) input.value = q;
+  // Keep the search in the address so it can be bookmarked or shared (works before the list loads).
+  input.addEventListener("input", () => {
+    const url = new URL(location.href);
+    if (input.value.trim()) url.searchParams.set("q", input.value.trim());
+    else url.searchParams.delete("q");
+    history.replaceState(null, "", url);
+  });
   let started = false;
   const start = () => {
     if (started) return;
@@ -389,6 +452,7 @@ function lazySearch(city) {
   }, { rootMargin: "600px 0px" });
   observer.observe($("search"));
   $("search-input").addEventListener("focus", start, { once: true });
+  if (q) start(); // a shared search link loads the list right away
 }
 
 function renderSearch(payees) {
@@ -467,6 +531,7 @@ async function main() {
     $("records-name").textContent = summary.sources.payments.records ?? "payment records";
     renderOverview(summary, cats);
     renderSpending(summary, cats);
+    $("departments").hidden = !renderDepartments(summary);
     renderSalesTax(summary);
     renderDebt(summary);
     renderGaps(summary);

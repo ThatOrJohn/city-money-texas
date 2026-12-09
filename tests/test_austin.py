@@ -130,3 +130,18 @@ def test_misspelled_rule_key_fails(tmp_path):
     path.write_text("default_category: Other\ncategories:\n  - name: X\n    departmnt_equals: [Fire]\n")
     with pytest.raises(ValueError, match="unknown keys"):
         load_rules(path)
+
+
+def test_department_totals_match(city, rules):
+    from core.publish import departments_summary
+    dt = city.department_totals.groupby("fiscal_year")["amount"].sum()
+    ct = city.category_totals.groupby("fiscal_year")["amount"].sum()
+    assert (dt - ct).abs().max() < 0.01
+    summary = departments_summary(city, rules)
+    assert summary["status"] == "ok"
+    names = {r["name"]: r for r in summary["rows"]}
+    assert names["Enterprise Debt Service"]["main_categories"][0]["name"] == "Debt service"
+    assert names["Enterprise Debt Service"]["main_categories"][0]["pass_through"]
+    assert names["Nondepartmental"]["main_categories"][0]["name"] == "Austin Transit Partnership"
+    i = summary["fiscal_years"].index(2026)
+    assert sum(r["amount"][i] for r in summary["rows"]) == pytest.approx(TARGETS[2026][1], abs=1)

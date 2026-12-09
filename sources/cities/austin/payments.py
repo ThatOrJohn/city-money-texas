@@ -35,7 +35,7 @@ import pandas as pd
 from core import socrata
 from core.categorize import categorize_frame, load_rules
 from core.normalize import clean_text, normalize_payees
-from core.schema import CATEGORY_TOTALS_COLUMNS, PAYEE_TOTALS_COLUMNS, conform
+from core.schema import CATEGORY_TOTALS_COLUMNS, DEPARTMENT_TOTALS_COLUMNS, PAYEE_TOTALS_COLUMNS, conform
 from core.totals import CityPayments
 
 RULES_PATH = Path(__file__).with_name("rules.yaml")
@@ -135,6 +135,11 @@ def load_city(raw_dir: Path = RAW_DIR, rules: dict[str, Any] | None = None, refr
                        .agg(amount=("amount", "sum"), lines=("lines", "sum"))
                        .assign(jurisdiction=jurisdiction, redacted_lines=0))
 
+    department_totals = (t.assign(department=t["department"].fillna("(no department)"))
+                         .groupby(["fiscal_year", "department", "category"], as_index=False)
+                         .agg(amount=("amount", "sum"), lines=("lines", "sum"))
+                         .assign(jurisdiction=jurisdiction))
+
     p = _frame(payee_rows, PAYEE_KEYS)
     p["payee_raw"] = p["lgl_nm"].map(clean_text).fillna("(no payee name)")
     p["payee"] = normalize_payees(p["payee_raw"], rules.get("payee_aliases"))
@@ -152,7 +157,8 @@ def load_city(raw_dir: Path = RAW_DIR, rules: dict[str, Any] | None = None, refr
     as_of = pd.to_datetime(t["last_date"]).max().date()
     return CityPayments(category_totals=conform(category_totals, CATEGORY_TOTALS_COLUMNS),
                         payee_totals=conform(payee_totals, PAYEE_TOTALS_COLUMNS),
-                        as_of=as_of, notes=status_notes(t))
+                        as_of=as_of, notes=status_notes(t),
+                        department_totals=conform(department_totals, DEPARTMENT_TOTALS_COLUMNS))
 
 
 def status_notes(t: pd.DataFrame) -> list[str]:

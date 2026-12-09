@@ -57,6 +57,8 @@ def build_city(jurisdiction: str, refresh: bool = False, out_dir: Path = OUT) ->
               "revenue": revenue, "debt": debt_df}
     if city.payments is not None:
         tables["payments"] = city.payments
+    if city.department_totals is not None:
+        tables["department_totals"] = city.department_totals
 
     written = {}
     for table, df in tables.items():
