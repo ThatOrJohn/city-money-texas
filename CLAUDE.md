@@ -136,8 +136,13 @@ data.austintexas.gov dataset `8c6z-qnmj`: about 2.16M rows, 34 columns, updated 
 
 - **ETL:** Python 3.12+, managed with `uv`. pandas or DuckDB for transforms, openpyxl for Excel. Outputs: Parquet for line items, small precomputed JSON for charts.
 - **Site:** static. Data changes monthly at most, so no server is needed for v1. A lightweight static build (Vite or Astro) with a modest chart library. Optional: DuckDB-WASM over the Parquet file for vendor search in the browser (Round Rock's ~84k lines are small enough).
-- **Hosting:** Cloudflare Pages or GitHub Pages; keep the build portable so either works. Add a Worker (or Vercel function) only when something truly needs a server, e.g. querying Austin-scale data live.
+  - *As built (M1):* Vite with plain JS, no framework. Charts are hand-written SVG in `site/src/charts.js` rather than a library, so they can follow the dataviz mark specs exactly (bars ≤ 24px with 4px rounded data ends, 2px surface gaps, tooltips on hover and keyboard focus, a table version of every chart). The categorical palette (7 slots, light and dark) passed the dataviz validator. Swap in a library if the charts outgrow this.
+  - The site reads only `data/out/<city>/summary.json` and `payees.json`, written by `core/publish.py`; `site/scripts/copy-data.mjs` copies them into `site/public/data/`. Payee search filters `payees.json` in the browser (3,075 payees, ~230 KB); DuckDB-WASM isn't needed yet.
+  - Site copy about a city (category descriptions, pass-through flags, caveats) lives in that city's `rules.yaml`, not in the page code.
+- **Hosting:** Cloudflare Pages or GitHub Pages; keep the build portable so either works. *Chosen: GitHub Pages* via `.github/workflows/pages.yml` (deploys on every push to main; the deploy job is skipped while the repo is private). Vite `base: "./"` keeps all URLs relative, so the same build also works on Cloudflare Pages. Add a Worker (or Vercel function) only when something truly needs a server, e.g. querying Austin-scale data live.
 - **Refresh:** a scheduled GitHub Action pulls the statewide sources monthly. Round Rock files may need a manual drop into `data/raw/`; try an automated fetch, and fall back to manual if the site blocks it.
+  - *As built:* `.github/workflows/refresh.yml` runs on the 15th of each month: `core.build --refresh`, then every test; if the cached responses in `data/raw/state/` changed and the tests pass, it commits them and starts the deploy. A failing test stops the refresh, so a revised source gets a human look.
+  - Round Rock (checked 2026-12-09): the finance page can be fetched (no blocking), but it doesn't link the FY2026 annual file, and its newest monthly file is Feb 2026, so an automated fetch would be unreliable. Keep Round Rock as a manual drop into `data/raw/round_rock/` and list new files in `rules.yaml`.
 - **Tests:** pytest. Reconciliation tests for every source; unit tests for date fixes, redaction handling, resolution extraction and vendor normalization.
 
 ## Milestone 1 (definition of done)
@@ -152,6 +157,8 @@ data.austintexas.gov dataset `8c6z-qnmj`: about 2.16M rows, 34 columns, updated 
    - a "gaps" panel listing redacted payees and corrections
    - a payee search
 5. Deployed to Cloudflare Pages or GitHub Pages.
+
+Status (2026-12-09): items 1–4 are done and covered by tests (`tests/`); item 5 is set up (GitHub Pages workflow) and goes live once the repo is public and Pages is enabled with "GitHub Actions" as the source.
 
 Out of scope for M1: council agenda scraping, budget PDFs, individual salaries, property appraisal data.
 

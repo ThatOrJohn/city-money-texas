@@ -1,0 +1,49 @@
+name: refresh statewide data
+
+# Monthly: re-download the Comptroller sales-tax and Bond Review Board debt data,
+# run every test (reconciliation included) against it, and commit the new cache files.
+# If the tests fail, nothing is committed and the run fails, so a changed or revised
+# source gets a human look before it reaches the site.
+on:
+  schedule:
+    # The Comptroller pays cities around the second week of each month.
+    - cron: "17 14 15 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # commit the refreshed cache files
+      actions: write    # start the deploy workflow (pushes made with GITHUB_TOKEN don't trigger it)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e  # v6.8.0
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - name: Download statewide sources
+        run: uv run python -m core.build --refresh
+      - name: Test against the new data
+        run: uv run pytest -q
+      - name: Commit changes and redeploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data/raw/state
+          if git diff --cached --quiet; then
+            echo "No changes in the statewide sources."
+            exit 0
+          fi
+          git diff --cached --stat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh statewide data ($(date -u +%Y-%m-%d))"
+          git push
+          gh workflow run pages.yml --ref main

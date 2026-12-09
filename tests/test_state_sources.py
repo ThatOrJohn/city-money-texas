@@ -70,7 +70,10 @@ def rr_debt():
 
 
 def test_debt_years(rr_debt):
-    assert list(rr_debt["fiscal_year"]) == list(range(2016, 2026))
+    # New years get added each winter; history must stay complete and consecutive.
+    years = list(rr_debt["fiscal_year"])
+    assert years[0] == 2016 and 2025 in years
+    assert years == list(range(2016, years[-1] + 1))
     assert (rr_debt["as_of"].dt.strftime("%m-%d") == "08-31").all()
     assert set(rr_debt["government_id"]) == {"3149"}
 
