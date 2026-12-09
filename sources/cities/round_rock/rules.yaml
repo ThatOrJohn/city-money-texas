@@ -1,0 +1,73 @@
+# Round Rock: city-specific knowledge used by the adapter and core/categorize.py.
+jurisdiction: round_rock
+display_name: Round Rock
+fiscal_year_start_month: 10   # FY26 = Oct 2025 - Sep 2026
+
+# Annual check registers only; monthly files duplicate the FY26 annual file.
+files:
+  - FY23-Check-Register-1.xlsx
+  - FY24-Check-Register.xlsx
+  - FY25-Check-Register.xlsx
+  - "! FY2026 Check Register.xlsx"
+
+# Text the city puts in the amount column when it withholds the figure.
+redacted_amount_markers: [CONFIDENTIAL]
+
+# Published dates that are clearly typos. Each entry must match exactly one row.
+date_corrections:
+  - source_file: "! FY2026 Check Register.xlsx"
+    payee_raw: EMPLOYEES
+    amount: 6317060.34
+    published: 2026-11-30
+    corrected: 2025-11-30
+    note: >-
+      Published as 2026-11-30, which is after the end of FY26. It sits between the
+      Oct 2025 and Dec 2025 payroll posts and is the only Nov 2025 payroll.
+  - source_file: FY23-Check-Register-1.xlsx
+    payee_raw: EMPLOYEES
+    amount: 6861407.09
+    published: 2023-12-31
+    corrected: 2022-12-31
+    note: >-
+      Published as 2023-12-31 in the FY23 file. It sits between the Nov 2022 and
+      Jan 2023 payroll posts, FY23 has no other Dec 2022 payroll, and the FY24
+      file has its own Dec 2023 payroll ($7,530,201.71).
+
+# Inferred from check-number ranges; the city does not document these.
+payment_method:
+  - {method: payroll_ach, pattern: '^ACH$'}
+  - {method: wire, pattern: '^\d{1,4}$'}          # under 10,000: TMRS, BCRUA, BRA, United Healthcare
+  - {method: paper_check, pattern: '^\d{6}$'}     # most construction
+  - {method: electronic, pattern: '^\d{8}$'}      # electronic vendor payments
+  # 5-digit (utility refunds) and 7-digit (bank admin fees) are left as unknown.
+
+resolution_pattern: '\bR-?\s?(20\d\d)-(\d{2,4})'  # leading \b avoids "FOR 2024-25"; no trailing \b ("R2026-057ATLAS", "R-2019-0414A")
+
+# Canonical payee names for variants that normalization alone does not merge.
+# Keys and values are compared after normalization (case, punctuation, suffixes).
+payee_aliases:
+  "KR (Kalahari-related)":
+    - KR CC INC
+    - KR ACQUISITIONS LLC
+
+# First match wins. A rule matches if ANY of its conditions match.
+# Matching is case-insensitive on the whitespace-trimmed raw payee and description.
+categories:
+  - name: Payroll
+    payee_equals: [EMPLOYEES]
+    note: One lump sum per month; individual salaries are not published.
+  - name: Debt service
+    payee_contains: [BANK OF NEW YORK]
+    description_contains: [BOND PAY]
+    pass_through: true
+  - name: Pension & health
+    payee_contains: [MUNICIPAL RETIREMENT, UNITED HEALTHCARE, UNITED CONCORDIA]
+    pass_through: true
+  - name: Economic-development incentives
+    description_contains: ["ECO DEV", "EIP ", "ECONOMIC DEVELOP", "REV SHAR", "REVENUE SHAR"]
+  - name: Water & power
+    payee_contains: [BRUSHY CREEK REGIONAL, BRAZOS RIVER, CONSTELLATION]
+    pass_through: true
+  - name: Council-approved contracts
+    has_resolution: true
+default_category: Everything else

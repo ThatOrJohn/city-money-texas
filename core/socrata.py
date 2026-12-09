@@ -1,0 +1,66 @@
+"""Minimal Socrata (SODA 2.0) client with server-side filtering and paging.
+
+Set SOCRATA_APP_TOKEN to raise rate limits; it works without one for small pulls.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+from typing import Any, Callable
+
+import requests
+
+PAGE_SIZE = 50_000
+
+
+def soql_literal(value: str) -> str:
+    """Quote a string for a SoQL $where clause."""
+    return "'" + value.replace("'", "''") + "'"
+
+
+def name_match(column: str, name: str) -> str:
+    """Case-insensitive $where clause matching `name` with or without apostrophes and periods.
+
+    Sources disagree on punctuation (the Comptroller writes "ODonnell"; "St. Paul" vs "St Paul").
+    """
+    base = " ".join(name.upper().split())
+    variants = {base, base.replace("'", ""), base.replace(".", ""), base.replace("'", "").replace(".", "")}
+    return f"upper({column}) in ({', '.join(soql_literal(v) for v in sorted(variants))})"
+
+
+def fetch(domain: str, dataset_id: str, *, where: str | None = None, select: str | None = None,
+          order: str = ":id", session: requests.Session | None = None,
+          page_size: int = PAGE_SIZE, timeout: float = 60) -> list[dict[str, Any]]:
+    """All rows matching the query, paged with $limit/$offset on a stable order."""
+    http = session or requests.Session()
+    headers = {"Accept": "application/json"}
+    token = os.environ.get("SOCRATA_APP_TOKEN")
+    if token:
+        headers["X-App-Token"] = token
+    url = f"https://{domain}/resource/{dataset_id}.json"
+    rows: list[dict[str, Any]] = []
+    while True:
+        params = {"$order": order, "$limit": page_size, "$offset": len(rows)}
+        if where:
+            params["$where"] = where
+        if select:
+            params["$select"] = select
+        resp = http.get(url, params=params, headers=headers, timeout=timeout)
+        resp.raise_for_status()
+        page = resp.json()
+        rows.extend(page)
+        if len(page) < page_size:
+            return rows
+
+
+def cached(path: Path, fetcher: Callable[[], list[dict[str, Any]]], refresh: bool = False) -> list[dict[str, Any]]:
+    """Read rows from `path`, or fetch and save them there first."""
+    path = Path(path)
+    if path.exists() and not refresh:
+        return json.loads(path.read_text())
+    rows = fetcher()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(rows, indent=1, sort_keys=True))
+    return rows
