@@ -12,25 +12,43 @@
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header">
-      <div class="wrap">
-        <div class="header-row">
-          <p class="eyebrow">City money, Texas</p>
-          <nav class="city-nav" id="city-nav" aria-label="Cities" hidden></nav>
-        </div>
-        <h1 id="page-title">Where a Texas city's money comes from and where it goes</h1>
-        <p class="lede">
-          Payments, sales tax and debt from public records, side by side. This is an
-          independent project, not affiliated with any city or state agency.
-        </p>
+    <header class="masthead">
+      <div class="wrap masthead-row">
+        <a class="wordmark" href="./">City Money <span>Texas</span></a>
+        <nav class="city-nav" id="city-nav" aria-label="Cities" hidden></nav>
       </div>
     </header>
+
+    <div class="wrap hero">
+      <p class="kicker" id="kicker">Texas city finances, from public records</p>
+      <h1 id="page-title">Where a Texas city's money comes from and where it goes</h1>
+      <p class="lede">
+        What the city paid out and to whom, the sales tax it received, and the debt it
+        carries, side by side.
+      </p>
+      <p class="byline">
+        An independent project, not affiliated with any city or state agency.
+      </p>
+    </div>
+
+    <nav class="section-nav" aria-label="On this page">
+      <div class="wrap">
+        <ul>
+          <li><a href="#spending">Spending</a></li>
+          <li id="nav-departments" hidden><a href="#departments">Departments</a></li>
+          <li><a href="#sales-tax">Sales tax</a></li>
+          <li><a href="#debt">Debt</a></li>
+          <li><a href="#gaps">Gaps in the records</a></li>
+          <li><a href="#search">Payee search</a></li>
+        </ul>
+      </div>
+    </nav>
 
     <main id="main" class="wrap" aria-busy="true">
       <p id="load-status" class="load-status">Loading the data…</p>
 
       <section id="overview" aria-labelledby="overview-title" hidden>
-        <h2 id="overview-title">The short version</h2>
+        <h2 id="overview-title" class="visually-hidden">Key figures</h2>
         <div class="tiles" id="overview-tiles"></div>
         <p class="headline" id="overview-headline"></p>
         <aside class="callout" aria-label="How to read these numbers">
@@ -70,7 +88,7 @@
       </section>
 
       <section id="sales-tax" aria-labelledby="sales-tax-title" hidden>
-        <h2 id="sales-tax-title">Where money comes from: sales tax</h2>
+        <h2 id="sales-tax-title">Sales tax coming in</h2>
         <p class="section-intro" id="sales-tax-intro"></p>
         <figure class="chart-card" aria-labelledby="sales-tax-chart-title">
           <h3 id="sales-tax-chart-title" class="chart-title">Sales tax paid to the city by the state, by fiscal year</h3>
@@ -87,7 +105,7 @@
       </section>
 
       <section id="debt" aria-labelledby="debt-title" hidden>
-        <h2 id="debt-title">What the city owes: bond debt</h2>
+        <h2 id="debt-title">What the city owes</h2>
         <p class="section-intro" id="debt-intro"></p>
         <div class="tiles" id="debt-tiles"></div>
         <figure class="chart-card" aria-labelledby="debt-chart-title" id="debt-figure">
@@ -139,7 +157,7 @@
 
     <footer class="site-footer">
       <div class="wrap">
-        <h2 class="footer-title">Sources</h2>
+        <h2 class="footer-title">Sources and method</h2>
         <ul id="sources-list" class="sources-list"></ul>
         <p id="generated-at"></p>
         <p>

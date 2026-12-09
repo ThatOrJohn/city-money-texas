@@ -99,8 +99,8 @@ function renderOverview(s, cats) {
   if (pop) {
     const salesFy = s.sales_tax.status === "ok"
       ? s.sales_tax.by_fiscal_year.find((r) => r.fiscal_year === fys[last] && r.months === 12) : null;
-    tiles.push(tile(`Per resident in ${f.fy(fys[last])}`, `${f.moneyFull(total[last] / pop.population)} paid out`,
-      (salesFy ? `${f.moneyFull(salesFy.amount / pop.population)} in sales tax received · ` : "") +
+    tiles.push(tile(`Paid out per resident in ${f.fy(fys[last])}`, f.moneyFull(total[last] / pop.population),
+      (salesFy ? `${f.moneyFull(salesFy.amount / pop.population)} per resident in sales tax · ` : "") +
       `${f.count(pop.population)} residents (state figure, ${f.date(pop.as_of)})`));
   }
   if (s.debt.status === "ok") {
@@ -523,8 +523,10 @@ async function main() {
   try {
     getJSON("./data/cities.json").then((cities) => renderCityNav(cities, city)).catch(console.error);
     const summary = await getJSON(`./data/${city}/summary.json`);
-    document.title = `${summary.name}: where the city's money comes from and where it goes`;
-    $("page-title").textContent = `${summary.name}: where the city's money comes from and where it goes`;
+    document.title = `${summary.name} · City Money Texas`;
+    $("page-title").textContent = summary.name;
+    const fys = summary.payments.fiscal_years;
+    $("kicker").textContent = `City finances · Fiscal years ${fys[0]}–${fys.at(-1)}`;
     for (const id of ["overview", "spending", "sales-tax", "debt", "gaps", "search"]) $(id).hidden = false;
 
     const cats = stackedCategories(summary.payments);
@@ -532,6 +534,7 @@ async function main() {
     renderOverview(summary, cats);
     renderSpending(summary, cats);
     $("departments").hidden = !renderDepartments(summary);
+    $("nav-departments").hidden = $("departments").hidden;
     renderSalesTax(summary);
     renderDebt(summary);
     renderGaps(summary);
