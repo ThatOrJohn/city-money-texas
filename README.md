@@ -2,6 +2,8 @@
 
 Plain-language views of how Texas cities' money moves: where it comes from (sales tax), what the city has borrowed (bond debt), and where it actually goes (payments). Covers Round Rock and Austin so far.
 
+Live site: https://thatorjohn.github.io/city-money-texas/
+
 > Independent project, not affiliated with any city or state agency. Built from public records.
 
 Payments are cash going out, not the budget. Some payments are pass-throughs (health claims, bond payments, regional water and power shares), and the site labels them that way.
