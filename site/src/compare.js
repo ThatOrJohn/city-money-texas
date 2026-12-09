@@ -1,4 +1,4 @@
-// The comparison page: per-resident figures for every city, from data/compare.json.
+// City comparison measures from data/compare.json.
 import { barChart, columnChart } from "./charts.js";
 import { cityNav, h, table } from "./dom.js";
 import { texasMap } from "./texasmap.js";
@@ -25,12 +25,26 @@ function fyWindow(c, short = false) {
     : `${m(start - 1)} ${startYear} – ${m(endMonth)} ${c.fiscal_year}`;
 }
 const rate = (x) => `$${x.toFixed(4).replace(/0+$/, "").replace(/\.$/, "")}`;
+const list = new Intl.ListFormat("en-US");
+
+/** Show shared dates once and identify the cities when dates differ. */
+function datesByCity(cities, dateLabel) {
+  const byDate = new Map();
+  for (const city of cities) {
+    const date = dateLabel(city);
+    if (!byDate.has(date)) byDate.set(date, []);
+    byDate.get(date).push(city.name);
+  }
+  if (byDate.size === 1) return byDate.keys().next().value;
+  return list.format([...byDate].map(([date, names]) => `${date} (${list.format(names)})`));
+}
 
 const MEASURES = [
   {
     title: "Payments per resident",
     short: "Payments",
-    subtitle: "Everything the city paid out in the year, divided by its population.",
+    subtitle: "Payments in the city's published records, divided by its population.",
+    period: "fiscalYear",
     value: (c) => c.per_resident.paid, format: f.moneyFull,
   },
   {
@@ -38,6 +52,7 @@ const MEASURES = [
     short: "Not passed through",
     subtitle: "Leaves out money the city sends on to others, such as bond payments, pension " +
       "contributions and payments to other public bodies. Each city's page lists what it counts as a pass-through.",
+    period: "fiscalYear",
     value: (c) => c.per_resident.paid_excluding_pass_through, format: f.moneyFull,
   },
   {
@@ -45,18 +60,21 @@ const MEASURES = [
     short: "Sales tax",
     subtitle: "The city's share of local sales tax, paid by the Texas Comptroller. Cities with a " +
       "lot of shopping and business relative to their population collect more.",
+    period: "fiscalYear",
     value: (c) => c.per_resident.sales_tax, format: f.moneyFull,
   },
   {
     title: "Bond principal owed per resident",
     short: "Bonds owed",
     subtitle: "Borrowed money still to be repaid, including utility bonds.",
+    period: "snapshot",
     value: (c) => c.per_resident.debt_principal, format: f.moneyFull,
   },
   {
     title: "Property tax rate per $100 of taxable value",
-    short: "Tax rate",
+    short: "Tax rate per $100",
     subtitle: "Dollars of city property tax on each $100 of taxable value.",
+    period: "snapshot",
     value: (c) => c.tax_rate, format: rate,
   },
 ];
@@ -64,13 +82,17 @@ const MEASURES = [
 function render({ cities }) {
   $("coverage").replaceChildren(...cities.map((c) => h("div", {},
     h("dt", {}, h("a", { href: `./?city=${c.jurisdiction}` }, c.name)),
-    h("dd", {}, `${c.coverage ?? ""} Its fiscal year ${c.fiscal_year} ran ${fyWindow(c)}.`))));
+    h("dd", {}, c.coverage))));
 
-  const popDate = cities[0]?.population_as_of;
+  const populationDates = datesByCity(cities, (c) => f.date(c.population_as_of));
   $("measures-intro").textContent =
-    `Every figure is divided by the state's population count${popDate ? ` as of ${f.date(popDate)}` : ""}: ` +
-    cities.map((c) => `${c.name} ${f.count(c.population)}`).join(", ") + ". " +
-    `Debt and tax rates are as of ${f.date(cities[0]?.debt_as_of)}.`;
+    `Per-resident figures use the state's population counts as of ${populationDates}. ` +
+    "Property tax rates are measured in dollars per $100 of taxable value.";
+
+  const chartPeriods = {
+    fiscalYear: `Latest complete fiscal-year dates are ${datesByCity(cities, (c) => fyWindow(c))}.`,
+    snapshot: `Texas Bond Review Board snapshot as of ${datesByCity(cities, (c) => f.date(c.debt_as_of))}.`,
+  };
 
   $("measure-charts").replaceChildren(...MEASURES.map((m) => {
     const rows = cities
@@ -79,7 +101,7 @@ function render({ cities }) {
     const chart = h("div", { class: "chart" });
     const fig = h("figure", { class: "chart-card" },
       h("h3", { class: "chart-title" }, m.title),
-      h("p", { class: "chart-subtitle" }, m.subtitle),
+      h("p", { class: "chart-subtitle" }, m.subtitle, " ", chartPeriods[m.period]),
       chart);
     const label = `${m.title}: ` +
       rows.map((r) => `${r.label} ${r.value == null ? "not published" : m.format(r.value)}`).join(", ");
@@ -90,7 +112,7 @@ function render({ cities }) {
   renderDebt(cities);
 
   $("compare-table").replaceChildren(table({
-    caption: "Per-resident figures by city, latest complete fiscal year",
+    caption: "Comparison figures by city",
     sortable: true,
     columns: [{ label: "City" }, { label: "Fiscal year" }, { label: "Population", num: true },
       ...MEASURES.map((m) => ({ label: m.short, num: true })),

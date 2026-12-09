@@ -520,6 +520,33 @@ function renderGaps(s) {
 
 // ---------- Payee search ----------
 
+function renderPayeeShortcut(city, example) {
+  if (example) {
+    const link = $("payee-example");
+    link.href = `./?${new URLSearchParams({ city, q: example })}#search`;
+    link.textContent = `Try “${example}”`;
+    link.hidden = false;
+  }
+
+  const jumpToSearch = () => {
+    $("search").scrollIntoView();
+    $("search-input").focus({ preventScroll: true });
+  };
+  for (const id of ["payee-shortcut", "nav-search"]) {
+    const container = $(id);
+    container.querySelector('a[href="#search"]').addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (location.hash !== "#search") location.hash = "#search";
+      jumpToSearch();
+    });
+    container.hidden = false;
+  }
+
+  // A shared search can arrive before the initially hidden fragment target is available.
+  if (location.hash === "#search") jumpToSearch();
+}
+
 /** Load the payee list when the search section comes near the screen, or on first focus. */
 function lazySearch(city) {
   const q = new URLSearchParams(location.search).get("q");
@@ -643,6 +670,7 @@ async function main() {
     lazySearch(city);
     renderSources(summary);
     status.remove();
+    renderPayeeShortcut(city, summary.search_example);
   } catch (err) {
     console.error(err);
     status.setAttribute("role", "alert");

@@ -363,6 +363,18 @@ th > button:focus-visible { outline: 2px solid var(--link); outline-offset: -2px
 }
 
 /* ---------- Search ---------- */
+.payee-shortcut:not([hidden]) {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem;
+  margin-block-start: 1rem;
+}
+.payee-jump, .payee-example:not([hidden]) {
+  display: inline-flex; align-items: center; min-block-size: 2.75rem;
+}
+.payee-jump {
+  padding-inline: 0.875rem; border: 1px solid var(--link); border-radius: 0.25rem;
+  background: var(--link); color: var(--plane); font-weight: 700; text-decoration: none;
+}
+.payee-jump:hover { text-decoration: underline; }
 .search-form { display: flex; flex-direction: column; gap: 0.375rem; max-inline-size: 30rem; margin-block: 1.25rem 0.5rem; }
 .search-form label { font-weight: 700; font-size: 0.9375rem; }
 .search-form input {
@@ -403,6 +415,6 @@ th > button:focus-visible { outline: 2px solid var(--link); outline-offset: -2px
   .city-nav a[aria-current="page"] { border-block-end-color: CanvasText; }
 }
 @media print {
-  .section-nav, .search-form, .table-view summary, .skip-link { display: none; }
+  .section-nav, .payee-shortcut:not([hidden]), .search-form, .table-view summary, .skip-link { display: none; }
   .table-view > :not(summary) { display: block; }
 }

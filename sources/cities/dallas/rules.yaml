@@ -1,6 +1,7 @@
 # Dallas: city-specific knowledge used by the adapter and core/categorize.py.
 jurisdiction: dallas
 display_name: Dallas
+search_example: Dallas Zoo Management
 # Where the city sits on the site's Texas map (city hall, longitude/latitude), and
 # which side of the dot its name goes on.
 map: {lon: -96.7970, lat: 32.7767, label: right}

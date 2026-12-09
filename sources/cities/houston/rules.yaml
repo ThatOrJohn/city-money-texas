@@ -1,6 +1,7 @@
 # Houston: city-specific knowledge used by the adapter and core/categorize.py.
 jurisdiction: houston
 display_name: Houston
+search_example: Houston Waterworks Team
 # Where the city sits on the site's Texas map (city hall, longitude/latitude), and
 # which side of the dot its name goes on.
 map: {lon: -95.3698, lat: 29.7604, label: right}

@@ -1,6 +1,7 @@
 # Fort Worth: city-specific knowledge used by the adapter and core/categorize.py.
 jurisdiction: fort_worth
 display_name: Fort Worth
+search_example: Tarrant Regional Water District
 # Where the city sits on the site's Texas map (city hall, longitude/latitude), and
 # which side of the dot its name goes on.
 map: {lon: -97.3308, lat: 32.7555, label: left}
