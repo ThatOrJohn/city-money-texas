@@ -8,6 +8,10 @@ source:
   url: https://www.roundrocktexas.gov/city-departments/finance/financial-reports/
   records: check registers   # what the site calls these records ("as listed in its ...")
 
+# Site copy for the comparison page: what these payment records include.
+coverage: >-
+  Includes payroll (one monthly total), pension and health payments, and the city's share of regional water systems. Round Rock buys its electricity; it doesn't run an electric utility.
+
 # Site copy: how payments are sorted into the categories below.
 category_basis: >-
   Payments are sorted into categories by rules that read each payment's payee and

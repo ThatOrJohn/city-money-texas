@@ -240,6 +240,62 @@ function render(container, opts) {
   container.replaceChildren(svg);
 }
 
+// ---------- Horizontal bar chart ----------
+
+/**
+ * One series of horizontal bars with the value written at the end of each bar.
+ * opts.rows       [{label, value, emphasis?}] in display order
+ * opts.format     value formatter
+ * opts.ariaLabel  name for the whole chart (the values are in its table too)
+ */
+export function barChart(container, opts) {
+  const draw = () => renderBars(container, opts);
+  draw();
+  let lastWidth = container.clientWidth;
+  new ResizeObserver(() => {
+    if (container.clientWidth !== lastWidth) {
+      lastWidth = container.clientWidth;
+      draw();
+    }
+  }).observe(container);
+}
+
+function renderBars(container, { rows, format, ariaLabel }) {
+  const width = Math.max(280, container.clientWidth || 600);
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const labelW = Math.max(...rows.map((r) => r.label.length)) * rem * 0.5 + 12;
+  const valueW = Math.max(...rows.map((r) => format(r.value).length)) * rem * 0.5 + 12;
+  const rowH = 36;
+  const barH = Math.min(BAR_MAX, 20);
+  const plotW = Math.max(60, width - labelW - valueW);
+  const max = Math.max(...rows.map((r) => r.value ?? 0), 0) || 1;
+  const height = rows.length * rowH + 4;
+  const svg = el("svg", { viewBox: `0 0 ${width} ${height}`, width, height, role: "img", "aria-label": ariaLabel });
+  rows.forEach((r, i) => {
+    const cy = i * rowH + rowH / 2;
+    const name = el("text", { class: `bar-label${r.emphasis ? " is-emphasis" : ""}`, x: labelW - 12, y: cy, "text-anchor": "end", "dominant-baseline": "middle" }, svg);
+    name.textContent = r.label;
+    if (r.value === null || r.value === undefined) {
+      const na = el("text", { class: "x-label", x: labelW, y: cy, "dominant-baseline": "middle" }, svg);
+      na.textContent = "not published";
+      return;
+    }
+    const w = Math.max(1, (r.value / max) * plotW);
+    // Square end on the axis, rounded data end (dataviz mark spec).
+    el("path", { class: "s1", d: roundedRight(labelW, cy - barH / 2, w, barH, RADIUS) }, svg);
+    const v = el("text", { class: "value-label", x: labelW + w + 6, y: cy, "dominant-baseline": "middle" }, svg);
+    v.textContent = format(r.value);
+  });
+  el("line", { class: "baseline", x1: labelW + 0.5, x2: labelW + 0.5, y1: 0, y2: height }, svg);
+  container.replaceChildren(svg);
+}
+
+function roundedRight(x, y, w, h, r) {
+  r = Math.min(r, h / 2, w);
+  return `M${x},${y}H${x + w - r}A${r},${r} 0 0 1 ${x + w},${y + r}V${y + h - r}` +
+    `A${r},${r} 0 0 1 ${x + w - r},${y + h}H${x}Z`;
+}
+
 /** Legend: [{name, cls}] in reading order. */
 export function legend(container, items) {
   const ul = document.createElement("ul");

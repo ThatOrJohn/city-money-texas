@@ -74,6 +74,7 @@ def payments_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any
         "complete": [city.as_of >= fiscal_year_end(fy, start) for fy in fys],
         # Plain-language note on how payments were sorted into categories.
         "category_basis": _clean(rules.get("category_basis")),
+        "coverage": _clean(rules.get("coverage")),
         "categories": categories,
         "totals": {
             "amount": [_money(by_fy["amount"].sum()[fy]) for fy in fys],
@@ -212,6 +213,59 @@ def write_city_index(out_dir: Path, cities: list[dict[str, str]]) -> Path:
     """cities.json: every city with site data, for the page's city switcher."""
     path = out_dir / "cities.json"
     path.write_text(json.dumps(sorted(cities, key=lambda c: c["name"]), separators=(",", ":")))
+    return path
+
+
+def compare_summary(summaries: list[dict[str, Any]]) -> dict[str, Any]:
+    """Per-resident figures for each city's latest complete fiscal year, from summary.json."""
+    cities = []
+    for s in summaries:
+        p = s["payments"]
+        complete = [i for i, ok in enumerate(p["complete"]) if ok]
+        if not complete or s["debt"].get("status") != "ok":
+            continue
+        i = complete[-1]
+        fy = p["fiscal_years"][i]
+        pop_year = next((y for y in reversed(s["debt"]["years"]) if y.get("population")), None)
+        if not pop_year:
+            continue
+        pop = pop_year["population"]
+        paid = p["totals"]["amount"][i]
+        passed = sum(c["amount"][i] for c in p["categories"] if c["pass_through"])
+        sales = None
+        if s["sales_tax"].get("status") == "ok":
+            sales = next((r["amount"] for r in s["sales_tax"]["by_fiscal_year"]
+                          if r["fiscal_year"] == fy and r["months"] == 12), None)
+        debt = s["debt"]["years"][-1]
+        cities.append({
+            "jurisdiction": s["jurisdiction"],
+            "name": s["name"],
+            "fiscal_year": fy,
+            "fiscal_year_start_month": p["fiscal_year_start_month"],
+            "population": pop,
+            "population_as_of": pop_year["as_of"],
+            "paid": _money(paid),
+            "pass_through": _money(passed),
+            "sales_tax": _money(sales),
+            "debt_principal": debt["principal"],
+            "debt_as_of": debt["as_of"],
+            "tax_rate": debt["tax_rate"],
+            "per_resident": {
+                "paid": _money(paid / pop),
+                "paid_excluding_pass_through": _money((paid - passed) / pop),
+                "sales_tax": _money(sales / pop) if sales is not None else None,
+                "debt_principal": _money(debt["principal"] / pop) if debt["principal"] else None,
+            },
+            "pass_through_share": round(passed / paid, 3) if paid else None,
+            "records": s["sources"]["payments"].get("records"),
+            "coverage": p.get("coverage"),
+        })
+    return {"version": SUMMARY_VERSION, "cities": sorted(cities, key=lambda c: -c["population"])}
+
+
+def write_compare(out_dir: Path, summaries: list[dict[str, Any]]) -> Path:
+    path = out_dir / "compare.json"
+    path.write_text(json.dumps(compare_summary(summaries), separators=(",", ":"), allow_nan=False))
     return path
 
 

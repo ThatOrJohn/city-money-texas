@@ -1,5 +1,5 @@
 import { columnChart, legend } from "./charts.js";
-import { h, sourceLine, table } from "./dom.js";
+import { cityNav, h, sourceLine, table } from "./dom.js";
 import * as f from "./format.js";
 
 const $ = (id) => document.getElementById(id);
@@ -20,15 +20,6 @@ function cityFromURL() {
   return /^[a-z_]+$/.test(city) ? city : DEFAULT_CITY;
 }
 
-function renderCityNav(cities, current) {
-  if (cities.length < 2) return;
-  const nav = $("city-nav");
-  nav.replaceChildren(...cities.map((c) => h("a", {
-    href: `?city=${c.jurisdiction}`,
-    "aria-current": c.jurisdiction === current ? "page" : null,
-  }, c.name)));
-  nav.hidden = false;
-}
 
 /** Complete fiscal years: comparisons use these; a partial current year is shown but marked. */
 function yearSpan(p) {
@@ -521,7 +512,7 @@ async function main() {
   const city = cityFromURL();
   const status = $("load-status");
   try {
-    getJSON("./data/cities.json").then((cities) => renderCityNav(cities, city)).catch(console.error);
+    getJSON("./data/cities.json").then((cities) => cityNav($("city-nav"), cities, city)).catch(console.error);
     const summary = await getJSON(`./data/${city}/summary.json`);
     document.title = `${summary.name} · City Money Texas`;
     $("page-title").textContent = summary.name;

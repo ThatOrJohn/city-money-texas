@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Compare cities · City Money Texas</title>
+    <meta name="description" content="Texas cities side by side, per resident: payments, sales tax and bond debt, from public records." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='8' width='3' height='6' rx='1' fill='%23257de0'/%3E%3Crect x='6.5' y='5' width='3' height='9' rx='1' fill='%23257de0'/%3E%3Crect x='11' y='2' width='3' height='12' rx='1' fill='%23257de0'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <script type="module" src="./src/compare.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="masthead">
+      <div class="wrap masthead-row">
+        <a class="wordmark" href="./">City Money <span>Texas</span></a>
+        <nav class="city-nav" id="city-nav" aria-label="Cities" hidden></nav>
+      </div>
+    </header>
+
+    <div class="wrap hero">
+      <p class="kicker">Texas city finances, from public records</p>
+      <h1>Compare cities</h1>
+      <p class="lede">
+        Payments, sales tax and debt per resident, for each city's latest complete fiscal year.
+      </p>
+      <p class="byline">
+        An independent project, not affiliated with any city or state agency.
+      </p>
+    </div>
+
+    <main id="main" class="wrap" aria-busy="true">
+      <p id="load-status" class="load-status">Loading the data…</p>
+
+      <section id="caveats" aria-labelledby="caveats-title" hidden>
+        <h2 id="caveats-title" class="visually-hidden">Before comparing</h2>
+        <aside class="callout" aria-label="Before comparing">
+          <p>
+            <strong>These records aren't the same from city to city.</strong> Each city publishes
+            different kinds of payments, runs different utilities and starts its fiscal year in a
+            different month. Use these figures for a sense of scale, not as a ranking.
+          </p>
+        </aside>
+        <dl class="coverage" id="coverage"></dl>
+      </section>
+
+      <section id="measures" aria-labelledby="measures-title" hidden>
+        <h2 id="measures-title">Per resident</h2>
+        <p class="section-intro" id="measures-intro"></p>
+        <div id="measure-charts"></div>
+      </section>
+
+      <section id="all" aria-labelledby="all-title" hidden>
+        <h2 id="all-title">All the figures</h2>
+        <div id="compare-table"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <h2 class="footer-title">Sources and method</h2>
+        <ul class="sources-list">
+          <li>Payments: each city's published payment records (see each city's page).</li>
+          <li><a href="https://data.texas.gov/d/vfba-b57j" rel="noopener">Texas Comptroller, Sales Tax Allocation, City</a>: sales tax.</li>
+          <li><a href="https://data.texas.gov/d/3qmf-seku" rel="noopener">Texas Bond Review Board, Debt Outstanding By Issuance Local By Year</a>: bond debt, tax rate and the population used for every per-resident figure.</li>
+        </ul>
+        <p>
+          Independent project built from public records. Not affiliated with any city or state
+          agency. Numbers are checked against the source files, but the records themselves can
+          contain errors.
+        </p>
+      </div>
+    </footer>
+    <p id="sort-announcer" class="visually-hidden" role="status"></p>
+  </body>
+</html>

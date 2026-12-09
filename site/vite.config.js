@@ -4,5 +4,8 @@ import { defineConfig } from "vite";
 // (Cloudflare Pages) or under a sub-path (GitHub Pages project site).
 export default defineConfig({
   base: "./",
-  build: { target: "es2022" },
+  build: {
+    target: "es2022",
+    rollupOptions: { input: { main: "index.html", compare: "compare.html" } },
+  },
 });

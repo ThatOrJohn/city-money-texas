@@ -101,3 +101,19 @@ def test_none_reported(tmp_path, rr_rules, rr_payments):
     assert summary["sales_tax"] == {"status": "none_reported"}
     assert summary["departments"] == {"status": "not_published"}
     assert summary["debt"] == {"status": "none_reported"}
+
+
+def test_compare_uses_latest_complete_year(site_json):
+    from core.publish import compare_summary
+    summary, _ = site_json
+    partial = json.loads(json.dumps(summary))
+    partial["payments"]["complete"][-1] = False  # as if FY2026 were still running
+    for s, fy in ((summary, 2026), (partial, 2025)):
+        (c,) = compare_summary([s])["cities"]
+        i = s["payments"]["fiscal_years"].index(fy)
+        assert c["fiscal_year"] == fy
+        assert c["paid"] == pytest.approx(TARGETS[fy][1], abs=0.01)
+        pr = c["per_resident"]
+        assert pr["paid"] == pytest.approx(c["paid"] / c["population"], abs=0.01)
+        assert pr["paid_excluding_pass_through"] < pr["paid"]
+        assert c["coverage"]

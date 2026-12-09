@@ -109,6 +109,18 @@ function sortBy(tbl, button) {
   if (status) status.textContent = `Sorted by ${button.textContent.trim()}, ${direction}, ${keyed.length} rows`;
 }
 
+/** Masthead links: one per city (pages are ./?city=x), then the comparison page. */
+export function cityNav(nav, cities, current) {
+  if (cities.length < 2) return;
+  nav.replaceChildren(
+    ...cities.map((c) => h("a", {
+      href: `./?city=${c.jurisdiction}`,
+      "aria-current": c.jurisdiction === current ? "page" : null,
+    }, c.name)),
+    h("a", { href: "./compare.html", class: "nav-compare", "aria-current": current === "compare" ? "page" : null }, "Compare"));
+  nav.hidden = false;
+}
+
 /** Source line for a chart: "Source: <a>name</a>. Data through X." */
 export function sourceLine(src, through) {
   return [

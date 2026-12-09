@@ -8,6 +8,10 @@ source:
   url: https://data.houstontx.gov/dataset/checkbook
   records: checkbook   # what the site calls these records ("as listed in its ...")
 
+# Site copy for the comparison page: what these payment records include.
+coverage: >-
+  Includes pension contributions, employee health claims and payroll withholdings, but not salaries. Houston has no city-owned electric utility.
+
 # Site copy: how payments are sorted into the categories below.
 category_basis: >-
   Payments are sorted into categories using the accounting code the city records for

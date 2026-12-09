@@ -11,12 +11,13 @@ Outputs per city: payments/revenue/debt .parquet, plus summary.json and payees.j
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 import pandas as pd
 
 from core.categorize import load_rules
-from core.publish import write_city_index, write_site_json
+from core.publish import write_city_index, write_compare, write_site_json
 from core.schema import DEBT_COLUMNS, REVENUE_COLUMNS, conform
 from sources.cities import CITIES
 from sources.state.brb_local_debt import debt
@@ -92,6 +93,8 @@ def main() -> None:
     for jurisdiction in args.city or sorted(CITIES):
         build_city(jurisdiction, refresh=args.refresh)
     write_city_index(OUT, city_index())
+    summaries = [json.loads((OUT / c["jurisdiction"] / "summary.json").read_text()) for c in city_index()]
+    write_compare(OUT, summaries)
 
 
 def city_index() -> list[dict[str, str]]:

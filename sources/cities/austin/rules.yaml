@@ -8,6 +8,10 @@ source:
   url: https://data.austintexas.gov/d/8c6z-qnmj
   records: eCheckbook        # what the site calls these records ("as listed in its ...")
 
+# Site copy for the comparison page: what these payment records include.
+coverage: >-
+  No payroll and no pension contributions. Includes Austin Energy, the city-owned electric utility, which most Texas cities don't run.
+
 # Site copy: how payments are sorted into the categories below.
 category_basis: >-
   Payments are sorted into categories using the expense type and department the city
