@@ -16,7 +16,7 @@ from pathlib import Path
 import pandas as pd
 
 from core.categorize import load_rules
-from core.publish import write_site_json
+from core.publish import write_city_index, write_site_json
 from core.schema import DEBT_COLUMNS, REVENUE_COLUMNS, conform
 from sources.cities import CITIES
 from sources.state.brb_local_debt import debt
@@ -50,28 +50,32 @@ def build_city(jurisdiction: str, refresh: bool = False, out_dir: Path = OUT) ->
     dest = out_dir / jurisdiction
     dest.mkdir(parents=True, exist_ok=True)
 
-    payments = adapter.load_payments(RAW / jurisdiction, rules)
+    city = adapter.load_city(RAW / jurisdiction, rules, refresh=refresh)
     revenue, revenue_status = load_state("revenue", city_name, jurisdiction, refresh)
     debt_df, debt_status = load_state("debt", city_name, jurisdiction, refresh)
-    tables = {"payments": payments, "revenue": revenue, "debt": debt_df}
+    tables = {"category_totals": city.category_totals, "payee_totals": city.payee_totals,
+              "revenue": revenue, "debt": debt_df}
+    if city.payments is not None:
+        tables["payments"] = city.payments
 
     written = {}
     for table, df in tables.items():
         path = dest / f"{table}.parquet"
         df.to_parquet(path, index=False)
         written[table] = path
-        print(f"{jurisdiction}: {table:<8} {len(df):>7,} rows -> {path.relative_to(ROOT)}")
+        print(f"{jurisdiction}: {table:<15} {len(df):>7,} rows -> {path.relative_to(ROOT)}")
 
     sources = {
         "payments": {"name": rules["source"]["name"], "url": rules["source"]["url"],
-                     "as_of": payments["date"].max().date().isoformat(),
-                     "files": list(rules["files"])},
+                     "records": rules["source"]["records"],
+                     "as_of": city.as_of.isoformat(),
+                     **({"files": list(rules["files"])} if "files" in rules else {})},
         "sales_tax": {"name": sales_tax.SOURCE_NAME, "url": sales_tax.SOURCE_URL, "status": revenue_status,
                       "as_of": revenue["period"].max() if len(revenue) else None},
         "debt": {"name": debt.SOURCE_NAME, "url": debt.SOURCE_URL, "status": debt_status,
                  "as_of": debt_df["as_of"].max().date().isoformat() if len(debt_df) else None},
     }
-    for path in write_site_json(dest, rules=rules, payments=payments, revenue=revenue,
+    for path in write_site_json(dest, rules=rules, city=city, revenue=revenue,
                                 debt=debt_df, sources=sources):
         written[path.stem] = path
         print(f"{jurisdiction}: {path.name:<14} {path.stat().st_size / 1024:>6.0f} KB -> {path.relative_to(ROOT)}")
@@ -81,10 +85,20 @@ def build_city(jurisdiction: str, refresh: bool = False, out_dir: Path = OUT) ->
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--city", choices=sorted(CITIES), action="append")
-    parser.add_argument("--refresh", action="store_true", help="re-download statewide sources")
+    parser.add_argument("--refresh", action="store_true", help="re-download API sources (statewide data and Austin)")
     args = parser.parse_args()
     for jurisdiction in args.city or sorted(CITIES):
         build_city(jurisdiction, refresh=args.refresh)
+    write_city_index(OUT, city_index())
+
+
+def city_index() -> list[dict[str, str]]:
+    """Cities that have site output, named as their rules.yaml names them."""
+    cities = []
+    for jurisdiction, adapter in CITIES.items():
+        if (OUT / jurisdiction / "summary.json").exists():
+            cities.append({"jurisdiction": jurisdiction, "name": load_rules(adapter.RULES_PATH)["display_name"]})
+    return cities
 
 
 if __name__ == "__main__":

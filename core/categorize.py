@@ -1,4 +1,4 @@
-"""Apply a city's rules.yaml to adapter output: payee names, resolution refs, categories."""
+"""Apply a city's rules.yaml: payee names, resolution refs, categories."""
 
 from __future__ import annotations
 
@@ -10,39 +10,87 @@ import yaml
 
 from core.normalize import extract_resolutions, join_refs, normalize_payees
 
+# Rule condition prefix -> column it reads. Each takes `_equals` and/or `_contains`.
+RULE_FIELDS = {
+    "payee": "payee_raw",
+    "description": "description_raw",
+    "department": "department",
+    "fund": "fund",
+    "category_published": "category_published",            # e.g. Austin's expense object
+    "category_group_published": "category_group_published",  # e.g. Austin's expense category
+}
+RULE_META_KEYS = {"name", "description", "pass_through", "note", "has_resolution", "match"}
+
 
 def load_rules(path: Path) -> dict[str, Any]:
     with open(path) as f:
-        return yaml.safe_load(f)
+        rules = yaml.safe_load(f)
+    check_rules(rules)
+    return rules
 
 
-def _upper(series: pd.Series) -> pd.Series:
-    return series.fillna("").astype(str).str.strip().str.upper()
+def check_rules(rules: dict[str, Any]) -> None:
+    """Fail loudly on a misspelled condition instead of silently matching nothing."""
+    allowed = RULE_META_KEYS | {f"{field}_{op}" for field in RULE_FIELDS for op in ("equals", "contains")}
+    for rule in rules["categories"]:
+        unknown = set(rule) - allowed
+        if rule.get("match", "any") not in ("any", "all"):
+            raise ValueError(f"category {rule.get('name')!r}: match must be 'any' or 'all'")
+        if unknown:
+            raise ValueError(f"category {rule.get('name')!r}: unknown keys {sorted(unknown)}")
 
 
-def _rule_mask(rule: dict[str, Any], payee: pd.Series, desc: pd.Series, has_res: pd.Series) -> pd.Series:
-    mask = pd.Series(False, index=payee.index)
-    for value in rule.get("payee_equals", []):
-        mask |= payee == value.upper()
-    for value in rule.get("payee_contains", []):
-        mask |= payee.str.contains(value.upper(), regex=False)
-    for value in rule.get("description_contains", []):
-        mask |= desc.str.contains(value.upper(), regex=False)
+def _upper(df: pd.DataFrame, column: str) -> pd.Series:
+    if column not in df.columns:
+        return pd.Series("", index=df.index)
+    return df[column].fillna("").astype(str).str.strip().str.upper()
+
+
+def _rule_mask(rule: dict[str, Any], df: pd.DataFrame) -> pd.Series:
+    """Each condition key (e.g. department_equals) matches if any of its values match.
+    With `match: all` every condition key must match; by default any one is enough."""
+    conditions = []
+    for field, column in RULE_FIELDS.items():
+        for op in ("equals", "contains"):
+            values = rule.get(f"{field}_{op}")
+            if not values:
+                continue
+            col = _upper(df, column)
+            wanted = [v.upper() for v in values]
+            if op == "equals":
+                conditions.append(col.isin(wanted))
+            else:
+                hit = pd.Series(False, index=df.index)
+                for value in wanted:
+                    hit |= col.str.contains(value, regex=False)
+                conditions.append(hit)
     if rule.get("has_resolution"):
-        mask |= has_res
+        conditions.append(df["resolution_ref"].notna() if "resolution_ref" in df.columns
+                          else pd.Series(False, index=df.index))
+    if not conditions:
+        return pd.Series(False, index=df.index)
+    mask = conditions[0]
+    for c in conditions[1:]:
+        mask = (mask & c) if rule.get("match") == "all" else (mask | c)
     return mask
+
+
+def categorize_frame(df: pd.DataFrame, rules: dict[str, Any]) -> pd.Series:
+    """First matching category wins (see _rule_mask for how a rule matches);
+    unmatched rows get rules['default_category']. Missing columns read as empty."""
+    result = pd.Series(pd.NA, index=df.index, dtype="string")
+    for rule in rules["categories"]:
+        hit = result.isna() & _rule_mask(rule, df)
+        result[hit] = rule["name"]
+    return result.fillna(rules["default_category"])
 
 
 def categorize(payee_raw: pd.Series, description_raw: pd.Series, resolution_ref: pd.Series,
                rules: dict[str, Any]) -> pd.Series:
-    """First matching category wins; unmatched rows get rules['default_category']."""
-    payee, desc = _upper(payee_raw), _upper(description_raw)
-    has_res = resolution_ref.notna()
-    result = pd.Series(pd.NA, index=payee.index, dtype="string")
-    for rule in rules["categories"]:
-        hit = result.isna() & _rule_mask(rule, payee, desc, has_res)
-        result[hit] = rule["name"]
-    return result.fillna(rules["default_category"])
+    """Categorize from payee, description and resolution refs only."""
+    df = pd.DataFrame({"payee_raw": payee_raw, "description_raw": description_raw,
+                       "resolution_ref": resolution_ref})
+    return categorize_frame(df, rules)
 
 
 def enrich_payments(df: pd.DataFrame, rules: dict[str, Any]) -> pd.DataFrame:
@@ -55,7 +103,7 @@ def enrich_payments(df: pd.DataFrame, rules: dict[str, Any]) -> pd.DataFrame:
             lambda d: join_refs(extract_resolutions(d, pattern))).astype("string")
     else:
         out["resolution_ref"] = pd.Series(pd.NA, index=out.index, dtype="string")
-    out["category"] = categorize(out["payee_raw"], out["description_raw"], out["resolution_ref"], rules)
+    out["category"] = categorize_frame(out, rules)
     return out
 
 

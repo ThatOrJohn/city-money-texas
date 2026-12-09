@@ -6,6 +6,12 @@ fiscal_year_start_month: 10   # FY26 = Oct 2025 - Sep 2026
 source:
   name: City of Round Rock check registers
   url: https://www.roundrocktexas.gov/city-departments/finance/financial-reports/
+  records: check registers   # what the site calls these records ("as listed in its ...")
+
+# Site copy: how payments are sorted into the categories below.
+category_basis: >-
+  Payments are sorted into categories by rules that read each payment's payee and
+  description.
 
 # Annual check registers only; monthly files duplicate the FY26 annual file.
 files:

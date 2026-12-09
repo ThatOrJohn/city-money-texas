@@ -1,6 +1,7 @@
-name: refresh statewide data
+name: refresh API data
 
-# Monthly: re-download the Comptroller sales-tax and Bond Review Board debt data,
+# Monthly: re-download the Comptroller sales-tax and Bond Review Board debt data and the
+# Austin eCheckbook totals,
 # run every test (reconciliation included) against it, and commit the new cache files.
 # If the tests fail, nothing is committed and the run fails, so a changed or revised
 # source gets a human look before it reaches the site.
@@ -28,7 +29,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: uv sync --locked
-      - name: Download statewide sources
+      - name: Download API sources (statewide data and Austin)
         run: uv run python -m core.build --refresh
       - name: Test against the new data
         run: uv run pytest -q
@@ -36,14 +37,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add data/raw/state
+          git add data/raw/state data/raw/austin
           if git diff --cached --quiet; then
-            echo "No changes in the statewide sources."
+            echo "No changes in the API sources."
             exit 0
           fi
           git diff --cached --stat
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Refresh statewide data ($(date -u +%Y-%m-%d))"
+          git commit -m "Refresh API data ($(date -u +%Y-%m-%d))"
           git push
           gh workflow run pages.yml --ref main

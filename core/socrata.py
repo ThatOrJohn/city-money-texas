@@ -31,7 +31,7 @@ def name_match(column: str, name: str) -> str:
 
 
 def fetch(domain: str, dataset_id: str, *, where: str | None = None, select: str | None = None,
-          order: str = ":id", session: requests.Session | None = None,
+          group: str | None = None, order: str = ":id", session: requests.Session | None = None,
           page_size: int = PAGE_SIZE, timeout: float = 60) -> list[dict[str, Any]]:
     """All rows matching the query, paged with $limit/$offset on a stable order."""
     http = session or requests.Session()
@@ -47,6 +47,8 @@ def fetch(domain: str, dataset_id: str, *, where: str | None = None, select: str
             params["$where"] = where
         if select:
             params["$select"] = select
+        if group:
+            params["$group"] = group
         resp = http.get(url, params=params, headers=headers, timeout=timeout)
         resp.raise_for_status()
         page = resp.json()
@@ -55,12 +57,18 @@ def fetch(domain: str, dataset_id: str, *, where: str | None = None, select: str
             return rows
 
 
-def cached(path: Path, fetcher: Callable[[], list[dict[str, Any]]], refresh: bool = False) -> list[dict[str, Any]]:
+def dump_rows(rows: list[dict[str, Any]]) -> str:
+    """One row per line: compact, and diffs stay readable when a refresh changes a few rows."""
+    return "[\n" + ",\n".join(json.dumps(r, sort_keys=True, ensure_ascii=False) for r in rows) + "\n]\n"
+
+
+def cached(path: Path, fetcher: Callable[[], list[dict[str, Any]]], refresh: bool = False,
+           one_row_per_line: bool = False) -> list[dict[str, Any]]:
     """Read rows from `path`, or fetch and save them there first."""
     path = Path(path)
     if path.exists() and not refresh:
         return json.loads(path.read_text())
     rows = fetcher()
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(rows, indent=1, sort_keys=True))
+    path.write_text(dump_rows(rows) if one_row_per_line else json.dumps(rows, indent=1, sort_keys=True))
     return rows

@@ -27,4 +27,10 @@ if (!cities.length) {
   console.error("No city has summary.json and payees.json. Run: uv run python -m core.build");
   process.exit(1);
 }
+const index = join(src, "cities.json");
+if (!existsSync(index)) {
+  console.error(`No ${index}. Run: uv run python -m core.build`);
+  process.exit(1);
+}
+cpSync(index, join(dest, "cities.json"));
 console.log(`Copied site data for: ${cities.join(", ")}`);

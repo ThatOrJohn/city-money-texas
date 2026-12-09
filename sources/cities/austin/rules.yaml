@@ -1,0 +1,93 @@
+# Austin: city-specific knowledge used by the adapter and core/categorize.py.
+jurisdiction: austin
+display_name: Austin
+fiscal_year_start_month: 10   # FY26 = Oct 2025 - Sep 2026
+
+source:
+  name: City of Austin, Austin Finance Online eCheckbook
+  url: https://data.austintexas.gov/d/8c6z-qnmj
+  records: eCheckbook        # what the site calls these records ("as listed in its ...")
+
+# Site copy: how payments are sorted into the categories below.
+category_basis: >-
+  Payments are sorted into categories using the expense type and department the city
+  records for each payment.
+
+# The eCheckbook (data.austintexas.gov 8c6z-qnmj) is ~2.2M line items since FY2009, too big
+# to download monthly. The adapter asks the portal for totals instead (see payments.py).
+socrata:
+  domain: data.austintexas.gov
+  dataset_id: 8c6z-qnmj
+first_fiscal_year: 2019       # years before this are left out of the site
+
+# Austin publishes its own expense fields, so categories use them rather than text matching:
+#   department               dept_nm   (e.g. "Austin Energy")
+#   category_published       obj_nm    (expense object, e.g. "Services-construction contr")
+#   category_group_published ocat_nm   (expense category: Contractuals, Commodities, Non-CIP Capital, ...)
+# First match wins. A rule matches if ANY of its conditions match, or ALL of them with
+# `match: all` (case-insensitive). The site has 7 colors: keep to 6 categories plus the default.
+categories:
+  - name: Debt service
+    department_equals: [General Obligation Debt Service, Enterprise Debt Service]
+    category_published_contains: ["D/S FUNDS", "INTEREST-GENERAL", "REDEMPTION OF PRINCIPAL", "DEBT DEFEASANCE"]
+    pass_through: true
+    description: >-
+      Payments to the banks that pay the city's bondholders, covering principal and
+      interest on money the city borrowed, including Austin Energy and Austin Water bonds.
+  - name: Austin Transit Partnership
+    # FY2023-26: $687M of the $703M in Nondepartmental "Services-other" went to the
+    # Austin Transit Partnership; most of the rest to Travis County.
+    match: all
+    department_equals: [Nondepartmental]
+    category_published_equals: [Services-other]
+    pass_through: true
+    description: >-
+      Money passed to the Austin Transit Partnership, the agency the city and Capital
+      Metro set up to build Project Connect, from the property-tax increase voters
+      approved in 2020. Smaller payments to Travis County are included here too.
+  - name: Construction & design
+    category_published_equals: [Services-construction contr, Services-engineering, Services-architectural]
+    category_published_contains: ["CIP APPR"]
+    description: >-
+      Construction contracts and the engineering and architecture work that designs
+      them: roads, utility lines, the airport, buildings and other projects.
+  - name: Land & real estate
+    category_published_equals: [Land]
+    category_published_contains: ["RENTAL-REAL ESTATE"]
+    description: >-
+      Land purchases (often paid through title companies at closing) and rent for
+      offices and other space.
+  - name: Grants & loans
+    category_published_equals: [Grants to subrecipients, Loan Proceeds Disbursements]
+    description: >-
+      Money the city passes to nonprofits and other organizations to deliver services,
+      and loans it makes, for example for affordable housing.
+  - name: Equipment & technology
+    category_group_published_equals: [Non-CIP Capital]
+    category_published_contains: [SOFTWARE, COMPUTER, INFORMATION TECHNOLOGY, IT STAFFING, "AS A SERVICE"]
+    description: >-
+      Vehicles, radios and other equipment the city buys as long-lasting assets, plus
+      software, cloud services, computer maintenance and IT contractors.
+default_category: Everything else
+default_category_description: >-
+  All other payments: supplies, fuel, chemicals, professional and security services,
+  utilities, purchasing-card charges, refunds and more.
+
+payee_aliases: {}
+
+# City-specific notes shown in the site's gaps panel.
+caveats:
+  - >-
+    The eCheckbook lists payments to vendors and other organizations. It doesn't
+    include employee pay or pension contributions, so departments that mostly spend on
+    staff, like Police and Fire, look small here.
+  - >-
+    Some Austin Energy payments are left out of the public data under Texas Government
+    Code §552.133, which protects a public power utility's competitive information.
+    They don't appear in the data at all, so they can't be counted or listed here.
+  - >-
+    Some lines are negative: refunds, credits and voided payments. They're netted into
+    the totals.
+  - >-
+    Each payment is counted in the fiscal year the city assigned it. For a handful of
+    lines that year doesn't match the payment date.

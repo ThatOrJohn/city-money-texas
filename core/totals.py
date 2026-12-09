@@ -1,0 +1,40 @@
+"""Per-city payment totals: the shape every city adapter hands to the build.
+
+Small cities (Round Rock) publish line items, which are summed here. Large cities (Austin)
+are summed by the data portal before download, so only these totals exist for them.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import date
+
+import pandas as pd
+
+from core.schema import CATEGORY_TOTALS_COLUMNS, PAYEE_TOTALS_COLUMNS, conform
+
+
+@dataclass
+class CityPayments:
+    category_totals: pd.DataFrame   # CATEGORY_TOTALS_COLUMNS
+    payee_totals: pd.DataFrame      # PAYEE_TOTALS_COLUMNS
+    as_of: date                     # last payment date covered
+    payments: pd.DataFrame | None = None  # line items, when the city's data is small enough to keep
+    notes: list[str] = field(default_factory=list)  # adapter-computed facts for the gaps panel
+
+
+def totals_from_payments(payments: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Sum line items into category and payee totals."""
+    df = payments.assign(_redacted=(payments["amount_status"] == "redacted").astype(int))
+    cat = (df.groupby(["jurisdiction", "fiscal_year", "category"], as_index=False)
+           .agg(amount=("amount", "sum"), lines=("amount", "size"), redacted_lines=("_redacted", "sum")))
+    payee = (df.groupby(["jurisdiction", "fiscal_year", "payee", "payee_raw", "category"], as_index=False)
+             .agg(amount=("amount", "sum"), lines=("amount", "size"), redacted_lines=("_redacted", "sum")))
+    return conform(cat, CATEGORY_TOTALS_COLUMNS), conform(payee, PAYEE_TOTALS_COLUMNS)
+
+
+def fiscal_year_end(fy: int, start_month: int) -> date:
+    """Last day of a fiscal year named for the calendar year it ends in."""
+    if start_month == 1:
+        return date(fy, 12, 31)
+    return (pd.Timestamp(year=fy, month=start_month, day=1) - pd.Timedelta(days=1)).date()

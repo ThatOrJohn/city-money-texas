@@ -7,6 +7,7 @@ import pytest
 
 from core.publish import write_site_json
 from core.schema import DEBT_COLUMNS, REVENUE_COLUMNS, conform
+from core.totals import CityPayments, totals_from_payments
 from sources.state.brb_local_debt import debt
 from sources.state.comptroller_sales_tax import sales_tax
 from tests.test_round_rock_reconciliation import TARGETS
@@ -15,12 +16,18 @@ from tests.test_state_sources import cached_rows
 SOURCES = {"payments": {"name": "x", "url": "https://example.org", "as_of": "2026-09-30"}}
 
 
+def rr_city(payments) -> CityPayments:
+    cat, payee = totals_from_payments(payments)
+    return CityPayments(category_totals=cat, payee_totals=payee,
+                        as_of=payments["date"].max().date(), payments=payments)
+
+
 @pytest.fixture(scope="module")
 def site_json(tmp_path_factory, rr_rules, rr_payments):
     out = tmp_path_factory.mktemp("site")
     revenue = sales_tax.to_revenue(cached_rows("comptroller_sales_tax", "round_rock"), "round_rock")
     debt_df = debt.to_debt(cached_rows("brb_local_debt", "round_rock"), "round_rock")
-    write_site_json(out, rules=rr_rules, payments=rr_payments, revenue=revenue, debt=debt_df, sources=SOURCES)
+    write_site_json(out, rules=rr_rules, city=rr_city(rr_payments), revenue=revenue, debt=debt_df, sources=SOURCES)
     return (json.loads((out / "summary.json").read_text()),
             json.loads((out / "payees.json").read_text()))
 
@@ -29,6 +36,7 @@ def test_totals_match_targets(site_json):
     summary, _ = site_json
     p = summary["payments"]
     assert p["fiscal_years"] == [2023, 2024, 2025, 2026]
+    assert p["complete"] == [True, True, True, True]
     for i, fy in enumerate(p["fiscal_years"]):
         lines, total = TARGETS[fy]
         assert p["totals"]["lines"][i] == lines
@@ -86,7 +94,7 @@ def test_debt(site_json):
 
 
 def test_none_reported(tmp_path, rr_rules, rr_payments):
-    write_site_json(tmp_path, rules=rr_rules, payments=rr_payments,
+    write_site_json(tmp_path, rules=rr_rules, city=rr_city(rr_payments),
                     revenue=conform(pd.DataFrame(), REVENUE_COLUMNS),
                     debt=conform(pd.DataFrame(), DEBT_COLUMNS), sources=SOURCES)
     summary = json.loads((tmp_path / "summary.json").read_text())

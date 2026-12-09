@@ -1,6 +1,6 @@
 # city-money-texas
 
-Plain-language views of how Texas cities' money moves: where it comes from, what was approved or borrowed, and where it actually goes. Round Rock is the first city. The design must make adding a second city (Austin is the planned next one) a matter of writing one adapter, not restructuring.
+Plain-language views of how Texas cities' money moves: where it comes from, what was approved or borrowed, and where it actually goes. Round Rock was the first city and Austin the second. Adding a city must stay a matter of writing one adapter, not restructuring.
 
 ## Principles
 
@@ -21,10 +21,15 @@ sources/
     round_rock/
       payments.py            # check-register adapter
       rules.yaml             # categorization rules, resolution-number pattern, vendor aliases
-    austin/                  # later: eCheckbook adapter
+    austin/
+      payments.py            # eCheckbook adapter: grouped totals from the portal API
+      __main__.py            # `python -m sources.cities.austin seed <csv>` / `fetch`
+      rules.yaml             # categories from the city's own expense fields
 core/
   schema.py                  # shared tables and column definitions
   categorize.py              # applies a city's rules.yaml
+  totals.py                  # CityPayments: what every city adapter returns
+  publish.py                 # site JSON (summary.json, payees.json, cities.json)
   build.py                   # runs all sources, writes outputs
 data/
   raw/                       # source files as downloaded (gitignored if large)
@@ -35,12 +40,16 @@ tests/
 
 City-specific knowledge lives in each city's `rules.yaml` and adapter. `core/` must contain nothing specific to one city.
 
+Every adapter exposes `RULES_PATH` and `load_city(raw_dir, rules=None, refresh=False) -> CityPayments` (category totals, payee totals, as-of date, optional line items, notes for the gaps panel), and is registered in `sources/cities/__init__.py`. Small cities return line items and get totals from `core.totals.totals_from_payments`; large ones (Austin) return only totals, summed by the data portal.
+
 ### Shared tables
 
 **payments**: one row per line item.
 - Required: `jurisdiction`, `payment_id`, `line_no`, `date`, `payee_raw`, `amount` (nullable, see `amount_status`), `description_raw`, `fiscal_year`, `source_file`
-- Optional (null when the city doesn't publish it): `department`, `fund`, `category_published`, `document_ref`, `payment_method`
+- Optional (null when the city doesn't publish it): `department`, `fund`, `category_published`, `category_group_published`, `document_ref`, `payment_method`, `payment_status`
 - Derived: `payee` (normalized), `category` (from rules), `resolution_ref` (e.g. `R2024-199`), `amount_status` in {`ok`, `redacted`, `corrected`}
+
+**category_totals**: `jurisdiction`, `fiscal_year`, `category`, `amount`, `lines`, `redacted_lines`. **payee_totals**: the same per `payee`/`payee_raw` (`category` null when the source can't attribute payees to categories, as with Austin).
 
 **revenue**: `jurisdiction`, `source` (e.g. `sales_tax`), `period`, `amount`
 
@@ -128,20 +137,32 @@ Debt outstanding for local governments, including cities: tax rate, taxable valu
 - Population drops from 133,372 (FY2020) to 119,468 (FY2021) for Round Rock, most likely when the source switched to 2020 Census figures. Note it wherever per-resident trends cross 2021.
 - The many `href` BRB entries on data.texas.gov (e.g. `xdwx-843n`, `n57h-vgqb`) are 2017 link stubs, not data.
 
-### Austin eCheckbook (future second city)
+### Austin eCheckbook (city adapter)
 
-data.austintexas.gov dataset `8c6z-qnmj`: about 2.16M rows, 34 columns, updated weekly. It publishes department, fund, division, expense category/object, commodity and document IDs, so its adapter fills most optional `payments` columns. Column names are cryptic system codes with no descriptions; document any interpretation. Some Austin Energy transactions are excluded under Texas Gov't Code §552.133, so line items may not add up to check totals; treat this like Round Rock's redactions. Too large for the browser: pre-aggregate with Socrata `$select`/`$group` queries.
+data.austintexas.gov dataset `8c6z-qnmj` ("Austin Finance Online eCheckbook"): about 2.16M line items since FY2009, 34 columns, updated weekly. Column names are system codes with no descriptions. Our interpretations (verified against the data on 2026-12-09):
+
+- `fy_dc` is the city's fiscal year (Oct–Sep, same as Round Rock). It always agrees with `cal_year`/`cal_month`; for 7 lines it disagrees with the payment date `chk_eft_iss_dt` (six JPMorgan lines filed in FY2011 but dated 2014). We use the city's year and say so in a caveat.
+- `cvl_chk_sta_dv` is check status: `Paid`, `Outstanding` (issued, not cleared), `Escheat` (never cashed; sent to the state's unclaimed property). All three are counted. Outstanding is about 14% of dollars since FY2019, and 97% of it is debt service to bond trustee banks (U.S. Bank, Wilmington Trust, BNY), which never get marked cleared. The adapter computes these figures into the gaps panel.
+- `ocat_nm` (expense category: Contractuals, Commodities, Non-CIP Capital, Transfers, Other) and `obj_nm` (expense object, e.g. `Services-construction contr`) are the city's own expense types; `dept_nm` is department; `lgl_nm` is the payee.
+- `rfed_doc_cd`/`rfed_doc_dept_cd`/`rfed_doc_id` + vendor/commodity/accounting line numbers identify a line (6 duplicates in 2.16M).
+- No payroll or pension contributions, and no redaction marker. The §552.133 Austin Energy exclusions are simply absent rows, so they can't be counted; the site says so. Refunds and voids are negative lines, netted in.
+
+How the adapter works: two grouped Socrata queries for FY2019 on (`by_type`: FY × department × expense category × object × status, ~17k rows; `by_payee`: FY × payee, ~76k rows), cached one row per line under `data/raw/austin/` (~10 MB, committed). The two cover the same rows, so `load_city` fails if their yearly totals disagree. `python -m sources.cities.austin seed <csv>` builds identical files from a downloaded CSV with DuckDB: seeded from version 859 on 2026-12-09, and it matched the API exactly (every row of both files). The monthly refresh re-fetches from the API.
+
+Categories come from `obj_nm`/`ocat_nm`/`dept_nm` (rules support `match: all` to AND conditions). Austin Transit Partnership (Project Connect, ~$150–200M/yr from FY2021) is its own pass-through category: Nondepartmental + `Services-other`, $687M of $703M FY23–26. Payee search has ~38,900 payees (payees.json ~3 MB, ~740 KB gzipped), so the page loads it only when the search section scrolls near.
+
+Reconciliation targets (lines, total incl. Outstanding and Escheat): FY2019 105,694 / $2,013,018,309.10; FY2023 102,955 / $2,878,190,894.56; FY2024 120,813 / $3,531,772,367.02; FY2025 117,560 / $3,723,618,481.04; FY2026 121,970 / $4,024,967,415.34 (all years in `tests/test_austin.py`). The current year (FY2027) is partial; the site marks it and compares complete years only.
 
 ## Tech choices
 
 - **ETL:** Python 3.12+, managed with `uv`. pandas or DuckDB for transforms, openpyxl for Excel. Outputs: Parquet for line items, small precomputed JSON for charts.
 - **Site:** static. Data changes monthly at most, so no server is needed for v1. A lightweight static build (Vite or Astro) with a modest chart library. Optional: DuckDB-WASM over the Parquet file for vendor search in the browser (Round Rock's ~84k lines are small enough).
   - *As built (M1):* Vite with plain JS, no framework. Charts are hand-written SVG in `site/src/charts.js` rather than a library, so they can follow the dataviz mark specs exactly (bars ≤ 24px with 4px rounded data ends, 2px surface gaps, tooltips on hover and keyboard focus, a table version of every chart). The categorical palette (7 slots, light and dark) passed the dataviz validator. Swap in a library if the charts outgrow this.
-  - The site reads only `data/out/<city>/summary.json` and `payees.json`, written by `core/publish.py`; `site/scripts/copy-data.mjs` copies them into `site/public/data/`. Payee search filters `payees.json` in the browser (3,075 payees, ~230 KB); DuckDB-WASM isn't needed yet.
-  - Site copy about a city (category descriptions, pass-through flags, caveats) lives in that city's `rules.yaml`, not in the page code.
+  - The site reads only `data/out/<city>/summary.json` and `payees.json`, written by `core/publish.py`; `site/scripts/copy-data.mjs` copies them into `site/public/data/`. Payee search filters `payees.json` in the browser, loaded lazily (Round Rock 3,075 payees; Austin ~38,900); DuckDB-WASM isn't needed yet. `cities.json` drives the city switcher; pages are `?city=<jurisdiction>`.
+  - Site copy about a city (category descriptions, pass-through flags, caveats, `category_basis`, `source.records`) lives in that city's `rules.yaml`, not in the page code. The palette has 7 colors, so keep each city to 6 categories plus the default.
 - **Hosting:** Cloudflare Pages or GitHub Pages; keep the build portable so either works. *Chosen: GitHub Pages* via `.github/workflows/pages.yml` (deploys on every push to main; the deploy job is skipped while the repo is private). Vite `base: "./"` keeps all URLs relative, so the same build also works on Cloudflare Pages. Add a Worker (or Vercel function) only when something truly needs a server, e.g. querying Austin-scale data live.
 - **Refresh:** a scheduled GitHub Action pulls the statewide sources monthly. Round Rock files may need a manual drop into `data/raw/`; try an automated fetch, and fall back to manual if the site blocks it.
-  - *As built:* `.github/workflows/refresh.yml` runs on the 15th of each month: `core.build --refresh`, then every test; if the cached responses in `data/raw/state/` changed and the tests pass, it commits them and starts the deploy. A failing test stops the refresh, so a revised source gets a human look.
+  - *As built:* `.github/workflows/refresh.yml` runs on the 15th of each month: `core.build --refresh`, then every test; if the cached responses in `data/raw/state/` or `data/raw/austin/` changed and the tests pass, it commits them and starts the deploy. A failing test stops the refresh, so a revised source gets a human look.
   - Round Rock (checked 2026-12-09): the finance page can be fetched (no blocking), but it doesn't link the FY2026 annual file, and its newest monthly file is Feb 2026, so an automated fetch would be unreliable. Keep Round Rock as a manual drop into `data/raw/round_rock/` and list new files in `rules.yaml`.
 - **Tests:** pytest. Reconciliation tests for every source; unit tests for date fixes, redaction handling, resolution extraction and vendor normalization.
 
@@ -158,7 +179,7 @@ data.austintexas.gov dataset `8c6z-qnmj`: about 2.16M rows, 34 columns, updated 
    - a payee search
 5. Deployed to Cloudflare Pages or GitHub Pages.
 
-Status (2026-12-09): items 1–4 are done and covered by tests (`tests/`); item 5 is set up (GitHub Pages workflow) and goes live once the repo is public and Pages is enabled with "GitHub Actions" as the source.
+Status (2026-12-09): Austin added as the second city (same page, `?city=austin`). Items 1–4 are done and covered by tests (`tests/`); item 5 is set up (GitHub Pages workflow) and goes live once the repo is public and Pages is enabled with "GitHub Actions" as the source.
 
 Out of scope for M1: council agenda scraping, budget PDFs, individual salaries, property appraisal data.
 

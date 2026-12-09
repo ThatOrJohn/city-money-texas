@@ -28,6 +28,8 @@ PAYMENTS_OPTIONAL = {
     "category_published": "string",
     "document_ref": "string",
     "payment_method": "string",
+    "payment_status": "string",  # e.g. Austin's Paid / Outstanding / Escheat
+    "category_group_published": "string",  # the city's own broader expense group
 }
 # Added by the adapter and core/categorize.py.
 PAYMENTS_DERIVED = {
@@ -40,6 +42,26 @@ PAYMENTS_DERIVED = {
     "amount_status": "string",  # one of AMOUNT_STATUSES
 }
 PAYMENTS_COLUMNS = {**PAYMENTS_REQUIRED, **PAYMENTS_OPTIONAL, **PAYMENTS_DERIVED}
+
+# Payment totals: what every city adapter hands to the build (see core/totals.py).
+CATEGORY_TOTALS_COLUMNS = {
+    "jurisdiction": "string",
+    "fiscal_year": "int64",
+    "category": "string",
+    "amount": "Float64",  # published amounts only; redacted lines add nothing
+    "lines": "int64",  # line items, including redacted ones
+    "redacted_lines": "int64",
+}
+PAYEE_TOTALS_COLUMNS = {
+    "jurisdiction": "string",
+    "fiscal_year": "int64",
+    "payee": "string",  # normalized name
+    "payee_raw": "string",  # one published spelling per row
+    "category": "string",  # null when the source can't attribute a payee to a category
+    "amount": "Float64",
+    "lines": "int64",
+    "redacted_lines": "int64",
+}
 
 REVENUE_COLUMNS = {
     "jurisdiction": "string",

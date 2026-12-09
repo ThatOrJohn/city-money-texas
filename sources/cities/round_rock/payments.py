@@ -17,6 +17,7 @@ import pandas as pd
 from core.categorize import enrich_payments, load_rules
 from core.normalize import clean_text, fiscal_year
 from core.schema import PAYMENTS_COLUMNS, conform, validate_payments
+from core.totals import CityPayments, totals_from_payments
 
 RULES_PATH = Path(__file__).with_name("rules.yaml")
 HEADERS = ["Check #", "Check Date", "Line Amount", "Vendor", "Description"]
@@ -135,3 +136,12 @@ def load_payments(raw_dir: Path, rules: dict[str, Any] | None = None) -> pd.Data
     df = conform(df, PAYMENTS_COLUMNS)
     validate_payments(df)
     return df
+
+
+def load_city(raw_dir: Path, rules: dict[str, Any] | None = None, refresh: bool = False) -> CityPayments:
+    """Round Rock for the build: line items plus their totals. `refresh` is unused because
+    Round Rock's registers are dropped into data/raw/round_rock/ by hand."""
+    payments = load_payments(raw_dir, rules)
+    category_totals, payee_totals = totals_from_payments(payments)
+    return CityPayments(category_totals=category_totals, payee_totals=payee_totals,
+                        as_of=payments["date"].max().date(), payments=payments)

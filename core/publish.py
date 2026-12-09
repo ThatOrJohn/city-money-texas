@@ -4,7 +4,7 @@ summary.json - everything the page charts: payments by category and FY, sales ta
                debt, the gaps panel, and source/as-of metadata for every chart.
 payees.json  - one row per normalized payee, for the in-browser search.
 
-Nothing here is specific to one city: city knowledge comes from rules.yaml.
+Nothing here is specific to one city: city knowledge comes from rules.yaml and the adapter.
 """
 
 from __future__ import annotations
@@ -18,12 +18,13 @@ from typing import Any
 import pandas as pd
 
 from core.normalize import fiscal_year
+from core.totals import CityPayments, fiscal_year_end
 
-SUMMARY_VERSION = 1
+SUMMARY_VERSION = 2
 
 
 def _money(x: Any) -> float | None:
-    if x is None or (isinstance(x, float) and math.isnan(x)) or x is pd.NA:
+    if x is None or x is pd.NA or (isinstance(x, float) and math.isnan(x)):
         return None
     return round(float(x), 2)
 
@@ -32,44 +33,53 @@ def _date(x: Any) -> str | None:
     return None if x is None or pd.isna(x) else pd.Timestamp(x).date().isoformat()
 
 
-def payments_summary(payments: pd.DataFrame, rules: dict[str, Any]) -> dict[str, Any]:
-    fys = sorted(int(f) for f in payments["fiscal_year"].unique())
+def _clean(text: Any) -> Any:
+    return " ".join(str(text).split()) if isinstance(text, str) else text
+
+
+def _fiscal_years(city: CityPayments) -> list[int]:
+    return sorted(int(f) for f in city.category_totals["fiscal_year"].unique())
+
+
+def payments_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any]:
+    fys = _fiscal_years(city)
+    start = rules["fiscal_year_start_month"]
     category_meta = {r["name"]: r for r in rules["categories"]}
     order = [r["name"] for r in rules["categories"]] + [rules["default_category"]]
+    ct = city.category_totals.set_index(["category", "fiscal_year"])
 
-    by_cat = payments.groupby(["category", "fiscal_year"]).agg(
-        amount=("amount", "sum"), lines=("amount", "size"),
-        redacted=("amount_status", lambda s: int((s == "redacted").sum())))
+    def series(name: str, column: str, cast=float) -> list:
+        return [cast(ct.loc[(name, fy), column]) if (name, fy) in ct.index else cast(0) for fy in fys]
+
     categories = []
     for name in order:
-        meta = category_meta.get(name, {})
-        rows = by_cat.loc[name] if name in by_cat.index.get_level_values(0) else None
+        if name not in ct.index.get_level_values(0):
+            continue
+        meta = category_meta.get(name)
         categories.append({
             "name": name,
-            "pass_through": bool(meta.get("pass_through", False)),
-            "description": meta.get("description") if meta else rules.get("default_category_description"),
-            "amount": [_money(rows.loc[fy, "amount"]) if rows is not None and fy in rows.index else 0.0
-                       for fy in fys],
-            "lines": [int(rows.loc[fy, "lines"]) if rows is not None and fy in rows.index else 0
-                      for fy in fys],
-            "redacted_lines": [int(rows.loc[fy, "redacted"]) if rows is not None and fy in rows.index else 0
-                               for fy in fys],
+            "pass_through": bool(meta.get("pass_through", False)) if meta else False,
+            "description": _clean(meta.get("description") if meta else rules.get("default_category_description")),
+            "amount": [_money(v) for v in series(name, "amount")],
+            "lines": series(name, "lines", int),
+            "redacted_lines": series(name, "redacted_lines", int),
         })
 
-    by_fy = payments.groupby("fiscal_year")
-    totals = {
-        "amount": [_money(by_fy["amount"].sum()[fy]) for fy in fys],
-        "lines": [int(by_fy.size()[fy]) for fy in fys],
-        "redacted_lines": [int((payments.loc[payments["fiscal_year"] == fy, "amount_status"] == "redacted").sum())
-                           for fy in fys],
-    }
+    by_fy = city.category_totals.groupby("fiscal_year")
     return {
         "fiscal_years": fys,
-        "fiscal_year_start_month": rules["fiscal_year_start_month"],
+        "fiscal_year_start_month": start,
+        # A year is complete when the data runs through its last day.
+        "complete": [city.as_of >= fiscal_year_end(fy, start) for fy in fys],
+        # Plain-language note on how payments were sorted into categories.
+        "category_basis": _clean(rules.get("category_basis")),
         "categories": categories,
-        "totals": totals,
-        "first_date": _date(payments["date"].min()),
-        "last_date": _date(payments["date"].max()),
+        "totals": {
+            "amount": [_money(by_fy["amount"].sum()[fy]) for fy in fys],
+            "lines": [int(by_fy["lines"].sum()[fy]) for fy in fys],
+            "redacted_lines": [int(by_fy["redacted_lines"].sum()[fy]) for fy in fys],
+        },
+        "as_of": _date(city.as_of),
     }
 
 
@@ -113,50 +123,57 @@ def debt_summary(debt: pd.DataFrame) -> dict[str, Any]:
     return {"status": "ok", "years": years, "as_of": years[-1]["as_of"]}
 
 
-def gaps_summary(payments: pd.DataFrame) -> dict[str, Any]:
-    fys = sorted(int(f) for f in payments["fiscal_year"].unique())
-    red = payments[payments["amount_status"] == "redacted"]
-    redacted = []
-    for payee, g in red.groupby("payee"):
-        counts = g.groupby("fiscal_year").size()
-        redacted.append({
-            "payee": payee,
-            "payee_raw": sorted(g["payee_raw"].unique()),
-            "lines": int(len(g)),
-            "lines_by_fy": [int(counts.get(fy, 0)) for fy in fys],
-            "category": g["category"].mode().iloc[0],
-            "example_description": g["description_raw"].dropna().iloc[0] if g["description_raw"].notna().any() else None,
-        })
-    redacted.sort(key=lambda r: -r["lines"])
-    corrections = [{
-        "payee": r.payee, "amount": _money(r.amount), "date": _date(r.date),
-        "date_published": _date(r.date_published), "note": r.correction_note,
-    } for r in payments[payments["amount_status"] == "corrected"].itertuples()]
+def gaps_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any]:
+    fys = _fiscal_years(city)
+    redacted, corrections, no_description = [], [], 0
+    payments = city.payments
+    if payments is not None:
+        red = payments[payments["amount_status"] == "redacted"]
+        for payee, g in red.groupby("payee"):
+            counts = g.groupby("fiscal_year").size()
+            redacted.append({
+                "payee": payee,
+                "payee_raw": sorted(g["payee_raw"].unique()),
+                "lines": int(len(g)),
+                "lines_by_fy": [int(counts.get(fy, 0)) for fy in fys],
+                "category": g["category"].mode().iloc[0],
+                "example_description": g["description_raw"].dropna().iloc[0] if g["description_raw"].notna().any() else None,
+            })
+        redacted.sort(key=lambda r: -r["lines"])
+        corrections = [{
+            "payee": r.payee, "amount": _money(r.amount), "date": _date(r.date),
+            "date_published": _date(r.date_published), "note": r.correction_note,
+        } for r in payments[payments["amount_status"] == "corrected"].itertuples()]
+        no_description = int(payments["description_raw"].isna().sum())
     return {
         "fiscal_years": fys,
         "redacted": redacted,
-        "redacted_lines": int(len(red)),
+        "redacted_lines": int(city.category_totals["redacted_lines"].sum()),
         "corrections": corrections,
-        "lines_without_description": int(payments["description_raw"].isna().sum()),
-        "payment_method_inferred": bool(payments["payment_method_inferred"].fillna(False).any()),
+        "lines_without_description": no_description,
+        "caveats": [_clean(c) for c in rules.get("caveats", [])] + list(city.notes),
     }
 
 
-def payees_table(payments: pd.DataFrame) -> dict[str, Any]:
-    fys = sorted(int(f) for f in payments["fiscal_year"].unique())
-    pivot = payments.pivot_table(index="payee", columns="fiscal_year", values="amount",
-                                 aggfunc="sum", fill_value=0)
-    g = payments.groupby("payee")
-    lines = g.size()
-    redacted = g["amount_status"].apply(lambda s: int((s == "redacted").sum()))
-    # Category that carries the most dollars (or lines, when all are redacted).
-    cat_amt = payments.groupby(["payee", "category"]).agg(a=("amount", "sum"), n=("amount", "size"))
-    top_cat = cat_amt.sort_values(["a", "n"], ascending=False).reset_index().drop_duplicates("payee").set_index("payee")["category"]
+def payees_table(city: CityPayments) -> dict[str, Any]:
+    """One row per normalized payee."""
+    pt = city.payee_totals
+    fys = _fiscal_years(city)
+    by_fy = pt.pivot_table(index="payee", columns="fiscal_year", values="amount", aggfunc="sum", fill_value=0)
+    g = pt.groupby("payee")
+    lines = g["lines"].sum()
+    redacted = g["redacted_lines"].sum()
     variants = g["payee_raw"].unique()
+    # Category carrying the most dollars (or lines, when all are redacted); null if unknown.
+    known = pt.dropna(subset=["category"])
+    top_cat = {}
+    if len(known):
+        cat = known.groupby(["payee", "category"]).agg(a=("amount", "sum"), n=("lines", "sum")).reset_index()
+        top_cat = cat.sort_values(["a", "n"], ascending=False).drop_duplicates("payee").set_index("payee")["category"].to_dict()
     rows = []
-    for payee in pivot.index:
-        by_fy = [_money(pivot.loc[payee, fy]) if fy in pivot.columns else 0.0 for fy in fys]
-        rows.append([payee, by_fy, int(lines[payee]), int(redacted[payee]), top_cat[payee],
+    for payee in by_fy.index:
+        amounts = [_money(by_fy.loc[payee, fy]) if fy in by_fy.columns else 0.0 for fy in fys]
+        rows.append([payee, amounts, int(lines[payee]), int(redacted[payee]), top_cat.get(payee),
                      sorted(v for v in variants[payee] if v != payee)])
     rows.sort(key=lambda r: -sum(r[1]))
     return {"fiscal_years": fys,
@@ -164,11 +181,14 @@ def payees_table(payments: pd.DataFrame) -> dict[str, Any]:
             "rows": rows}
 
 
-def _clean(text: Any) -> Any:
-    return " ".join(str(text).split()) if isinstance(text, str) else text
+def write_city_index(out_dir: Path, cities: list[dict[str, str]]) -> Path:
+    """cities.json: every city with site data, for the page's city switcher."""
+    path = out_dir / "cities.json"
+    path.write_text(json.dumps(sorted(cities, key=lambda c: c["name"]), separators=(",", ":")))
+    return path
 
 
-def write_site_json(out_dir: Path, *, rules: dict[str, Any], payments: pd.DataFrame,
+def write_site_json(out_dir: Path, *, rules: dict[str, Any], city: CityPayments,
                     revenue: pd.DataFrame, debt: pd.DataFrame, sources: dict[str, dict[str, Any]]) -> list[Path]:
     """Write summary.json and payees.json into out_dir."""
     summary = {
@@ -177,14 +197,14 @@ def write_site_json(out_dir: Path, *, rules: dict[str, Any], payments: pd.DataFr
         "jurisdiction": rules["jurisdiction"],
         "name": rules["display_name"],
         "sources": sources,
-        "payments": payments_summary(payments, rules),
+        "payments": payments_summary(city, rules),
         "sales_tax": revenue_summary(revenue, rules),
         "debt": debt_summary(debt),
-        "gaps": {**gaps_summary(payments), "caveats": [_clean(c) for c in rules.get("caveats", [])]},
+        "gaps": gaps_summary(city, rules),
     }
     out_dir.mkdir(parents=True, exist_ok=True)
     paths = []
-    for name, obj in (("summary.json", summary), ("payees.json", payees_table(payments))):
+    for name, obj in (("summary.json", summary), ("payees.json", payees_table(city))):
         path = out_dir / name
         path.write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False, allow_nan=False))
         paths.append(path)

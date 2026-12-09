@@ -1,6 +1,6 @@
 # city-money-texas
 
-Plain-language views of how Texas cities' money moves: where it comes from (sales tax), what the city has borrowed (bond debt), and where it actually goes (payments). Round Rock is the first city; Austin is planned next.
+Plain-language views of how Texas cities' money moves: where it comes from (sales tax), what the city has borrowed (bond debt), and where it actually goes (payments). Covers Round Rock and Austin so far.
 
 > Independent project, not affiliated with any city or state agency. Built from public records.
 
@@ -10,7 +10,8 @@ Payments are cash going out, not the budget. Some payments are pass-throughs (he
 
 | Data | Source | Coverage |
 |---|---|---|
-| Payments | [Round Rock check registers](https://www.roundrocktexas.gov/city-departments/finance/financial-reports/) (annual Excel files) | FY2023–FY2026 (Oct–Sep) |
+| Payments, Round Rock | [Round Rock check registers](https://www.roundrocktexas.gov/city-departments/finance/financial-reports/) (annual Excel files) | FY2023–FY2026 (Oct–Sep) |
+| Payments, Austin | [Austin eCheckbook](https://data.austintexas.gov/d/8c6z-qnmj), data.austintexas.gov `8c6z-qnmj` (totals fetched from the API) | FY2019 to date (Oct–Sep) |
 | Sales-tax revenue | Texas Comptroller, data.texas.gov [`vfba-b57j`](https://data.texas.gov/d/vfba-b57j) | Monthly, 2013 on, every Texas city |
 | Debt outstanding, population, tax rate | Texas Bond Review Board, data.texas.gov [`3qmf-seku`](https://data.texas.gov/d/3qmf-seku) | Yearly (as of Aug 31), FY2016 on, every Texas city |
 
@@ -37,18 +38,25 @@ npm run dev                   # copies the JSON into site/public/data, then serv
 npm run build                 # static files in site/dist, deployable to any static host
 ```
 
-Statewide sources are fetched from the data.texas.gov API and saved under `data/raw/state/`. Set `SOCRATA_APP_TOKEN` to raise API rate limits.
+Statewide sources are fetched from the data.texas.gov API and saved under `data/raw/state/`; Austin's totals come from the data.austintexas.gov API and are saved under `data/raw/austin/`. Set `SOCRATA_APP_TOKEN` to raise API rate limits.
+
+Austin's cache can also be built offline from a downloaded copy of the full eCheckbook CSV:
+
+```sh
+uv run python -m sources.cities.austin seed /path/to/8c6z-qnmj.csv
+uv run python -m sources.cities.austin fetch   # or from the API
+```
 
 ## Layout
 
 ```
 core/                 shared schema, normalization, categorization, build (nothing city-specific)
 sources/state/        statewide sources that work for any Texas city by name
-sources/cities/<city> per-city payments adapter + rules.yaml (categories, corrections, aliases)
+sources/cities/<city> per-city payments adapter + rules.yaml (categories, corrections, aliases, site copy)
 data/raw/             source files as downloaded
 data/out/             build outputs (not committed): Parquet tables + site JSON
 site/                 static page (Vite, no framework, hand-written SVG charts)
 tests/                pytest
 ```
 
-Adding a city means writing one adapter and one `rules.yaml` under `sources/cities/`.
+Adding a city means writing one adapter (`load_city`, returning `core.totals.CityPayments`) and one `rules.yaml` under `sources/cities/`, and registering it in `sources/cities/__init__.py`.

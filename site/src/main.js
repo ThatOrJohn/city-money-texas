@@ -13,9 +13,40 @@ async function getJSON(url) {
   return res.json();
 }
 
+const DEFAULT_CITY = "round_rock";
+
 function cityFromURL() {
-  const city = new URLSearchParams(location.search).get("city") ?? "round_rock";
-  return /^[a-z_]+$/.test(city) ? city : "round_rock";
+  const city = new URLSearchParams(location.search).get("city") ?? DEFAULT_CITY;
+  return /^[a-z_]+$/.test(city) ? city : DEFAULT_CITY;
+}
+
+function renderCityNav(cities, current) {
+  if (cities.length < 2) return;
+  const nav = $("city-nav");
+  nav.replaceChildren(...cities.map((c) => h("a", {
+    href: `?city=${c.jurisdiction}`,
+    "aria-current": c.jurisdiction === current ? "page" : null,
+  }, c.name)));
+  nav.hidden = false;
+}
+
+/** Complete fiscal years: comparisons use these; a partial current year is shown but marked. */
+function yearSpan(p) {
+  const complete = p.complete ?? p.fiscal_years.map(() => true);
+  const full = p.fiscal_years.map((_, i) => i).filter((i) => complete[i]);
+  return { complete, first: full[0], last: full.at(-1) };
+}
+
+/** Axis labels: a partial year gets an asterisk, explained in the chart subtitle. */
+function yearLabels(p) {
+  const { complete } = yearSpan(p);
+  return p.fiscal_years.map((fy, i) => (complete[i] ? f.fy(fy) : `${f.fy(fy)}*`));
+}
+
+function partialNote(p) {
+  const { complete } = yearSpan(p);
+  const i = complete.indexOf(false);
+  return i < 0 ? "" : `* ${f.fy(p.fiscal_years[i])} so far: payments through ${f.date(p.as_of)}.`;
 }
 
 function tile(label, value, detail) {
@@ -34,9 +65,9 @@ function fyRangeText(startMonth) {
 
 /** Categories with a stable stack order (largest growth on top) and color slot. */
 function stackedCategories(p) {
-  const last = p.fiscal_years.length - 1;
+  const { first, last } = yearSpan(p);
   const sorted = [...p.categories].sort(
-    (a, b) => (a.amount[last] - a.amount[0]) - (b.amount[last] - b.amount[0]));
+    (a, b) => (a.amount[last] - a.amount[first]) - (b.amount[last] - b.amount[first]));
   // Slots follow stack position, so neighbors in the stack are neighbors in the validated order.
   return sorted.map((c, k) => ({ ...c, cls: SLOTS[k] }));
 }
@@ -44,8 +75,7 @@ function stackedCategories(p) {
 function renderOverview(s, cats) {
   const p = s.payments;
   const fys = p.fiscal_years;
-  const first = 0;
-  const last = fys.length - 1;
+  const { first, last } = yearSpan(p);
   const total = p.totals.amount;
   const tiles = [tile(`Paid out in ${f.fy(fys[last])}`, f.money(total[last]),
     `${f.pctChange(total[first], total[last])} since ${f.fy(fys[first])} (${f.money(total[first])})`)];
@@ -83,23 +113,26 @@ function renderOverview(s, cats) {
 function renderSpending(s, cats) {
   const p = s.payments;
   const fys = p.fiscal_years;
-  const labels = fys.map(f.fy);
+  const labels = yearLabels(p);
+  const { first, last } = yearSpan(p);
   const redacted = p.totals.redacted_lines.reduce((a, b) => a + b, 0);
   const readingOrder = [...cats].reverse(); // top of the stack first
 
   $("spending-intro").textContent =
     `What ${s.name} paid out in fiscal years ${fys[0]} through ${fys.at(-1)} ` +
-    `(each runs ${fyRangeText(p.fiscal_year_start_month)}), sorted into categories by rules that read ` +
-    "each payment's payee and description. Categories are a rough guide, not the city's own accounting.";
-  $("spending-chart-subtitle").textContent = redacted
-    ? `Totals leave out ${f.plural(redacted, "payment")} whose amounts weren't published (see Gaps).`
-    : "";
+    `(each runs ${fyRangeText(p.fiscal_year_start_month)}). ` +
+    `${p.category_basis ?? ""} Categories are a rough guide, not the city's budget.`;
+  $("spending-chart-subtitle").textContent = [
+    partialNote(p),
+    redacted ? `Totals leave out ${f.plural(redacted, "payment")} whose amounts weren't published (see Gaps).` : "",
+  ].filter(Boolean).join(" ");
 
   legend($("spending-legend"), readingOrder.map((c) => ({ name: c.name, cls: c.cls })));
   columnChart($("spending-chart"), {
     labels,
     series: cats.map((c) => ({ name: c.name, cls: c.cls, values: c.amount })),
-    valueLabels: "all",
+    // Every total fits up to six columns; beyond that, label the compared years only.
+    valueLabels: fys.length <= 6 ? "all" : [first, last],
     format: f.money,
     tickFormat: f.moneyTick,
     ariaLabel: "Stacked columns: payments by category for each fiscal year",
@@ -112,20 +145,19 @@ function renderSpending(s, cats) {
     }),
   });
 
-  const last = fys.length - 1;
   $("spending-table").replaceChildren(table({
     caption: "Payments by category (dollars)",
     columns: [{ label: "Category" }, ...labels.map((l) => ({ label: l, num: true })),
-      { label: `Change ${labels[0]}–${labels[last]}`, num: true }],
+      { label: `Change ${labels[first]}–${labels[last]}`, num: true }],
     rows: readingOrder.map((c) => {
       const red = c.redacted_lines.reduce((a, b) => a + b, 0);
       return [
         { text: c.name, note: [c.pass_through ? "Pass-through" : null, red ? `${f.plural(red, "payment")} with no published amount` : null].filter(Boolean).join(" · ") || null },
         ...c.amount.map(f.moneyFull),
-        f.moneyDelta(c.amount[last] - c.amount[0]),
+        f.moneyDelta(c.amount[last] - c.amount[first]),
       ];
     }),
-    footer: [["Total", ...p.totals.amount.map(f.moneyFull), f.moneyDelta(p.totals.amount[last] - p.totals.amount[0])]],
+    footer: [["Total", ...p.totals.amount.map(f.moneyFull), f.moneyDelta(p.totals.amount[last] - p.totals.amount[first])]],
   }));
   $("spending-source").replaceChildren(...sourceLine(s.sources.payments,
     `Payments through ${f.date(s.sources.payments.as_of)}`));
@@ -284,8 +316,8 @@ function renderDebt(s) {
   ];
   const debtService = s.payments.categories.find((c) => c.name === "Debt service");
   if (debtService) {
-    const fys = s.payments.fiscal_years;
-    notes.push(`The city's yearly bond payments show up under Debt service in the payments above: ${f.money(debtService.amount.at(-1))} in ${f.fy(fys.at(-1))}.`);
+    const { last } = yearSpan(s.payments);
+    notes.push(`The city's yearly bond payments show up under Debt service in the payments above: ${f.money(debtService.amount[last])} in ${f.fy(s.payments.fiscal_years[last])}.`);
   }
   for (let i = 1; i < years.length; i++) {
     const a = years[i - 1].population;
@@ -317,7 +349,7 @@ function renderGaps(s) {
       ]),
     }));
   } else {
-    $("gaps-redacted-intro").textContent = "Every payment in these records has an amount.";
+    $("gaps-redacted-intro").textContent = "Every payment listed in these records has an amount.";
   }
 
   $("gaps-corrections").replaceChildren(...(g.corrections.length
@@ -330,6 +362,26 @@ function renderGaps(s) {
 }
 
 // ---------- Payee search ----------
+
+/** Load the payee list when the search section comes near the screen, or on first focus. */
+function lazySearch(city) {
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
+    observer.disconnect();
+    $("search-status").textContent = "Loading payees…";
+    getJSON(`./data/${city}/payees.json`).then(renderSearch).catch((err) => {
+      console.error(err);
+      $("search-status").textContent = "The payee list didn't load. Try reloading the page.";
+    });
+  };
+  const observer = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) start();
+  }, { rootMargin: "600px 0px" });
+  observer.observe($("search"));
+  $("search-input").addEventListener("focus", start, { once: true });
+}
 
 function renderSearch(payees) {
   const fys = payees.fiscal_years;
@@ -347,7 +399,7 @@ function renderSearch(payees) {
     const shown = matches.slice(0, q ? LIMIT : 25);
     $("search-status").textContent = q
       ? (matches.length
-        ? `${f.plural(matches.length, "payee")} match “${query.trim()}”.${matches.length > LIMIT ? ` Showing the ${LIMIT} largest.` : ""}`
+        ? `${f.plural(matches.length, "payee")} ${matches.length === 1 ? "matches" : "match"} “${query.trim()}”.${matches.length > LIMIT ? ` Showing the ${LIMIT} largest.` : ""}`
         : `No payees match “${query.trim()}”.`)
       : `The 25 largest of ${f.count(rows.length)} payees, ${labels[0]}–${labels.at(-1)}. Type to search.`;
     if (!shown.length) {
@@ -370,14 +422,14 @@ function renderSearch(payees) {
   const input = $("search-input");
   input.addEventListener("input", () => show(input.value));
   $("search-form").addEventListener("submit", (e) => e.preventDefault());
-  show("");
+  show(input.value); // keep anything typed while the list was loading
 }
 
 // ---------- Footer ----------
 
 function renderSources(s) {
   const items = [
-    [s.sources.payments, `check registers through ${f.date(s.sources.payments.as_of)}`],
+    [s.sources.payments, `${s.sources.payments.records ?? "payments"} through ${f.date(s.sources.payments.as_of)}`],
     [s.sources.sales_tax, s.sources.sales_tax.as_of ? `monthly payments through ${f.month(s.sources.sales_tax.as_of)}` : "none reported for this city"],
     [s.sources.debt, s.sources.debt.as_of ? `as of ${f.date(s.sources.debt.as_of)}` : "none reported for this city"],
   ];
@@ -392,21 +444,20 @@ async function main() {
   const city = cityFromURL();
   const status = $("load-status");
   try {
-    const [summary, payees] = await Promise.all([
-      getJSON(`./data/${city}/summary.json`),
-      getJSON(`./data/${city}/payees.json`),
-    ]);
+    getJSON("./data/cities.json").then((cities) => renderCityNav(cities, city)).catch(console.error);
+    const summary = await getJSON(`./data/${city}/summary.json`);
     document.title = `${summary.name}: where the city's money comes from and where it goes`;
     $("page-title").textContent = `${summary.name}: where the city's money comes from and where it goes`;
     for (const id of ["overview", "spending", "sales-tax", "debt", "gaps", "search"]) $(id).hidden = false;
 
     const cats = stackedCategories(summary.payments);
+    $("records-name").textContent = summary.sources.payments.records ?? "payment records";
     renderOverview(summary, cats);
     renderSpending(summary, cats);
     renderSalesTax(summary);
     renderDebt(summary);
     renderGaps(summary);
-    renderSearch(payees);
+    lazySearch(city);
     renderSources(summary);
     status.remove();
   } catch (err) {
