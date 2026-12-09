@@ -22,6 +22,7 @@ class CityPayments:
     payments: pd.DataFrame | None = None  # line items, when the city's data is small enough to keep
     notes: list[str] = field(default_factory=list)  # adapter-computed facts for the gaps panel
     department_totals: pd.DataFrame | None = None  # DEPARTMENT_TOTALS_COLUMNS, if published
+    breakdown_totals: pd.DataFrame | None = None  # BREAKDOWN_TOTALS_COLUMNS, if rules ask for any
 
 
 def totals_from_payments(payments: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:

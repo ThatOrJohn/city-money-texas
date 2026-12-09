@@ -63,6 +63,19 @@ PAYEE_TOTALS_COLUMNS = {
     "redacted_lines": "int64",
 }
 
+# Payee-by-payee detail inside one category, for the `breakdowns` in a city's rules.yaml
+# (e.g. Houston's tax-increment zones). Only rows the adapter can attribute to a payee.
+BREAKDOWN_TOTALS_COLUMNS = {
+    "jurisdiction": "string",
+    "breakdown": "string",  # the breakdown's name in rules.yaml
+    "group": "string",  # its group, e.g. zones vs school districts
+    "fiscal_year": "int64",
+    "payee": "string",  # normalized name
+    "payee_raw": "string",
+    "amount": "Float64",
+    "lines": "int64",
+}
+
 # Only for cities that publish a department on each payment.
 DEPARTMENT_TOTALS_COLUMNS = {
     "jurisdiction": "string",

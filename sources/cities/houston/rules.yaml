@@ -92,7 +92,25 @@ default_category_description: >-
   All other payments: consulting and professional services, maintenance, supplies,
   vehicles and equipment, software, insurance and more.
 
-payee_aliases: {}
+payee_aliases:
+  GULFGATE REDEVELOPMENT AUTHORITY: [GULFGATE REDEVELOPMENT]
+
+# Payee-by-payee tables shown under the spending chart. Rows are the category's payments
+# that name a payee: for Other governments & agencies, the zone and school-district
+# payments from account 520110 (see vendor_detail_accounts). First matching group wins.
+breakdowns:
+  - name: Tax-increment zones, one by one
+    category: Other governments & agencies
+    default_group: Tax-increment zones
+    groups:
+      - name: School districts
+        payee_contains: [" ISD", "I S D"]
+    description: >-
+      A tax-increment reinvestment zone (TIRZ) keeps the growth in property-tax revenue
+      inside its boundaries and spends it there, usually through a redevelopment authority,
+      on streets, drainage, parks and development deals. The city collects the tax and pays
+      each zone its share. The school districts listed separately share in some zones.
+      Names are as the city lists them.
 
 caveats:
   - >-

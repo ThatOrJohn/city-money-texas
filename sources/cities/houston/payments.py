@@ -28,7 +28,7 @@ from typing import Any
 import pandas as pd
 
 from core import ckan, socrata
-from core.categorize import categorize_frame, load_rules
+from core.categorize import breakdown_totals, categorize_frame, load_rules
 from core.normalize import clean_text, normalize_payees
 from core.schema import CATEGORY_TOTALS_COLUMNS, DEPARTMENT_TOTALS_COLUMNS, PAYEE_TOTALS_COLUMNS, conform
 from core.totals import CityPayments
@@ -180,7 +180,8 @@ def load_city(raw_dir: Path = RAW_DIR, rules: dict[str, Any] | None = None, refr
     return CityPayments(category_totals=conform(category_totals, CATEGORY_TOTALS_COLUMNS),
                         payee_totals=conform(payee_totals, PAYEE_TOTALS_COLUMNS),
                         as_of=as_of, notes=unnamed_payee_notes(p, rules),
-                        department_totals=conform(department_totals, DEPARTMENT_TOTALS_COLUMNS))
+                        department_totals=conform(department_totals, DEPARTMENT_TOTALS_COLUMNS),
+                        breakdown_totals=breakdown_totals(t, rules, jurisdiction))
 
 
 def unnamed_payee_notes(p: pd.DataFrame, rules: dict[str, Any]) -> list[str]:

@@ -111,6 +111,44 @@ def departments_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, 
     return {"status": "ok", "fiscal_years": fys, "rows": rows}
 
 
+def breakdowns_summary(city: CityPayments, rules: dict[str, Any]) -> list[dict[str, Any]]:
+    """Payee-by-payee tables inside a category, as rules['breakdowns'] asks."""
+    bt = city.breakdown_totals
+    if bt is None or bt.empty:
+        return []
+    fys = _fiscal_years(city)
+    out = []
+    for b in rules.get("breakdowns", []):
+        d = bt[bt["breakdown"] == b["name"]]
+        if d.empty:
+            continue
+        groups = []
+        for name, g in d.groupby("group", sort=False):
+            by_fy = g.pivot_table(index="payee", columns="fiscal_year", values="amount", aggfunc="sum", fill_value=0)
+            variants = g.groupby("payee")["payee_raw"].unique()
+            lines = g.groupby("payee")["lines"].sum()
+            rows = [{
+                "payee": payee,
+                "other_names": sorted(v for v in variants[payee] if v != payee),
+                "amount": [_money(by_fy.loc[payee, fy]) if fy in by_fy.columns else 0.0 for fy in fys],
+                "lines": int(lines[payee]),
+            } for payee in by_fy.index]
+            rows.sort(key=lambda r: -sum(r["amount"]))
+            groups.append({"name": name,
+                           "amount": [_money(sum(r["amount"][i] for r in rows)) for i in range(len(fys))],
+                           "rows": rows})
+        groups.sort(key=lambda g: -sum(g["amount"]))
+        out.append({
+            "name": b["name"],
+            "category": b["category"],
+            "description": _clean(b.get("description")),
+            "fiscal_years": fys,
+            "amount": [_money(sum(g["amount"][i] for g in groups)) for i in range(len(fys))],
+            "groups": groups,
+        })
+    return out
+
+
 def revenue_summary(revenue: pd.DataFrame, rules: dict[str, Any]) -> dict[str, Any]:
     if revenue.empty:
         return {"status": "none_reported"}
@@ -286,6 +324,7 @@ def write_site_json(out_dir: Path, *, rules: dict[str, Any], city: CityPayments,
         "sources": sources,
         "payments": payments_summary(city, rules),
         "departments": departments_summary(city, rules),
+        "breakdowns": breakdowns_summary(city, rules),
         "sales_tax": revenue_summary(revenue, rules),
         "debt": debt_summary(debt),
         "gaps": gaps_summary(city, rules),

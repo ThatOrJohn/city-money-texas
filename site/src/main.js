@@ -174,6 +174,58 @@ function renderSpending(s, cats) {
     h("dd", {}, c.description ?? ""))));
 }
 
+// ---------- Breakdowns: one category, payee by payee ----------
+
+/** Years shown in wide tables: first and last complete, the year before last, a partial year. */
+function shownYears(p) {
+  const { complete, first, last } = yearSpan(p);
+  const partial = complete.indexOf(false);
+  const prev = last > first ? last - 1 : null;
+  return [first, prev, last, partial >= 0 ? partial : null].filter((i, k, a) => i !== null && a.indexOf(i) === k);
+}
+
+function renderBreakdowns(s) {
+  const p = s.payments;
+  const names = yearNames(p);
+  const { first, last } = yearSpan(p);
+  const shown = shownYears(p);
+  const nodes = [];
+  for (const b of s.breakdowns ?? []) {
+    const cat = p.categories.find((c) => c.name === b.category);
+    const payees = b.groups.reduce((a, g) => a + g.rows.length, 0);
+    const counts = b.groups.map((g) => `${f.count(g.rows.filter((r) => r.amount[last]).length)} ${g.name.toLowerCase()} (${f.money(g.amount[last])})`);
+    nodes.push(
+      h("h3", { class: "subhead" }, b.name),
+      h("p", {}, b.description ?? ""),
+      h("p", {},
+        `In ${names[last]}, ${f.money(b.amount[last])} of the ${f.money(cat?.amount[last] ?? 0)} in ` +
+        `${b.category} went to ${counts.join(" and ")}; ${f.count(payees)} payees in all since ${names[0]}. ` +
+        "Other payments to the same organizations, such as for construction work, are counted in other " +
+        "categories; the payee search below shows everything each was paid. Select a column heading to sort."),
+      ...b.groups.map((g) => table({
+        caption: `${g.name}: payments by fiscal year (dollars)`,
+        sortable: true,
+        sortedBy: { index: shown.length + 1, direction: "descending" },
+        columns: [{ label: g.name.replace(/s$/, "") }, ...shown.map((i) => ({ label: names[i], num: true })),
+          { label: `Total ${names[0]}–${names.at(-1)}`, num: true }],
+        rows: g.rows.map((r) => {
+          const total = r.amount.reduce((a, v) => a + v, 0);
+          return [
+            { text: r.payee, value: r.payee, note: r.other_names.length ? `also listed as ${r.other_names.join(", ")}` : null },
+            ...shown.map((i) => ({ text: r.amount[i] ? f.moneyFull(r.amount[i]) : "–", value: r.amount[i] })),
+            { text: f.moneyFull(total), value: total },
+          ];
+        }),
+        footer: [[`All ${g.name.toLowerCase()}`, ...shown.map((i) => f.moneyFull(g.amount[i])),
+          f.moneyFull(g.amount.reduce((a, v) => a + v, 0))]],
+      })),
+      h("p", { class: "source" }, ...sourceLine(s.sources.payments,
+        `Payments through ${f.date(s.sources.payments.as_of)}. ${names[first]}–${names[last]} change: ${f.moneyDelta(b.amount[last] - b.amount[first])}`)),
+    );
+  }
+  $("breakdowns").replaceChildren(...nodes);
+}
+
 // ---------- Departments ----------
 
 function renderDepartments(s) {
@@ -181,10 +233,8 @@ function renderDepartments(s) {
   if (d?.status !== "ok") return false;
   const p = s.payments;
   const names = yearNames(p);
-  const { complete, first, last } = yearSpan(p);
-  const partial = complete.indexOf(false);
-  const prev = last > first ? last - 1 : null;
-  const shown = [first, prev, last, partial >= 0 ? partial : null].filter((i, k, a) => i !== null && a.indexOf(i) === k);
+  const { first, last } = yearSpan(p);
+  const shown = shownYears(p);
 
   const top = [...d.rows].sort((a, b) => b.amount[last] - a.amount[last]);
   const sum = (i) => d.rows.reduce((a, r) => a + r.amount[i], 0);
@@ -524,6 +574,7 @@ async function main() {
     $("records-name").textContent = summary.sources.payments.records ?? "payment records";
     renderOverview(summary, cats);
     renderSpending(summary, cats);
+    renderBreakdowns(summary);
     $("departments").hidden = !renderDepartments(summary);
     $("nav-departments").hidden = $("departments").hidden;
     renderSalesTax(summary);

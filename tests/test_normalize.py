@@ -1,6 +1,7 @@
 import datetime as dt
 
 import pandas as pd
+import pytest
 
 from core.categorize import categorize
 from core.normalize import (clean_text, extract_resolutions, fiscal_year, normalize_payees,
@@ -89,3 +90,32 @@ def test_july_fiscal_year():
     assert fiscal_year(date(2025, 7, 1), 7) == 2026
     assert fiscal_year(date(2025, 6, 30), 7) == 2025
     assert fiscal_year_end(2026, 7) == date(2026, 6, 30)
+
+
+def test_breakdown_rules_are_checked():
+    from core.categorize import check_rules
+    rules = {"categories": [{"name": "A", "payee_contains": ["X"]}], "default_category": "Other",
+             "breakdowns": [{"name": "B", "category": "Nope"}]}
+    with pytest.raises(ValueError, match="no category named"):
+        check_rules(rules)
+    rules["breakdowns"] = [{"name": "B", "category": "A", "groups": [{"name": "G", "payee_contain": ["Y"]}]}]
+    with pytest.raises(ValueError, match="unknown keys"):
+        check_rules(rules)
+
+
+def test_breakdown_totals_groups_and_merges():
+    import pandas as pd
+    from core.categorize import breakdown_totals
+    df = pd.DataFrame({
+        "fiscal_year": [2025, 2025, 2025, 2025],
+        "category": ["A", "A", "A", "Other"],
+        "payee_raw": ["ZONE ONE", "Zone One ", "SOME ISD", "ZONE ONE"],
+        "amount": [10.0, 5.0, 2.0, 100.0],
+        "lines": [1, 1, 1, 1],
+    })
+    rules = {"breakdowns": [{"name": "B", "category": "A", "default_group": "Zones",
+                             "groups": [{"name": "Schools", "payee_contains": [" ISD"]}]}]}
+    out = breakdown_totals(df, rules, "x").groupby(["group", "payee"])["amount"].sum()
+    assert out[("Zones", "ZONE ONE")] == 15.0
+    assert out[("Schools", "SOME ISD")] == 2.0
+    assert out.sum() == 17.0

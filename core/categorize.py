@@ -9,6 +9,7 @@ import pandas as pd
 import yaml
 
 from core.normalize import extract_resolutions, join_refs, normalize_payees
+from core.schema import BREAKDOWN_TOTALS_COLUMNS, conform
 
 # Rule condition prefix -> column it reads. Each takes `_equals` and/or `_contains`.
 RULE_FIELDS = {
@@ -22,6 +23,7 @@ RULE_FIELDS = {
 }
 RULE_OPS = ("equals", "contains", "starts_with")
 RULE_META_KEYS = {"name", "description", "pass_through", "note", "has_resolution", "match"}
+BREAKDOWN_KEYS = {"name", "category", "description", "groups", "default_group"}
 
 
 def load_rules(path: Path) -> dict[str, Any]:
@@ -40,6 +42,17 @@ def check_rules(rules: dict[str, Any]) -> None:
             raise ValueError(f"category {rule.get('name')!r}: match must be 'any' or 'all'")
         if unknown:
             raise ValueError(f"category {rule.get('name')!r}: unknown keys {sorted(unknown)}")
+    names = {r["name"] for r in rules["categories"]} | {rules.get("default_category")}
+    for b in rules.get("breakdowns", []):
+        unknown = set(b) - BREAKDOWN_KEYS
+        if unknown:
+            raise ValueError(f"breakdown {b.get('name')!r}: unknown keys {sorted(unknown)}")
+        if b.get("category") not in names:
+            raise ValueError(f"breakdown {b.get('name')!r}: no category named {b.get('category')!r}")
+        for group in b.get("groups", []):
+            unknown = set(group) - allowed
+            if unknown:
+                raise ValueError(f"breakdown {b['name']!r} group {group.get('name')!r}: unknown keys {sorted(unknown)}")
 
 
 def _upper(df: pd.DataFrame, column: str) -> pd.Series:
@@ -109,6 +122,30 @@ def enrich_payments(df: pd.DataFrame, rules: dict[str, Any]) -> pd.DataFrame:
         out["resolution_ref"] = pd.Series(pd.NA, index=out.index, dtype="string")
     out["category"] = categorize_frame(out, rules)
     return out
+
+
+def breakdown_totals(df: pd.DataFrame, rules: dict[str, Any], jurisdiction: str) -> pd.DataFrame:
+    """Payee-by-payee totals for each of rules['breakdowns'].
+
+    `df` is categorized rows with fiscal_year, category, payee_raw, amount and lines; only
+    rows of the breakdown's category that name a payee count. Each row goes to the first
+    group whose conditions match (same keys as category rules), else `default_group`.
+    """
+    frames = []
+    for b in rules.get("breakdowns", []):
+        rows = df[(df["category"] == b["category"]) & df["payee_raw"].notna()].copy()
+        if rows.empty:
+            continue
+        rows["payee_raw"] = rows["payee_raw"].map(lambda v: " ".join(str(v).split()))
+        group = pd.Series(pd.NA, index=rows.index, dtype="string")
+        for g in b.get("groups", []):
+            group[group.isna() & _rule_mask(g, rows)] = g["name"]
+        rows["group"] = group.fillna(b.get("default_group", b["name"]))
+        rows["payee"] = normalize_payees(rows["payee_raw"], rules.get("payee_aliases"))
+        frames.append(rows.groupby(["group", "fiscal_year", "payee", "payee_raw"], as_index=False)
+                      .agg(amount=("amount", "sum"), lines=("lines", "sum"))
+                      .assign(breakdown=b["name"], jurisdiction=jurisdiction))
+    return conform(pd.concat(frames) if frames else pd.DataFrame(), BREAKDOWN_TOTALS_COLUMNS)
 
 
 def pass_through_categories(rules: dict[str, Any]) -> list[str]:

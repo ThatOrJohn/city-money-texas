@@ -60,6 +60,8 @@ def build_city(jurisdiction: str, refresh: bool = False, out_dir: Path = OUT) ->
         tables["payments"] = city.payments
     if city.department_totals is not None:
         tables["department_totals"] = city.department_totals
+    if city.breakdown_totals is not None and len(city.breakdown_totals):
+        tables["breakdown_totals"] = city.breakdown_totals
 
     written = {}
     for table, df in tables.items():

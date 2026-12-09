@@ -107,3 +107,20 @@ def test_tax_increment_zones_are_pass_throughs(city, rules):
     assert ct.loc["Other governments & agencies", 2026] == pytest.approx(660e6, rel=0.01)
     others = next(r for r in rules["categories"] if r["name"] == "Other governments & agencies")
     assert others["pass_through"]
+
+
+def test_tax_increment_zones_by_payee(city):
+    """The zone and school-district payments are split out payee by payee, and add up to
+    the vendor-detail part of Other governments & agencies."""
+    bt = city.breakdown_totals
+    assert set(bt["group"]) == {"Tax-increment zones", "School districts"}
+    by = bt.groupby(["group", "payee"])["amount"].sum()
+    assert by["School districts"].index.tolist() == sorted(["ALDINE ISD", "ALIEF ISD", "HOUSTON ISD", "HUMBLE I S D"])
+    # Two spellings of one authority merge (payee_aliases).
+    assert "GULFGATE REDEVELOPMENT" not in by["Tax-increment zones"].index
+    assert by[("Tax-increment zones", "UPTOWN DEVELOPMENT AUTHORITY")] > 200e6
+    fy = bt.groupby("fiscal_year")["amount"].sum()
+    assert fy[2026] == pytest.approx(263.0e6, rel=0.005)
+    assert fy[2022] == pytest.approx(441.6e6, rel=0.005)
+    ct = city.category_totals.set_index(["category", "fiscal_year"])["amount"]
+    assert (fy <= ct.xs("Other governments & agencies").reindex(fy.index) + 0.01).all()
