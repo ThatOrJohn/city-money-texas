@@ -43,7 +43,7 @@ function tooltip() {
 }
 
 /** content: {title, rows: [{cls, name, value}], total?: {name, value}} */
-function showTooltip(content, x, y) {
+function fillTooltip(content) {
   const tip = tooltip();
   tip.replaceChildren();
   const title = document.createElement("p");
@@ -64,24 +64,52 @@ function showTooltip(content, x, y) {
   };
   content.rows.forEach((r) => addRow(r));
   if (content.total) addRow(content.total, "total");
+}
+
+/** Place the tooltip beside the anchor (a column's hit area), flipping at the viewport edges.
+ *  It stays put rather than following the pointer, so the pointer can move onto it (WCAG 1.4.13). */
+function placeTooltip(anchor) {
+  const tip = tooltip();
   tip.hidden = false;
+  const a = anchor.getBoundingClientRect();
+  const t = tip.getBoundingClientRect();
   const { innerWidth: vw, innerHeight: vh } = window;
-  const rect = tip.getBoundingClientRect();
-  let left = x + 14;
-  let top = y + 14;
-  if (left + rect.width > vw - 8) left = Math.max(8, x - rect.width - 14);
-  if (top + rect.height > vh - 8) top = Math.max(8, y - rect.height - 14);
+  let left = a.right + 4;
+  if (left + t.width > vw - 8) left = Math.max(8, a.left - t.width - 4);
+  const top = Math.min(Math.max(8, a.top), vh - t.height - 8);
   tip.style.left = `${left}px`;
   tip.style.top = `${top}px`;
 }
 
-function hideTooltip() {
+// One tooltip open at a time. `closeActive` undoes the open column's highlight too.
+let activeClose = null;
+let hideTimer;
+
+function closeActive() {
+  clearTimeout(hideTimer);
+  activeClose?.();
+  activeClose = null;
   tooltip().hidden = true;
+}
+const scheduleHide = () => { clearTimeout(hideTimer); hideTimer = setTimeout(closeActive, 200); };
+const cancelHide = () => clearTimeout(hideTimer);
+
+function openTooltip(content, anchor, close) {
+  cancelHide();
+  if (activeClose && activeClose !== close) activeClose();
+  activeClose = close;
+  fillTooltip(content);
+  placeTooltip(anchor);
 }
 
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") hideTooltip();
+  if (e.key === "Escape") closeActive(); // dismiss without moving pointer or focus
 });
+document.addEventListener("DOMContentLoaded", () => {
+  tooltip()?.addEventListener("pointerenter", cancelHide);
+  tooltip()?.addEventListener("pointerleave", scheduleHide);
+});
+window.addEventListener("scroll", () => { if (!tooltip()?.hidden) closeActive(); }, { passive: true });
 
 // ---------- Column chart ----------
 
@@ -93,7 +121,7 @@ document.addEventListener("keydown", (e) => {
  * opts.valueLabels  "all" | "last" | array of column indices to label with the column total
  * opts.format       number formatter for value labels
  * opts.tickFormat   number formatter for axis ticks (defaults to format)
- * opts.tooltip      (i) => tooltip content (see showTooltip)
+ * opts.tooltip      (i) => tooltip content (see fillTooltip)
  * opts.describe     (i) => accessible label for column i
  * opts.height       plot height in px (axis band is added below)
  */
@@ -108,6 +136,8 @@ export function columnChart(container, opts) {
     }
   }).observe(container);
 }
+
+const focusIndexes = new WeakMap(); // container -> column holding the chart's tab stop
 
 function render(container, opts) {
   const { labels, series, format } = opts;
@@ -127,7 +157,10 @@ function render(container, opts) {
   const barW = Math.min(BAR_MAX, Math.max(6, band * 0.6));
 
   const svg = el("svg", { viewBox: `0 0 ${width} ${height}`, width, height, role: "group" });
-  if (opts.ariaLabel) svg.setAttribute("aria-label", opts.ariaLabel);
+  if (opts.ariaLabel) svg.setAttribute("aria-label", `${opts.ariaLabel}. Use the arrow keys to move between columns.`);
+  // One tab stop per chart (roving tabindex); arrow keys, Home and End move between columns.
+  const focusIndex = Math.min(focusIndexes.get(container) ?? 0, n - 1);
+  const hits = [];
 
   // Grid and ticks.
   ticks.forEach((t, i) => {
@@ -174,31 +207,34 @@ function render(container, opts) {
       const t = el("text", { class: "value-label", x: x + barW / 2, y: y(totals[i]) - 6, "text-anchor": "middle" }, svg);
       t.textContent = format(totals[i]);
     }
-    // Hit target: the whole column band, focusable, bigger than the mark.
+    // Hit target: the whole column band, bigger than the mark.
     const hit = el("rect", {
       class: "hit", x: margin.left + band * i, y: margin.top, width: band, height: plotH,
-      tabindex: "0", role: "img", "aria-label": opts.describe?.(i) ?? labels[i],
+      tabindex: i === focusIndex ? "0" : "-1", role: "img", "aria-label": opts.describe?.(i) ?? labels[i],
     }, svg);
-    const activate = () => {
-      container.classList.add("has-active");
-      g.classList.add("is-active");
-    };
-    const deactivate = () => {
+    hits.push(hit);
+    const close = () => {
       container.classList.remove("has-active");
       g.classList.remove("is-active");
-      hideTooltip();
     };
-    hit.addEventListener("pointermove", (e) => {
-      activate();
-      showTooltip(opts.tooltip(i), e.clientX, e.clientY);
+    const open = () => {
+      container.classList.add("has-active");
+      g.classList.add("is-active");
+      openTooltip(opts.tooltip(i), hit, close);
+    };
+    hit.addEventListener("pointerenter", open);
+    hit.addEventListener("pointerleave", scheduleHide);
+    hit.addEventListener("focus", open);
+    hit.addEventListener("blur", closeActive);
+    hit.addEventListener("keydown", (e) => {
+      const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const j = Math.max(0, Math.min(n - 1, to));
+      focusIndexes.set(container, j);
+      hits.forEach((other, k) => other.setAttribute("tabindex", k === j ? "0" : "-1"));
+      hits[j].focus();
     });
-    hit.addEventListener("pointerleave", deactivate);
-    hit.addEventListener("focus", () => {
-      activate();
-      const r = hit.getBoundingClientRect();
-      showTooltip(opts.tooltip(i), r.left + r.width / 2, r.top);
-    });
-    hit.addEventListener("blur", deactivate);
   });
 
   container.replaceChildren(svg);

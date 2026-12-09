@@ -27,7 +27,7 @@
     </header>
 
     <main id="main" class="wrap" aria-busy="true">
-      <p id="load-status" class="load-status" role="status">Loading the data…</p>
+      <p id="load-status" class="load-status">Loading the data…</p>
 
       <section id="overview" aria-labelledby="overview-title" hidden>
         <h2 id="overview-title">The short version</h2>
@@ -123,7 +123,9 @@
           <input type="search" id="search-input" name="q" autocomplete="off" spellcheck="false"
                  placeholder="For example: construction, library, county" />
         </form>
-        <p id="search-status" class="search-status" role="status" aria-live="polite"></p>
+        <p id="search-status" class="search-status"></p>
+        <!-- Announces the result count once typing pauses, not on every keystroke. -->
+        <p id="search-announcer" class="visually-hidden" role="status"></p>
         <div id="search-results"></div>
       </section>
     </main>

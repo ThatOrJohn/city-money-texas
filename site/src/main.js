@@ -43,6 +43,12 @@ function yearLabels(p) {
   return p.fiscal_years.map((fy, i) => (complete[i] ? f.fy(fy) : `${f.fy(fy)}*`));
 }
 
+/** Labels for tooltips, screen readers and tables: the partial year reads "FY2027 so far". */
+function yearNames(p) {
+  const { complete } = yearSpan(p);
+  return p.fiscal_years.map((fy, i) => (complete[i] ? f.fy(fy) : `${f.fy(fy)} so far`));
+}
+
 function partialNote(p) {
   const { complete } = yearSpan(p);
   const i = complete.indexOf(false);
@@ -114,6 +120,7 @@ function renderSpending(s, cats) {
   const p = s.payments;
   const fys = p.fiscal_years;
   const labels = yearLabels(p);
+  const names = yearNames(p);
   const { first, last } = yearSpan(p);
   const redacted = p.totals.redacted_lines.reduce((a, b) => a + b, 0);
   const readingOrder = [...cats].reverse(); // top of the stack first
@@ -136,10 +143,10 @@ function renderSpending(s, cats) {
     format: f.money,
     tickFormat: f.moneyTick,
     ariaLabel: "Stacked columns: payments by category for each fiscal year",
-    describe: (i) => `${labels[i]}: ${f.money(p.totals.amount[i])} total. ` +
+    describe: (i) => `${names[i]}: ${f.money(p.totals.amount[i])} total. ` +
       readingOrder.map((c) => `${c.name} ${f.money(c.amount[i])}`).join(", "),
     tooltip: (i) => ({
-      title: labels[i],
+      title: names[i],
       rows: readingOrder.map((c) => ({ cls: c.cls, name: c.name, value: f.money(c.amount[i]) })),
       total: { name: "Total", value: f.money(p.totals.amount[i]) },
     }),
@@ -147,8 +154,8 @@ function renderSpending(s, cats) {
 
   $("spending-table").replaceChildren(table({
     caption: "Payments by category (dollars)",
-    columns: [{ label: "Category" }, ...labels.map((l) => ({ label: l, num: true })),
-      { label: `Change ${labels[first]}–${labels[last]}`, num: true }],
+    columns: [{ label: "Category" }, ...names.map((l) => ({ label: l, num: true })),
+      { label: `Change ${names[first]}–${names[last]}`, num: true }],
     rows: readingOrder.map((c) => {
       const red = c.redacted_lines.reduce((a, b) => a + b, 0);
       return [
@@ -373,6 +380,7 @@ function lazySearch(city) {
     $("search-status").textContent = "Loading payees…";
     getJSON(`./data/${city}/payees.json`).then(renderSearch).catch((err) => {
       console.error(err);
+      $("search-status").setAttribute("role", "alert");
       $("search-status").textContent = "The payee list didn't load. Try reloading the page.";
     });
   };
@@ -420,7 +428,12 @@ function renderSearch(payees) {
   };
 
   const input = $("search-input");
-  input.addEventListener("input", () => show(input.value));
+  let announceTimer;
+  input.addEventListener("input", () => {
+    show(input.value);
+    clearTimeout(announceTimer);
+    announceTimer = setTimeout(() => { $("search-announcer").textContent = $("search-status").textContent; }, 700);
+  });
   $("search-form").addEventListener("submit", (e) => e.preventDefault());
   show(input.value); // keep anything typed while the list was loading
 }
@@ -462,6 +475,7 @@ async function main() {
     status.remove();
   } catch (err) {
     console.error(err);
+    status.setAttribute("role", "alert");
     status.textContent = "The data didn't load. Try reloading the page.";
     status.classList.add("error");
   } finally {
