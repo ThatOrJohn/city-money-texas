@@ -78,3 +78,14 @@ def test_categorize_first_match_wins():
     assert list(categorize(payee, desc, refs, rules)) == [
         "Payroll", "Debt service", "Economic-development incentives",
         "Council-approved contracts", "Everything else", "Everything else"]
+
+
+def test_july_fiscal_year():
+    """Houston's fiscal year runs July 1 - June 30 (FY2026 = Jul 2025 - Jun 2026)."""
+    from datetime import date
+
+    from core.normalize import fiscal_year
+    from core.totals import fiscal_year_end
+    assert fiscal_year(date(2025, 7, 1), 7) == 2026
+    assert fiscal_year(date(2025, 6, 30), 7) == 2025
+    assert fiscal_year_end(2026, 7) == date(2026, 6, 30)
