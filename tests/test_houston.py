@@ -95,3 +95,15 @@ def test_meta_mismatch_fails(tmp_path, rules):
     houston.write_cache(tmp_path, data)
     with pytest.raises(ValueError, match="line counts disagree"):
         houston.load_city(tmp_path, rules)
+
+
+def test_tax_increment_zones_are_pass_throughs(city, rules):
+    """Account 520110 mixes consultants with TIRZ payments; the vendor splits them."""
+    rows = json.loads((RAW / "by_type.json").read_text())
+    vendors = {r["vendor"] for r in rows if r.get("vendor")}
+    assert {"UPTOWN DEVELOPMENT AUTHORITY", "HOUSTON ISD", "OST/ALMEDA CORRIDORS"} <= vendors
+    assert all(r["gl"] in rules["vendor_detail_accounts"] for r in rows if r.get("vendor"))
+    ct = city.category_totals.pivot_table(index="category", columns="fiscal_year", values="amount", aggfunc="sum")
+    assert ct.loc["Other governments & agencies", 2026] == pytest.approx(660e6, rel=0.01)
+    others = next(r for r in rules["categories"] if r["name"] == "Other governments & agencies")
+    assert others["pass_through"]

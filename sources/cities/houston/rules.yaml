@@ -22,6 +22,11 @@ first_fiscal_year: 2019
 # each payment's other lines before categorizing (see payments.py).
 deduction_accounts: ["211010", "101061"]
 
+# Accounts whose totals also keep the vendor, so the payee rules below can split them.
+# 520110 "Management Consulting Services" mixes consultants with payments to tax-increment
+# reinvestment zones (TIRZ) and the school districts that share in them.
+vendor_detail_accounts: ["520110"]
+
 # Placeholder vendor names that hide who was paid.
 unnamed_payee_pattern: 'one[- ]?time'
 
@@ -56,9 +61,14 @@ categories:
     # to component units, 520736 Chapter 380 tax refunds, 520721 intergovernmental,
     # 2652xx due to other governments, 141100 due from other entities (Houston First).
     account_starts_with: ["520144", "532040", "520736", "520721", "2652", "141100"]
+    # Tax-increment zones and school districts paid from 520110 (vendor kept only there).
+    payee_contains: [REDEV, DEVELOPMENT AUTHORITY, TIRZ, TIRTZ, REINVESTMENT ZONE, " RDA",
+                     GREATER GREENSPOINT, HIRAM CLARKE, MEDICAL CENTER RA, OST/ALMEDA,
+                     " ISD", "I S D"]
     pass_through: true
     description: >-
-      Money passed to other public bodies: municipal utility districts that share sales
+      Money passed to other public bodies: tax-increment reinvestment zones (TIRZ) and the
+      school districts that share in them, municipal utility districts that share sales
       tax under annexation agreements, city-created corporations such as Houston First
       (hotel tax for the convention center), other governments, and property-tax refunds
       under development agreements.

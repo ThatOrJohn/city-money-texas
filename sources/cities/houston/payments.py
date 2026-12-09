@@ -42,25 +42,30 @@ def _quoted_list(values: list[str]) -> str:
     return ", ".join(socrata.soql_literal(v) for v in values)  # same quoting as SQL
 
 
-def type_sql(table: str, deduction_accounts: list[str]) -> str:
+def type_sql(table: str, deduction_accounts: list[str], vendor_detail_accounts: list[str] = ()) -> str:
+    """Totals by department x GL account. For accounts in `vendor_detail_accounts` the
+    vendor is kept too, so rules can tell, say, tax-increment zones from consultants."""
     ded = _quoted_list(deduction_accounts)
+    vendor = (f'CASE WHEN "GL Account Number" IN ({_quoted_list(list(vendor_detail_accounts))}) '
+              f'THEN "Vendor Name" END' if vendor_detail_accounts else "NULL")
     # No coalesce/nullif: the portal only allows some functions. CASE does the same job.
     return f'''
 WITH l AS (
   SELECT "Payment Document Number" AS doc, "Department Name" AS dept, "GL Account Number" AS gl,
          "GL Account Description" AS gld, "Amount"::numeric AS amt,
-         CASE WHEN "GL Account Number" IN ({ded}) THEN 1 ELSE 0 END AS ded
+         CASE WHEN "GL Account Number" IN ({ded}) THEN 1 ELSE 0 END AS ded,
+         {vendor} AS vendor
   FROM {table}),
 d AS (
   SELECT doc, sum(CASE WHEN ded = 0 THEN amt ELSE 0 END) AS gross,
               sum(CASE WHEN ded = 1 THEN amt ELSE 0 END) AS deduct
   FROM l GROUP BY doc)
-SELECT l.dept AS dept, l.gl AS gl, l.gld AS gld, count(*) AS lines,
+SELECT l.dept AS dept, l.gl AS gl, l.gld AS gld, l.vendor AS vendor, count(*) AS lines,
        round(sum(CASE WHEN d.gross = 0 THEN l.amt
                       WHEN l.ded = 1 THEN 0
                       ELSE l.amt * (d.gross + d.deduct) / d.gross END), 2) AS amount
 FROM l JOIN d ON l.doc = d.doc
-GROUP BY l.dept, l.gl, l.gld'''
+GROUP BY l.dept, l.gl, l.gld, l.vendor'''
 
 
 def payee_sql(table: str) -> str:
@@ -95,8 +100,8 @@ def fetch_all(rules: dict[str, Any], session=None) -> dict[str, list[dict[str, A
     by_type, by_payee, meta = [], [], []
     for fy, rid in year_resources(rules, session).items():
         table = ckan.resource_table(rid)
-        for row in ckan.fetch_sql(domain, type_sql(table, rules["deduction_accounts"]),
-                                  order_by="dept, gl, gld", session=session):
+        for row in ckan.fetch_sql(domain, type_sql(table, rules["deduction_accounts"], rules.get("vendor_detail_accounts", [])),
+                                  order_by="dept, gl, gld, vendor", session=session):
             by_type.append({**row, "fiscal_year": fy})
         for row in ckan.fetch_sql(domain, payee_sql(table), order_by="vendor", session=session):
             by_payee.append({**row, "fiscal_year": fy})
@@ -140,7 +145,9 @@ def load_city(raw_dir: Path = RAW_DIR, rules: dict[str, Any] | None = None, refr
             raise ValueError(f"Houston FY{fy} file holds fiscal years {m['fy_min']}-{m['fy_max']}")
 
     t = _num(pd.DataFrame(data["by_type"])).rename(columns={
-        "dept": "department", "gl": "account_code", "gld": "category_published"})
+        "dept": "department", "gl": "account_code", "gld": "category_published", "vendor": "payee_raw"})
+    if "payee_raw" not in t.columns:
+        t["payee_raw"] = None
     t["category"] = categorize_frame(t, rules)
     category_totals = (t.groupby(["fiscal_year", "category"], as_index=False)
                        .agg(amount=("amount", "sum"), lines=("lines", "sum"))
