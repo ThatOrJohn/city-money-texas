@@ -1,0 +1,221 @@
+// Small SVG column charts, written to the dataviz mark specs:
+// bars <= 24px, 4px rounded data end and square baseline, 2px surface gap between stacked
+// segments, hairline solid grid, selective value labels, one tooltip per column listing
+// every series, keyboard focus showing the same as hover. All text goes in via textContent.
+
+const SVG = "http://www.w3.org/2000/svg";
+const BAR_MAX = 24;
+const GAP = 2;
+const RADIUS = 4;
+
+function el(name, attrs = {}, parent) {
+  const node = document.createElementNS(SVG, name);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (parent) parent.appendChild(node);
+  return node;
+}
+
+/** Round step for about `count` ticks: 1, 2, 2.5 or 5 times a power of ten. */
+export function niceTicks(max, count = 4) {
+  if (!(max > 0)) return [0, 1];
+  const raw = max / count;
+  const pow = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * pow).find((s) => s >= raw);
+  const top = Math.ceil(max / step) * step;
+  const ticks = [];
+  for (let v = 0; v <= top + step / 2; v += step) ticks.push(Math.round(v * 1e6) / 1e6);
+  return ticks;
+}
+
+/** Path for a column with a rounded top (data end) and square bottom (baseline). */
+function roundedTop(x, y, w, h, r) {
+  r = Math.min(r, w / 2, h);
+  return `M${x},${y + h}V${y + r}A${r},${r} 0 0 1 ${x + r},${y}H${x + w - r}` +
+    `A${r},${r} 0 0 1 ${x + w},${y + r}V${y + h}Z`;
+}
+
+// ---------- Tooltip (one per page) ----------
+
+let tooltipNode;
+function tooltip() {
+  tooltipNode ??= document.getElementById("tooltip");
+  return tooltipNode;
+}
+
+/** content: {title, rows: [{cls, name, value}], total?: {name, value}} */
+function showTooltip(content, x, y) {
+  const tip = tooltip();
+  tip.replaceChildren();
+  const title = document.createElement("p");
+  title.className = "tooltip-title";
+  title.textContent = content.title;
+  tip.append(title);
+  const addRow = (row, extra = "") => {
+    const div = document.createElement("div");
+    div.className = `tooltip-row ${extra}`.trim();
+    const key = document.createElement("span");
+    if (row.cls) key.className = `line-key ${row.cls}`;
+    const value = document.createElement("strong");
+    value.textContent = row.value;
+    const name = document.createElement("span");
+    name.textContent = row.name;
+    div.append(key, value, name);
+    tip.append(div);
+  };
+  content.rows.forEach((r) => addRow(r));
+  if (content.total) addRow(content.total, "total");
+  tip.hidden = false;
+  const { innerWidth: vw, innerHeight: vh } = window;
+  const rect = tip.getBoundingClientRect();
+  let left = x + 14;
+  let top = y + 14;
+  if (left + rect.width > vw - 8) left = Math.max(8, x - rect.width - 14);
+  if (top + rect.height > vh - 8) top = Math.max(8, y - rect.height - 14);
+  tip.style.left = `${left}px`;
+  tip.style.top = `${top}px`;
+}
+
+function hideTooltip() {
+  tooltip().hidden = true;
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") hideTooltip();
+});
+
+// ---------- Column chart ----------
+
+/**
+ * Draw a column chart (stacked when there is more than one series).
+ * opts.labels       x labels, one per column
+ * opts.series       [{name, cls, values}], stacked bottom to top
+ * opts.columnClass  optional (i) => class overriding the series class (emphasis charts)
+ * opts.valueLabels  "all" | "last" | array of column indices to label with the column total
+ * opts.format       number formatter for value labels
+ * opts.tickFormat   number formatter for axis ticks (defaults to format)
+ * opts.tooltip      (i) => tooltip content (see showTooltip)
+ * opts.describe     (i) => accessible label for column i
+ * opts.height       plot height in px (axis band is added below)
+ */
+export function columnChart(container, opts) {
+  const draw = () => render(container, opts);
+  draw();
+  let lastWidth = container.clientWidth;
+  new ResizeObserver(() => {
+    if (container.clientWidth !== lastWidth) {
+      lastWidth = container.clientWidth;
+      draw();
+    }
+  }).observe(container);
+}
+
+function render(container, opts) {
+  const { labels, series, format } = opts;
+  const n = labels.length;
+  const width = Math.max(280, container.clientWidth || 600);
+  const plotH = opts.height ?? 240;
+  const totals = labels.map((_, i) => series.reduce((s, ser) => s + (ser.values[i] ?? 0), 0));
+  const ticks = niceTicks(Math.max(...totals));
+  const top = ticks[ticks.length - 1];
+  const tickText = ticks.map(opts.tickFormat ?? format);
+  const left = 8 + Math.max(...tickText.map((t) => t.length)) * 7;
+  const margin = { top: 22, right: 8, bottom: 30, left };
+  const plotW = width - margin.left - margin.right;
+  const height = margin.top + plotH + margin.bottom;
+  const y = (v) => margin.top + plotH - (v / top) * plotH;
+  const band = plotW / n;
+  const barW = Math.min(BAR_MAX, Math.max(6, band * 0.6));
+
+  const svg = el("svg", { viewBox: `0 0 ${width} ${height}`, width, height, role: "group" });
+  if (opts.ariaLabel) svg.setAttribute("aria-label", opts.ariaLabel);
+
+  // Grid and ticks.
+  ticks.forEach((t, i) => {
+    const ty = Math.round(y(t)) + 0.5;
+    el("line", { class: i === 0 ? "baseline" : "gridline", x1: margin.left, x2: width - margin.right, y1: ty, y2: ty }, svg);
+    const label = el("text", { class: "tick-label", x: margin.left - 8, y: ty, "text-anchor": "end", "dominant-baseline": "middle" }, svg);
+    label.textContent = tickText[i];
+  });
+
+  // X labels, thinned when columns are narrow.
+  const labelW = Math.max(...labels.map((l) => l.length)) * 7 + 8;
+  const every = Math.max(1, Math.ceil(labelW / band));
+  labels.forEach((label, i) => {
+    if ((n - 1 - i) % every !== 0) return; // always keep the last label
+    const t = el("text", { class: "x-label", x: margin.left + band * (i + 0.5), y: margin.top + plotH + 18, "text-anchor": "middle" }, svg);
+    t.textContent = label;
+  });
+
+  const labelSet = opts.valueLabels === "all" ? new Set(labels.map((_, i) => i))
+    : opts.valueLabels === "last" ? new Set([n - 1])
+    : new Set(opts.valueLabels ?? []);
+
+  labels.forEach((_, i) => {
+    const g = el("g", { class: "column" }, svg);
+    const x = margin.left + band * i + (band - barW) / 2;
+    let acc = 0;
+    const nonZero = series.map((s, k) => ((s.values[i] ?? 0) > 0 ? k : -1)).filter((k) => k >= 0);
+    const topK = nonZero[nonZero.length - 1];
+    series.forEach((s, k) => {
+      const v = s.values[i] ?? 0;
+      if (v <= 0) return;
+      const y0 = y(acc);
+      acc += v;
+      const y1 = y(acc);
+      // Surface gap below every segment except the one on the baseline.
+      const bottom = k === nonZero[0] ? y0 : y0 - GAP;
+      const h = bottom - y1;
+      if (h <= 0.5) return;
+      const cls = opts.columnClass?.(i) ?? s.cls;
+      if (k === topK) el("path", { class: cls, d: roundedTop(x, y1, barW, h, RADIUS) }, g);
+      else el("rect", { class: cls, x, y: y1, width: barW, height: h }, g);
+    });
+    if (labelSet.has(i)) {
+      const t = el("text", { class: "value-label", x: x + barW / 2, y: y(totals[i]) - 6, "text-anchor": "middle" }, svg);
+      t.textContent = format(totals[i]);
+    }
+    // Hit target: the whole column band, focusable, bigger than the mark.
+    const hit = el("rect", {
+      class: "hit", x: margin.left + band * i, y: margin.top, width: band, height: plotH,
+      tabindex: "0", role: "img", "aria-label": opts.describe?.(i) ?? labels[i],
+    }, svg);
+    const activate = () => {
+      container.classList.add("has-active");
+      g.classList.add("is-active");
+    };
+    const deactivate = () => {
+      container.classList.remove("has-active");
+      g.classList.remove("is-active");
+      hideTooltip();
+    };
+    hit.addEventListener("pointermove", (e) => {
+      activate();
+      showTooltip(opts.tooltip(i), e.clientX, e.clientY);
+    });
+    hit.addEventListener("pointerleave", deactivate);
+    hit.addEventListener("focus", () => {
+      activate();
+      const r = hit.getBoundingClientRect();
+      showTooltip(opts.tooltip(i), r.left + r.width / 2, r.top);
+    });
+    hit.addEventListener("blur", deactivate);
+  });
+
+  container.replaceChildren(svg);
+}
+
+/** Legend: [{name, cls}] in reading order. */
+export function legend(container, items) {
+  const ul = document.createElement("ul");
+  for (const item of items) {
+    const li = document.createElement("li");
+    const sw = document.createElement("span");
+    sw.className = `swatch ${item.cls}`;
+    sw.setAttribute("aria-hidden", "true");
+    const name = document.createElement("span");
+    name.textContent = item.name;
+    li.append(sw, name);
+    ul.append(li);
+  }
+  container.replaceChildren(ul);
+}

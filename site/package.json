@@ -1,0 +1,19 @@
+{
+  "name": "city-money-texas-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "data": "node scripts/copy-data.mjs",
+    "predev": "npm run data",
+    "dev": "vite",
+    "prebuild": "npm run data",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

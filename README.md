@@ -27,6 +27,16 @@ uv run python -m core.build            # writes data/out/<city>/*.parquet
 uv run python -m core.build --refresh  # re-download the statewide sources first
 ```
 
+To build and preview the site (requires Node 22+):
+
+```sh
+uv run python -m core.build   # writes data/out/<city>/summary.json and payees.json
+cd site
+npm install
+npm run dev                   # copies the JSON into site/public/data, then serves on localhost
+npm run build                 # static files in site/dist, deployable to any static host
+```
+
 Statewide sources are fetched from the data.texas.gov API and saved under `data/raw/state/`. Set `SOCRATA_APP_TOKEN` to raise API rate limits.
 
 ## Layout
@@ -36,7 +46,8 @@ core/                 shared schema, normalization, categorization, build (nothi
 sources/state/        statewide sources that work for any Texas city by name
 sources/cities/<city> per-city payments adapter + rules.yaml (categories, corrections, aliases)
 data/raw/             source files as downloaded
-data/out/             build outputs (not committed)
+data/out/             build outputs (not committed): Parquet tables + site JSON
+site/                 static page (Vite, no framework, hand-written SVG charts)
 tests/                pytest
 ```
 

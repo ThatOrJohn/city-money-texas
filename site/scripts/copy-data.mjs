@@ -1,0 +1,30 @@
+// Copy each city's site JSON from data/out/<city>/ into public/data/<city>/.
+// Run `uv run python -m core.build` first; this script only copies.
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const src = join(here, "..", "..", "data", "out");
+const dest = join(here, "..", "public", "data");
+const FILES = ["summary.json", "payees.json"];
+
+if (!existsSync(src)) {
+  console.error(`No build output at ${src}. Run: uv run python -m core.build`);
+  process.exit(1);
+}
+rmSync(dest, { recursive: true, force: true });
+const cities = [];
+for (const city of readdirSync(src, { withFileTypes: true })) {
+  if (!city.isDirectory()) continue;
+  const files = FILES.filter((f) => existsSync(join(src, city.name, f)));
+  if (files.length !== FILES.length) continue;
+  mkdirSync(join(dest, city.name), { recursive: true });
+  for (const f of files) cpSync(join(src, city.name, f), join(dest, city.name, f));
+  cities.push(city.name);
+}
+if (!cities.length) {
+  console.error("No city has summary.json and payees.json. Run: uv run python -m core.build");
+  process.exit(1);
+}
+console.log(`Copied site data for: ${cities.join(", ")}`);

@@ -17,6 +17,8 @@ from core import socrata
 from core.schema import REVENUE_COLUMNS, conform
 
 DOMAIN = "data.texas.gov"
+SOURCE_NAME = "Texas Comptroller, Sales Tax Allocation, City"
+SOURCE_URL = "https://data.texas.gov/d/vfba-b57j"
 DATASET_ID = "vfba-b57j"
 SOURCE = "sales_tax"
 

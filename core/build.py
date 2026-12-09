@@ -4,6 +4,8 @@ Usage:
   uv run python -m core.build                # use cached state-source responses when present
   uv run python -m core.build --refresh      # re-download the statewide sources
   uv run python -m core.build --city round_rock
+
+Outputs per city: payments/revenue/debt .parquet, plus summary.json and payees.json for the site.
 """
 
 from __future__ import annotations
@@ -11,7 +13,11 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+import pandas as pd
+
 from core.categorize import load_rules
+from core.publish import write_site_json
+from core.schema import DEBT_COLUMNS, REVENUE_COLUMNS, conform
 from sources.cities import CITIES
 from sources.state.brb_local_debt import debt
 from sources.state.comptroller_sales_tax import sales_tax
@@ -20,11 +26,21 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data" / "out"
 
-# Statewide sources: module exposing load(city, jurisdiction, cache_dir, refresh).
+# Statewide sources: table -> (module exposing load(city, jurisdiction, cache_dir, refresh), cache dir, columns).
 STATE_SOURCES = {
-    "revenue": (sales_tax, RAW / "state" / "comptroller_sales_tax"),
-    "debt": (debt, RAW / "state" / "brb_local_debt"),
+    "revenue": (sales_tax, RAW / "state" / "comptroller_sales_tax", REVENUE_COLUMNS),
+    "debt": (debt, RAW / "state" / "brb_local_debt", DEBT_COLUMNS),
 }
+
+
+def load_state(table: str, city_name: str, jurisdiction: str, refresh: bool) -> tuple[pd.DataFrame, str]:
+    """(rows, status). A city the source has no rows for is 'none_reported', not an error."""
+    module, cache_dir, columns = STATE_SOURCES[table]
+    try:
+        return module.load(city_name, jurisdiction, cache_dir, refresh), "ok"
+    except LookupError as e:
+        print(f"{jurisdiction}: {table}: none reported ({e})")
+        return conform(pd.DataFrame(), columns), "none_reported"
 
 
 def build_city(jurisdiction: str, refresh: bool = False, out_dir: Path = OUT) -> dict[str, Path]:
@@ -34,9 +50,10 @@ def build_city(jurisdiction: str, refresh: bool = False, out_dir: Path = OUT) ->
     dest = out_dir / jurisdiction
     dest.mkdir(parents=True, exist_ok=True)
 
-    tables = {"payments": adapter.load_payments(RAW / jurisdiction, rules)}
-    for table, (module, cache_dir) in STATE_SOURCES.items():
-        tables[table] = module.load(city_name, jurisdiction, cache_dir, refresh)
+    payments = adapter.load_payments(RAW / jurisdiction, rules)
+    revenue, revenue_status = load_state("revenue", city_name, jurisdiction, refresh)
+    debt_df, debt_status = load_state("debt", city_name, jurisdiction, refresh)
+    tables = {"payments": payments, "revenue": revenue, "debt": debt_df}
 
     written = {}
     for table, df in tables.items():
@@ -44,6 +61,20 @@ def build_city(jurisdiction: str, refresh: bool = False, out_dir: Path = OUT) ->
         df.to_parquet(path, index=False)
         written[table] = path
         print(f"{jurisdiction}: {table:<8} {len(df):>7,} rows -> {path.relative_to(ROOT)}")
+
+    sources = {
+        "payments": {"name": rules["source"]["name"], "url": rules["source"]["url"],
+                     "as_of": payments["date"].max().date().isoformat(),
+                     "files": list(rules["files"])},
+        "sales_tax": {"name": sales_tax.SOURCE_NAME, "url": sales_tax.SOURCE_URL, "status": revenue_status,
+                      "as_of": revenue["period"].max() if len(revenue) else None},
+        "debt": {"name": debt.SOURCE_NAME, "url": debt.SOURCE_URL, "status": debt_status,
+                 "as_of": debt_df["as_of"].max().date().isoformat() if len(debt_df) else None},
+    }
+    for path in write_site_json(dest, rules=rules, payments=payments, revenue=revenue,
+                                debt=debt_df, sources=sources):
+        written[path.stem] = path
+        print(f"{jurisdiction}: {path.name:<14} {path.stat().st_size / 1024:>6.0f} KB -> {path.relative_to(ROOT)}")
     return written
 
 
@@ -54,7 +85,6 @@ def main() -> None:
     args = parser.parse_args()
     for jurisdiction in args.city or sorted(CITIES):
         build_city(jurisdiction, refresh=args.refresh)
-    # TODO(milestone 1): precomputed JSON for the site.
 
 
 if __name__ == "__main__":

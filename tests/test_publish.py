@@ -1,0 +1,94 @@
+"""The site JSON must agree with the reconciled tables."""
+
+import json
+
+import pandas as pd
+import pytest
+
+from core.publish import write_site_json
+from core.schema import DEBT_COLUMNS, REVENUE_COLUMNS, conform
+from sources.state.brb_local_debt import debt
+from sources.state.comptroller_sales_tax import sales_tax
+from tests.test_round_rock_reconciliation import TARGETS
+from tests.test_state_sources import cached_rows
+
+SOURCES = {"payments": {"name": "x", "url": "https://example.org", "as_of": "2026-09-30"}}
+
+
+@pytest.fixture(scope="module")
+def site_json(tmp_path_factory, rr_rules, rr_payments):
+    out = tmp_path_factory.mktemp("site")
+    revenue = sales_tax.to_revenue(cached_rows("comptroller_sales_tax", "round_rock"), "round_rock")
+    debt_df = debt.to_debt(cached_rows("brb_local_debt", "round_rock"), "round_rock")
+    write_site_json(out, rules=rr_rules, payments=rr_payments, revenue=revenue, debt=debt_df, sources=SOURCES)
+    return (json.loads((out / "summary.json").read_text()),
+            json.loads((out / "payees.json").read_text()))
+
+
+def test_totals_match_targets(site_json):
+    summary, _ = site_json
+    p = summary["payments"]
+    assert p["fiscal_years"] == [2023, 2024, 2025, 2026]
+    for i, fy in enumerate(p["fiscal_years"]):
+        lines, total = TARGETS[fy]
+        assert p["totals"]["lines"][i] == lines
+        assert p["totals"]["amount"][i] == pytest.approx(total, abs=0.01)
+
+
+def test_categories_add_up(site_json):
+    summary, _ = site_json
+    p = summary["payments"]
+    for i in range(len(p["fiscal_years"])):
+        assert sum(c["amount"][i] for c in p["categories"]) == pytest.approx(p["totals"]["amount"][i], abs=0.05)
+        assert sum(c["lines"][i] for c in p["categories"]) == p["totals"]["lines"][i]
+    names = [c["name"] for c in p["categories"]]
+    assert names[-1] == "Everything else" and len(names) == 7
+    assert {c["name"] for c in p["categories"] if c["pass_through"]} == {
+        "Debt service", "Pension & health", "Water & power"}
+
+
+def test_payees_add_up(site_json):
+    summary, payees = site_json
+    assert payees["fiscal_years"] == summary["payments"]["fiscal_years"]
+    by_fy = [sum(r[1][i] for r in payees["rows"]) for i in range(4)]
+    assert by_fy == pytest.approx(summary["payments"]["totals"]["amount"], abs=0.5)
+    assert sum(r[2] for r in payees["rows"]) == sum(summary["payments"]["totals"]["lines"])
+    assert sum(r[3] for r in payees["rows"]) == 107
+    kr = next(r for r in payees["rows"] if r[0] == "KR (Kalahari-related)")
+    assert kr[3] == 69 and set(kr[5]) == {"KR CC INC", "KR ACQUISITIONS LLC"}
+
+
+def test_gaps(site_json):
+    summary, _ = site_json
+    gaps = summary["gaps"]
+    assert gaps["redacted_lines"] == 107
+    assert [r["payee"] for r in gaps["redacted"]] == ["KR (Kalahari-related)", "BASS PRO OUTDOOR WORLD LLC", "SABA II LLC"]
+    assert sorted(c["date_published"] for c in gaps["corrections"]) == ["2023-12-31", "2026-11-30"]
+    assert gaps["lines_without_description"] == 52
+
+
+def test_sales_tax_by_fiscal_year(site_json):
+    summary, _ = site_json
+    st = {r["fiscal_year"]: r for r in summary["sales_tax"]["by_fiscal_year"]}
+    # Round Rock FY = Oct-Sep, by the month the Comptroller paid the city.
+    assert st[2026]["months"] == 12 and st[2026]["first_period"] == "2025-10"
+    assert st[2013]["months"] == 9  # data starts Jan 2013
+    monthly = sum(m["amount"] for m in summary["sales_tax"]["monthly"])
+    assert sum(r["amount"] for r in st.values()) == pytest.approx(monthly, abs=0.05)
+
+
+def test_debt(site_json):
+    summary, _ = site_json
+    last = summary["debt"]["years"][-1]
+    assert summary["debt"]["status"] == "ok"
+    assert (last["fiscal_year"], last["as_of"], last["principal"]) == (2025, "2025-08-31", 476_310_000)
+    assert last["principal_per_resident"] == pytest.approx(476_310_000 / 135_359, abs=0.01)
+
+
+def test_none_reported(tmp_path, rr_rules, rr_payments):
+    write_site_json(tmp_path, rules=rr_rules, payments=rr_payments,
+                    revenue=conform(pd.DataFrame(), REVENUE_COLUMNS),
+                    debt=conform(pd.DataFrame(), DEBT_COLUMNS), sources=SOURCES)
+    summary = json.loads((tmp_path / "summary.json").read_text())
+    assert summary["sales_tax"] == {"status": "none_reported"}
+    assert summary["debt"] == {"status": "none_reported"}

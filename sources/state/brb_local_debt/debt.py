@@ -18,6 +18,8 @@ from core import socrata
 from core.schema import DEBT_COLUMNS, conform
 
 DOMAIN = "data.texas.gov"
+SOURCE_NAME = "Texas Bond Review Board, Debt Outstanding By Issuance Local By Year"
+SOURCE_URL = "https://data.texas.gov/d/3qmf-seku"
 DATASET_ID = "3qmf-seku"
 
 # Same value on every issue row of a fiscal year; checked, not summed.

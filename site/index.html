@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>City money, Texas</title>
+    <meta name="description" content="Plain-language views of where a Texas city's money comes from, what it has borrowed, and where it goes. Built from public records." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='8' width='3' height='6' rx='1' fill='%23257de0'/%3E%3Crect x='6.5' y='5' width='3' height='9' rx='1' fill='%23257de0'/%3E%3Crect x='11' y='2' width='3' height='12' rx='1' fill='%23257de0'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <p class="eyebrow">City money, Texas</p>
+        <h1 id="page-title">Where a Texas city's money comes from and where it goes</h1>
+        <p class="lede">
+          Payments, sales tax and debt from public records, side by side. This is an
+          independent project, not affiliated with any city or state agency.
+        </p>
+      </div>
+    </header>
+
+    <main id="main" class="wrap" aria-busy="true">
+      <p id="load-status" class="load-status" role="status">Loading the data…</p>
+
+      <section id="overview" aria-labelledby="overview-title" hidden>
+        <h2 id="overview-title">The short version</h2>
+        <div class="tiles" id="overview-tiles"></div>
+        <p class="headline" id="overview-headline"></p>
+        <aside class="callout" aria-label="How to read these numbers">
+          <p>
+            <strong>This is cash going out, not the budget.</strong> The payments below are what
+            the city actually paid, as listed in its check registers. A payment in one year can
+            settle a decision made years earlier, and some payments are pass-throughs: money the
+            city sends on to bondholders, pension and insurance plans, or regional utilities.
+          </p>
+        </aside>
+      </section>
+
+      <section id="spending" aria-labelledby="spending-title" hidden>
+        <h2 id="spending-title">Where the money went</h2>
+        <p class="section-intro" id="spending-intro"></p>
+        <figure class="chart-card" aria-labelledby="spending-chart-title">
+          <h3 id="spending-chart-title" class="chart-title">Payments by category and fiscal year</h3>
+          <p class="chart-subtitle" id="spending-chart-subtitle"></p>
+          <div class="legend" id="spending-legend"></div>
+          <div class="chart" id="spending-chart"></div>
+          <details class="table-view">
+            <summary>Show the numbers</summary>
+            <div id="spending-table"></div>
+          </details>
+          <figcaption class="source" id="spending-source"></figcaption>
+        </figure>
+        <h3 class="subhead">What the categories mean</h3>
+        <dl class="category-key" id="category-key"></dl>
+      </section>
+
+      <section id="sales-tax" aria-labelledby="sales-tax-title" hidden>
+        <h2 id="sales-tax-title">Where money comes from: sales tax</h2>
+        <p class="section-intro" id="sales-tax-intro"></p>
+        <figure class="chart-card" aria-labelledby="sales-tax-chart-title">
+          <h3 id="sales-tax-chart-title" class="chart-title">Sales tax paid to the city by the state, by fiscal year</h3>
+          <p class="chart-subtitle" id="sales-tax-chart-subtitle"></p>
+          <div class="legend" id="sales-tax-legend"></div>
+          <div class="chart" id="sales-tax-chart"></div>
+          <details class="table-view">
+            <summary>Show the numbers</summary>
+            <div id="sales-tax-table"></div>
+          </details>
+          <figcaption class="source" id="sales-tax-source"></figcaption>
+        </figure>
+        <p class="note" id="sales-tax-note"></p>
+      </section>
+
+      <section id="debt" aria-labelledby="debt-title" hidden>
+        <h2 id="debt-title">What the city owes: bond debt</h2>
+        <p class="section-intro" id="debt-intro"></p>
+        <div class="tiles" id="debt-tiles"></div>
+        <figure class="chart-card" aria-labelledby="debt-chart-title" id="debt-figure">
+          <h3 id="debt-chart-title" class="chart-title">Bond principal still owed, by state fiscal year</h3>
+          <p class="chart-subtitle" id="debt-chart-subtitle"></p>
+          <div class="legend" id="debt-legend"></div>
+          <div class="chart" id="debt-chart"></div>
+          <details class="table-view">
+            <summary>Show the numbers</summary>
+            <div id="debt-table"></div>
+          </details>
+          <figcaption class="source" id="debt-source"></figcaption>
+        </figure>
+        <ul class="notes" id="debt-notes"></ul>
+      </section>
+
+      <section id="gaps" aria-labelledby="gaps-title" hidden>
+        <h2 id="gaps-title">Gaps in the records</h2>
+        <p class="section-intro">
+          Public records are incomplete. Rather than drop or guess at missing pieces, this page
+          shows them here.
+        </p>
+        <h3 class="subhead">Amounts the city didn't publish</h3>
+        <p id="gaps-redacted-intro"></p>
+        <div id="gaps-redacted"></div>
+        <h3 class="subhead">Dates we corrected</h3>
+        <ul class="notes" id="gaps-corrections"></ul>
+        <h3 class="subhead">Other things to know</h3>
+        <ul class="notes" id="gaps-other"></ul>
+      </section>
+
+      <section id="search" aria-labelledby="search-title" hidden>
+        <h2 id="search-title">Look up a payee</h2>
+        <p class="section-intro">
+          Search every business, agency or person the city paid. Totals combine spelling variants
+          of the same name, such as "INC" and "LLC" versions.
+        </p>
+        <form class="search-form" role="search" id="search-form">
+          <label for="search-input">Payee name</label>
+          <input type="search" id="search-input" name="q" autocomplete="off" spellcheck="false"
+                 placeholder="For example: construction, Dell, library" />
+        </form>
+        <p id="search-status" class="search-status" role="status" aria-live="polite"></p>
+        <div id="search-results"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <h2 class="footer-title">Sources</h2>
+        <ul id="sources-list" class="sources-list"></ul>
+        <p id="generated-at"></p>
+        <p>
+          Independent project built from public records. Not affiliated with any city or state
+          agency. Numbers are checked against the source files, but the records themselves can
+          contain errors.
+        </p>
+      </div>
+    </footer>
+    <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+  </body>
+</html>

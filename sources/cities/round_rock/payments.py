@@ -90,8 +90,9 @@ def apply_date_corrections(df: pd.DataFrame, corrections: list[dict[str, Any]]) 
         if hit.sum() != 1:
             raise ValueError(f"date correction matched {hit.sum()} rows, expected 1: {c}")
         df.loc[hit, "date"] = pd.Timestamp(c["corrected"])
+        pretty = lambda d: f"{pd.Timestamp(d):%b} {pd.Timestamp(d).day}, {pd.Timestamp(d).year}"
         df.loc[hit, "correction_note"] = (
-            f"Date published as {c['published']}, corrected to {c['corrected']}. "
+            f"Published as {pretty(c['published'])}; counted as {pretty(c['corrected'])}. "
             + " ".join(str(c["note"]).split()))
         df.loc[hit, "amount_status"] = "corrected"
     return df

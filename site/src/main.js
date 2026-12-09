@@ -1,0 +1,421 @@
+import { columnChart, legend } from "./charts.js";
+import { h, sourceLine, table } from "./dom.js";
+import * as f from "./format.js";
+
+const $ = (id) => document.getElementById(id);
+const SLOTS = ["s1", "s2", "s3", "s4", "s5", "s6", "s7"];
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August",
+  "September", "October", "November", "December"];
+
+async function getJSON(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  return res.json();
+}
+
+function cityFromURL() {
+  const city = new URLSearchParams(location.search).get("city") ?? "round_rock";
+  return /^[a-z_]+$/.test(city) ? city : "round_rock";
+}
+
+function tile(label, value, detail) {
+  return h("div", { class: "tile" },
+    h("p", { class: "tile-label" }, label),
+    h("p", { class: "tile-value" }, value),
+    detail ? h("p", { class: "tile-detail" }, detail) : null);
+}
+
+function fyRangeText(startMonth) {
+  const end = (startMonth + 10) % 12;
+  return `${MONTH_NAMES[startMonth - 1]} through ${MONTH_NAMES[end]}`;
+}
+
+// ---------- Payments ----------
+
+/** Categories with a stable stack order (largest growth on top) and color slot. */
+function stackedCategories(p) {
+  const last = p.fiscal_years.length - 1;
+  const sorted = [...p.categories].sort(
+    (a, b) => (a.amount[last] - a.amount[0]) - (b.amount[last] - b.amount[0]));
+  // Slots follow stack position, so neighbors in the stack are neighbors in the validated order.
+  return sorted.map((c, k) => ({ ...c, cls: SLOTS[k] }));
+}
+
+function renderOverview(s, cats) {
+  const p = s.payments;
+  const fys = p.fiscal_years;
+  const first = 0;
+  const last = fys.length - 1;
+  const total = p.totals.amount;
+  const tiles = [tile(`Paid out in ${f.fy(fys[last])}`, f.money(total[last]),
+    `${f.pctChange(total[first], total[last])} since ${f.fy(fys[first])} (${f.money(total[first])})`)];
+
+  if (s.sales_tax.status === "ok") {
+    const byFy = new Map(s.sales_tax.by_fiscal_year.map((r) => [r.fiscal_year, r]));
+    const cur = byFy.get(fys[last]);
+    const base = byFy.get(fys[first]);
+    if (cur?.months === 12) {
+      tiles.push(tile(`Sales tax received in ${f.fy(fys[last])}`, f.money(cur.amount),
+        base?.months === 12 ? `${f.pctChange(base.amount, cur.amount)} since ${f.fy(fys[first])} (${f.money(base.amount)})` : null));
+    }
+  }
+  if (s.debt.status === "ok") {
+    const d = s.debt.years.at(-1);
+    tiles.push(tile("Bond principal owed", f.money(d.principal),
+      `${d.principal_per_resident ? `${f.moneyFull(d.principal_per_resident)} per resident · ` : ""}as of ${f.date(d.as_of)}`));
+  }
+  $("overview-tiles").replaceChildren(...tiles);
+
+  // Which categories drove the change.
+  const change = total[last] - total[first];
+  const growth = cats.map((c) => ({ name: c.name, d: c.amount[last] - c.amount[first] }))
+    .sort((a, b) => b.d - a.d);
+  const top = growth.slice(0, 2).filter((g) => g.d > 0);
+  const rest = change - top.reduce((s2, g) => s2 + g.d, 0);
+  const parts = top.map((g) => `${g.name.toLowerCase()} (${f.moneyDelta(g.d)})`);
+  $("overview-headline").textContent =
+    `Payments went from ${f.money(total[first])} in ${f.fy(fys[first])} to ${f.money(total[last])} in ${f.fy(fys[last])}. ` +
+    (top.length
+      ? `Most of the ${f.money(change)} change came from ${parts.join(" and ")}. All other categories together changed by ${f.moneyDelta(rest)}.`
+      : "");
+}
+
+function renderSpending(s, cats) {
+  const p = s.payments;
+  const fys = p.fiscal_years;
+  const labels = fys.map(f.fy);
+  const redacted = p.totals.redacted_lines.reduce((a, b) => a + b, 0);
+  const readingOrder = [...cats].reverse(); // top of the stack first
+
+  $("spending-intro").textContent =
+    `What ${s.name} paid out in fiscal years ${fys[0]} through ${fys.at(-1)} ` +
+    `(each runs ${fyRangeText(p.fiscal_year_start_month)}), sorted into categories by rules that read ` +
+    "each payment's payee and description. Categories are a rough guide, not the city's own accounting.";
+  $("spending-chart-subtitle").textContent = redacted
+    ? `Totals leave out ${f.plural(redacted, "payment")} whose amounts weren't published (see Gaps).`
+    : "";
+
+  legend($("spending-legend"), readingOrder.map((c) => ({ name: c.name, cls: c.cls })));
+  columnChart($("spending-chart"), {
+    labels,
+    series: cats.map((c) => ({ name: c.name, cls: c.cls, values: c.amount })),
+    valueLabels: "all",
+    format: f.money,
+    tickFormat: f.moneyTick,
+    ariaLabel: "Stacked columns: payments by category for each fiscal year",
+    describe: (i) => `${labels[i]}: ${f.money(p.totals.amount[i])} total. ` +
+      readingOrder.map((c) => `${c.name} ${f.money(c.amount[i])}`).join(", "),
+    tooltip: (i) => ({
+      title: labels[i],
+      rows: readingOrder.map((c) => ({ cls: c.cls, name: c.name, value: f.money(c.amount[i]) })),
+      total: { name: "Total", value: f.money(p.totals.amount[i]) },
+    }),
+  });
+
+  const last = fys.length - 1;
+  $("spending-table").replaceChildren(table({
+    caption: "Payments by category (dollars)",
+    columns: [{ label: "Category" }, ...labels.map((l) => ({ label: l, num: true })),
+      { label: `Change ${labels[0]}–${labels[last]}`, num: true }],
+    rows: readingOrder.map((c) => {
+      const red = c.redacted_lines.reduce((a, b) => a + b, 0);
+      return [
+        { text: c.name, note: [c.pass_through ? "Pass-through" : null, red ? `${f.plural(red, "payment")} with no published amount` : null].filter(Boolean).join(" · ") || null },
+        ...c.amount.map(f.moneyFull),
+        f.moneyDelta(c.amount[last] - c.amount[0]),
+      ];
+    }),
+    footer: [["Total", ...p.totals.amount.map(f.moneyFull), f.moneyDelta(p.totals.amount[last] - p.totals.amount[0])]],
+  }));
+  $("spending-source").replaceChildren(...sourceLine(s.sources.payments,
+    `Payments through ${f.date(s.sources.payments.as_of)}`));
+
+  $("category-key").replaceChildren(...readingOrder.map((c) => h("div", {},
+    h("span", { class: `swatch ${c.cls}`, "aria-hidden": "true" }),
+    h("dt", {}, c.name, c.pass_through ? h("span", { class: "tag" }, "Pass-through") : null),
+    h("dd", {}, c.description ?? ""))));
+}
+
+// ---------- Sales tax ----------
+
+function renderSalesTax(s) {
+  const st = s.sales_tax;
+  const src = s.sources.sales_tax;
+  if (st.status !== "ok") {
+    $("sales-tax-intro").textContent = "The Texas Comptroller reports no sales-tax payments to this city.";
+    $("sales-tax").querySelector("figure").hidden = true;
+    return;
+  }
+  const paymentYears = new Set(s.payments.fiscal_years);
+  const full = st.by_fiscal_year.filter((r) => r.months === 12);
+  const labels = full.map((r) => f.fy(r.fiscal_year));
+  const lastFull = full.at(-1);
+  const prevFull = full.at(-2);
+
+  $("sales-tax-intro").textContent =
+    `Each month the Texas Comptroller sends ${s.name} its share of the local sales tax collected in the city. ` +
+    `In ${f.fy(lastFull.fiscal_year)} that came to ${f.money(lastFull.amount)}` +
+    (prevFull ? `, ${f.pctChangeWords(prevFull.amount, lastFull.amount)} from ${f.fy(prevFull.fiscal_year)} (${f.money(prevFull.amount)}).` : ".") +
+    " Sales tax is one source of city revenue; property taxes, utility charges and fees aren't shown here yet.";
+  $("sales-tax-chart-subtitle").textContent =
+    `Full fiscal years only (${fyRangeText(s.payments.fiscal_year_start_month)}).`;
+
+  legend($("sales-tax-legend"), [
+    { name: "Years covered by the payment records above", cls: "s1" },
+    { name: "Earlier years", cls: "context" },
+  ]);
+  columnChart($("sales-tax-chart"), {
+    labels,
+    series: [{ name: "Sales tax", cls: "s1", values: full.map((r) => r.amount) }],
+    columnClass: (i) => (paymentYears.has(full[i].fiscal_year) ? "s1" : "context"),
+    valueLabels: "last",
+    format: f.money,
+    tickFormat: f.moneyTick,
+    ariaLabel: "Columns: sales tax paid to the city each fiscal year",
+    describe: (i) => `${labels[i]}: ${f.money(full[i].amount)}`,
+    tooltip: (i) => ({
+      title: `${labels[i]} (${f.month(full[i].first_period)} – ${f.month(full[i].last_period)})`,
+      rows: [{ cls: paymentYears.has(full[i].fiscal_year) ? "s1" : "context", name: "Sales tax", value: f.money(full[i].amount) }],
+    }),
+  });
+  $("sales-tax-table").replaceChildren(table({
+    caption: "Sales tax paid to the city by fiscal year (dollars)",
+    columns: [{ label: "Fiscal year" }, { label: "Months" }, { label: "Sales tax", num: true }],
+    rows: st.by_fiscal_year.map((r) => [
+      { text: f.fy(r.fiscal_year), note: r.months < 12 ? "Partial year" : null },
+      `${f.month(r.first_period)} – ${f.month(r.last_period)}`,
+      f.moneyFull(r.amount),
+    ]),
+  }));
+  $("sales-tax-source").replaceChildren(...sourceLine(src, `Payments through ${f.month(st.last_period)}`));
+
+  // Partial current year vs the same months a year earlier.
+  const current = st.by_fiscal_year.at(-1);
+  const notes = [];
+  if (current.months < 12) {
+    const monthly = new Map(st.monthly.map((m) => [m.period, m.amount]));
+    const shift = (period) => `${Number(period.slice(0, 4)) - 1}${period.slice(4)}`;
+    const periods = st.monthly.filter((m) => m.period >= current.first_period).map((m) => m.period);
+    const before = periods.map((p) => monthly.get(shift(p)));
+    if (before.every((v) => v !== undefined)) {
+      const prior = before.reduce((a, b) => a + b, 0);
+      notes.push(`${f.fy(current.fiscal_year)} so far (${f.month(current.first_period)} – ${f.month(current.last_period)}): ` +
+        `${f.money(current.amount)}, compared with ${f.money(prior)} in the same months a year earlier ` +
+        `(${f.pctChangeWords(prior, current.amount)}).`);
+    }
+  }
+  notes.push("Each payment is counted in the month the state paid the city. It reflects sales from about two months earlier.");
+  $("sales-tax-note").textContent = notes.join(" ");
+}
+
+// ---------- Debt ----------
+
+function renderDebt(s) {
+  const d = s.debt;
+  const src = s.sources.debt;
+  if (d.status !== "ok") {
+    $("debt-intro").textContent = "The Texas Bond Review Board reports no bond debt for this city.";
+    $("debt-figure").hidden = true;
+    return;
+  }
+  const years = d.years;
+  const latest = years.at(-1);
+  const labels = years.map((y) => f.fy(y.fiscal_year));
+  const rate = (x) => `$${x.toFixed(4).replace(/0+$/, "").replace(/\.$/, "")}`;
+
+  $("debt-intro").textContent =
+    "Cities borrow by selling bonds, mostly to pay for buildings, roads and utility systems, and repay " +
+    "them with interest over many years. Some bonds are repaid from property taxes; others from a " +
+    "revenue stream such as water and sewer charges.";
+
+  const tiles = [
+    tile("Bond principal owed", f.money(latest.principal), `as of ${f.date(latest.as_of)}`),
+    tile("Still owed including future interest", f.money(latest.total_debt_service),
+      "All remaining payments over the life of the bonds"),
+  ];
+  if (latest.principal_per_resident) {
+    tiles.push(tile("Principal per resident", f.moneyFull(latest.principal_per_resident),
+      `Population ${f.count(latest.population)} (state figure)`));
+  }
+  if (latest.tax_rate) {
+    tiles.push(tile("Property tax rate per $100 of value", rate(latest.tax_rate),
+      latest.tax_rate_is ? `${rate(latest.tax_rate_is)} of it goes to debt payments` : null));
+  }
+  $("debt-tiles").replaceChildren(...tiles);
+
+  $("debt-chart-subtitle").textContent = "Principal only; interest still to be paid is in the table.";
+  const series = [
+    { name: "Repaid from property taxes", cls: "s1", values: years.map((y) => y.principal_go ?? 0) },
+    { name: "Repaid from utility or other revenue", cls: "s2", values: years.map((y) => y.principal_rev ?? 0) },
+  ];
+  legend($("debt-legend"), [...series].reverse());
+  columnChart($("debt-chart"), {
+    labels,
+    series,
+    valueLabels: "last",
+    format: f.money,
+    tickFormat: f.moneyTick,
+    ariaLabel: "Stacked columns: bond principal owed each year, by how it is repaid",
+    describe: (i) => `${labels[i]}: ${f.money(years[i].principal)} principal owed`,
+    tooltip: (i) => ({
+      title: `${labels[i]} (as of ${f.date(years[i].as_of)})`,
+      rows: [...series].reverse().map((ser) => ({ cls: ser.cls, name: ser.name, value: f.money(ser.values[i]) })),
+      total: { name: "Total principal", value: f.money(years[i].principal) },
+    }),
+  });
+  $("debt-table").replaceChildren(table({
+    caption: "Bond debt by state fiscal year (dollars)",
+    columns: [{ label: "Year" }, { label: "Principal owed", num: true }, { label: "Interest still owed", num: true },
+      { label: "Total still owed", num: true }, { label: "Population", num: true },
+      { label: "Principal per resident", num: true }, { label: "Tax rate per $100", num: true }],
+    rows: years.map((y) => [
+      { text: f.fy(y.fiscal_year), note: `as of ${f.date(y.as_of)}` },
+      f.moneyFull(y.principal), f.moneyFull(y.interest), f.moneyFull(y.total_debt_service),
+      y.population ? f.count(y.population) : "not published",
+      y.principal_per_resident ? f.moneyFull(y.principal_per_resident) : "not published",
+      y.tax_rate ? rate(y.tax_rate) : "not published",
+    ]),
+  }));
+  $("debt-source").replaceChildren(...sourceLine(src, `Data as of ${f.date(d.as_of)}`));
+
+  const notes = [
+    "The state reports debt as of August 31, the end of the state's fiscal year, so these years don't line up exactly with the city's fiscal year.",
+    "“Still owed including future interest” adds up every remaining payment over the life of the bonds. It is not one year's payment.",
+  ];
+  const debtService = s.payments.categories.find((c) => c.name === "Debt service");
+  if (debtService) {
+    const fys = s.payments.fiscal_years;
+    notes.push(`The city's yearly bond payments show up under Debt service in the payments above: ${f.money(debtService.amount.at(-1))} in ${f.fy(fys.at(-1))}.`);
+  }
+  for (let i = 1; i < years.length; i++) {
+    const a = years[i - 1].population;
+    const b = years[i].population;
+    if (a && b && b < a * 0.95) {
+      notes.push(`The state's population figure drops from ${f.count(a)} (${labels[i - 1]}) to ${f.count(b)} (${labels[i]}), ` +
+        "probably when it switched to 2020 Census counts. Per-resident figures shift with it.");
+    }
+  }
+  $("debt-notes").replaceChildren(...notes.map((n) => h("li", {}, n)));
+}
+
+// ---------- Gaps ----------
+
+function renderGaps(s) {
+  const g = s.gaps;
+  const labels = g.fiscal_years.map(f.fy);
+  if (g.redacted.length) {
+    $("gaps-redacted-intro").textContent =
+      `${f.plural(g.redacted_lines, "payment")} list a payee and a description but no amount. ` +
+      "They're included in payment counts but not in any dollar total on this page.";
+    $("gaps-redacted").replaceChildren(table({
+      caption: "Payments with no published amount, by fiscal year",
+      columns: [{ label: "Payee" }, ...labels.map((l) => ({ label: l, num: true })), { label: "Example description" }],
+      rows: g.redacted.map((r) => [
+        { text: r.payee, note: r.payee_raw.filter((n) => n !== r.payee).length ? `Listed as ${r.payee_raw.join(", ")}` : null },
+        ...r.lines_by_fy.map((n) => (n ? f.count(n) : "–")),
+        r.example_description ?? "",
+      ]),
+    }));
+  } else {
+    $("gaps-redacted-intro").textContent = "Every payment in these records has an amount.";
+  }
+
+  $("gaps-corrections").replaceChildren(...(g.corrections.length
+    ? g.corrections.map((c) => h("li", {}, h("strong", {}, `${c.payee}, ${f.moneyCents(c.amount)}. `), c.note))
+    : [h("li", {}, "No dates were changed.")]));
+
+  const other = [...g.caveats];
+  if (g.lines_without_description) other.push(`${f.plural(g.lines_without_description, "payment")} have no description at all.`);
+  $("gaps-other").replaceChildren(...other.map((t) => h("li", {}, t)));
+}
+
+// ---------- Payee search ----------
+
+function renderSearch(payees) {
+  const fys = payees.fiscal_years;
+  const labels = fys.map(f.fy);
+  const rows = payees.rows.map(([name, byFy, lines, redacted, category, others]) => ({
+    name, byFy, lines, redacted, category, others,
+    total: byFy.reduce((a, b) => a + b, 0),
+    haystack: [name, ...others].join(" | ").toLowerCase(),
+  }));
+  const LIMIT = 50;
+
+  const show = (query) => {
+    const q = query.trim().toLowerCase();
+    const matches = q ? rows.filter((r) => r.haystack.includes(q)) : rows;
+    const shown = matches.slice(0, q ? LIMIT : 25);
+    $("search-status").textContent = q
+      ? (matches.length
+        ? `${f.plural(matches.length, "payee")} match “${query.trim()}”.${matches.length > LIMIT ? ` Showing the ${LIMIT} largest.` : ""}`
+        : `No payees match “${query.trim()}”.`)
+      : `The 25 largest of ${f.count(rows.length)} payees, ${labels[0]}–${labels.at(-1)}. Type to search.`;
+    if (!shown.length) {
+      $("search-results").replaceChildren();
+      return;
+    }
+    $("search-results").replaceChildren(table({
+      caption: q ? "Matching payees" : "Largest payees",
+      columns: [{ label: "Payee" }, ...labels.map((l) => ({ label: l, num: true })),
+        { label: "Total", num: true }, { label: "Payments", num: true }],
+      rows: shown.map((r) => [
+        { text: r.name, note: [r.category, r.others.length ? `also listed as ${r.others.join(", ")}` : null].filter(Boolean).join(" · ") },
+        ...r.byFy.map((v) => (v ? f.moneyFull(v) : "–")),
+        { text: f.moneyFull(r.total), note: r.redacted ? `plus ${f.plural(r.redacted, "payment")} with no published amount` : null },
+        f.count(r.lines),
+      ]),
+    }));
+  };
+
+  const input = $("search-input");
+  input.addEventListener("input", () => show(input.value));
+  $("search-form").addEventListener("submit", (e) => e.preventDefault());
+  show("");
+}
+
+// ---------- Footer ----------
+
+function renderSources(s) {
+  const items = [
+    [s.sources.payments, `check registers through ${f.date(s.sources.payments.as_of)}`],
+    [s.sources.sales_tax, s.sources.sales_tax.as_of ? `monthly payments through ${f.month(s.sources.sales_tax.as_of)}` : "none reported for this city"],
+    [s.sources.debt, s.sources.debt.as_of ? `as of ${f.date(s.sources.debt.as_of)}` : "none reported for this city"],
+  ];
+  $("sources-list").replaceChildren(...items.map(([src, detail]) =>
+    h("li", {}, h("a", { href: src.url, rel: "noopener" }, src.name), `: ${detail}.`)));
+  $("generated-at").textContent = `Page data built ${f.date(s.generated_at)}.`;
+}
+
+// ---------- Boot ----------
+
+async function main() {
+  const city = cityFromURL();
+  const status = $("load-status");
+  try {
+    const [summary, payees] = await Promise.all([
+      getJSON(`./data/${city}/summary.json`),
+      getJSON(`./data/${city}/payees.json`),
+    ]);
+    document.title = `${summary.name}: where the city's money comes from and where it goes`;
+    $("page-title").textContent = `${summary.name}: where the city's money comes from and where it goes`;
+    for (const id of ["overview", "spending", "sales-tax", "debt", "gaps", "search"]) $(id).hidden = false;
+
+    const cats = stackedCategories(summary.payments);
+    renderOverview(summary, cats);
+    renderSpending(summary, cats);
+    renderSalesTax(summary);
+    renderDebt(summary);
+    renderGaps(summary);
+    renderSearch(payees);
+    renderSources(summary);
+    status.remove();
+  } catch (err) {
+    console.error(err);
+    status.textContent = "The data didn't load. Try reloading the page.";
+    status.classList.add("error");
+  } finally {
+    $("main").removeAttribute("aria-busy");
+  }
+}
+
+main();

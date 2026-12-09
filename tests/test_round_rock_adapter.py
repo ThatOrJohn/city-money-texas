@@ -87,7 +87,7 @@ def test_date_correction(raw_dir, rules):
     assert row["date"] == D(2025, 11, 30)
     assert row["date_published"] == D(2026, 11, 30)
     assert row["fiscal_year"] == 2026
-    assert "2026-11-30" in row["correction_note"]
+    assert row["correction_note"].startswith("Published as Nov 30, 2026; counted as Nov 30, 2025.")
 
 
 def test_date_correction_must_match_one_row(raw_dir, rules):

@@ -1,0 +1,8 @@
+import { defineConfig } from "vite";
+
+// base "./" keeps every URL relative, so the build works at a domain root
+// (Cloudflare Pages) or under a sub-path (GitHub Pages project site).
+export default defineConfig({
+  base: "./",
+  build: { target: "es2022" },
+});
