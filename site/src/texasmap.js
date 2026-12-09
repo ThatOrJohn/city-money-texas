@@ -28,31 +28,38 @@ function listText(names) {
 
 /**
  * Fill `figure` with the map. The SVG is hidden from assistive tech and its links are out of
- * the tab order: the masthead already links every city, and the caption names them.
+ * the tab order because the masthead already links every city.
  */
 export function texasMap(figure, cities, current) {
   const placed = cities.filter((c) => c.map);
   if (!placed.length) return;
+  const showAllLabels = current === "compare";
   const g = svg("g");
   // Current city last, so its dot and label sit on top.
   const order = [...placed].sort((a, b) => (a.jurisdiction === current) - (b.jurisdiction === current));
   for (const c of order) {
     const [x, y] = project([c.map.lon, c.map.lat]);
-    const side = SIDES[c.map.label] ?? SIDES.right;
     const here = c.jurisdiction === current;
+    const point = { cx: x.toFixed(1), cy: y.toFixed(1) };
+    const side = SIDES[c.map.label] ?? SIDES.right;
     g.append(svg("a", { href: `./?city=${c.jurisdiction}`, tabindex: "-1", class: here ? "here" : null },
       svg("title", {}, c.name),
-      here ? svg("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: "5.5", class: "ring" }) : null,
-      svg("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: here ? "3" : "2.5", class: "dot" }),
-      svg("text", { x: (x + side.dx).toFixed(1), y: (y + side.dy).toFixed(1), "text-anchor": side.anchor }, c.name)));
+      here ? svg("circle", { ...point, r: 2.9, class: "ring" }) : null,
+      svg("circle", { ...point, r: showAllLabels ? 2.5 : here ? 1.65 : 1.1, class: "dot" }),
+      showAllLabels || here
+        ? svg("text", { x: (x + side.dx).toFixed(1), y: (y + side.dy).toFixed(1), "text-anchor": side.anchor }, c.name)
+        : null));
   }
+  const cityCount = `${placed.length} Texas ${placed.length === 1 ? "city" : "cities"}`;
   figure.replaceChildren(
     svg("svg", {
       viewBox: `${-PAD} ${-PAD / 2} ${TEXAS.width + 2 * PAD} ${(TEXAS.height + PAD).toFixed(1)}`,
       "aria-hidden": "true", focusable: "false",
     }, svg("path", { d: TEXAS.path, class: "outline" }), g),
     Object.assign(document.createElement("figcaption"), {
-      textContent: `${placed.length} Texas ${placed.length === 1 ? "city" : "cities"} so far: ${listText(placed.map((c) => c.name).sort())}.`,
+      textContent: showAllLabels
+        ? `${cityCount} so far: ${listText(placed.map((c) => c.name).sort())}.`
+        : `Payment records for ${cityCount}.`,
     }));
   figure.hidden = false;
 }

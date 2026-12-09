@@ -145,7 +145,7 @@ h1 {
 }
 .texas-map a { text-decoration: none; }
 .texas-map .dot { fill: var(--ink-2); }
-.texas-map .ring { fill: none; stroke: var(--ink); stroke-width: 1.25; }
+.texas-map .ring { fill: none; stroke: var(--ink); stroke-width: 0.75; }
 .texas-map .here .dot { fill: var(--ink); }
 .texas-map text {
   font-family: var(--sans); font-size: 10.5px; fill: var(--ink-2);
