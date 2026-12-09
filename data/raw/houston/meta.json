@@ -1,0 +1,11 @@
+[
+{"amount": "4764986713.15", "fiscal_year": 2019, "fy_max": "2019", "fy_min": "2019", "last_date": "2019-06-30", "lines": 247944, "resource_id": "55221fae-507d-4535-aaa8-ac82848c956e"},
+{"amount": "5242634289.29", "fiscal_year": 2020, "fy_max": "2020", "fy_min": "2020", "last_date": "2020-06-30", "lines": 233939, "resource_id": "3e943d91-c03f-4871-a934-9d0b05c09d23"},
+{"amount": "6255002772.44", "fiscal_year": 2021, "fy_max": "2021", "fy_min": "2021", "last_date": "2021-06-30", "lines": 240674, "resource_id": "c215e952-dcdf-4313-b707-f6720eb5767c"},
+{"amount": "5920325384.15", "fiscal_year": 2022, "fy_max": "2022", "fy_min": "2022", "last_date": "2022-06-30", "lines": 235142, "resource_id": "9824304c-c11d-48bb-88d8-8870396d06b4"},
+{"amount": "6037397790.01", "fiscal_year": 2023, "fy_max": "2023", "fy_min": "2023", "last_date": "2023-06-30", "lines": 268192, "resource_id": "95120746-428c-4f7b-a601-fa46270c976e"},
+{"amount": "6093347524.75", "fiscal_year": 2024, "fy_max": "2024", "fy_min": "2024", "last_date": "2024-06-28", "lines": 267983, "resource_id": "e625535f-4e24-4527-a234-9e6f4ef93e3f"},
+{"amount": "6643723640.50", "fiscal_year": 2025, "fy_max": "2025", "fy_min": "2025", "last_date": "2025-06-30", "lines": 272348, "resource_id": "f8f743f5-d190-4d5a-b183-027082dc088f"},
+{"amount": "7048668429.59", "fiscal_year": 2026, "fy_max": "2026", "fy_min": "2026", "last_date": "2026-06-30", "lines": 271696, "resource_id": "371cca67-de22-4207-b5af-31cb3d567f04"},
+{"amount": "2121102300.74", "fiscal_year": 2027, "fy_max": "2027", "fy_min": "2027", "last_date": "2026-10-09", "lines": 73641, "resource_id": "3c5f1f22-41c5-47cd-a4a2-235a90e80e09"}
+]

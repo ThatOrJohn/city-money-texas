@@ -145,3 +145,11 @@ def test_department_totals_match(city, rules):
     assert names["Nondepartmental"]["main_categories"][0]["name"] == "Austin Transit Partnership"
     i = summary["fiscal_years"].index(2026)
     assert sum(r["amount"][i] for r in summary["rows"]) == pytest.approx(TARGETS[2026][1], abs=1)
+
+
+def test_starts_with_rules():
+    rules = {"default_category": "Other", "categories": [
+        {"name": "Debt", "account_starts_with": ["531"]},
+    ]}
+    df = pd.DataFrame({"account_code": ["531165", "520126", None]})
+    assert list(categorize_frame(df, rules)) == ["Debt", "Other", "Other"]

@@ -18,7 +18,9 @@ RULE_FIELDS = {
     "fund": "fund",
     "category_published": "category_published",            # e.g. Austin's expense object
     "category_group_published": "category_group_published",  # e.g. Austin's expense category
+    "account": "account_code",  # published ledger account number, e.g. Houston's GL account
 }
+RULE_OPS = ("equals", "contains", "starts_with")
 RULE_META_KEYS = {"name", "description", "pass_through", "note", "has_resolution", "match"}
 
 
@@ -31,7 +33,7 @@ def load_rules(path: Path) -> dict[str, Any]:
 
 def check_rules(rules: dict[str, Any]) -> None:
     """Fail loudly on a misspelled condition instead of silently matching nothing."""
-    allowed = RULE_META_KEYS | {f"{field}_{op}" for field in RULE_FIELDS for op in ("equals", "contains")}
+    allowed = RULE_META_KEYS | {f"{field}_{op}" for field in RULE_FIELDS for op in RULE_OPS}
     for rule in rules["categories"]:
         unknown = set(rule) - allowed
         if rule.get("match", "any") not in ("any", "all"):
@@ -51,7 +53,7 @@ def _rule_mask(rule: dict[str, Any], df: pd.DataFrame) -> pd.Series:
     With `match: all` every condition key must match; by default any one is enough."""
     conditions = []
     for field, column in RULE_FIELDS.items():
-        for op in ("equals", "contains"):
+        for op in RULE_OPS:
             values = rule.get(f"{field}_{op}")
             if not values:
                 continue
@@ -59,6 +61,8 @@ def _rule_mask(rule: dict[str, Any], df: pd.DataFrame) -> pd.Series:
             wanted = [v.upper() for v in values]
             if op == "equals":
                 conditions.append(col.isin(wanted))
+            elif op == "starts_with":
+                conditions.append(col.str.startswith(tuple(wanted)))
             else:
                 hit = pd.Series(False, index=df.index)
                 for value in wanted:

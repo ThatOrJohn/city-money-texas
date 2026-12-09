@@ -1,0 +1,97 @@
+# Houston: city-specific knowledge used by the adapter and core/categorize.py.
+jurisdiction: houston
+display_name: Houston
+fiscal_year_start_month: 7   # FY26 = Jul 2025 - Jun 2026
+
+source:
+  name: City of Houston, Checkbook (Houston Open Data)
+  url: https://data.houstontx.gov/dataset/checkbook
+  records: checkbook   # what the site calls these records ("as listed in its ...")
+
+# Site copy: how payments are sorted into the categories below.
+category_basis: >-
+  Payments are sorted into categories using the accounting code the city records for
+  each payment.
+
+ckan:
+  domain: data.houstontx.gov
+  package: checkbook
+first_fiscal_year: 2019
+
+# GL accounts holding amounts taken out of a payment (retainage, credits); spread across
+# each payment's other lines before categorizing (see payments.py).
+deduction_accounts: ["211010", "101061"]
+
+# Placeholder vendor names that hide who was paid.
+unnamed_payee_pattern: 'one[- ]?time'
+
+# Categories come from the GL account number (`account_*`) and description
+# (`category_published_*`). First match wins. 7 colors: 6 categories plus the default.
+categories:
+  - name: Debt service
+    account_starts_with: ["531"]   # bond principal, interest, refunding escrow, swaps
+    pass_through: true
+    description: >-
+      Payments to the banks that pay the city's bondholders: principal and interest on
+      money the city borrowed, including airport, water and pension bonds.
+  - name: Pensions, health & payroll deductions
+    # 239xxx pension contributions (employer and employee), 246xxx health and workers'
+    # comp claims, 2474xx/2476xx insurance premiums, 211030/211050 payroll withholdings
+    # and garnishments sent on to others, 5225xx employee and retiree premiums.
+    account_starts_with: ["239", "246", "2474", "2475", "2476", "211030", "211050", "5225"]
+    pass_through: true
+    description: >-
+      The city's and employees' contributions to the municipal, police and fire pension
+      funds, employee and retiree health claims and premiums, and money withheld from
+      paychecks that the city sends on. Salaries themselves are not in these records.
+  - name: Construction & design
+    # 520126/7/8 construction work, 520141 engineering, 520106 architecture,
+    # 520755 contingency, 5209xx CIP equipment, 560260 / 1702xx infrastructure, 150xxx stored materials.
+    account_starts_with: ["520126", "520127", "520128", "520141", "520106", "520755", "5209", "560260", "1702", "150"]
+    description: >-
+      Construction contracts and the engineering and architecture work that designs them:
+      water and drainage lines, streets, the airports, buildings and other projects.
+  - name: Other governments & agencies
+    # 520144 payments to MUDs under limited-purpose annexation agreements, 532040 transfers
+    # to component units, 520736 Chapter 380 tax refunds, 520721 intergovernmental,
+    # 2652xx due to other governments, 141100 due from other entities (Houston First).
+    account_starts_with: ["520144", "532040", "520736", "520721", "2652", "141100"]
+    pass_through: true
+    description: >-
+      Money passed to other public bodies: municipal utility districts that share sales
+      tax under annexation agreements, city-created corporations such as Houston First
+      (hotel tax for the convention center), other governments, and property-tax refunds
+      under development agreements.
+  - name: Grants & community programs
+    account_starts_with: ["520159", "520103"]
+    description: >-
+      Grants and contracts with nonprofits and developers to run programs and build
+      housing, often paid from federal and state grants.
+  - name: Utilities & water
+    # 5215xx utilities (electricity, gas, water), 520130 river authority water supply, 511110 fuel.
+    account_starts_with: ["5215", "520130", "511110"]
+    description: >-
+      Electricity, gas and fuel for city buildings and vehicles, and water bought from
+      regional authorities such as the Coastal Water Authority.
+default_category: Everything else
+default_category_description: >-
+  All other payments: consulting and professional services, maintenance, supplies,
+  vehicles and equipment, software, insurance and more.
+
+payee_aliases: {}
+
+caveats:
+  - >-
+    The checkbook lists payments to vendors and other organizations, including pension,
+    health-plan and withholding payments made on employees' behalf. Salaries are not in it.
+  - >-
+    A single payment is recorded as several accounting lines. Some lines subtract
+    retainage (money held back until a contract is finished) or credits. Those deductions
+    are spread across the payment's other lines, so category totals add up to what was
+    actually paid.
+  - >-
+    Some lines are negative: refunds, credits and voided payments. They're netted into
+    the totals.
+  - >-
+    Houston's fiscal year runs July through June, so its years don't line up with
+    Austin's or Round Rock's (October through September).

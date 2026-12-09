@@ -1,6 +1,6 @@
 # city-money-texas
 
-Plain-language views of how Texas cities' money moves: where it comes from (sales tax), what the city has borrowed (bond debt), and where it actually goes (payments). Covers Round Rock and Austin so far.
+Plain-language views of how Texas cities' money moves: where it comes from (sales tax), what the city has borrowed (bond debt), and where it actually goes (payments). Covers Round Rock, Austin and Houston so far.
 
 Live site: https://thatorjohn.github.io/city-money-texas/
 
@@ -14,6 +14,7 @@ Payments are cash going out, not the budget. Some payments are pass-throughs (he
 |---|---|---|
 | Payments, Round Rock | [Round Rock check registers](https://www.roundrocktexas.gov/city-departments/finance/financial-reports/) (annual Excel files) | FY2023–FY2026 (Oct–Sep) |
 | Payments, Austin | [Austin eCheckbook](https://data.austintexas.gov/d/8c6z-qnmj), data.austintexas.gov `8c6z-qnmj` (totals fetched from the API) | FY2019 to date (Oct–Sep) |
+| Payments, Houston | [Houston checkbook](https://data.houstontx.gov/dataset/checkbook), data.houstontx.gov (CKAN; totals computed on the portal with SQL) | FY2019 to date (Jul–Jun) |
 | Sales-tax revenue | Texas Comptroller, data.texas.gov [`vfba-b57j`](https://data.texas.gov/d/vfba-b57j) | Monthly, 2013 on, every Texas city |
 | Debt outstanding, population, tax rate | Texas Bond Review Board, data.texas.gov [`3qmf-seku`](https://data.texas.gov/d/3qmf-seku) | Yearly (as of Aug 31), FY2016 on, every Texas city |
 

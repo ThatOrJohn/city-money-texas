@@ -1,6 +1,6 @@
 # city-money-texas
 
-Plain-language views of how Texas cities' money moves: where it comes from, what was approved or borrowed, and where it actually goes. Round Rock was the first city and Austin the second. Adding a city must stay a matter of writing one adapter, not restructuring.
+Plain-language views of how Texas cities' money moves: where it comes from, what was approved or borrowed, and where it actually goes. Round Rock was the first city, Austin the second and Houston the third. Adding a city must stay a matter of writing one adapter, not restructuring.
 
 ## Principles
 
@@ -153,7 +153,7 @@ Categories come from `obj_nm`/`ocat_nm`/`dept_nm` (rules support `match: all` to
 
 Reconciliation targets (lines, total incl. Outstanding and Escheat): FY2019 105,694 / $2,013,018,309.10; FY2023 102,955 / $2,878,190,894.56; FY2024 120,813 / $3,531,772,367.02; FY2025 117,560 / $3,723,618,481.04; FY2026 121,970 / $4,024,967,415.34 (all years in `tests/test_austin.py`). The current year (FY2027) is partial; the site marks it and compares complete years only.
 
-### Houston checkbook (next city, researched 2026-12-09)
+### Houston checkbook (city adapter, added 2026-12-09)
 
 data.houstontx.gov (CKAN, not Socrata) dataset `checkbook`: one CSV resource per fiscal year, FY2018 to date, each loaded into the CKAN DataStore so `datastore_search_sql` can total it on the server (`core/ckan.py`). Houston's fiscal year runs **July 1 – June 30** (`fiscal_year_start_month: 7`; FY2027 = Jul 2026 – Jun 2027). The current-year file is refreshed about the 12th of each month. Resource ids change when a new year is added, so list them with `package_show` (`ckan.package_resources`) rather than hard-coding.
 
@@ -165,7 +165,7 @@ data.houstontx.gov (CKAN, not Socrata) dataset `checkbook`: one CSV resource per
 - **Gaps to show:** "one-time vendor" names hide who was paid (`GENERAL ONE-TIME VENDOR` ~$62.5M in FY2026, `Water Refund one time vendor`, `Municipal Court One time vendor`, `One Time Homeowner Reimbursement`). Treat them like Round Rock's redactions: counted, and listed as "payee not named".
 - Categories: from the GL account (`52xxxx` services, `51xxxx` supplies, `53xxxx` debt service, `56xxxx` capital, `239xxx` pensions, `246xxx` claims) plus department; the 7-color limit applies.
 - Statewide sources already cover Houston: BRB `governmentid` 1787 (FY2016–2025), Comptroller sales tax 2013 on.
-- Plan: `sources/cities/houston/` adapter returning `CityPayments` from two or three server-side grouped queries per year (by GL account × department after allocation; by vendor), cached under `data/raw/houston/`; reconciliation tests against the totals above; the department table works as-is.
+- As built: `sources/cities/houston/` runs three SQL queries per year resource (FY2019 on): `by_type` (department × GL account, deductions spread on the server), `by_payee` (vendor), `meta` (lines, net total, fiscal-year values, last clearing date), cached one row per line in `data/raw/houston/` (~5 MB, committed; a full fetch takes ~20 s: `python -m sources.cities.houston fetch`). `load_city` fails if line counts differ across the three or totals drift (type totals may differ by a cent per group from rounding). Categories use the new `account_starts_with` rule on GL numbers: Debt service (531), Pensions, health & payroll deductions (239/246/247x/211030/211050/5225), Construction & design, Other governments & agencies (520144 MUD annexation payments, Houston First via 141100, component units, Chapter 380 refunds), Grants & community programs, Utilities & water. Known limit: `520110 Management Consulting Services` ($364M in FY2026) includes payments to TIRZ development authorities and HISD, which are pass-throughs, but splitting them needs the vendor, which `by_type` doesn't carry; they stay in Everything else. Tests: `tests/test_houston.py`.
 
 ## Tech choices
 
@@ -179,7 +179,7 @@ data.houstontx.gov (CKAN, not Socrata) dataset `checkbook`: one CSV resource per
   - Accessibility conventions, checked against the modern-web-guidance guides (accessibility, tooltip, responsive-table, sortable-table, navbar, dark-mode): one tab stop per chart with arrow/Home/End between columns; tooltips anchored beside the column, hoverable and closed by Escape (WCAG 1.4.13); one hidden `role="status"` region each for search counts (debounced) and table sorting, no announcements for loading text; sortable tables use header buttons with `commandfor`/`command="--sort"` (click fallback when invoker commands are missing), `aria-sort` on one `th`, and move existing rows. Keep new UI to these patterns.
 - **Hosting:** Cloudflare Pages or GitHub Pages; keep the build portable so either works. *Chosen: GitHub Pages* via `.github/workflows/pages.yml` (deploys on every push to main; live at https://thatorjohn.github.io/city-money-texas/). Vite `base: "./"` keeps all URLs relative, so the same build also works on Cloudflare Pages. Add a Worker (or Vercel function) only when something truly needs a server, e.g. querying Austin-scale data live.
 - **Refresh:** a scheduled GitHub Action pulls the statewide sources monthly. Round Rock files may need a manual drop into `data/raw/`; try an automated fetch, and fall back to manual if the site blocks it.
-  - *As built:* `.github/workflows/refresh.yml` runs on the 15th of each month: `core.build --refresh`, then every test; if the cached responses in `data/raw/state/` or `data/raw/austin/` changed and the tests pass, it commits them and starts the deploy. A failing test stops the refresh, so a revised source gets a human look.
+  - *As built:* `.github/workflows/refresh.yml` runs on the 15th of each month: `core.build --refresh`, then every test; if the cached responses in `data/raw/state/`, `data/raw/austin/` or `data/raw/houston/` changed and the tests pass, it commits them and starts the deploy. A failing test stops the refresh, so a revised source gets a human look.
   - Round Rock (checked 2026-12-09): the finance page can be fetched (no blocking), but it doesn't link the FY2026 annual file, and its newest monthly file is Feb 2026, so an automated fetch would be unreliable. Keep Round Rock as a manual drop into `data/raw/round_rock/` and list new files in `rules.yaml`.
 - **Tests:** pytest. Reconciliation tests for every source; unit tests for date fixes, redaction handling, resolution extraction and vendor normalization.
 
