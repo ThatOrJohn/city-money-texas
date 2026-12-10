@@ -358,10 +358,12 @@ function renderLines(container, opts) {
   const left = 8 + Math.max(...tickText.map((t) => t.length)) * 7;
   const rightFor = (texts) => 16 + Math.max(0, ...texts.map((e) => e.length)) * 6.5;
   let ends = series.map((s) => opts.endLabel?.(s, s.values[n - 1]) ?? "");
+  let endKind = opts.endLabel ? "full" : "none";
   // On narrow screens, keep at least 60% of the width for the plot: fall back to the short
   // end label (the legend still names each line).
   if (opts.endLabelShort && width - left - rightFor(ends) < width * 0.6) {
     ends = series.map((s) => opts.endLabelShort(s, s.values[n - 1]));
+    endKind = "short";
   }
   const note = opts.annotation;
   const margin = { top: note ? 16 + note.lines.length * 15 : 12, bottom: 30, left, right: rightFor(ends) };
@@ -403,6 +405,8 @@ function renderLines(container, opts) {
   // End dots with a surface ring, then the end labels if they sit apart.
   const endYs = series.map((s) => y(s.values[n - 1]));
   const apart = endYs.every((a, k) => endYs.every((b, j) => j === k || Math.abs(a - b) >= 16));
+  // Tells CSS whether the lines are named at their ends, so a legend can step aside.
+  container.dataset.endLabels = apart && endKind === "full" ? "full" : endKind === "none" ? "none" : "short";
   series.forEach((s, k) => {
     if (s.values[n - 1] == null) return;
     el("circle", { class: `dot ${s.cls}`, cx: x(n - 1), cy: endYs[k], r: 4 }, marks);

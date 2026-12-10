@@ -112,8 +112,14 @@
         <figure class="chart-card" aria-labelledby="spending-chart-title">
           <h3 id="spending-chart-title" class="chart-title">Payments by category and fiscal year</h3>
           <p class="chart-subtitle" id="spending-chart-subtitle"></p>
+          <fieldset class="view-toggle" id="spending-view">
+            <legend class="visually-hidden">Show the chart as</legend>
+            <label><input type="radio" name="spending-view" value="stacked" checked> All categories stacked</label>
+            <label><input type="radio" name="spending-view" value="multiples"> One chart per category</label>
+          </fieldset>
           <div class="legend" id="spending-legend"></div>
           <div class="chart" id="spending-chart"></div>
+          <div class="multiples spending-multiples" id="spending-multiples" hidden></div>
           <details class="table-view">
             <summary>Show the numbers</summary>
             <div id="spending-table"></div>

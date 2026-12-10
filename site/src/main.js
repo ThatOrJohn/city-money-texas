@@ -77,6 +77,15 @@ function fyRangeText(startMonth) {
 
 /** Categories bottom to top, each with its color from the city's rules (chart_stack), so a
  *  category keeps its color across years, refreshes and cities. The default category is gray. */
+/** Active chart titles state the change rather than describe the chart (Schwabish): "up 76%
+ *  from FY2023 to FY2026". Rounds like the rest of the page; "about the same" under 1%. */
+function changeTitle(what, from, to, fromLabel, toLabel) {
+  const words = f.pctChangeWords(from, to);
+  return words === "unchanged" || / 0%$/.test(words)
+    ? `${what} about the same in ${toLabel} as in ${fromLabel}`
+    : `${what} ${words} from ${fromLabel} to ${toLabel}`;
+}
+
 function stackedCategories(p) {
   return p.categories.map((c) => ({ ...c, cls: c.color ? SLOTS[c.color - 1] : "other" }));
 }
@@ -163,7 +172,17 @@ function renderSpending(s, cats, select) {
     `What ${s.name} paid out in fiscal years ${fys[0]} through ${fys.at(-1)} ` +
     `(each runs ${fyRangeText(p.fiscal_year_start_month)}). ` +
     `${p.category_basis ?? ""} Categories are a rough guide, not the city's budget.`;
+  const total = p.totals.amount;
+  const change = total[last] - total[first];
+  const lead = [...cats].sort((a, b) => Math.sign(change) * ((b.amount[last] - b.amount[first]) - (a.amount[last] - a.amount[first])))[0];
+  const leadDelta = lead ? lead.amount[last] - lead.amount[first] : 0;
+  let title = changeTitle("Payments", total[first], total[last], f.fy(fys[first]), f.fy(fys[last]));
+  if (!/about the same/.test(title) && Math.sign(leadDelta) === Math.sign(change) && lead.cls !== "other") {
+    title += `, led by ${lead.name.toLowerCase()}`;
+  }
+  $("spending-chart-title").textContent = title;
   $("spending-chart-subtitle").textContent = [
+    "Payments by category and fiscal year.",
     partialNote(p),
     redacted ? `Totals leave out ${f.plural(redacted, "payment")} whose amounts weren't published (see Gaps).` : "",
     select ? "Select a column or a colored segment to see who was paid." : "",
@@ -189,6 +208,8 @@ function renderSpending(s, cats, select) {
     }),
   });
 
+  renderSpendingMultiples(s, cats, select);
+
   $("spending-table").replaceChildren(table({
     caption: "Payments by category (dollars)",
     columns: [{ label: "Category" }, ...names.map((l) => ({ label: l, num: true })),
@@ -210,6 +231,51 @@ function renderSpending(s, cats, select) {
     h("span", { class: `swatch ${c.cls}`, "aria-hidden": "true" }),
     h("dt", {}, c.name, c.pass_through ? h("span", { class: "tag" }, "Pass-through") : null),
     h("dd", {}, c.description ?? ""))));
+}
+
+/** "One chart per category": small multiples on one shared scale, so each category's own trend
+ *  reads from a common baseline (inner stack segments don't have one). Largest in the latest
+ *  compared year first, the gray default category last. Drawn the first time it is chosen. */
+function renderSpendingMultiples(s, cats, select) {
+  const p = s.payments;
+  const labels = yearLabels(p);
+  const names = yearNames(p);
+  const { first, last } = yearSpan(p);
+  const box = $("spending-multiples");
+  const stacked = [$("spending-legend"), $("spending-chart")];
+  const shown = [...cats].sort((a, b) => (a.cls === "other") - (b.cls === "other") || b.amount[last] - a.amount[last]);
+  const max = Math.max(...shown.flatMap((c) => c.amount));
+  let drawn = false;
+  const show = (view) => {
+    const multiples = view === "multiples";
+    box.hidden = !multiples;
+    stacked.forEach((node) => { node.hidden = multiples; });
+    if (!multiples || drawn) return;
+    drawn = true;
+    box.replaceChildren(...shown.map((c) => {
+      const chart = h("div", { class: "chart" });
+      const fig = h("figure", { class: "chart-card" },
+        h("h4", { class: "chart-title" }, h("span", { class: `swatch ${c.cls}`, "aria-hidden": "true" }), c.name),
+        h("p", { class: "multiple-note" },
+          `${f.moneyDelta(c.amount[last] - c.amount[first])} (${f.pctChange(c.amount[first], c.amount[last])}) ` +
+          `${names[first]}–${names[last]}${c.pass_through ? " · pass-through" : ""}`),
+        chart);
+      requestAnimationFrame(() => columnChart(chart, {
+        labels,
+        series: [{ name: c.name, cls: c.cls, values: c.amount }],
+        max, height: 110, valueLabels: [first, last],
+        format: f.money, tickFormat: f.moneyTick,
+        ariaLabel: `${c.name}: payments by fiscal year, on the same scale as the other categories`,
+        describe: (i) => `${names[i]}: ${f.money(c.amount[i])}` + (select ? ". Press Enter to see who was paid." : ""),
+        onSelect: select ? (i) => select(i, c.name) : undefined,
+        tooltip: (i) => ({ title: names[i], rows: [{ cls: c.cls, name: c.name, value: f.money(c.amount[i]) }] }),
+      }));
+      return fig;
+    }));
+  };
+  const view = $("spending-view");
+  view.onchange = (e) => show(e.target.value);
+  show(view.querySelector("input:checked")?.value ?? "stacked");
 }
 
 // ---------- Leads: who got paid, and what changed ----------
@@ -697,8 +763,15 @@ function renderSalesTax(s) {
     `In ${f.fy(lastFull.fiscal_year)} that came to ${f.money(lastFull.amount)}` +
     (prevFull ? `, ${f.pctChangeWords(prevFull.amount, lastFull.amount)} from ${f.fy(prevFull.fiscal_year)} (${f.money(prevFull.amount)}).` : ".") +
     " Sales tax is one source of city revenue; property taxes, utility charges and fees aren't shown here yet.";
+  // Title over the years the payments are compared on (complete, from compare_from), as in the headline.
+  const { comparable } = yearSpan(s.payments);
+  const compared = new Set(s.payments.fiscal_years.filter((_, i) => comparable[i]));
+  const covered = full.filter((r) => compared.has(r.fiscal_year));
+  const [from, to] = covered.length >= 2 ? [covered[0], covered.at(-1)] : [full[0], lastFull];
+  $("sales-tax-chart-title").textContent =
+    changeTitle("Sales tax", from.amount, to.amount, f.fy(from.fiscal_year), f.fy(to.fiscal_year));
   $("sales-tax-chart-subtitle").textContent =
-    `Full fiscal years only (${fyRangeText(s.payments.fiscal_year_start_month)}).`;
+    `Sales tax paid to the city by the state, by fiscal year. Full fiscal years only (${fyRangeText(s.payments.fiscal_year_start_month)}).`;
 
   legend($("sales-tax-legend"), [
     { name: "Years covered by the payment records above", cls: "s1" },
@@ -786,6 +859,7 @@ function renderGrowth(s) {
     `Each line is the percent change from its own ${labels[0]} amount (${f.money(base.paid)} in payments, ` +
     `${f.money(base.tax)} in sales tax), so two amounts of very different size share one scale. ` +
     "Sales tax is one source of revenue among several; payments include borrowed money and pass-throughs.";
+  // Shown only when the end labels are shortened or collide (see .legend:has in style.css).
   legend($("growth-legend"), series.map(({ name, cls }) => ({ name, cls })));
   lineChart($("growth-chart"), {
     labels,
@@ -857,7 +931,12 @@ function renderDebt(s) {
   }
   $("debt-tiles").replaceChildren(...tiles);
 
-  $("debt-chart-subtitle").textContent = "Principal only; interest still to be paid is in the table.";
+  const firstYear = years.find((y) => y.principal > 0) ?? years[0];
+  const debtWords = f.pctChangeWords(firstYear.principal, latest.principal).replace(/^(up|down) 0%$/, "unchanged");
+  $("debt-chart-title").textContent = `${s.name} owes ${f.money(latest.principal)} in bond principal, ` +
+    (firstYear === latest ? `as of ${f.date(latest.as_of)}` : `${debtWords} since state ${f.fy(firstYear.fiscal_year)}`);
+  $("debt-chart-subtitle").textContent =
+    "Bond principal still owed, by state fiscal year (ending August 31). Principal only; interest still to be paid is in the table.";
   const series = [
     { name: "Repaid from property taxes", cls: "s1", values: years.map((y) => y.principal_go ?? 0) },
     { name: "Repaid from utility or other revenue", cls: "s2", values: years.map((y) => y.principal_rev ?? 0) },
