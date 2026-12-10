@@ -455,6 +455,77 @@ function roundedRight(x, y, w, h, r) {
     `A${r},${r} 0 0 1 ${x + w - r},${y + h}H${x}Z`;
 }
 
+/**
+ * Dumbbell: two values per row on one shared scale, joined by a line.
+ * opts.rows   [{label, a, b}] in display order; a = filled dot, b = ring (same hue, two shapes)
+ * opts.format value formatter; a's value is written left of its dot, b's right of its dot
+ */
+export function dumbbellChart(container, opts) {
+  const draw = () => renderDumbbell(container, opts);
+  draw();
+  let lastWidth = container.clientWidth;
+  new ResizeObserver(() => {
+    if (container.clientWidth !== lastWidth) {
+      lastWidth = container.clientWidth;
+      draw();
+    }
+  }).observe(container);
+}
+
+function renderDumbbell(container, { rows, format, ariaLabel }) {
+  const width = Math.max(280, container.clientWidth || 600);
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const labelW = Math.max(...rows.map((r) => r.label.length)) * rem * 0.5 + 12;
+  const valueW = Math.max(...rows.map((r) => format(r.b).length)) * rem * 0.5 + 16;
+  const rowH = 40;
+  const plotL = labelW;
+  const plotW = Math.max(60, width - labelW - valueW);
+  const max = Math.max(...rows.map((r) => r.b ?? 0), 0) || 1;
+  const x = (v) => plotL + (v / max) * plotW;
+  const height = rows.length * rowH + 4;
+  const svg = el("svg", { viewBox: `0 0 ${width} ${height}`, width, height, role: "img", "aria-label": ariaLabel });
+  el("line", { class: "baseline", x1: plotL + 0.5, x2: plotL + 0.5, y1: 0, y2: height }, svg);
+  rows.forEach((r, i) => {
+    const cy = i * rowH + rowH / 2;
+    const name = el("text", { class: "bar-label", x: labelW - 12, y: cy, "text-anchor": "end", "dominant-baseline": "middle" }, svg);
+    name.textContent = r.label;
+    if (r.a == null || r.b == null) return;
+    el("line", { class: "dumbbell-bar", x1: x(r.a), x2: x(r.b), y1: cy, y2: cy }, svg);
+    el("circle", { class: "dumbbell-a", cx: x(r.a), cy, r: 5 }, svg);
+    el("circle", { class: "dumbbell-b", cx: x(r.b), cy, r: 5 }, svg);
+    const aw = format(r.a).length * rem * 0.5;
+    const aRoom = x(r.a) - plotL - 10 >= aw;
+    const va = el("text", { class: "value-label", x: aRoom ? x(r.a) - 10 : x(r.a), y: aRoom ? cy : cy + 15, "text-anchor": aRoom ? "end" : "middle", "dominant-baseline": "middle" }, svg);
+    va.textContent = format(r.a);
+    const vb = el("text", { class: "value-label", x: x(r.b) + 10, y: cy, "dominant-baseline": "middle" }, svg);
+    vb.textContent = format(r.b);
+  });
+  container.replaceChildren(svg);
+}
+
+/**
+ * Sparkline for a stat tile: a 2px line in the recessive gray, the latest value as an accent dot.
+ * values: numbers (null = no data; the line skips it). ariaLabel names the trend in words.
+ * Drawn on a fixed viewBox and stretched to the tile's width; the stroke doesn't scale.
+ */
+export function sparkline(values, { ariaLabel, height = 28 } = {}) {
+  const W = 120;
+  const pts = values.map((v, i) => (v === null || v === undefined ? null : [i, v])).filter(Boolean);
+  const svg = el("svg", { class: "sparkline", viewBox: `0 0 ${W} ${height}`, preserveAspectRatio: "none", role: "img", "aria-label": ariaLabel ?? "" });
+  if (pts.length < 2) return svg;
+  const vs = pts.map((p) => p[1]);
+  const lo = Math.min(...vs);
+  const hi = Math.max(...vs);
+  const pad = 4; // room for the end dot
+  const x = (i) => pad + (i / (values.length - 1)) * (W - 2 * pad);
+  const y = (v) => (hi === lo ? height / 2 : pad + (1 - (v - lo) / (hi - lo)) * (height - 2 * pad));
+  el("polyline", { class: "spark-line", points: pts.map(([i, v]) => `${x(i)},${y(v)}`).join(" "), "vector-effect": "non-scaling-stroke" }, svg);
+  const [li, lv] = pts.at(-1);
+  // The dot is drawn in HTML-space units so preserveAspectRatio="none" can't squash it.
+  el("line", { class: "spark-dot", x1: x(li), x2: x(li), y1: y(lv), y2: y(lv), "vector-effect": "non-scaling-stroke" }, svg);
+  return svg;
+}
+
 /** Legend: [{name, cls}] in reading order. */
 export function legend(container, items) {
   const ul = document.createElement("ul");

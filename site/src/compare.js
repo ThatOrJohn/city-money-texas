@@ -1,5 +1,5 @@
 // City comparison measures from data/compare.json.
-import { barChart, columnChart } from "./charts.js";
+import { barChart, columnChart, dumbbellChart } from "./charts.js";
 import { cityNav, h, table } from "./dom.js";
 import { texasMap } from "./texasmap.js";
 import * as f from "./format.js";
@@ -44,7 +44,7 @@ const MEASURES = [
     title: "Payments per resident",
     short: "Payments",
     subtitle: "Payments in the city's published records, divided by its population.",
-    period: "fiscalYear",
+    period: "fiscalYear", paired: true, // drawn in the dumbbell chart
     value: (c) => c.per_resident.paid, format: f.moneyFull,
   },
   {
@@ -52,7 +52,7 @@ const MEASURES = [
     short: "Not passed through",
     subtitle: "Leaves out money the city sends on to others, such as bond payments, pension " +
       "contributions and payments to other public bodies. Each city's page lists what it counts as a pass-through.",
-    period: "fiscalYear",
+    period: "fiscalYear", paired: true,
     value: (c) => c.per_resident.paid_excluding_pass_through, format: f.moneyFull,
   },
   {
@@ -94,7 +94,26 @@ function render({ cities }) {
     snapshot: `Texas Bond Review Board snapshot as of ${datesByCity(cities, (c) => f.date(c.debt_as_of))}.`,
   };
 
-  $("measure-charts").replaceChildren(...MEASURES.map((m) => {
+  // Payments with and without pass-throughs share one chart, so the gap between them reads directly.
+  const payRows = cities
+    .map((c) => ({ label: c.name, a: c.per_resident.paid_excluding_pass_through, b: c.per_resident.paid, share: c.pass_through_share }))
+    .sort((x, y) => (y.b ?? -1) - (x.b ?? -1));
+  const payChart = h("div", { class: "chart" });
+  const payFig = h("figure", { class: "chart-card" },
+    h("h3", { class: "chart-title" }, "Payments per resident, with and without pass-throughs"),
+    h("p", { class: "chart-subtitle" },
+      "Payments in each city's published records, divided by its population. Pass-throughs are money the city sends on " +
+      "to others, such as bond payments, pension contributions and payments to other public bodies; each city's page " +
+      "lists what it counts. ", chartPeriods.fiscalYear),
+    h("div", { class: "legend" }, h("ul", {},
+      h("li", {}, h("span", { class: "dot-key filled", "aria-hidden": "true" }), h("span", {}, "Not counting pass-throughs")),
+      h("li", {}, h("span", { class: "dot-key", "aria-hidden": "true" }), h("span", {}, "All payments")))),
+    payChart);
+  const payLabel = "Payments per resident, not counting pass-throughs and all payments: " +
+    payRows.map((r) => `${r.label} ${r.a == null ? "not published" : f.moneyFull(r.a)} and ${r.b == null ? "not published" : f.moneyFull(r.b)}`).join(", ");
+  requestAnimationFrame(() => dumbbellChart(payChart, { rows: payRows, format: f.moneyFull, ariaLabel: payLabel }));
+
+  $("measure-charts").replaceChildren(payFig, ...MEASURES.filter((m) => !m.paired).map((m) => {
     const rows = cities
       .map((c) => ({ label: c.name, value: m.value(c) }))
       .sort((a, b) => (b.value ?? -1) - (a.value ?? -1));

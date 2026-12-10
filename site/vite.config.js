@@ -6,6 +6,6 @@ export default defineConfig({
   base: "./",
   build: {
     target: "es2022",
-    rollupOptions: { input: { main: "index.html", compare: "compare.html" } },
+    rollupOptions: { input: { main: "index.html", compare: "compare.html", guide: "guide.html" } },
   },
 });

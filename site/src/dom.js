@@ -117,7 +117,8 @@ export function cityNav(nav, cities, current) {
       href: `./?city=${c.jurisdiction}`,
       "aria-current": c.jurisdiction === current ? "page" : null,
     }, c.name)),
-    h("a", { href: "./compare.html", class: "nav-compare", "aria-current": current === "compare" ? "page" : null }, "Compare"));
+    h("a", { href: "./compare.html", class: "nav-compare", "aria-current": current === "compare" ? "page" : null }, "Compare"),
+    h("a", { href: "./guide.html", "aria-current": current === "guide" ? "page" : null }, "How to read this"));
   nav.hidden = false;
 }
 

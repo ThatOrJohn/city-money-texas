@@ -1,4 +1,4 @@
-import { columnChart, legend, lineChart } from "./charts.js";
+import { columnChart, legend, lineChart, sparkline } from "./charts.js";
 import { cityNav, h, sourceLine, table } from "./dom.js";
 import { texasMap } from "./texasmap.js";
 import { csvButton, requestBox, requestLetter, slug } from "./toolkit.js";
@@ -51,11 +51,21 @@ function partialNote(p) {
   return i < 0 ? "" : `* ${f.fy(p.fiscal_years[i])} so far: payments through ${f.date(p.as_of)}.`;
 }
 
-function tile(label, value, detail) {
+function tile(label, value, detail, trend) {
   return h("div", { class: "tile" },
     h("p", { class: "tile-label" }, label),
     h("p", { class: "tile-value" }, value),
+    trend ?? null,
     detail ? h("p", { class: "tile-detail" }, detail) : null);
+}
+
+/** Sparkline over the given years with a spoken summary: "FY2023 $360.8M to FY2026 $636.2M". */
+function trend(years, values, fmt = f.money) {
+  const idx = values.map((v, i) => (v === null || v === undefined ? -1 : i)).filter((i) => i >= 0);
+  if (idx.length < 3) return null;
+  const a = idx[0];
+  const b = idx.at(-1);
+  return sparkline(values, { ariaLabel: `Trend: ${years[a]} ${fmt(values[a])} to ${years[b]} ${fmt(values[b])}` });
 }
 
 function fyRangeText(startMonth) {
@@ -74,18 +84,25 @@ function stackedCategories(p) {
 function renderOverview(s, cats) {
   const p = s.payments;
   const fys = p.fiscal_years;
-  const { first, last } = yearSpan(p);
+  const { first, last, comparable } = yearSpan(p);
   const total = p.totals.amount;
+  const fyNames = fys.map(f.fy);
+  // Trends cover comparable (complete) years only, so a partial year doesn't look like a drop.
+  const paidTrend = trend(fyNames, total.map((v, i) => (comparable[i] ? v : null)));
   const tiles = [tile(`Paid out in ${f.fy(fys[last])}`, f.money(total[last]),
-    `${f.pctChange(total[first], total[last])} since ${f.fy(fys[first])} (${f.money(total[first])})`)];
+    `${f.pctChange(total[first], total[last])} since ${f.fy(fys[first])} (${f.money(total[first])})`, paidTrend)];
 
+  let sales = null;
   if (s.sales_tax.status === "ok") {
     const byFy = new Map(s.sales_tax.by_fiscal_year.map((r) => [r.fiscal_year, r]));
     const cur = byFy.get(fys[last]);
     const base = byFy.get(fys[first]);
     if (cur?.months === 12) {
+      const full = s.sales_tax.by_fiscal_year.filter((r) => r.months === 12 && r.fiscal_year >= fys[first] && r.fiscal_year <= fys[last]);
       tiles.push(tile(`Sales tax received in ${f.fy(fys[last])}`, f.money(cur.amount),
-        base?.months === 12 ? `${f.pctChange(base.amount, cur.amount)} since ${f.fy(fys[first])} (${f.money(base.amount)})` : null));
+        base?.months === 12 ? `${f.pctChange(base.amount, cur.amount)} since ${f.fy(fys[first])} (${f.money(base.amount)})` : null,
+        trend(full.map((r) => f.fy(r.fiscal_year)), full.map((r) => r.amount))));
+      if (base?.months === 12) sales = { from: base.amount, to: cur.amount };
     }
   }
   const pop = s.debt.status === "ok" ? s.debt.years.findLast((y) => y.population) : null;
@@ -98,23 +115,39 @@ function renderOverview(s, cats) {
   }
   if (s.debt.status === "ok") {
     const d = s.debt.years.at(-1);
+    const recent = s.debt.years.slice(-8);
     tiles.push(tile("Bond principal owed", f.money(d.principal),
-      `${d.principal_per_resident ? `${f.moneyFull(d.principal_per_resident)} per resident · ` : ""}as of ${f.date(d.as_of)}`));
+      `${d.principal_per_resident ? `${f.moneyFull(d.principal_per_resident)} per resident · ` : ""}as of ${f.date(d.as_of)}`,
+      trend(recent.map((y) => `state FY${y.fiscal_year}`), recent.map((y) => y.principal))));
   }
   $("overview-tiles").replaceChildren(...tiles);
 
-  // Which categories drove the change.
+  // The headline: how much, how fast against sales tax, what drove it, and how much passed through.
   const change = total[last] - total[first];
   const growth = cats.map((c) => ({ name: c.name, d: c.amount[last] - c.amount[first] }))
-    .sort((a, b) => b.d - a.d);
-  const top = growth.slice(0, 2).filter((g) => g.d > 0);
-  const rest = change - top.reduce((s2, g) => s2 + g.d, 0);
-  const parts = top.map((g) => `${g.name.toLowerCase()} (${f.moneyDelta(g.d)})`);
-  $("overview-headline").textContent =
-    `Payments went from ${f.money(total[first])} in ${f.fy(fys[first])} to ${f.money(total[last])} in ${f.fy(fys[last])}. ` +
-    (top.length
-      ? `Most of the ${f.money(change)} change came from ${parts.join(" and ")}. All other categories together changed by ${f.moneyDelta(rest)}.`
-      : "");
+    .sort((a, b) => (change >= 0 ? b.d - a.d : a.d - b.d));
+  const drivers = growth.slice(0, 2).filter((g) => (change >= 0 ? g.d > 0 : g.d < 0));
+  const rest = change - drivers.reduce((a, g) => a + g.d, 0);
+  const pct = Math.round(Math.abs(change / total[first]) * 100);
+  const passed = cats.filter((c) => c.pass_through).reduce((a, c) => a + c.amount[last], 0);
+  const sentences = [
+    `${s.name} paid out ${f.money(total[last])} in ${f.fy(fys[last])}, ` +
+      (pct === 0 ? `about the same as in ${f.fy(fys[first])}.` : `${pct}% ${change > 0 ? "more" : "less"} than in ${f.fy(fys[first])}.`),
+  ];
+  if (sales) {
+    const sp = Math.round(Math.abs((sales.to - sales.from) / sales.from) * 100);
+    sentences.push(sp === 0 ? "Its sales tax was about the same over those years."
+      : `Over the same years, its sales tax ${sales.to > sales.from ? "grew" : "fell"} ${sp}%.`);
+  }
+  if (drivers.length && pct > 0) {
+    sentences.push(`Most of the ${f.money(Math.abs(change))} ${change > 0 ? "increase" : "decrease"} came from ` +
+      `${drivers.map((g) => `${g.name.toLowerCase()} (${f.moneyDelta(g.d)})`).join(" and ")}; ` +
+      `all other categories together changed by ${f.moneyDelta(rest)}.`);
+  }
+  if (passed > 0) {
+    sentences.push(`About ${f.pctShare(passed, total[last])} of ${f.fy(fys[last])}'s payments were pass-throughs, money the city sends on to others.`);
+  }
+  $("overview-headline").textContent = sentences.join(" ");
 }
 
 function renderSpending(s, cats, select) {
