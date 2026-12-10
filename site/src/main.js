@@ -116,7 +116,7 @@ function renderOverview(s, cats) {
       : "");
 }
 
-function renderSpending(s, cats) {
+function renderSpending(s, cats, select) {
   const p = s.payments;
   const fys = p.fiscal_years;
   const labels = yearLabels(p);
@@ -132,6 +132,7 @@ function renderSpending(s, cats) {
   $("spending-chart-subtitle").textContent = [
     partialNote(p),
     redacted ? `Totals leave out ${f.plural(redacted, "payment")} whose amounts weren't published (see Gaps).` : "",
+    select ? "Select a column or a colored segment to see who was paid." : "",
   ].filter(Boolean).join(" ");
 
   legend($("spending-legend"), readingOrder.map((c) => ({ name: c.name, cls: c.cls })));
@@ -144,7 +145,9 @@ function renderSpending(s, cats) {
     tickFormat: f.moneyTick,
     ariaLabel: "Stacked columns: payments by category for each fiscal year",
     describe: (i) => `${names[i]}: ${f.money(p.totals.amount[i])} total. ` +
-      readingOrder.map((c) => `${c.name} ${f.money(c.amount[i])}`).join(", "),
+      readingOrder.map((c) => `${c.name} ${f.money(c.amount[i])}`).join(", ") +
+      (select ? ". Press Enter to see who was paid that year." : ""),
+    onSelect: select ? (i, k) => select(i, k === null ? null : cats[k].name) : undefined,
     tooltip: (i) => ({
       title: names[i],
       rows: readingOrder.map((c) => ({ cls: c.cls, name: c.name, value: f.money(c.amount[i]) })),
@@ -173,6 +176,188 @@ function renderSpending(s, cats) {
     h("span", { class: `swatch ${c.cls}`, "aria-hidden": "true" }),
     h("dt", {}, c.name, c.pass_through ? h("span", { class: "tag" }, "Pass-through") : null),
     h("dd", {}, c.description ?? ""))));
+}
+
+// ---------- Leads: who got paid, and what changed ----------
+
+/** Ranked bars drawn inside a table, so the chart and its table are one thing.
+ *  rows: [{name (text or node), note?, amount, cls, extra?: cells}]; footer: table() footer rows. */
+function barTable({ caption, columns, rows, footer }) {
+  const max = Math.max(...rows.map((r) => r.amount), 0) || 1;
+  const wrap = table({
+    caption,
+    columns,
+    footer,
+    rows: rows.map((r) => [
+      { text: r.name, note: r.note ?? null },
+      {
+        text: h("span", { class: "bar-cell" },
+          h("span", { class: "bar-track", "aria-hidden": "true" },
+            h("span", { class: `bar ${r.cls}`, style: `inline-size: ${(100 * Math.max(0, r.amount) / max).toFixed(2)}%` })),
+          h("span", { class: "bar-value" }, f.money(r.amount))),
+        value: r.amount,
+      },
+      ...(r.extra ?? []),
+    ]),
+  });
+  wrap.querySelector("table").classList.add("bar-table");
+  return wrap;
+}
+
+/** A link to one payee's details: shareable (?payee=), and opened in place when clicked. */
+function payeeLink(city, name, openPayee) {
+  const a = h("a", { href: `./?${new URLSearchParams({ city, payee: name })}#search`, class: "payee-link" }, name);
+  a.addEventListener("click", (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    openPayee(name, a);
+  });
+  return a;
+}
+
+function renderLeads(s, cats, city, openPayee) {
+  const L = s.leads;
+  if (L?.status !== "ok" || !L.top.length) return false;
+  const fy = f.fy(L.fiscal_year);
+  const prev = L.prev_fiscal_year ? f.fy(L.prev_fiscal_year) : null;
+  const clsOf = new Map(cats.map((c) => [c.name, c.cls]));
+  const hasCats = L.top.some((r) => r.category);
+  const top = L.top.length;
+
+  $("leads-intro").textContent =
+    `${s.name} paid ${f.plural(L.payees_paid, "payee")} in ${fy}. The ${top} largest received ` +
+    `${f.pctShare(L.top_share, 1)} of the ${f.money(L.year_total)} paid out. ` +
+    "Select a name to see what it was paid each year and where to find it in the city's records.";
+
+  $("leads-top-title").textContent = `The ${top} largest payees in ${fy}`;
+  $("leads-top-subtitle").textContent = [
+    hasCats ? "Colors are the spending categories used on this page." : "",
+    prev ? `Change is from ${prev}.` : "",
+  ].filter(Boolean).join(" ");
+  if (hasCats) {
+    const shown = cats.filter((c) => L.top.some((r) => r.category === c.name)).reverse();
+    legend($("leads-legend"), shown.map((c) => ({ name: c.name, cls: c.cls })));
+  }
+
+  const change = (r) => {
+    if (!prev) return "";
+    if (!r.prev_amount) return "new";
+    return f.moneyDelta(r.amount - r.prev_amount);
+  };
+  $("leads-top").replaceChildren(barTable({
+    caption: `Largest payees in ${fy} (dollars)`,
+    columns: [{ label: "Payee" }, { label: fy, num: true }, ...(prev ? [{ label: `Change from ${prev}`, num: true }] : [])],
+    rows: L.top.map((r) => ({
+      name: payeeLink(city, r.payee, openPayee),
+      note: [r.category, r.pass_through ? "pass-through" : null].filter(Boolean).join(" · ") || null,
+      amount: r.amount,
+      cls: hasCats ? (clsOf.get(r.category) ?? "other") : "plain",
+      extra: prev ? [{ text: change(r), value: r.prev_amount ? r.amount - r.prev_amount : null }] : [],
+    })),
+  }));
+  $("leads-top-source").replaceChildren(...sourceLine(s.sources.payments,
+    `Payments through ${f.date(s.sources.payments.as_of)}. Amounts net of refunds and voids`));
+
+  if (!prev) {
+    $("leads-changes-wrap").hidden = true;
+    return true;
+  }
+  $("leads-changes-title").textContent = `What changed from ${prev} to ${fy}`;
+  $("leads-changes-note").textContent =
+    "These are places to start asking, not findings. Contractors are paid as work gets done, so their payments " +
+    "rise and fall with each project, and a new name may be a company that was paid under another name before. " +
+    `Changes under ${f.money(L.min_change)} aren't listed, nor are payees the city doesn't name or people paid as individuals.`;
+
+  const item = (r, line) => h("li", {},
+    payeeLink(city, r.payee, openPayee),
+    h("span", { class: "lead-figure" }, line(r)),
+    r.category ? h("span", { class: "cell-note" }, r.category + (r.pass_through ? " · pass-through" : "")) : null);
+  const list = (title, rows, line, empty) => h("div", { class: "lead-list" },
+    h("h4", {}, title),
+    rows.length ? h("ol", {}, rows.map((r) => item(r, line))) : h("p", { class: "note" }, empty));
+  $("leads-changes").replaceChildren(
+    list("Paid much more", L.increases,
+      (r) => `${f.money(r.amount)}, up ${f.money(r.amount - r.prev_amount)} from ${f.money(r.prev_amount)}`, "No large increases."),
+    list(`New in ${fy}`, L.new,
+      (r) => `${f.money(r.amount)}; nothing paid ${f.fy(L.new_since)}–${prev}`, "No large new payees."),
+    list("Paid much less", L.decreases,
+      (r) => `${f.money(r.amount)}, down ${f.money(r.prev_amount - r.amount)} from ${f.money(r.prev_amount)}`, "No large decreases."),
+  );
+  return true;
+}
+
+// ---------- Category drill-down: who got a category's money ----------
+
+/** Set up the panel under the spending chart. Returns select(yearIndex, categoryName|null),
+ *  which the chart calls when a column or segment is clicked; null when there's no detail. */
+function renderCategoryDetail(s, cats, city, openPayee) {
+  const d = s.category_detail;
+  if (d?.status !== "ok") return null;
+  const p = s.payments;
+  const names = yearNames(p);
+  const { first, last, complete } = yearSpan(p);
+  const byName = new Map(d.categories.map((c) => [c.name, c]));
+  const shown = [...cats].reverse().filter((c) => byName.has(c.name)); // top of the stack first
+  const payees = d.by === "payee";
+  const unit = payees ? ["payee", "payees"] : ["department", "departments"];
+  const catSelect = $("category-detail-category");
+  const yearSelect = $("category-detail-year");
+
+  $("category-detail-intro").textContent = (payees
+    ? "Who received the money in each category. "
+    : `${s.name}'s records don't tie payees to categories, so this lists the departments that made each category's payments. `) +
+    "Select a segment of the chart above, or choose here.";
+  catSelect.replaceChildren(...shown.map((c) => h("option", { value: c.name }, c.name)));
+  yearSelect.replaceChildren(...p.fiscal_years.map((_, i) => h("option", { value: String(i) }, names[i])).reverse());
+
+  const update = () => {
+    const cat = cats.find((c) => c.name === catSelect.value);
+    const i = Number(yearSelect.value);
+    const y = byName.get(cat.name).years[i];
+    const count = y.rows.length + y.rest_count;
+    const prevNote = i > 0 && complete[i]
+      ? ` (${f.moneyDelta(cat.amount[i] - cat.amount[i - 1])} from ${names[i - 1]})` : "";
+    const topSum = y.rows.reduce((a, r) => a + r[1], 0);
+    $("category-detail-title").textContent = `Inside ${cat.name}, ${names[i]}`;
+    $("category-detail-summary").textContent = !count
+      ? `No payments in ${cat.name} in ${names[i]}.`
+      : `${cat.name} came to ${f.money(cat.amount[i])} in ${names[i]}${prevNote}, paid ${payees ? "to" : "by"} ` +
+        `${f.plural(count, unit[0], unit[1])}.` +
+        (y.rest_count ? ` The ${y.rows.length} largest account for ${f.pctShare(topSum, cat.amount[i])}.` : "") +
+        (cat.pass_through ? " This category is a pass-through: money the city sends on to others." : "");
+    if (!y.rows.length) {
+      $("category-detail-body").replaceChildren();
+      return;
+    }
+    $("category-detail-body").replaceChildren(barTable({
+      caption: `Largest ${unit[1]} in ${cat.name}, ${names[i]} (dollars)`,
+      columns: [{ label: payees ? "Payee" : "Department" }, { label: names[i], num: true }],
+      rows: y.rows.map(([name, amount]) => ({
+        name: payees ? payeeLink(city, name, openPayee) : name,
+        amount,
+        cls: cat.cls,
+      })),
+      footer: y.rest_count ? [[`${f.plural(y.rest_count, `other ${unit[0]}`, `other ${unit[1]}`)}`, f.money(y.rest_amount)]] : null,
+    }), h("p", { class: "source" }, payees
+      ? "Select a payee to see everything it was paid, in every category. Amounts are net of refunds and voids."
+      : "A department's payments in one category can go to many payees; the payee search below lists them across all categories."));
+  };
+  catSelect.addEventListener("change", update);
+  yearSelect.addEventListener("change", update);
+
+  // Start on the category that grew the most between the compared years, in the last one.
+  const grew = shown.reduce((a, c) => (c.amount[last] - c.amount[first] > a.amount[last] - a.amount[first] ? c : a));
+  catSelect.value = grew.name;
+  yearSelect.value = String(last);
+  update();
+  $("category-detail").hidden = false;
+
+  return (i, name) => {
+    if (name && byName.has(name)) catSelect.value = name;
+    yearSelect.value = String(i);
+    update();
+    $("category-detail").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+  };
 }
 
 // ---------- Breakdowns: one category, payee by payee ----------
@@ -562,13 +747,16 @@ function lazySearch(city, summary) {
     else url.searchParams.delete("q");
     history.replaceState(null, "", url);
   });
+  let resolveReady;
+  const ready = new Promise((resolve) => { resolveReady = resolve; });
   let started = false;
   const start = () => {
     if (started) return;
     started = true;
     observer.disconnect();
     $("search-status").textContent = "Loading payees…";
-    getJSON(`./data/${city}/payees.json`).then((payees) => renderSearch(payees, city, summary)).catch((err) => {
+    getJSON(`./data/${city}/payees.json`).then((payees) => resolveReady(renderSearch(payees, city, summary))).catch((err) => {
+      resolveReady(null);
       console.error(err);
       $("search-status").setAttribute("role", "alert");
       $("search-status").textContent = "The payee list didn't load. Try reloading the page.";
@@ -581,6 +769,12 @@ function lazySearch(city, summary) {
   $("search-input").addEventListener("focus", start, { once: true });
   // A shared search or payee link loads the list right away.
   if (q || new URLSearchParams(location.search).get("payee")) start();
+
+  /** Open one payee's details from elsewhere on the page, loading the list first if needed. */
+  return (name, returnTo) => {
+    start();
+    ready.then((search) => search?.openByName(name, returnTo));
+  };
 }
 
 function renderSearch(payees, city, summary) {
@@ -647,6 +841,8 @@ function renderSearch(payees, city, summary) {
   // A shared link can name one payee: ?city=x&payee=NAME
   const shared = new URLSearchParams(location.search).get("payee");
   if (shared && byName.has(shared)) detail.open(byName.get(shared), { returnTo: input });
+
+  return { openByName: (name, returnTo) => detail.open(byName.get(name), { returnTo: returnTo ?? input }) };
 }
 
 /** Same FNV-1a hash as core.publish.payee_shard: which transactions file holds a payee. */
@@ -832,8 +1028,9 @@ async function main() {
 
     const cats = stackedCategories(summary.payments);
     $("records-name").textContent = summary.sources.payments.records ?? "payment records";
+    const openPayee = lazySearch(city, summary);
     renderOverview(summary, cats);
-    renderSpending(summary, cats);
+    renderSpending(summary, cats, renderCategoryDetail(summary, cats, city, openPayee));
     renderBreakdowns(summary);
     $("departments").hidden = !renderDepartments(summary);
     $("nav-departments").hidden = $("departments").hidden;
@@ -841,7 +1038,8 @@ async function main() {
     renderGrowth(summary);
     renderDebt(summary);
     renderGaps(summary);
-    lazySearch(city, summary);
+    $("leads").hidden = !renderLeads(summary, cats, city, openPayee);
+    $("nav-leads").hidden = $("leads").hidden;
     renderSources(summary);
     status.remove();
     renderPayeeShortcut(city, summary.search_example);

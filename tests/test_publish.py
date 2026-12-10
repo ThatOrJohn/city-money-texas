@@ -234,3 +234,57 @@ def test_payees_json_points_to_transactions(site_json):
     assert tx["shards"] == 64 and tx["columns"][0] == "date"
     assert "ZZONE TIME VENDOR" in tx["hidden_descriptions_for"]
     assert isinstance(payees["unpublished_names"], list)
+
+
+def test_leads(site_json):
+    """Largest payees and the year's biggest changes, for the latest complete year."""
+    summary, payees = site_json
+    leads = summary["leads"]
+    assert leads["status"] == "ok"
+    assert (leads["fiscal_year"], leads["prev_fiscal_year"]) == (2026, 2025)
+    top = leads["top"]
+    assert len(top) == 20 and top[0]["payee"] == "SPAWGLASS CONTRACTORS, INC."
+    assert [r["amount"] for r in top] == sorted((r["amount"] for r in top), reverse=True)
+    # Figures agree with payees.json.
+    by_name = {r[0]: r[1] for r in payees["rows"]}
+    for r in top + leads["increases"] + leads["decreases"] + leads["new"]:
+        assert r["amount"] == pytest.approx(by_name[r["payee"]][3], abs=0.01)
+        assert r["prev_amount"] == pytest.approx(by_name[r["payee"]][2], abs=0.01)
+    assert leads["year_total"] == pytest.approx(summary["payments"]["totals"]["amount"][3], abs=0.01)
+    floor = leads["min_change"]
+    assert all(r["amount"] - r["prev_amount"] >= floor for r in leads["increases"])
+    assert all(r["prev_amount"] - r["amount"] >= floor for r in leads["decreases"])
+    assert all(r["amount"] >= floor and not any(by_name[r["payee"]][:3]) for r in leads["new"])
+    # Labels, redacted payees and one-time payees are not leads.
+    changed = {r["payee"] for k in ("increases", "decreases", "new") for r in leads[k]}
+    assert not changed & {"KR (Kalahari-related)", "BASS PRO OUTDOOR WORLD LLC", "ZZONE TIME VENDOR", "ZZ UT REFUND"}
+    assert leads["increases"][0]["payee"] == "SPAWGLASS CONTRACTORS, INC."
+
+
+@pytest.mark.parametrize("name, person", [
+    ("BIZZELL, DON H", True), ("EZZIANI, GHIZLANE", True),
+    ("SPAWGLASS CONTRACTORS, INC.", False), ("JP MORGAN CHASE BANK, N.A.", False),
+    ("BRAUN & BUTLER CONSTRUCTION, INC.", False), ("THE BANK OF NEW YORK", False),
+])
+def test_looks_like_person(name, person):
+    from core.publish import looks_like_person
+    assert looks_like_person(name) is person
+
+
+def test_category_detail_adds_up(site_json):
+    """Each category's listed payees plus the rest equal the category total, every year."""
+    summary, payees = site_json
+    d = summary["category_detail"]
+    assert d["status"] == "ok" and d["by"] == "payee"
+    cats = {c["name"]: c for c in summary["payments"]["categories"]}
+    assert [c["name"] for c in d["categories"]] == list(cats)
+    names = {r[0] for r in payees["rows"]}
+    for c in d["categories"]:
+        for i, y in enumerate(c["years"]):
+            assert len(y["rows"]) <= 10
+            assert [a for _, a in y["rows"]] == sorted((a for _, a in y["rows"]), reverse=True)
+            total = sum(a for _, a in y["rows"]) + y["rest_amount"]
+            assert total == pytest.approx(cats[c["name"]]["amount"][i], abs=0.5)
+            assert {n for n, _ in y["rows"]} <= names  # every name opens in the payee search
+    payroll = next(c for c in d["categories"] if c["name"] == "Payroll")
+    assert payroll["years"][3]["rows"][0][0] == "EMPLOYEES"

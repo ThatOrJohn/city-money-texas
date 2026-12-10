@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
@@ -252,11 +253,7 @@ def payees_table(city: CityPayments) -> dict[str, Any]:
     redacted = g["redacted_lines"].sum()
     variants = g["payee_raw"].unique()
     # Category carrying the most dollars (or lines, when all are redacted); null if unknown.
-    known = pt.dropna(subset=["category"])
-    top_cat = {}
-    if len(known):
-        cat = known.groupby(["payee", "category"]).agg(a=("amount", "sum"), n=("lines", "sum")).reset_index()
-        top_cat = cat.sort_values(["a", "n"], ascending=False).drop_duplicates("payee").set_index("payee")["category"].to_dict()
+    top_cat = _payee_categories(pt)
     rows = []
     for payee in by_fy.index:
         amounts = [_money(by_fy.loc[payee, fy]) if fy in by_fy.columns else 0.0 for fy in fys]
@@ -269,6 +266,133 @@ def payees_table(city: CityPayments) -> dict[str, Any]:
             # Normalized names that never appear as such in the records (e.g. an alias target):
             # the page leaves them out when it tells people what to search the source for.
             "unpublished_names": sorted(p for p in by_fy.index if p not in set(variants[p]))}
+
+
+CATEGORY_DETAIL_TOP = 10
+
+
+def category_detail(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any]:
+    """Who got each category's money, year by year: the largest payees when the records tie
+    payees to categories, otherwise the largest departments. Lines up with payments.categories."""
+    fys = _fiscal_years(city)
+    pt = city.payee_totals
+    if pt["category"].notna().all():
+        by, t = "payee", pt.rename(columns={"payee": "name"})
+    elif city.department_totals is not None and not city.department_totals.empty:
+        by, t = "department", city.department_totals.rename(columns={"department": "name"})
+    else:
+        return {"status": "none"}
+    t = t.groupby(["category", "fiscal_year", "name"], as_index=False)["amount"].sum()
+    order, _ = chart_stack(rules)
+    categories = []
+    for name in order:
+        c = t[t["category"] == name]
+        if c.empty:
+            continue
+        years = []
+        for fy in fys:
+            y = c[(c["fiscal_year"] == fy) & (c["amount"] != 0)].sort_values("amount", ascending=False)
+            top = y[y["amount"] > 0].head(CATEGORY_DETAIL_TOP)
+            rest = y.drop(top.index)
+            years.append({"rows": [[r.name, _money(r.amount)] for r in top.itertuples()],
+                          "rest_amount": _money(rest["amount"].sum()), "rest_count": int(len(rest))})
+        categories.append({"name": name, "years": years})
+    return {"status": "ok", "by": by, "fiscal_years": fys, "categories": categories}
+
+
+LEADS_TOP = 20       # payees in the "largest payees" chart
+LEADS_CHANGES = 6     # payees in each "what changed" list
+LEADS_MIN_SHARE = 0.0005  # a change or new payee must be at least this share of the year's total...
+LEADS_MIN_AMOUNT = 100_000  # ...and at least this many dollars
+_ORG_WORDS = re.compile(r"\b(INC|LLC|L\.?L\.?C|LTD|LP|LLP|PLLC|CO|CORP|CORPORATION|COMPANY|BANK|TRUST|"
+                        r"ASSOCIATION|ASSN|FOUNDATION|AUTHORITY|DISTRICT|CITY|COUNTY|STATE|ISD|GROUP|PARTNERS|"
+                        r"SERVICES|UNIVERSITY|COLLEGE|CENTER|DEPT|DEPARTMENT|AGENCY|FUND)\b", re.IGNORECASE)
+
+
+def looks_like_person(name: str) -> bool:
+    """"LAST, FIRST" with no organization word: probably a private person, kept out of leads."""
+    return "," in name and not _ORG_WORDS.search(name)
+
+
+def _payee_categories(pt: pd.DataFrame) -> dict[str, str]:
+    """Each payee's category carrying the most dollars (or lines, when all are redacted)."""
+    known = pt.dropna(subset=["category"])
+    if not len(known):
+        return {}
+    cat = known.groupby(["payee", "category"]).agg(a=("amount", "sum"), n=("lines", "sum")).reset_index()
+    return cat.sort_values(["a", "n"], ascending=False).drop_duplicates("payee").set_index("payee")["category"].to_dict()
+
+
+def leads_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any]:
+    """Where to start looking: the largest payees of the latest complete year, and the payees
+    whose payments changed the most from the year before (or who are new).
+
+    Withheld groups, one-time-payee labels and names that look like private people are left
+    out of the change lists (they stay in the largest-payees list only as labels the city or
+    this site already uses), because a lead should point at an organization someone can ask about.
+    """
+    fys = _fiscal_years(city)
+    start = rules["fiscal_year_start_month"]
+    compare_from = rules.get("compare_from") or 0
+    complete = [fy for fy in fys if city.as_of >= fiscal_year_end(fy, start) and fy >= compare_from]
+    if not complete:
+        return {"status": "none"}
+    last = complete[-1]
+    prev = last - 1 if last - 1 in complete else None
+    pt = city.payee_totals
+    by_fy = pt.pivot_table(index="payee", columns="fiscal_year", values="amount", aggfunc="sum", fill_value=0)
+    amount = lambda fy: by_fy[fy] if fy in by_fy.columns else pd.Series(0.0, index=by_fy.index)
+    cur = amount(last)
+    year_total = float(cur.sum())
+    cats = _payee_categories(pt)
+    pass_through = set(pass_through_categories(rules))
+
+    labels = {r["name"] for r in rules.get("withhold_payees", [])} | set(transactions_config(rules).get("hide_descriptions_for", []))
+    unnamed = re.compile(rules["unnamed_payee_pattern"], re.IGNORECASE) if rules.get("unnamed_payee_pattern") else None
+    redacted = set(pt.loc[pt["redacted_lines"] > 0, "payee"])
+
+    def leadable(name: str) -> bool:
+        return (name not in labels and name not in redacted and not looks_like_person(name)
+                and not (unnamed and unnamed.search(name)))
+
+    def row(name: str, fy_prev: int | None) -> dict[str, Any]:
+        cat = cats.get(name)
+        return {"payee": name, "amount": _money(cur[name]),
+                "prev_amount": _money(amount(fy_prev)[name]) if fy_prev else None,
+                "category": cat, "pass_through": cat in pass_through}
+
+    top = cur[cur > 0].sort_values(ascending=False).head(LEADS_TOP)
+    out: dict[str, Any] = {
+        "status": "ok",
+        "fiscal_year": last,
+        "prev_fiscal_year": prev,
+        "payees_paid": int((cur > 0).sum()),
+        "year_total": _money(year_total),
+        "top": [row(n, prev) for n in top.index],
+        "top_share": round(float(top.sum() / year_total), 4) if year_total else None,
+    }
+    if prev is None:
+        return out
+
+    floor = max(LEADS_MIN_AMOUNT, LEADS_MIN_SHARE * year_total)
+    names = [n for n in by_fy.index if leadable(n)]
+    before = amount(prev)
+    earlier = [fy for fy in fys if fy < prev]
+    ever_before = by_fy[[prev, *earlier]].abs().sum(axis=1) if earlier else before.abs()
+    delta = (cur - before)[names]
+    is_new = ever_before[names] == 0
+    new = cur[names][is_new & (cur[names] >= floor)].sort_values(ascending=False).head(LEADS_CHANGES)
+    up = delta[~is_new & (delta >= floor)].sort_values(ascending=False).head(LEADS_CHANGES)
+    down = delta[delta <= -floor].sort_values().head(LEADS_CHANGES)
+    out.update({
+        "min_change": _money(floor),
+        # "New" means no payments in any earlier year of the data, which starts here.
+        "new_since": fys[0],
+        "new": [row(n, prev) for n in new.index],
+        "increases": [row(n, prev) for n in up.index],
+        "decreases": [row(n, prev) for n in down.index],
+    })
+    return out
 
 
 def write_city_index(out_dir: Path, cities: list[dict[str, str]]) -> Path:
@@ -419,6 +543,8 @@ def write_site_json(out_dir: Path, *, rules: dict[str, Any], city: CityPayments,
         "sales_tax": revenue_summary(revenue, rules),
         "debt": debt_summary(debt),
         "gaps": gaps_summary(city, rules),
+        "leads": leads_summary(city, rules),
+        "category_detail": category_detail(city, rules),
     }
     payees = payees_table(city)
     check_search_example(summary["search_example"], payees)

@@ -5,6 +5,10 @@ search_example: Tarrant Regional Water District
 # Where the city sits on the site's Texas map (city hall, longitude/latitude), and
 # which side of the dot its name goes on.
 map: {lon: -97.3308, lat: 32.7555, label: left}
+
+# Placeholder vendor names that hide who was paid (SINGLE EFT: one-time payments such as
+# developer escrow refunds and claim settlements). Kept out of the page's "what changed" leads.
+unnamed_payee_pattern: '^SINGLE EFT$'
 fiscal_year_start_month: 10   # FY26 = Oct 2025 - Sep 2026
 
 source:

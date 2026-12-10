@@ -39,6 +39,7 @@
     <nav class="section-nav" aria-label="On this page">
       <div class="wrap">
         <ul>
+          <li id="nav-leads" hidden><a href="#leads">Who got paid</a></li>
           <li><a href="#spending">Spending</a></li>
           <li id="nav-departments" hidden><a href="#departments">Departments</a></li>
           <li><a href="#sales-tax">Sales tax</a></li>
@@ -68,6 +69,23 @@
         </aside>
       </section>
 
+      <section id="leads" aria-labelledby="leads-title" hidden>
+        <h2 id="leads-title">Who got paid, and what changed</h2>
+        <p class="section-intro" id="leads-intro"></p>
+        <figure class="chart-card" aria-labelledby="leads-top-title">
+          <h3 id="leads-top-title" class="chart-title"></h3>
+          <p class="chart-subtitle" id="leads-top-subtitle"></p>
+          <div class="legend" id="leads-legend"></div>
+          <div id="leads-top"></div>
+          <figcaption class="source" id="leads-top-source"></figcaption>
+        </figure>
+        <div id="leads-changes-wrap">
+          <h3 class="subhead" id="leads-changes-title"></h3>
+          <p class="note" id="leads-changes-note"></p>
+          <div class="lead-lists" id="leads-changes"></div>
+        </div>
+      </section>
+
       <section id="spending" aria-labelledby="spending-title" hidden>
         <h2 id="spending-title">Where the money went</h2>
         <p class="section-intro" id="spending-intro"></p>
@@ -82,6 +100,16 @@
           </details>
           <figcaption class="source" id="spending-source"></figcaption>
         </figure>
+        <div class="category-detail" id="category-detail" hidden>
+          <h3 class="subhead" id="category-detail-title">Inside a category</h3>
+          <p class="note" id="category-detail-intro"></p>
+          <div class="category-detail-controls">
+            <label>Category <select id="category-detail-category"></select></label>
+            <label>Year <select id="category-detail-year"></select></label>
+          </div>
+          <p class="category-detail-summary" id="category-detail-summary" aria-live="polite"></p>
+          <div id="category-detail-body"></div>
+        </div>
         <h3 class="subhead">What the categories mean</h3>
         <dl class="category-key" id="category-key"></dl>
         <div id="breakdowns"></div>

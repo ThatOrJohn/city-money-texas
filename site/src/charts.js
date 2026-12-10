@@ -125,6 +125,8 @@ window.addEventListener("scroll", () => { if (!tooltip()?.hidden) closeActive();
  * opts.describe     (i) => accessible label for column i
  * opts.height       plot height in px (axis band is added below)
  * opts.max          optional y maximum, so small multiples share one scale
+ * opts.onSelect     optional (i, k) => void: a click on column i (k = the series under the
+ *                   pointer, or null) or Enter/Space on a focused column (k = null)
  */
 export function columnChart(container, opts) {
   const draw = () => render(container, opts);
@@ -188,6 +190,7 @@ function render(container, opts) {
     const g = el("g", { class: "column" }, svg);
     const x = margin.left + band * i + (band - barW) / 2;
     let acc = 0;
+    const segs = []; // [k, top y, bottom y] of each drawn segment, for clicks
     const nonZero = series.map((s, k) => ((s.values[i] ?? 0) > 0 ? k : -1)).filter((k) => k >= 0);
     const topK = nonZero[nonZero.length - 1];
     series.forEach((s, k) => {
@@ -200,6 +203,7 @@ function render(container, opts) {
       const bottom = k === nonZero[0] ? y0 : y0 - GAP;
       const h = bottom - y1;
       if (h <= 0.5) return;
+      segs.push([k, y1, y0]);
       const cls = opts.columnClass?.(i) ?? s.cls;
       if (k === topK) el("path", { class: cls, d: roundedTop(x, y1, barW, h, RADIUS) }, g);
       else el("rect", { class: cls, x, y: y1, width: barW, height: h }, g);
@@ -227,7 +231,21 @@ function render(container, opts) {
     hit.addEventListener("pointerleave", scheduleHide);
     hit.addEventListener("focus", open);
     hit.addEventListener("blur", closeActive);
+    if (opts.onSelect) {
+      hit.classList.add("is-selectable");
+      hit.addEventListener("click", (e) => {
+        const box = svg.getBoundingClientRect();
+        const py = (e.clientY - box.top) * (height / box.height);
+        const seg = segs.find(([, top_, bottom]) => py >= top_ - GAP && py <= bottom);
+        opts.onSelect(i, seg ? seg[0] : null);
+      });
+    }
     hit.addEventListener("keydown", (e) => {
+      if (opts.onSelect && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        opts.onSelect(i, null);
+        return;
+      }
       const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key];
       if (to === undefined) return;
       e.preventDefault();

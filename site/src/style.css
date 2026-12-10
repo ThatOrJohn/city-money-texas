@@ -274,6 +274,7 @@ h3 { text-wrap: balance; }
 .column { transition: opacity 120ms; }
 .chart.has-active .column:not(.is-active) { opacity: 0.4; }
 .hit { fill: transparent; cursor: default; outline: none; }
+.hit.is-selectable { cursor: pointer; }
 .hit:focus-visible { stroke: var(--ink); stroke-width: 2; }
 @media (prefers-reduced-motion: reduce) { .column { transition: none; } }
 
@@ -362,6 +363,43 @@ th > button:focus-visible { outline: 2px solid var(--link); outline-offset: -2px
   td[data-label]::before { content: attr(data-label); color: var(--ink-2); font-weight: 400; text-align: start; }
 }
 
+/* ---------- Leads: largest payees and what changed ---------- */
+/* The ranked bars are drawn inside the table, so the chart and its table are one thing. */
+.table-wrapper:has(.bar-table) { max-block-size: none; }
+.bar-table td.num:nth-child(2) { inline-size: 55%; }
+.bar-cell { display: flex; align-items: center; gap: 0.5rem; }
+/* Dataviz bar spec: at most 24px thick, square at the axis, 4px rounded data end. */
+.bar-track { flex: 1; min-inline-size: 4rem; }
+.bar-cell .bar { display: block; block-size: 1rem; min-inline-size: 1px; border-radius: 0 4px 4px 0; }
+.bar-cell .bar.plain { background: var(--ink-2); }
+.bar-value { flex: none; min-inline-size: 4.5rem; text-align: end; }
+.payee-link { color: var(--link); text-underline-offset: 0.15em; }
+.payee-link:hover { text-decoration-thickness: 2px; }
+.lead-lists {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.5rem 2rem; margin-block-start: 1.25rem;
+}
+.lead-list h4 {
+  margin: 0 0 0.5rem; padding-block-start: 0.5rem; border-block-start: 2px solid var(--ink);
+  font-size: 0.9375rem;
+}
+.lead-list ol { margin: 0; padding-inline-start: 1.25rem; }
+.lead-list li { margin-block-end: 0.75rem; font-size: 0.9375rem; }
+.lead-figure { display: block; font-variant-numeric: tabular-nums; }
+.lead-list .cell-note { margin-block-start: 0; }
+
+/* Category drill-down under the spending chart. */
+.category-detail { margin-block-start: 2rem; padding-block-start: 0.75rem; border-block-start: 2px solid var(--ink); }
+.category-detail .subhead { margin-block-start: 0; }
+.category-detail-controls { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; margin-block: 1rem 0.25rem; }
+.category-detail-controls label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.8125rem; font-weight: 600; color: var(--ink-2); }
+.category-detail-controls select {
+  min-block-size: 2.75rem; padding: 0 0.5rem; font: inherit; font-size: 1rem; font-weight: 400;
+  color: var(--ink); background: var(--plane); border: 1px solid var(--ink-2); border-radius: 0;
+}
+.category-detail-controls select:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.category-detail-summary { max-inline-size: var(--measure); margin-block: 0.75rem 0; }
+
 /* ---------- Search ---------- */
 .payee-shortcut:not([hidden]) {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem;
@@ -428,7 +466,7 @@ th > button:focus-visible { outline: 2px solid var(--link); outline-offset: -2px
 .city-nav .nav-compare { padding-inline-start: 1.25rem; border-inline-start: 1px solid var(--border); }
 
 @media (forced-colors: active) {
-  .swatch, .line-key { forced-color-adjust: none; }
+  .swatch, .line-key, .bar-cell .bar { forced-color-adjust: none; }
   .city-nav a[aria-current="page"] { border-block-end-color: CanvasText; }
 }
 @media print {
