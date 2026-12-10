@@ -11,6 +11,10 @@ source:
   name: City of Austin, Austin Finance Online eCheckbook
   url: https://data.austintexas.gov/d/8c6z-qnmj
   records: eCheckbook        # what the site calls these records ("as listed in its ...")
+  # The payee column as the portal labels it, and a filtered CSV of one payee's lines
+  # straight from the portal's API (the page fills in the payee's published names).
+  payee_field: LGL_NM
+  payee_csv: {url: "https://data.austintexas.gov/resource/8c6z-qnmj.csv", field: lgl_nm, order: chk_eft_iss_dt DESC}
 
 # Site copy for the comparison page: what these payment records include.
 coverage: >-

@@ -74,7 +74,9 @@ def build_city(jurisdiction: str, refresh: bool = False, out_dir: Path = OUT) ->
         "payments": {"name": rules["source"]["name"], "url": rules["source"]["url"],
                      "records": rules["source"]["records"],
                      "as_of": city.as_of.isoformat(),
-                     **({"files": list(rules["files"])} if "files" in rules else {})},
+                     **({"files": list(rules["files"])} if "files" in rules else {}),
+                     # How to find one payee in the source (column name, filtered download).
+                     **{k: rules["source"][k] for k in ("payee_field", "payee_csv") if k in rules["source"]}},
         "sales_tax": {"name": sales_tax.SOURCE_NAME, "url": sales_tax.SOURCE_URL, "status": revenue_status,
                       "as_of": revenue["period"].max() if len(revenue) else None},
         "debt": {"name": debt.SOURCE_NAME, "url": debt.SOURCE_URL, "status": debt_status,

@@ -548,7 +548,7 @@ function renderPayeeShortcut(city, example) {
 }
 
 /** Load the payee list when the search section comes near the screen, or on first focus. */
-function lazySearch(city) {
+function lazySearch(city, summary) {
   const q = new URLSearchParams(location.search).get("q");
   const input = $("search-input");
   if (q) input.value = q;
@@ -565,7 +565,7 @@ function lazySearch(city) {
     started = true;
     observer.disconnect();
     $("search-status").textContent = "Loading payees…";
-    getJSON(`./data/${city}/payees.json`).then(renderSearch).catch((err) => {
+    getJSON(`./data/${city}/payees.json`).then((payees) => renderSearch(payees, city, summary)).catch((err) => {
       console.error(err);
       $("search-status").setAttribute("role", "alert");
       $("search-status").textContent = "The payee list didn't load. Try reloading the page.";
@@ -576,17 +576,23 @@ function lazySearch(city) {
   }, { rootMargin: "600px 0px" });
   observer.observe($("search"));
   $("search-input").addEventListener("focus", start, { once: true });
-  if (q) start(); // a shared search link loads the list right away
+  // A shared search or payee link loads the list right away.
+  if (q || new URLSearchParams(location.search).get("payee")) start();
 }
 
-function renderSearch(payees) {
+function renderSearch(payees, city, summary) {
   const fys = payees.fiscal_years;
   const labels = fys.map(f.fy);
+  const unpublished = new Set(payees.unpublished_names ?? []);
   const rows = payees.rows.map(([name, byFy, lines, redacted, category, others]) => ({
     name, byFy, lines, redacted, category, others,
     total: byFy.reduce((a, b) => a + b, 0),
     haystack: [name, ...others].join(" | ").toLowerCase(),
+    // Names exactly as the records spell them, for finding this payee in the source.
+    published: [...(unpublished.has(name) ? [] : [name]), ...others],
   }));
+  const byName = new Map(rows.map((r) => [r.name, r]));
+  const detail = payeeDetail({ city, summary, payees, labels });
   const LIMIT = 50;
 
   const show = (query) => {
@@ -607,13 +613,23 @@ function renderSearch(payees) {
       columns: [{ label: "Payee" }, ...labels.map((l) => ({ label: l, num: true })),
         { label: "Total", num: true }, { label: "Payments", num: true }],
       rows: shown.map((r) => [
-        { text: r.name, note: [r.category, r.others.length ? `also listed as ${r.others.join(", ")}` : null].filter(Boolean).join(" · ") },
+        {
+          // A button, not a link: it opens the details panel above the table.
+          text: h("button", { type: "button", class: "payee-open", "aria-controls": "payee-detail", dataset: { payee: r.name } }, r.name),
+          value: r.name,
+          note: [r.category, r.others.length ? `also listed as ${r.others.join(", ")}` : null].filter(Boolean).join(" · "),
+        },
         ...r.byFy.map((v) => (v ? f.moneyFull(v) : "–")),
         { text: f.moneyFull(r.total), note: r.redacted ? `plus ${f.plural(r.redacted, "payment")} with no published amount` : null },
         f.count(r.lines),
       ]),
     }));
   };
+
+  $("search-results").addEventListener("click", (e) => {
+    const button = e.target.closest("button.payee-open");
+    if (button) detail.open(byName.get(button.dataset.payee), { returnTo: button });
+  });
 
   const input = $("search-input");
   let announceTimer;
@@ -624,6 +640,159 @@ function renderSearch(payees) {
   });
   $("search-form").addEventListener("submit", (e) => e.preventDefault());
   show(input.value); // keep anything typed while the list was loading
+
+  // A shared link can name one payee: ?city=x&payee=NAME
+  const shared = new URLSearchParams(location.search).get("payee");
+  if (shared && byName.has(shared)) detail.open(byName.get(shared), { returnTo: input });
+}
+
+/** Same FNV-1a hash as core.publish.payee_shard: which transactions file holds a payee. */
+function payeeShard(name, shards) {
+  let h = 0x811c9dc5;
+  for (const byte of new TextEncoder().encode(name)) h = Math.imul(h ^ byte, 0x01000193) >>> 0;
+  return h % shards;
+}
+
+/** "Paid $X in N payment lines, FY–FY", counting lines with no published amount once. */
+function paidSentence(r, years) {
+  const published = r.lines - r.redacted;
+  if (!published) return `${f.plural(r.redacted, "payment line")}, ${years}, none with a published amount.`;
+  return `Paid ${f.moneyFull(r.total)} in ${f.plural(published, "payment line")}, ${years}` +
+    (r.redacted ? `, plus ${f.plural(r.redacted, "line")} with no published amount` : "") + ".";
+}
+
+/** The panel above the search results that shows one payee. */
+function payeeDetail({ city, summary, payees, labels }) {
+  const panel = $("payee-detail");
+  const tx = payees.transactions; // null when the city's records are kept only as totals
+  const shardCache = new Map();
+  const src = summary.sources.payments;
+  let returnTo = null;
+  let token = 0;
+  const LINES = 100;
+
+  const setURL = (name) => {
+    const url = new URL(location.href);
+    if (name) url.searchParams.set("payee", name);
+    else url.searchParams.delete("payee");
+    history.replaceState(null, "", url);
+  };
+
+  const close = () => {
+    panel.hidden = true;
+    panel.replaceChildren();
+    setURL(null);
+    (returnTo?.isConnected ? returnTo : $("search-input")).focus();
+  };
+
+  const loadLines = (name) => {
+    const n = payeeShard(name, tx.shards);
+    if (!shardCache.has(n)) {
+      shardCache.set(n, getJSON(`./data/${city}/transactions/${String(n).padStart(2, "0")}.json`)
+        .catch((err) => { shardCache.delete(n); throw err; }));
+    }
+    return shardCache.get(n).then((shard) => shard[name] ?? []);
+  };
+
+  function linesTable(name, lines, all) {
+    const hidden = tx.hidden_descriptions_for.includes(name);
+    const shown = all ? lines : lines.slice(0, LINES);
+    const wrap = h("div", {},
+      table({
+        caption: lines.length > shown.length
+          ? `The ${f.count(shown.length)} most recent of ${f.plural(lines.length, "payment line")}`
+          : `${f.plural(lines.length, "payment line")}, newest first`,
+        sortable: true,
+        sortedBy: { index: 0, direction: "descending" },
+        columns: [{ label: "Date" }, { label: "Amount", num: true }, { label: "Description" },
+          { label: "Check or payment no." }, { label: "Council resolution" }],
+        rows: shown.map(([date, amount, status, description, paymentId, resolution, note, raw]) => [
+          { text: f.date(date), value: date, note: status === "corrected" ? note : null },
+          status === "redacted"
+            ? { text: "not published", note: "redacted by the city" }
+            : { text: f.moneyCents(amount), value: amount },
+          { text: hidden ? "not shown" : (description ?? "none"), note: raw ? `listed as ${raw}` : null },
+          paymentId ?? "",
+          resolution ?? "",
+        ]),
+      }));
+    if (hidden && tx.hidden_description_note) wrap.prepend(h("p", { class: "note" }, tx.hidden_description_note));
+    if (lines.length > shown.length) {
+      const more = h("button", { type: "button", class: "text-button" }, `Show all ${f.plural(lines.length, "line")}`);
+      more.addEventListener("click", () => {
+        const next = linesTable(name, lines, true);
+        wrap.replaceWith(next);
+        next.querySelector(".table-wrapper").focus();
+      });
+      wrap.append(h("p", {}, more));
+    }
+    return wrap;
+  }
+
+  function sourceHelp(r) {
+    const names = r.published.length ? r.published : [r.name];
+    const quoted = names.map((n) => `“${n}”`).join(" or ");
+    const items = [];
+    if (src.payee_csv) {
+      const c = src.payee_csv;
+      const quote = (n) => `'${n.replaceAll("'", "''")}'`;
+      const url = new URL(c.url);
+      url.searchParams.set("$where", `${c.field} in (${names.map(quote).join(", ")})`);
+      if (c.order) url.searchParams.set("$order", c.order);
+      url.searchParams.set("$limit", "50000");
+      items.push(h("li", {}, h("a", { href: url.href, rel: "noopener" }, "Download this payee's payment lines"),
+        ` from the city's data portal (CSV file, every year the portal has, not just the years shown here).`));
+    }
+    const field = src.payee_field ? `the ${src.payee_field} column` : "the payee name";
+    const where = src.files?.length
+      ? `the yearly files (${src.files.join(", ")})`
+      : "the records";
+    items.push(h("li", {}, items.length ? "Or open " : "Open ", h("a", { href: src.url, rel: "noopener" }, src.name),
+      ` and search ${where}: look for ${quoted} in ${field}.`));
+    return h("ul", { class: "notes" }, items);
+  }
+
+  function open(r, opts = {}) {
+    if (!r) return;
+    returnTo = opts.returnTo ?? null;
+    const mine = ++token;
+    setURL(r.name);
+    const heading = h("h3", { id: "payee-detail-title", tabindex: "-1" }, r.name);
+    const closeButton = h("button", { type: "button", class: "text-button" }, "Close details");
+    closeButton.addEventListener("click", close);
+    const years = r.byFy.map((v, i) => (v ? `${labels[i]} ${f.moneyFull(v)}` : null)).filter(Boolean);
+    const linesSlot = h("div", {});
+    // Through h() so the optional (null) parts are skipped, not written out as "null".
+    panel.replaceChildren(...h("div", {},
+      h("div", { class: "payee-detail-head" }, heading, closeButton),
+      h("p", {}, paidSentence(r, `${labels[0]}–${labels.at(-1)}`)),
+      years.length ? h("p", { class: "cell-note" }, years.join(" · ")) : null,
+      r.category ? h("p", { class: "cell-note" }, `Category on this page: ${r.category}.`) : null,
+      r.others.length ? h("p", { class: "cell-note" }, `Also listed as ${r.others.join(", ")}.`) : null,
+      linesSlot,
+      h("h4", { class: "subhead" }, "Check the original records"),
+      sourceHelp(r)).childNodes);
+    panel.hidden = false;
+    heading.focus();
+    panel.scrollIntoView({ block: "start" });
+
+    if (!tx) {
+      linesSlot.append(h("p", { class: "note" },
+        "This site keeps these records as yearly totals, so it can't list single payments. The links below go to the city's own records."));
+      return;
+    }
+    linesSlot.append(h("p", { class: "search-status" }, "Loading payment lines…"));
+    loadLines(r.name).then((lines) => {
+      if (mine !== token) return; // another payee was opened meanwhile
+      linesSlot.replaceChildren(linesTable(r.name, lines, false));
+    }).catch((err) => {
+      console.error(err);
+      if (mine === token) linesSlot.replaceChildren(h("p", { role: "alert" }, "The payment lines didn't load. Try again."));
+    });
+  }
+
+  panel.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  return { open };
 }
 
 // ---------- Footer ----------
@@ -667,7 +836,7 @@ async function main() {
     renderGrowth(summary);
     renderDebt(summary);
     renderGaps(summary);
-    lazySearch(city);
+    lazySearch(city, summary);
     renderSources(summary);
     status.remove();
     renderPayeeShortcut(city, summary.search_example);

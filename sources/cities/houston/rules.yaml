@@ -11,6 +11,8 @@ source:
   name: City of Houston, Checkbook (Houston Open Data)
   url: https://data.houstontx.gov/dataset/checkbook
   records: checkbook   # what the site calls these records ("as listed in its ...")
+  # The payee column as the source labels it, for "search the files for ..." on the page.
+  payee_field: Vendor Name
 
 # Site copy for the comparison page: what these payment records include.
 coverage: >-

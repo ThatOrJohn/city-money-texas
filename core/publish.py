@@ -3,6 +3,9 @@
 summary.json - everything the page charts: payments by category and FY, sales tax,
                debt, the gaps panel, and source/as-of metadata for every chart.
 payees.json  - one row per normalized payee, for the in-browser search.
+transactions/NN.json - a city's line items, split by a hash of the payee name so the page
+               loads one small file when someone opens a payee (only for cities that
+               keep line items).
 
 Nothing here is specific to one city: city knowledge comes from rules.yaml and the adapter.
 """
@@ -11,6 +14,7 @@ from __future__ import annotations
 
 import json
 import math
+import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -259,7 +263,10 @@ def payees_table(city: CityPayments) -> dict[str, Any]:
     rows.sort(key=lambda r: -sum(r[1]))
     return {"fiscal_years": fys,
             "columns": ["payee", "amount_by_fy", "lines", "redacted_lines", "category", "other_names"],
-            "rows": rows}
+            "rows": rows,
+            # Normalized names that never appear as such in the records (e.g. an alias target):
+            # the page leaves them out when it tells people what to search the source for.
+            "unpublished_names": sorted(p for p in by_fy.index if p not in set(variants[p]))}
 
 
 def write_city_index(out_dir: Path, cities: list[dict[str, str]]) -> Path:
@@ -328,6 +335,57 @@ def write_compare(out_dir: Path, summaries: list[dict[str, Any]]) -> Path:
     return path
 
 
+TRANSACTION_SHARDS = 64
+TRANSACTION_COLUMNS = ["date", "amount", "amount_status", "description", "payment_id",
+                       "resolution_ref", "note", "payee_raw"]
+
+
+def payee_shard(name: str, shards: int = TRANSACTION_SHARDS) -> int:
+    """FNV-1a (32-bit) of the UTF-8 payee name, mod shards. payeeShard() in site/src/main.js
+    repeats it, so the page knows which file holds a payee's lines."""
+    h = 0x811C9DC5
+    for byte in name.encode("utf-8"):
+        h = ((h ^ byte) * 0x01000193) & 0xFFFFFFFF
+    return h % shards
+
+
+def transactions_config(rules: dict[str, Any]) -> dict[str, Any]:
+    return rules.get("transactions") or {}
+
+
+def transaction_shards(city: CityPayments, rules: dict[str, Any]) -> dict[int, dict[str, list]]:
+    """Line items by shard, then payee, newest first.
+
+    A line is [date, amount, amount_status, description, payment_id, resolution_ref, note,
+    payee_raw]: amount is null when redacted, amount_status null when ok, note is the
+    correction note, payee_raw is null when it equals the payee. Descriptions are left out
+    for payees listed in rules transactions.hide_descriptions_for (one-time payees whose
+    descriptions name residents).
+    """
+    hide = set(transactions_config(rules).get("hide_descriptions_for", []))
+    p = city.payments.sort_values(["date", "payment_id", "line_no"], ascending=[False, True, True])
+    shards: dict[int, dict[str, list]] = {}
+    for row in p.itertuples(index=False):
+        payee = row.payee
+        status = None if row.amount_status == "ok" else row.amount_status
+        line = [
+            _date(row.date),
+            None if status == "redacted" else _money(row.amount),
+            status,
+            None if payee in hide else _clean(_str(row.description_raw)),
+            _str(row.payment_id),
+            _str(row.resolution_ref),
+            _str(row.correction_note) if status == "corrected" else None,
+            None if row.payee_raw == payee else _str(row.payee_raw),
+        ]
+        shards.setdefault(payee_shard(payee), {}).setdefault(payee, []).append(line)
+    return shards
+
+
+def _str(x: Any) -> str | None:
+    return None if x is None or x is pd.NA or (isinstance(x, float) and math.isnan(x)) else str(x)
+
+
 def check_search_example(example: str | None, payees: dict[str, Any]) -> None:
     """The example search linked near the top of a city page must find a payee.
 
@@ -361,9 +419,23 @@ def write_site_json(out_dir: Path, *, rules: dict[str, Any], city: CityPayments,
     payees = payees_table(city)
     check_search_example(summary["search_example"], payees)
     out_dir.mkdir(parents=True, exist_ok=True)
+    tx_dir = out_dir / "transactions"
+    shutil.rmtree(tx_dir, ignore_errors=True)
+    if city.payments is not None:
+        payees["transactions"] = {
+            "shards": TRANSACTION_SHARDS,
+            "columns": TRANSACTION_COLUMNS,
+            "hidden_description_note": _clean(transactions_config(rules).get("hidden_description_note")),
+            "hidden_descriptions_for": sorted(transactions_config(rules).get("hide_descriptions_for", [])),
+        }
     paths = []
     for name, obj in (("summary.json", summary), ("payees.json", payees)):
         path = out_dir / name
         path.write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False, allow_nan=False))
         paths.append(path)
+    if city.payments is not None:
+        tx_dir.mkdir()
+        for shard, lines in sorted(transaction_shards(city, rules).items()):
+            path = tx_dir / f"{shard:02d}.json"
+            path.write_text(json.dumps(lines, separators=(",", ":"), ensure_ascii=False, allow_nan=False))
     return paths

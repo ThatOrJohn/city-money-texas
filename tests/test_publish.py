@@ -180,3 +180,57 @@ def test_search_example_must_match():
 def test_site_json_carries_search_example(site_json):
     summary, _ = site_json
     assert summary["search_example"] == "Dell Computer"
+
+
+def test_payee_shard_matches_the_site():
+    """site/src/main.js payeeShard() gives these (checked in the browser)."""
+    from core.publish import payee_shard
+
+    assert payee_shard("DELL COMPUTER TAX DEPARTMENT") == 8
+    assert payee_shard("PEÑA, JOSÉ") == 63
+    assert payee_shard("ZZONE TIME VENDOR") == 50
+
+
+def test_transactions_reconcile(site_json, rr_rules, rr_payments, tmp_path):
+    """Every line lands in exactly one shard, under its payee, and the totals match the targets."""
+    from core.publish import TRANSACTION_SHARDS, payee_shard, transaction_shards
+
+    shards = transaction_shards(rr_city(rr_payments), rr_rules)
+    assert all(0 <= n < TRANSACTION_SHARDS for n in shards)
+    by_fy: dict[int, list] = {}
+    for n, payees in shards.items():
+        for payee, lines in payees.items():
+            assert payee_shard(payee) == n
+            dates = [l[0] for l in lines]
+            assert dates == sorted(dates, reverse=True)  # newest first
+            for l in lines:
+                fy = int(l[0][:4]) + (int(l[0][5:7]) >= 10)  # Round Rock: Oct-Sep
+                by_fy.setdefault(fy, []).append(l)
+    for fy, (lines, total) in TARGETS.items():
+        assert len(by_fy[fy]) == lines
+        assert round(sum(l[1] for l in by_fy[fy] if l[1] is not None), 2) == pytest.approx(total, abs=0.01)
+    redacted = [l for ls in by_fy.values() for l in ls if l[2] == "redacted"]
+    assert len(redacted) == 107 and all(l[1] is None for l in redacted)
+    corrected = [l for ls in by_fy.values() for l in ls if l[2] == "corrected"]
+    assert len(corrected) == 2 and all(l[6] for l in corrected)
+
+
+def test_one_time_payee_descriptions_hidden(rr_rules, rr_payments):
+    from core.publish import transaction_shards
+
+    hidden = set(rr_rules["transactions"]["hide_descriptions_for"])
+    seen = set()
+    for payees in transaction_shards(rr_city(rr_payments), rr_rules).values():
+        for payee, lines in payees.items():
+            if payee in hidden:
+                seen.add(payee)
+                assert all(l[3] is None for l in lines), payee
+    assert seen == hidden  # the names in rules.yaml still match real payees
+
+
+def test_payees_json_points_to_transactions(site_json):
+    _, payees = site_json
+    tx = payees["transactions"]
+    assert tx["shards"] == 64 and tx["columns"][0] == "date"
+    assert "ZZONE TIME VENDOR" in tx["hidden_descriptions_for"]
+    assert isinstance(payees["unpublished_names"], list)

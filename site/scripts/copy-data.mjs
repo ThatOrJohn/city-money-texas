@@ -21,6 +21,9 @@ for (const city of readdirSync(src, { withFileTypes: true })) {
   if (files.length !== FILES.length) continue;
   mkdirSync(join(dest, city.name), { recursive: true });
   for (const f of files) cpSync(join(src, city.name, f), join(dest, city.name, f));
+  // Line items split by payee, for cities that keep them (see core/publish.py).
+  const tx = join(src, city.name, "transactions");
+  if (existsSync(tx)) cpSync(tx, join(dest, city.name, "transactions"), { recursive: true });
   cities.push(city.name);
 }
 if (!cities.length) {

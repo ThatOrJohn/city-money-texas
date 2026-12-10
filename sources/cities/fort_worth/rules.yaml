@@ -11,6 +11,8 @@ source:
   name: City of Fort Worth, Accounts Payable Payment Register
   url: https://www.fortworthtexas.gov/departments/finance/check-register
   records: accounts payable payment register   # what the site calls these records
+  # The payee column as the source labels it, for "search the files for ..." on the page.
+  payee_field: Supplier Name
 
 # Site copy for the comparison page: what these payment records include.
 coverage: >-

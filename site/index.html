@@ -159,7 +159,8 @@
         <h2 id="search-title">Look up a payee</h2>
         <p class="section-intro">
           Search every business, agency or person the city paid. Totals combine spelling variants
-          of the same name, such as "INC" and "LLC" versions.
+          of the same name, such as "INC" and "LLC" versions. Choose a name to see its payments
+          and how to find them in the city's own records.
         </p>
         <form class="search-form" role="search" id="search-form">
           <label for="search-input">Payee name</label>
@@ -169,6 +170,7 @@
         <p id="search-status" class="search-status"></p>
         <!-- Announces the result count once typing pauses, not on every keystroke. -->
         <p id="search-announcer" class="visually-hidden" role="status"></p>
+        <article id="payee-detail" class="payee-detail" aria-labelledby="payee-detail-title" hidden></article>
         <div id="search-results"></div>
       </section>
     </main>

@@ -11,6 +11,10 @@ source:
   name: City of Dallas, Vendor Payments for Fiscal Year 2019 - Present (Dallas Open Data)
   url: https://www.dallasopendata.com/d/x5ih-idh7
   records: vendor payment records   # what the site calls these records ("as listed in its ...")
+  # The payee column as the portal labels it, and a filtered CSV of one payee's lines
+  # straight from the portal's API (the page fills in the payee's published names).
+  payee_field: VENDOR
+  payee_csv: {url: "https://www.dallasopendata.com/resource/x5ih-idh7.csv", field: vendor, order: rundate DESC}
 
 # Site copy for the comparison page: what these payment records include.
 coverage: >-
