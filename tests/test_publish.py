@@ -163,3 +163,20 @@ def test_shared_category_names_share_a_color():
         for name, slot in colors.items():
             other = seen.setdefault(name, (rules_path.parent.name, slot))
             assert other[1] == slot, f"{name}: slot {slot} in {rules_path.parent.name}, {other[1]} in {other[0]}"
+
+
+
+def test_search_example_must_match():
+    from core.publish import check_search_example
+
+    payees = {"rows": [["DELL COMPUTER TAX DEPARTMENT", [1.0], 1, 0, None, ["Dell Computer Tax Dept"]]]}
+    check_search_example("dell computer", payees)
+    check_search_example("Tax Dept", payees)  # a name as published
+    check_search_example(None, payees)
+    with pytest.raises(ValueError, match="matches no payee"):
+        check_search_example("Kalahari", payees)
+
+
+def test_site_json_carries_search_example(site_json):
+    summary, _ = site_json
+    assert summary["search_example"] == "Dell Computer"

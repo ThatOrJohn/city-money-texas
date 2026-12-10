@@ -1,7 +1,9 @@
 # Round Rock: city-specific knowledge used by the adapter and core/categorize.py.
 jurisdiction: round_rock
 display_name: Round Rock
-search_example: Dell
+# The payee search example linked near the top of the page. Pick one that matches only
+# organizations: plain "Dell" also finds two residents.
+search_example: Dell Computer
 # Where the city sits on the site's Texas map (city hall, longitude/latitude), and
 # which side of the dot its name goes on.
 map: {lon: -97.6789, lat: 30.5083, label: above}

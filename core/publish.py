@@ -328,6 +328,19 @@ def write_compare(out_dir: Path, summaries: list[dict[str, Any]]) -> Path:
     return path
 
 
+def check_search_example(example: str | None, payees: dict[str, Any]) -> None:
+    """The example search linked near the top of a city page must find a payee.
+
+    Matches the way the site's search does: a case-insensitive substring of the payee
+    or of any name it was published under.
+    """
+    if not example:
+        return
+    q = example.lower()
+    if not any(q in " | ".join([row[0], *row[5]]).lower() for row in payees["rows"]):
+        raise ValueError(f"search_example {example!r} matches no payee; pick another in rules.yaml")
+
+
 def write_site_json(out_dir: Path, *, rules: dict[str, Any], city: CityPayments,
                     revenue: pd.DataFrame, debt: pd.DataFrame, sources: dict[str, dict[str, Any]]) -> list[Path]:
     """Write summary.json and payees.json into out_dir."""
@@ -345,9 +358,11 @@ def write_site_json(out_dir: Path, *, rules: dict[str, Any], city: CityPayments,
         "debt": debt_summary(debt),
         "gaps": gaps_summary(city, rules),
     }
+    payees = payees_table(city)
+    check_search_example(summary["search_example"], payees)
     out_dir.mkdir(parents=True, exist_ok=True)
     paths = []
-    for name, obj in (("summary.json", summary), ("payees.json", payees_table(city))):
+    for name, obj in (("summary.json", summary), ("payees.json", payees)):
         path = out_dir / name
         path.write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False, allow_nan=False))
         paths.append(path)
