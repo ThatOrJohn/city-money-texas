@@ -147,3 +147,25 @@ caveats:
   - >-
     Houston's fiscal year runs July through June, so its years don't line up with
     Austin's or Round Rock's (October through September).
+
+# Investigator's toolkit (site copy); see sources/cities/round_rock/rules.yaml.
+records_request:
+  name: City of Houston, Public Information Act requests
+  url: https://www.houstontx.gov/pia
+records_asks:
+  - title: What one-time vendor payments were for
+    why: >-
+      Payments to placeholder names such as "GENERAL ONE-TIME VENDOR" (about $62.5 million in
+      FY2026) don't say who was paid or why.
+    ask: >-
+      For payments recorded to the vendors "GENERAL ONE-TIME VENDOR", "Municipal Court One time
+      vendor" and "Water Refund one time vendor" in fiscal year 2026, a summary showing the
+      department, general ledger account and total amount for each purpose of payment. I am not
+      asking for the names or addresses of private individuals.
+  - title: Payments to tax-increment zones
+    why: >-
+      Hundreds of millions a year go to tax-increment reinvestment zones (TIRZ) and their
+      redevelopment authorities.
+    ask: >-
+      For fiscal year 2026, the annual reports or project-plan budgets of each tax-increment
+      reinvestment zone that received payments from the city, showing how the money was spent.

@@ -124,3 +124,25 @@ caveats:
   - >-
     The city publishes these spreadsheets once and doesn't update them, and they may not
     match the budget or the annual financial report.
+
+# Investigator's toolkit (site copy); see sources/cities/round_rock/rules.yaml.
+records_request:
+  name: City of Fort Worth, Public Records
+  url: https://www.fortworthtexas.gov/openrecords
+records_asks:
+  - title: Payments excluded for privacy
+    why: >-
+      The city says information that "could reveal protected privacy details is excluded" from
+      the payment register. Those payments don't appear at all.
+    ask: >-
+      For each fiscal year from 2023 through 2026, the number and total dollar amount of payments
+      excluded from the published accounts payable payment register, by fund and account. I am
+      not asking for the names of private individuals.
+  - title: What "SINGLE EFT" payments were for
+    why: >-
+      Payments recorded to the placeholder name "SINGLE EFT" (escrow refunds, claim settlements
+      and others) don't say who was paid.
+    ask: >-
+      For fiscal year 2026 payments recorded to the supplier "SINGLE EFT", a summary showing the
+      fund, account and total amount for each purpose of payment, and the names of any businesses
+      or organizations paid.

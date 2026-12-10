@@ -180,3 +180,21 @@ caveats:
     and FY2024 ($10-11 million a year), not in FY2025, and only $0.8 million in FY2026.
   - >-
     Some lines are negative: refunds and credits. They're netted into the totals.
+
+# Investigator's toolkit (site copy); see sources/cities/round_rock/rules.yaml.
+records_request:
+  name: City of Waco, City Secretary's Office (open records portal)
+  url: https://www.waco-texas.com/Departments/City-Secretarys-Office
+records_asks:
+  - title: What the city's credit cards bought
+    why: >-
+      Purchasing-card spending appears as one monthly payment to JP Morgan Chase, about $1.5
+      million a month, without the purchases behind it.
+    ask: >-
+      The purchasing-card (procard) transaction detail for fiscal year 2026: for each transaction,
+      the date, merchant, amount and department.
+  - title: Bond payments
+    why: Bond principal and interest payments are not in the Open Expenditures data.
+    ask: >-
+      A schedule of the city's debt-service payments for fiscal year 2026: for each bond or
+      certificate issue, the payment date, the paying agent, and the principal and interest amounts.

@@ -1,6 +1,7 @@
 import { columnChart, legend, lineChart } from "./charts.js";
 import { cityNav, h, sourceLine, table } from "./dom.js";
 import { texasMap } from "./texasmap.js";
+import { csvButton, requestBox, requestLetter, slug } from "./toolkit.js";
 import * as f from "./format.js";
 
 const $ = (id) => document.getElementById(id);
@@ -338,7 +339,11 @@ function renderCategoryDetail(s, cats, city, openPayee) {
         cls: cat.cls,
       })),
       footer: y.rest_count ? [[`${f.plural(y.rest_count, `other ${unit[0]}`, `other ${unit[1]}`)}`, f.money(y.rest_amount)]] : null,
-    }), h("p", { class: "source" }, payees
+    }), h("p", {}, csvButton("Download this list (CSV)", `${city}-${slug(cat.name)}-${p.fiscal_years[i]}.csv`,
+      [unit[0], "category", "fiscal_year", "amount"],
+      () => [...y.rows.map(([n, a]) => [n, cat.name, p.fiscal_years[i], a]),
+        ...(y.rest_count ? [[`${y.rest_count} other ${unit[1]}`, cat.name, p.fiscal_years[i], y.rest_amount]] : [])])),
+    h("p", { class: "source" }, payees
       ? "Select a payee to see everything it was paid, in every category. Amounts are net of refunds and voids."
       : "A department's payments in one category can go to many payees; the payee search below lists them across all categories."));
   };
@@ -706,6 +711,33 @@ function renderGaps(s) {
   $("gaps-other").replaceChildren(...other.map((t) => h("li", {}, t)));
 }
 
+// ---------- Ask the city for the records ----------
+
+/** "fiscal year 2026" or "fiscal years 2023 through 2026" for the years with payments. */
+function fyWords(fys, amounts) {
+  const paid = fys.filter((_, i) => amounts[i]);
+  if (!paid.length) return null;
+  return paid.length === 1 || paid[0] === paid.at(-1)
+    ? `fiscal year ${paid[0]}` : `fiscal years ${paid[0]} through ${paid.at(-1)}`;
+}
+
+function renderAsk(s) {
+  const t = s.toolkit;
+  if (t?.status !== "ok") return false;
+  const page = t.records_request;
+  $("ask-intro").replaceChildren(
+    "Anyone can ask a Texas city for its records under the Public Information Act, and you don't have to say why. " +
+    "The city must release them promptly; to hold any back, it must ask the Texas Attorney General for a ruling, " +
+    "generally within 10 business days. The drafts below ask for what these records leave out. Edit them, then send them through ",
+    h("a", { href: page.url, rel: "noopener" }, page.name),
+    ". To ask about one payee, open it in the payee search below.");
+  $("ask-list").replaceChildren(...t.asks.map((a) => h("div", { class: "ask-item" },
+    h("h3", { class: "subhead" }, a.title),
+    h("p", { class: "note" }, a.why),
+    requestBox({ letter: requestLetter(s.name, a.ask), requestPage: page }).node)));
+  return true;
+}
+
 // ---------- Payee search ----------
 
 function renderPayeeShortcut(city, example) {
@@ -930,6 +962,41 @@ function payeeDetail({ city, summary, payees, labels }) {
     return wrap;
   }
 
+  const hidden = new Set(tx?.hidden_descriptions_for ?? []);
+  const toolkit = summary.toolkit?.status === "ok" ? summary.toolkit : null;
+
+  function askText(r, refs = []) {
+    const names = r.published.length ? r.published : [r.name];
+    const years = fyWords(payees.fiscal_years, r.byFy) ?? "the years shown on this page";
+    return `The contracts, purchase orders and amendments under which the city paid ${names.map((n) => `“${n}”`).join(" or ")} ` +
+      `in ${years}; the invoices for those payments; and the council agenda items or resolutions that approved them` +
+      (refs.length ? ` (the payment records cite ${refs.join(", ")})` : "") + ".";
+  }
+
+  /** A draft request about one payee; none for labels that stand in for withheld or one-time payees. */
+  function askAbout(r) {
+    if (!toolkit || hidden.has(r.name) || /withheld|not named/i.test(r.name)) return null;
+    return requestBox({ letter: requestLetter(summary.name, askText(r)), requestPage: toolkit.records_request });
+  }
+
+  /** Under the lines table: where to read cited resolutions, and a CSV of every line. */
+  function linesExtras(r, lines) {
+    const out = [];
+    const res = toolkit?.resolutions;
+    if (res && lines.some((l) => l[5])) {
+      out.push(h("p", { class: "note" }, "To read a council resolution, search for its number in the ",
+        h("a", { href: res.url, rel: "noopener" }, res.name),
+        res.agendas_url ? [", or find the meeting in the city's ", h("a", { href: res.agendas_url, rel: "noopener" }, res.agendas_name ?? "council agendas")] : null,
+        ". Resolution numbers cut off in the description can't be matched."));
+    }
+    const hide = hidden.has(r.name);
+    out.push(h("p", {}, csvButton(`Download all ${f.plural(lines.length, "line")} (CSV)`, `${city}-${slug(r.name)}-payments.csv`,
+      ["date", "payee", "listed_as", "amount", "amount_status", "description", "payment_id", "resolution", "note"],
+      () => lines.map(([date, amount, status, description, paymentId, resolution, note, raw]) =>
+        [date, r.name, raw ?? r.name, amount, status, hide ? "" : description, tx.payment_ids === false ? "" : paymentId, resolution, note]))));
+    return out;
+  }
+
   function sourceHelp(r) {
     const names = r.published.length ? r.published : [r.name];
     const quoted = names.map((n) => `“${n}”`).join(" or ");
@@ -963,6 +1030,8 @@ function payeeDetail({ city, summary, payees, labels }) {
     closeButton.addEventListener("click", close);
     const years = r.byFy.map((v, i) => (v ? `${labels[i]} ${f.moneyFull(v)}` : null)).filter(Boolean);
     const linesSlot = h("div", {});
+    const ask = askAbout(r);
+    const askSlot = ask ? h("div", {}, h("h4", { class: "subhead" }, "Ask the city about this payee"), ask.node) : null;
     // Through h() so the optional (null) parts are skipped, not written out as "null".
     panel.replaceChildren(...h("div", {},
       h("div", { class: "payee-detail-head" }, heading, closeButton),
@@ -972,20 +1041,25 @@ function payeeDetail({ city, summary, payees, labels }) {
       r.others.length ? h("p", { class: "cell-note" }, `Also listed as ${r.others.join(", ")}.`) : null,
       linesSlot,
       h("h4", { class: "subhead" }, "Check the original records"),
-      sourceHelp(r)).childNodes);
+      sourceHelp(r),
+      askSlot).childNodes);
     panel.hidden = false;
     heading.focus();
     panel.scrollIntoView({ block: "start" });
 
     if (!tx) {
       linesSlot.append(h("p", { class: "note" },
-        "This site keeps these records as yearly totals, so it can't list single payments. The links below go to the city's own records."));
+        "This site keeps these records as yearly totals, so it can't list single payments. The links below go to the city's own records."),
+      h("p", {}, csvButton("Download yearly totals (CSV)", `${city}-${slug(r.name)}-by-year.csv`,
+        ["payee", "fiscal_year", "amount"], () => payees.fiscal_years.map((fy, i) => [r.name, fy, r.byFy[i]]))));
       return;
     }
     linesSlot.append(h("p", { class: "search-status" }, "Loading payment lines…"));
     loadLines(r.name).then((lines) => {
       if (mine !== token) return; // another payee was opened meanwhile
-      linesSlot.replaceChildren(linesTable(r.name, lines, false));
+      linesSlot.replaceChildren(linesTable(r.name, lines, false), ...linesExtras(r, lines));
+      const refs = [...new Set(lines.map((l) => l[5]).filter(Boolean).flatMap((x) => x.split(/;\s*/)))].sort();
+      if (refs.length && ask) ask.setLetter(requestLetter(summary.name, askText(r, refs)));
     }).catch((err) => {
       console.error(err);
       if (mine === token) linesSlot.replaceChildren(h("p", { role: "alert" }, "The payment lines didn't load. Try again."));
@@ -1038,11 +1112,16 @@ async function main() {
     renderGrowth(summary);
     renderDebt(summary);
     renderGaps(summary);
+    $("ask").hidden = !renderAsk(summary);
+    $("nav-ask").hidden = $("ask").hidden;
     $("leads").hidden = !renderLeads(summary, cats, city, openPayee);
     $("nav-leads").hidden = $("leads").hidden;
     renderSources(summary);
     status.remove();
     renderPayeeShortcut(city, summary.search_example);
+    // Sections start hidden, so a link to one (#ask, #leads) can't scroll there by itself.
+    const target = location.hash.length > 1 && location.hash !== "#search" ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (target && !target.hidden) target.scrollIntoView();
   } catch (err) {
     console.error(err);
     status.setAttribute("role", "alert");

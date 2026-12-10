@@ -510,6 +510,20 @@ def transaction_shards(city: CityPayments, rules: dict[str, Any]) -> dict[int, d
     return shards
 
 
+def toolkit_summary(rules: dict[str, Any]) -> dict[str, Any]:
+    """Where and how to ask the city for records (site copy from rules.yaml)."""
+    req = rules.get("records_request")
+    if not req:
+        return {"status": "none"}
+    clean = lambda d: {k: _clean(v) for k, v in d.items()}
+    return {
+        "status": "ok",
+        "records_request": clean(req),
+        "resolutions": clean(rules["resolutions"]) if rules.get("resolutions") else None,
+        "asks": [clean(a) for a in rules.get("records_asks", [])],
+    }
+
+
 def _str(x: Any) -> str | None:
     return None if x is None or x is pd.NA or (isinstance(x, float) and math.isnan(x)) else str(x)
 
@@ -545,6 +559,7 @@ def write_site_json(out_dir: Path, *, rules: dict[str, Any], city: CityPayments,
         "gaps": gaps_summary(city, rules),
         "leads": leads_summary(city, rules),
         "category_detail": category_detail(city, rules),
+        "toolkit": toolkit_summary(rules),
     }
     payees = payees_table(city)
     check_search_example(summary["search_example"], payees)

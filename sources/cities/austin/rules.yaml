@@ -117,3 +117,24 @@ caveats:
   - >-
     Each payment is counted in the fiscal year the city assigned it. For a handful of
     lines that year doesn't match the payment date.
+
+# Investigator's toolkit (site copy); see sources/cities/round_rock/rules.yaml.
+records_request:
+  name: City of Austin, Public Records Center
+  url: https://www.austintexas.gov/PIR
+records_asks:
+  - title: Austin Energy payments left out of the eCheckbook
+    why: >-
+      Some Austin Energy payments are excluded from the public data under Texas Government Code
+      §552.133, so they can't be counted here.
+    ask: >-
+      For each fiscal year from 2023 through 2026, the number and total dollar amount of Austin
+      Energy payments that were excluded from the Austin Finance Online eCheckbook, and any
+      breakdown of those totals by expense category that the city can release.
+  - title: Payments to bond trustees
+    why: >-
+      Debt-service payments to trustee banks are listed as "Outstanding" because the banks never
+      mark them as cleared.
+    ask: >-
+      A schedule of the city's debt-service payments for fiscal year 2026: for each bond issue, the
+      payment date, the trustee paid, and the principal and interest amounts.

@@ -137,3 +137,24 @@ department_aliases:
   Risk Management: Office of Risk Management
   Sanitation Svcs: Sanitation Services
   Water Utilities: Dallas Water Utilities
+
+# Investigator's toolkit (site copy); see sources/cities/round_rock/rules.yaml.
+records_request:
+  name: City of Dallas, Open Records
+  url: https://dallascityhall.com/government/citysecretary/Pages/openrecords.aspx
+records_asks:
+  - title: Payments left out "for vendor anonymity"
+    why: >-
+      The city says some payments are withheld from the public data "due to requirements for
+      vendor anonymity". They don't appear at all.
+    ask: >-
+      For each fiscal year from 2023 through 2026, the number and total dollar amount of vendor
+      payments that were excluded from the "Vendor Payments for Fiscal Year 2019 - Present" dataset
+      for vendor anonymity, by department, and the legal basis for excluding them.
+  - title: Wire payments
+    why: >-
+      Payroll, pension contributions, payroll taxes and bond payments go out by wire and aren't in
+      the vendor payment records.
+    ask: >-
+      A list of the city's outgoing wire payments in fiscal year 2026, excluding investment
+      purchases: for each, the date, recipient organization, amount and purpose.

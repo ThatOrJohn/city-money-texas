@@ -288,3 +288,23 @@ def test_category_detail_adds_up(site_json):
             assert {n for n, _ in y["rows"]} <= names  # every name opens in the payee search
     payroll = next(c for c in d["categories"] if c["name"] == "Payroll")
     assert payroll["years"][3]["rows"][0][0] == "EMPLOYEES"
+
+
+@pytest.mark.parametrize("city", ["round_rock", "austin", "houston", "dallas", "fort_worth", "waco"])
+def test_toolkit_config(city):
+    """Every city names its records-request page and drafts requests for what its records leave out."""
+    from core.categorize import load_rules
+    from core.publish import toolkit_summary
+    from sources.cities import CITIES
+    t = toolkit_summary(load_rules(CITIES[city].RULES_PATH))
+    assert t["status"] == "ok"
+    assert t["records_request"]["url"].startswith("https://") and t["records_request"]["name"]
+    assert t["asks"] and all(a["title"] and a["why"] and a["ask"].endswith(".") for a in t["asks"])
+    assert all("\n" not in a["ask"] for a in t["asks"])  # one paragraph in the letter
+
+
+def test_site_json_carries_toolkit(site_json):
+    summary, _ = site_json
+    t = summary["toolkit"]
+    assert t["resolutions"]["url"].startswith("https://documents.roundrocktexas.gov/")
+    assert any("CONFIDENTIAL" in a["ask"] for a in t["asks"])

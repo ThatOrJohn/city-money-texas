@@ -148,3 +148,33 @@ caveats:
     electronic payment are inferred from check-number ranges.
   - >-
     Payroll is one monthly total. The records don't show pay by department or person.
+
+# Investigator's toolkit (site copy). records_request: the city's own page for public
+# information requests (checked 2026-12-09). records_asks: requests for what these records
+# leave out; the page wraps each `ask` in a Public Information Act letter.
+records_request:
+  name: City of Round Rock, Public Information Requests
+  url: https://www.roundrocktexas.gov/departments/administration/city-clerk/public-information-requests/
+# Where to read a council resolution cited in a payment description. The archive needs a
+# browser with cookies, so the page links to it and says which number to search for.
+resolutions:
+  name: City of Round Rock, Ordinances and Resolutions archive
+  url: https://documents.roundrocktexas.gov/WebLink/Browse.aspx?id=1658899&dbid=0&repo=CORR
+  agendas_name: council agendas, minutes and videos
+  agendas_url: https://roundrock.legistar.com/Calendar.aspx
+records_asks:
+  - title: The redacted payment amounts
+    why: >-
+      107 payments to KR CC Inc, KR Acquisitions LLC, Bass Pro Outdoor World LLC and Saba II LLC
+      are listed with the word CONFIDENTIAL instead of an amount.
+    ask: >-
+      The amounts and dates of the payments to KR CC Inc, KR Acquisitions LLC, Bass Pro Outdoor
+      World LLC and Saba II LLC that are listed as CONFIDENTIAL in the city's check registers for
+      fiscal years 2023 through 2026, and the agreements under which those payments were made.
+  - title: What the city's credit cards bought
+    why: >-
+      Purchasing-card spending appears as one monthly payment to J P Morgan Chase Bank, about
+      $0.5 million a month, without the purchases behind it.
+    ask: >-
+      The purchasing-card (procard) transaction detail for fiscal year 2026: for each transaction,
+      the date, merchant, amount and department.
