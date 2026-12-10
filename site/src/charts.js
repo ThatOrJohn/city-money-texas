@@ -329,6 +329,8 @@ function niceRange(min, max, count = 4) {
  * opts.endLabel     (series, value) => text written at the line's end; dropped when two
  *                   end labels would collide (the legend and tooltip still name them)
  * opts.endLabelShort optional shorter end label for narrow charts
+ * opts.annotation   optional {index, series, lines: [text, ...]}: a note written above the
+ *                   plot at column `index`, with a leader line down to that series' point
  * opts.tooltip, opts.describe, opts.ariaLabel, opts.height: as in columnChart
  */
 export function lineChart(container, opts) {
@@ -361,7 +363,8 @@ function renderLines(container, opts) {
   if (opts.endLabelShort && width - left - rightFor(ends) < width * 0.6) {
     ends = series.map((s) => opts.endLabelShort(s, s.values[n - 1]));
   }
-  const margin = { top: 12, bottom: 30, left, right: rightFor(ends) };
+  const note = opts.annotation;
+  const margin = { top: note ? 16 + note.lines.length * 15 : 12, bottom: 30, left, right: rightFor(ends) };
   const plotW = width - margin.left - margin.right;
   const height = margin.top + plotH + margin.bottom;
   const y = (v) => margin.top + ((hi - v) / (hi - lo)) * plotH;
@@ -408,6 +411,19 @@ function renderLines(container, opts) {
       t.textContent = ends[k];
     }
   });
+  if (note) {
+    // Anchored over its year; flipped to start or end where it would run off the chart.
+    const ax = x(note.index);
+    const textW = Math.max(...note.lines.map((t) => t.length)) * 6.6;
+    const anchor = ax - textW / 2 < 4 ? "start" : ax + textW / 2 > width - 4 ? "end" : "middle";
+    const tx = anchor === "start" ? Math.max(4, ax - 8) : anchor === "end" ? Math.min(width - 4, ax + 8) : ax;
+    note.lines.forEach((line, k) => {
+      const t = el("text", { class: k ? "annotation" : "annotation annotation-lead", x: tx, y: 12 + k * 15, "text-anchor": anchor }, svg);
+      t.textContent = line;
+    });
+    const py = y(series[note.series].values[note.index]);
+    el("line", { class: "annotation-line", x1: ax, x2: ax, y1: 12 + (note.lines.length - 1) * 15 + 6, y2: py - 7 }, svg);
+  }
   const hover = el("g", {}, svg); // dots for the hovered year
 
   const focusIndex = Math.min(focusIndexes.get(container) ?? n - 1, n - 1);
@@ -570,6 +586,136 @@ export function sparkline(values, { ariaLabel, height = 28 } = {}) {
   // The dot is drawn in HTML-space units so preserveAspectRatio="none" can't squash it.
   el("line", { class: "spark-dot", x1: x(li), x2: x(li), y1: y(lv), y2: y(lv), "vector-effect": "non-scaling-stroke" }, svg);
   return svg;
+}
+
+// ---------- Month grid (a payee's payments by fiscal year and month) ----------
+
+/**
+ * Heatmap: one row per fiscal year, one column per month, shaded by amount on a one-hue
+ * sequential ramp (5 steps, linear from zero to the largest month). Gaps are drawn, not
+ * hidden: an outlined empty cell = nothing paid; a ring = paid, amount not published;
+ * no cell = after the records end.
+ * opts.rows     [{label, cells: [{value, state, unpublished}]}]; state is "paid" | "none" | "unpublished" | "future";
+ *               unpublished = lines without a published amount (a ring, also on a paid month)
+ * opts.columns  month names, e.g. ["October", ...]
+ * opts.describe (r, c) => accessible label; opts.tooltip (r, c) => tooltip content
+ * opts.onSelect optional (r, c) => void, on click or Enter/Space
+ * opts.selected optional [r, c]
+ * Returns {redraw(changes)}.
+ */
+export function monthGrid(container, opts) {
+  const draw = () => renderGrid(container, opts);
+  draw();
+  let lastWidth = container.clientWidth;
+  new ResizeObserver(() => {
+    if (container.clientWidth !== lastWidth) {
+      lastWidth = container.clientWidth;
+      draw();
+    }
+  }).observe(container);
+  return { redraw: (changes = {}) => { Object.assign(opts, changes); draw(); } };
+}
+
+/** 1-5 on the sequential ramp, linear in value; any payment gets at least step 1. */
+export const heatLevel = (value, max) => (value > 0 && max > 0 ? Math.min(5, Math.max(1, Math.ceil((5 * value) / max))) : 0);
+
+function renderGrid(container, opts) {
+  const { rows, columns } = opts;
+  const width = Math.max(280, container.clientWidth || 600);
+  const labelW = 64;
+  const cols = columns.length;
+  const pitch = Math.min(48, (width - labelW) / cols); // cell plus its 2px surface gap
+  const cell = pitch - GAP;
+  const cellH = Math.min(28, Math.max(16, cell * 0.7));
+  const headH = 18;
+  const height = headH + rows.length * (cellH + GAP);
+  const svgW = labelW + pitch * cols;
+  const max = Math.max(0, ...rows.flatMap((r) => r.cells.map((c) => (c.state === "paid" ? c.value : 0))));
+  const hadFocus = container.contains(document.activeElement);
+
+  const svg = el("svg", { viewBox: `0 0 ${svgW} ${height}`, width: svgW, height, role: "group", class: "month-grid" });
+  if (opts.ariaLabel) svg.setAttribute("aria-label", `${opts.ariaLabel}. Use the arrow keys to move between months.`);
+  const short = pitch >= 30;
+  columns.forEach((name, c) => {
+    const t = el("text", { class: "x-label", x: labelW + pitch * c + cell / 2, y: 12, "text-anchor": "middle" }, svg);
+    t.textContent = short ? name.slice(0, 3) : name[0];
+  });
+
+  const focusAt = focusIndexes.get(container) ?? firstPaid(rows);
+  const hits = [];
+  rows.forEach((row, r) => {
+    const cy = headH + r * (cellH + GAP);
+    const label = el("text", { class: "tick-label", x: labelW - 10, y: cy + cellH / 2, "text-anchor": "end", "dominant-baseline": "middle" }, svg);
+    label.textContent = row.label;
+    hits[r] = [];
+    row.cells.forEach((v, c) => {
+      const cx = labelW + pitch * c;
+      if (v.state === "paid" && v.value > 0) {
+        el("rect", { class: `heat heat-${heatLevel(v.value, max)}`, x: cx, y: cy, width: cell, height: cellH, rx: 2 }, svg);
+        if (v.unpublished) {
+          // Some of this month's lines have no published amount: the ring, with a surface halo.
+          el("circle", { class: "heat-unpublished-halo", cx: cx + cell / 2, cy: cy + cellH / 2, r: 3.5 }, svg);
+          el("circle", { class: "heat-unpublished", cx: cx + cell / 2, cy: cy + cellH / 2, r: 3.5 }, svg);
+        }
+      } else if (v.state === "future") {
+        // after the records end: no cell
+      } else {
+        el("rect", { class: "heat-empty", x: cx + 0.5, y: cy + 0.5, width: cell - 1, height: cellH - 1, rx: 2 }, svg);
+        if (v.state === "unpublished") el("circle", { class: "heat-unpublished", cx: cx + cell / 2, cy: cy + cellH / 2, r: 3.5 }, svg);
+      }
+      if (opts.selected && opts.selected[0] === r && opts.selected[1] === c) {
+        el("rect", { class: "heat-selected", x: cx - 1, y: cy - 1, width: cell + 2, height: cellH + 2, rx: 3 }, svg);
+      }
+      const isFocus = focusAt[0] === r && focusAt[1] === c;
+      const hit = el("rect", {
+        class: `hit${opts.onSelect && v.state !== "future" ? " is-selectable" : ""}`, x: cx, y: cy, width: cell, height: cellH,
+        tabindex: isFocus ? "0" : "-1", role: "img", "aria-label": opts.describe(r, c),
+      }, svg);
+      hits[r][c] = hit;
+      const open = () => openTooltip(opts.tooltip(r, c), hit, () => {});
+      hit.addEventListener("pointerenter", open);
+      hit.addEventListener("pointerleave", scheduleHide);
+      hit.addEventListener("focus", open);
+      hit.addEventListener("blur", closeActive);
+      const select = () => {
+        if (!opts.onSelect || v.state === "future") return;
+        focusIndexes.set(container, [r, c]);
+        opts.onSelect(r, c);
+      };
+      hit.addEventListener("click", select);
+      hit.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          select();
+          return;
+        }
+        const moves = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] };
+        let to = moves[e.key] ? [r + moves[e.key][0], c + moves[e.key][1]]
+          : e.key === "Home" ? [r, 0] : e.key === "End" ? [r, cols - 1] : null;
+        if (!to) return;
+        e.preventDefault();
+        to = [Math.max(0, Math.min(rows.length - 1, to[0])), Math.max(0, Math.min(cols - 1, to[1]))];
+        focusIndexes.set(container, to);
+        hits.flat().forEach((h) => h.setAttribute("tabindex", "-1"));
+        hits[to[0]][to[1]].setAttribute("tabindex", "0");
+        hits[to[0]][to[1]].focus();
+      });
+    });
+  });
+  container.replaceChildren(svg);
+  if (hadFocus) {
+    const [r, c] = focusIndexes.get(container) ?? focusAt;
+    hits[r]?.[c]?.focus({ preventScroll: true });
+  }
+}
+
+/** The grid's first tab stop: the first month with a payment, else the first cell. */
+function firstPaid(rows) {
+  for (let r = 0; r < rows.length; r++) {
+    const c = rows[r].cells.findIndex((v) => v.state === "paid" || v.state === "unpublished");
+    if (c >= 0) return [r, c];
+  }
+  return [0, 0];
 }
 
 /** Legend: [{name, cls}] in reading order. */

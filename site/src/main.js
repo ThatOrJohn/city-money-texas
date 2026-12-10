@@ -1,4 +1,4 @@
-import { columnChart, legend, lineChart, sparkline } from "./charts.js";
+import { columnChart, legend, lineChart, monthGrid, sparkline } from "./charts.js";
 import { cityNav, h, sourceLine, table } from "./dom.js";
 import { texasMap } from "./texasmap.js";
 import { csvButton, requestBox, requestLetter, slug } from "./toolkit.js";
@@ -763,12 +763,24 @@ function renderGrowth(s) {
   }
   const base = years[0];
   const change = (v, b) => (v - b) / b;
-  const pct = (x) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.round(Math.abs(x) * 100)}%`;
+  const pct = (x) => {
+    const r = Math.round(Math.abs(x) * 100);
+    return `${r === 0 ? "" : x > 0 ? "+" : "−"}${r}%`;
+  };
   const labels = years.map((r) => f.fy(r.fy));
   const series = [
     { name: "Payments", cls: "neutral", values: years.map((r) => change(r.paid, base.paid)) },
     { name: "Sales tax", cls: "s1", values: years.map((r) => change(r.tax, base.tax)) },
   ];
+  // The year the two moved furthest apart, year over year: written on the chart when the
+  // gap is at least 10 percentage points.
+  const yoy = years.map((r, i) => (i ? { paid: change(r.paid, years[i - 1].paid), tax: change(r.tax, years[i - 1].tax) } : null));
+  const split = yoy.reduce((best, d, i) => (d && (!best || Math.abs(d.paid - d.tax) > Math.abs(yoy[best].paid - yoy[best].tax)) ? i : best), null);
+  const annotation = split !== null && Math.abs(yoy[split].paid - yoy[split].tax) >= 0.1 ? {
+    index: split,
+    series: series[0].values[split] >= series[1].values[split] ? 0 : 1, // the upper line: the leader crosses neither
+    lines: [`${labels[split]}, from the year before:`, `payments ${pct(yoy[split].paid)}, sales tax ${pct(yoy[split].tax)}`],
+  } : null;
   $("growth-chart-title").textContent = `Payments and sales tax, change since ${labels[0]}`;
   $("growth-chart-subtitle").textContent =
     `Each line is the percent change from its own ${labels[0]} amount (${f.money(base.paid)} in payments, ` +
@@ -781,9 +793,12 @@ function renderGrowth(s) {
     tickFormat: pct,
     endLabel: (ser, v) => `${ser.name} ${pct(v)}`,
     endLabelShort: (ser, v) => pct(v),
-    ariaLabel: `Lines: percent change in payments and sales tax since ${labels[0]}`,
+    annotation,
+    ariaLabel: `Lines: percent change in payments and sales tax since ${labels[0]}` +
+      (annotation ? `. The two moved furthest apart in ${labels[split]}: payments ${pct(yoy[split].paid)} and sales tax ${pct(yoy[split].tax)} from the year before` : ""),
     describe: (i) => `${labels[i]}: payments ${pct(series[0].values[i])} (${f.money(years[i].paid)}), ` +
-      `sales tax ${pct(series[1].values[i])} (${f.money(years[i].tax)})`,
+      `sales tax ${pct(series[1].values[i])} (${f.money(years[i].tax)})` +
+      (yoy[i] ? `; from the year before, payments ${pct(yoy[i].paid)}, sales tax ${pct(yoy[i].tax)}` : ""),
     tooltip: (i) => ({
       title: `${labels[i]}, change since ${labels[0]}`,
       rows: [
@@ -794,10 +809,11 @@ function renderGrowth(s) {
   });
   $("growth-table").replaceChildren(table({
     caption: `Payments and sales tax by fiscal year, with change since ${labels[0]}`,
-    columns: [{ label: "Fiscal year" }, { label: "Payments", num: true }, { label: "Change", num: true },
-      { label: "Sales tax", num: true }, { label: "Change", num: true }],
-    rows: years.map((r, i) => [labels[i], f.moneyFull(r.paid), pct(series[0].values[i]),
-      f.moneyFull(r.tax), pct(series[1].values[i])]),
+    columns: [{ label: "Fiscal year" }, { label: "Payments", num: true }, { label: `Since ${labels[0]}`, num: true },
+      { label: "From year before", num: true }, { label: "Sales tax", num: true }, { label: `Since ${labels[0]}`, num: true },
+      { label: "From year before", num: true }],
+    rows: years.map((r, i) => [labels[i], f.moneyFull(r.paid), pct(series[0].values[i]), yoy[i] ? pct(yoy[i].paid) : "–",
+      f.moneyFull(r.tax), pct(series[1].values[i]), yoy[i] ? pct(yoy[i].tax) : "–"]),
   }));
   const pay = s.sources.payments;
   const st = s.sources.sales_tax;
@@ -1178,6 +1194,108 @@ function payeeDetail({ city, summary, payees, labels }) {
     return wrap;
   }
 
+  /** A payee's lines as a fiscal year x month grid, with a filter on the lines table.
+   *  Returns the nodes to show above the lines (none for payees paid in only one month). */
+  function monthView(r, lines, tableSlot) {
+    const start = summary.payments.fiscal_year_start_month;
+    const fys = payees.fiscal_years;
+    const lastMonth = summary.payments.as_of.slice(0, 7);
+    const cells = fys.map(() => Array.from({ length: 12 }, () => ({ value: 0, lines: 0, unpublished: 0 })));
+    const keyOf = (date) => {
+      const y = Number(date.slice(0, 4));
+      const m = Number(date.slice(5, 7));
+      const fy = start === 1 || m < start ? y : y + 1;
+      return [fys.indexOf(fy), (m - start + 12) % 12];
+    };
+    for (const line of lines) {
+      const [ri, c] = keyOf(line[0]);
+      if (ri < 0) continue;
+      const cell = cells[ri][c];
+      cell.lines += 1;
+      if (line[2] === "redacted") cell.unpublished += 1;
+      else cell.value += line[1];
+    }
+    // Calendar month of each cell: "2025-08".
+    const period = (ri, c) => {
+      const m = ((start - 1 + c) % 12) + 1;
+      const y = start === 1 || m < start ? fys[ri] : fys[ri] - 1;
+      return `${y}-${String(m).padStart(2, "0")}`;
+    };
+    const stateOf = (cell, ri, c) => (period(ri, c) > lastMonth ? "future"
+      : cell.value > 0 ? "paid" : cell.unpublished ? "unpublished" : "none");
+    const months = cells.flat().filter((cell) => cell.lines).length;
+    if (months < 2) return [];
+    const rows = fys.map((fy, ri) => ({ label: f.fy(fy), cells: cells[ri].map((cell, c) => ({ ...cell, state: stateOf(cell, ri, c) })) }));
+    const inRecords = rows.flatMap((row) => row.cells).filter((cell) => cell.state !== "future").length;
+    const max = Math.max(...rows.flatMap((row) => row.cells.map((cell) => (cell.state === "paid" ? cell.value : 0))));
+    const columns = Array.from({ length: 12 }, (_, c) => MONTH_NAMES[(start - 1 + c) % 12]);
+    const said = (ri, c) => {
+      const cell = rows[ri].cells[c];
+      const when = monthLong(period(ri, c));
+      if (cell.state === "future") return `${when}: not yet in the records`;
+      if (!cell.lines) return `${when}: no payments`;
+      const parts = [];
+      if (cell.lines > cell.unpublished) {
+        parts.push(cell.value > 0 ? `${f.moneyFull(cell.value)} in ${f.plural(cell.lines - cell.unpublished, "payment line")}`
+          : `net ${f.moneyFull(cell.value)} (refunds or voids) in ${f.plural(cell.lines - cell.unpublished, "line")}`);
+      }
+      if (cell.unpublished) parts.push(`${f.plural(cell.unpublished, "payment")} with no published amount`);
+      return `${when}: ${parts.join(", plus ")}`;
+    };
+
+    let selected = null;
+    const showLines = () => {
+      if (!selected) {
+        tableSlot.replaceChildren(linesTable(r.name, lines, false));
+        return;
+      }
+      const [ri, c] = selected;
+      const p = period(ri, c);
+      const clear = h("button", { type: "button", class: "text-button" }, "Show all lines");
+      clear.addEventListener("click", () => select(null));
+      tableSlot.replaceChildren(
+        h("p", { class: "month-filter" }, `Payment lines in ${monthLong(p)}`, clear),
+        linesTable(r.name, lines.filter((l) => l[0].startsWith(p)), true));
+    };
+    const gridBox = h("div", { class: "month-grid-box" });
+    const select = (cell) => {
+      const same = cell && selected && cell[0] === selected[0] && cell[1] === selected[1];
+      selected = same ? null : cell;
+      grid.redraw({ selected });
+      showLines();
+    };
+    const grid = monthGrid(gridBox, {
+      rows,
+      columns,
+      ariaLabel: `${r.name}: payments by month`,
+      describe: (ri, c) => said(ri, c) + (rows[ri].cells[c].lines ? ". Press Enter to list them." : ""),
+      tooltip: (ri, c) => ({ title: monthLong(period(ri, c)), rows: [{ name: said(ri, c).replace(/^[^:]+: /, ""), value: "" }] }),
+      onSelect: (ri, c) => select(rows[ri].cells[c].lines ? [ri, c] : null),
+    });
+    showLines();
+
+    const ramp = h("span", { class: "heat-ramp", "aria-hidden": "true" }, [1, 2, 3, 4, 5].map((k) => h("i", { class: `heat-${k}` })));
+    const anyUnpublished = rows.some((row) => row.cells.some((cell) => cell.unpublished > 0));
+    return [
+      h("h4", { class: "subhead" }, "Month by month"),
+      h("p", { class: "note" }, `Paid in ${f.count(months)} of the ${f.count(inRecords)} months in these records. ` +
+        "Darker means more that month. Select a month to list its payment lines."),
+      gridBox,
+      h("p", { class: "heat-legend" },
+        h("span", {}, "$0", ramp, `${f.money(max)}`),
+        h("span", {}, h("i", { class: "heat-key empty", "aria-hidden": "true" }), "no payment"),
+        anyUnpublished ? h("span", {}, h("i", { class: "heat-key unpublished", "aria-hidden": "true" }), "amounts not published (some or all)") : null),
+      h("details", { class: "table-view" }, h("summary", {}, "Show the numbers"), table({
+        caption: `${r.name}: payments by month (dollars)`,
+        columns: [{ label: "Fiscal year" }, ...columns.map((m) => ({ label: m.slice(0, 3), num: true }))],
+        rows: rows.map((row) => [row.label, ...row.cells.map((cell) => (cell.state === "future" ? ""
+          : cell.lines === cell.unpublished && cell.lines ? "not published"
+          : cell.lines ? f.moneyFull(cell.value) : "–"))]),
+      })),
+      h("h4", { class: "subhead" }, "Payment lines"),
+    ];
+  }
+
   const hidden = new Set(tx?.hidden_descriptions_for ?? []);
   const toolkit = summary.toolkit?.status === "ok" ? summary.toolkit : null;
 
@@ -1273,7 +1391,10 @@ function payeeDetail({ city, summary, payees, labels }) {
     linesSlot.append(h("p", { class: "search-status" }, "Loading payment lines…"));
     loadLines(r.name).then((lines) => {
       if (mine !== token) return; // another payee was opened meanwhile
-      linesSlot.replaceChildren(linesTable(r.name, lines, false), ...linesExtras(r, lines));
+      const tableSlot = h("div", {});
+      const months = monthView(r, lines, tableSlot);
+      if (!months.length) tableSlot.replaceChildren(linesTable(r.name, lines, false));
+      linesSlot.replaceChildren(...months, tableSlot, ...linesExtras(r, lines));
       const refs = [...new Set(lines.map((l) => l[5]).filter(Boolean).flatMap((x) => x.split(/;\s*/)))].sort();
       if (refs.length && ask) ask.setLetter(requestLetter(summary.name, askText(r, refs)));
     }).catch((err) => {
