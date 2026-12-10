@@ -398,6 +398,189 @@ function renderCategoryDetail(s, cats, city, openPayee) {
   };
 }
 
+// ---------- Where each $100 went ----------
+
+/** Whole dollars per $100 that add up to exactly 100 (largest remainder). */
+function perHundred(values) {
+  const total = values.reduce((a, v) => a + v, 0);
+  const raw = values.map((v) => (total ? (100 * v) / total : 0));
+  const out = raw.map(Math.floor);
+  let left = 100 - out.reduce((a, v) => a + v, 0);
+  raw.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0])
+    .forEach(([, i]) => { if (left > 0) { out[i] += 1; left -= 1; } });
+  return out;
+}
+
+/** The latest complete year as one bar of $100, split by category, largest first. */
+function renderHundred(s, cats) {
+  const p = s.payments;
+  const { last } = yearSpan(p);
+  if (last === undefined) return false;
+  // Largest first; the gray default category ("Everything else") last, as in a sentence.
+  const shown = cats.filter((c) => c.amount[last] > 0)
+    .sort((a, b) => (a.cls === "other") - (b.cls === "other") || b.amount[last] - a.amount[last]);
+  if (shown.length < 2) return false;
+  const dollars = perHundred(shown.map((c) => c.amount[last]));
+  const total = shown.reduce((a, c) => a + c.amount[last], 0);
+  const fy = f.fy(p.fiscal_years[last]);
+  $("hundred-title").textContent = `Of every $100 ${s.name} paid out in ${fy}`;
+  $("hundred-bar").replaceChildren(...shown.map((c) =>
+    h("span", { class: `hundred-seg ${c.cls}`, style: `flex-grow: ${c.amount[last] / total}` })));
+  $("hundred-list").replaceChildren(...shown.map((c, k) => h("li", {},
+    h("span", { class: `swatch ${c.cls}`, "aria-hidden": "true" }),
+    h("strong", { class: "hundred-dollars" }, dollars[k] ? `$${dollars[k]}` : "under $1"),
+    h("span", {}, c.name, c.pass_through ? h("span", { class: "tag" }, "Pass-through") : null))));
+  const passed = shown.filter((c) => c.pass_through).reduce((a, c) => a + c.amount[last], 0);
+  $("hundred-note").textContent =
+    `Rounded to whole dollars, out of ${f.money(total)}. ` +
+    (passed ? `About $${Math.round((100 * passed) / total)} of each $100 was passed through to others. ` : "") +
+    "Categories are explained under “Where the money went.”";
+  return true;
+}
+
+// ---------- Month by month ----------
+
+const median = (xs) => {
+  const a = [...xs].sort((x, y) => x - y);
+  return a.length ? (a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2) : 0;
+};
+
+/** "2025-08" -> "August 2025" */
+const monthLong = (period) => `${MONTH_NAMES[Number(period.slice(5, 7)) - 1]} ${period.slice(0, 4)}`;
+
+/** Payments by month, stacked by category, and the largest payment lines of a chosen month.
+ *  Only for cities whose records are kept line by line (summary.monthly). */
+function renderMonthly(s, cats, city, openPayee) {
+  const m = s.monthly;
+  if (m?.status !== "ok" || m.months.length < 3) return false;
+  const clsOf = new Map(cats.map((c) => [c.name, c]));
+  const series = m.categories.map((c) => ({ name: c.name, cls: clsOf.get(c.name)?.cls ?? "other", values: c.amount }));
+  const readingOrder = [...series].reverse();
+  const names = m.months.map((p, i) => monthLong(p) + (m.complete[i] ? "" : " so far"));
+  const short = m.months.map((p, i) => f.month(p) + (m.complete[i] ? "" : "*"));
+
+  // A typical month is the median of its own fiscal year's complete months, so a city whose
+  // payments grew over the years doesn't make every recent month look unusual.
+  const full = m.months.map((_, i) => i).filter((i) => m.complete[i]);
+  const inFy = (fy) => full.filter((i) => m.fiscal_years[i] === fy);
+  const typicalIn = new Map([...new Set(m.fiscal_years)].map((fy) => [fy, median(inFy(fy).map((i) => m.totals[i]))]));
+  const typicalOf = (i) => (inFy(m.fiscal_years[i]).length >= 6 ? typicalIn.get(m.fiscal_years[i]) : null);
+  const byExcess = full.filter((i) => typicalOf(i)).sort((a, b) => (m.totals[b] - typicalOf(b)) - (m.totals[a] - typicalOf(a)));
+  const hi = byExcess[0] ?? full.reduce((a, i) => (m.totals[i] > m.totals[a] ? i : a), full[0]);
+  const lastFy = [...m.fiscal_years].reverse().find((fy) => inFy(fy).length === 12);
+  const sentences = ["Payments don't arrive evenly."];
+  if (lastFy) {
+    const months = inFy(lastFy);
+    const top = months.reduce((a, i) => (m.totals[i] > m.totals[a] ? i : a));
+    const low = months.reduce((a, i) => (m.totals[i] < m.totals[a] ? i : a));
+    sentences.push(`In ${f.fy(lastFy)} a typical month came to about ${f.money(typicalIn.get(lastFy))}, ` +
+      `and months ranged from ${f.money(m.totals[low])} (${monthLong(m.months[low])}) to ${f.money(m.totals[top])} (${monthLong(m.months[top])}).`);
+  }
+  if (typicalOf(hi)) {
+    const fyMonths = inFy(m.fiscal_years[hi]);
+    const extra = m.totals[hi] - typicalOf(hi);
+    const driver = series.map((ser) => ({ name: ser.name, extra: ser.values[hi] - median(fyMonths.map((i) => ser.values[i])) }))
+      .sort((a, b) => b.extra - a.extra)[0];
+    sentences.push(`Of all ${f.count(full.length)} months shown, the furthest above its year's typical month was ` +
+      `${monthLong(m.months[hi])}: ${f.money(m.totals[hi])}, ${f.money(extra)} more than a typical ${f.fy(m.fiscal_years[hi])} month` +
+      (driver.extra > 0 ? `, ${driver.extra >= 0.5 * extra ? "mostly" : "partly"} from ${driver.name.toLowerCase()} ` +
+        `(${f.money(driver.extra)} above its usual month).` : "."));
+  }
+  sentences.push("Select a month to see its largest payments.");
+  $("monthly-intro").textContent = sentences.join(" ");
+
+  const partial = m.complete.indexOf(false);
+  const redacted = m.redacted_lines.reduce((a, b) => a + b, 0);
+  $("monthly-chart-subtitle").textContent = [
+    "By the date each payment was made.",
+    partial >= 0 ? `* ${names[partial]}: payments through ${f.date(s.payments.as_of)}.` : "",
+    redacted ? `${f.plural(redacted, "payment")} with no published amount aren't in these totals.` : "",
+  ].filter(Boolean).join(" ");
+
+  // Fiscal years as label runs under the months.
+  const groups = [];
+  m.fiscal_years.forEach((fy, i) => {
+    if (groups.at(-1)?.fy === fy) groups.at(-1).to = i;
+    else groups.push({ fy, label: f.fy(fy), from: i, to: i });
+  });
+
+  legend($("monthly-legend"), readingOrder.map(({ name, cls }) => ({ name, cls })));
+  let select = () => {};
+  const chart = columnChart($("monthly-chart"), {
+    labels: short,
+    series,
+    groups,
+    height: 220,
+    valueLabels: [hi],
+    format: f.money,
+    tickFormat: f.moneyTick,
+    ariaLabel: "Stacked columns: payments by category for each month",
+    describe: (i) => `${names[i]}: ${f.money(m.totals[i])} total. ` +
+      readingOrder.filter((c) => c.values[i]).map((c) => `${c.name} ${f.money(c.values[i])}`).join(", ") +
+      ". Press Enter to list the month's largest payments.",
+    onSelect: (i) => select(i, true),
+    tooltip: (i) => ({
+      title: names[i],
+      rows: readingOrder.map((c) => ({ cls: c.cls, name: c.name, value: f.money(c.values[i]) })),
+      total: { name: "Total", value: f.money(m.totals[i]) },
+    }),
+  });
+
+  $("monthly-table").replaceChildren(table({
+    caption: "Payments by month and category (dollars)",
+    columns: [{ label: "Month" }, { label: "Total", num: true }, { label: "Payment lines", num: true },
+      ...readingOrder.map((c) => ({ label: c.name, num: true }))],
+    rows: m.months.map((_, i) => [
+      { text: names[i], note: f.fy(m.fiscal_years[i]) },
+      f.moneyFull(m.totals[i]),
+      f.count(m.lines[i]),
+      ...readingOrder.map((c) => (c.values[i] ? f.moneyFull(c.values[i]) : "–")),
+    ]).reverse(),
+  }));
+  $("monthly-source").replaceChildren(...sourceLine(s.sources.payments,
+    `Payments through ${f.date(s.sources.payments.as_of)}`));
+
+  // The month detail: largest payment lines, linked to each payee's details.
+  const monthSelect = $("month-detail-month");
+  monthSelect.replaceChildren(...m.months.map((_, i) => h("option", { value: String(i) }, names[i])).reverse());
+  const [cDate, cPayee, cAmount, cCat, cDesc] = ["date", "payee", "amount", "category", "description"].map((k) => m.top_columns.indexOf(k));
+  const update = (i) => {
+    const rows = m.top[i];
+    const topSum = rows.reduce((a, r) => a + r[cAmount], 0);
+    $("month-detail-title").textContent = `The largest payments in ${names[i]}`;
+    const typical = m.complete[i] ? typicalOf(i) : null;
+    const vsTypical = typical
+      ? ` (${m.totals[i] === typical ? "the same as" : `${f.pctChangeWords(typical, m.totals[i])} from`} a typical ${f.fy(m.fiscal_years[i])} month)` : "";
+    $("month-detail-summary").textContent =
+      `${s.name} paid out ${f.money(m.totals[i])} in ${names[i]}${vsTypical}, in ${f.plural(m.lines[i], "payment line")}.` +
+      (rows.length ? ` The ${rows.length} largest came to ${f.money(topSum)}, ${f.pctShare(topSum, m.totals[i])} of the month.` : "") +
+      (m.redacted_lines[i] ? ` ${f.plural(m.redacted_lines[i], "payment")} had no published amount.` : "");
+    $("month-detail-body").replaceChildren(...(rows.length ? [barTable({
+      caption: `Largest payment lines in ${names[i]} (dollars)`,
+      columns: [{ label: "Payee" }, { label: "Amount", num: true }, { label: "Date" }],
+      rows: rows.map((r) => ({
+        name: payeeLink(city, r[cPayee], openPayee),
+        note: [r[cDesc], r[cCat]].filter(Boolean).join(" · "),
+        amount: r[cAmount],
+        cls: clsOf.get(r[cCat])?.cls ?? "other",
+        extra: [{ text: f.date(r[cDate]), value: r[cDate] }],
+      })),
+    }), h("p", { class: "source" },
+      "One payment can be split across several lines. Select a payee to see everything it was paid.")] : []));
+  };
+  select = (i, fromChart) => {
+    monthSelect.value = String(i);
+    update(i);
+    chart.redraw({ selected: i });
+    if (fromChart) {
+      $("month-detail").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+    }
+  };
+  monthSelect.addEventListener("change", () => select(Number(monthSelect.value), false));
+  select(hi, false); // open on the biggest month
+  return true;
+}
+
 // ---------- Breakdowns: one category, payee by payee ----------
 
 /** Years shown in wide tables: first and last complete, the year before last, a partial year. */
@@ -1116,6 +1299,39 @@ function renderSources(s) {
   $("generated-at").textContent = `Page data built ${f.date(s.generated_at)}.`;
 }
 
+// ---------- On-this-page index: which section is in view ----------
+
+/** Marks the index link of the section in view. Browsers with scroll-target-group style
+ *  :target-current natively; others get .target-current from an IntersectionObserver.
+ *  Either way aria-current follows, so the state isn't visual only. */
+function scrollSpy() {
+  const links = [...document.querySelectorAll(".section-nav a")];
+  const mark = (current) => links.forEach((a) => {
+    if (a === current) a.setAttribute("aria-current", "true");
+    else a.removeAttribute("aria-current");
+  });
+  if (CSS.supports("scroll-target-group: auto")) {
+    const sync = () => mark(document.querySelector(".section-nav a:target-current"));
+    // The browser picks the current target at its next layout, after the sections were unhidden.
+    requestAnimationFrame(() => requestAnimationFrame(sync));
+    document.addEventListener("scrollend", sync);
+    return;
+  }
+  const byId = new Map(links.map((a) => [a.hash.slice(1), a]));
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      const link = byId.get(e.target.id);
+      links.forEach((a) => a.classList.toggle("target-current", a === link));
+      mark(link);
+    }
+  }, { rootMargin: "-50% 0px -50% 0px" });
+  for (const id of byId.keys()) {
+    const section = document.getElementById(id);
+    if (section && !section.hidden) io.observe(section);
+  }
+}
+
 // ---------- Boot ----------
 
 async function main() {
@@ -1137,7 +1353,10 @@ async function main() {
     $("records-name").textContent = summary.sources.payments.records ?? "payment records";
     const openPayee = lazySearch(city, summary);
     renderOverview(summary, cats);
+    $("hundred").hidden = !renderHundred(summary, cats);
     renderSpending(summary, cats, renderCategoryDetail(summary, cats, city, openPayee));
+    $("monthly").hidden = !renderMonthly(summary, cats, city, openPayee);
+    $("nav-monthly").hidden = $("monthly").hidden;
     renderBreakdowns(summary);
     $("departments").hidden = !renderDepartments(summary);
     $("nav-departments").hidden = $("departments").hidden;
@@ -1155,6 +1374,7 @@ async function main() {
     // Sections start hidden, so a link to one (#ask, #leads) can't scroll there by itself.
     const target = location.hash.length > 1 && location.hash !== "#search" ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
     if (target && !target.hidden) target.scrollIntoView();
+    scrollSpy();
   } catch (err) {
     console.error(err);
     status.setAttribute("role", "alert");

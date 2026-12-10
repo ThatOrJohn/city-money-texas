@@ -127,10 +127,16 @@ window.addEventListener("scroll", () => { if (!tooltip()?.hidden) closeActive();
  * opts.max          optional y maximum, so small multiples share one scale
  * opts.onSelect     optional (i, k) => void: a click on column i (k = the series under the
  *                   pointer, or null) or Enter/Space on a focused column (k = null)
+ * opts.groups       optional [{label, from, to}]: x labels for runs of columns (fiscal years
+ *                   under months), centered under each run and split by a hairline; replaces
+ *                   the per-column labels, which still go to tooltips and screen readers
+ * opts.selected     optional column index drawn as selected (a mark under the baseline)
+ * Returns {redraw(changes)}, which merges changes into opts and draws again.
  */
 export function columnChart(container, opts) {
   const draw = () => render(container, opts);
   draw();
+  enterOnce(container);
   let lastWidth = container.clientWidth;
   new ResizeObserver(() => {
     if (container.clientWidth !== lastWidth) {
@@ -138,12 +144,29 @@ export function columnChart(container, opts) {
       draw();
     }
   }).observe(container);
+  return { redraw: (changes = {}) => { Object.assign(opts, changes); draw(); } };
+}
+
+/** Columns grow from the baseline the first time a chart scrolls into view. Motion is opt-in:
+ *  without a no-preference setting (or IntersectionObserver) the chart is simply drawn. */
+function enterOnce(container) {
+  if (!matchMedia("(prefers-reduced-motion: no-preference)").matches || !("IntersectionObserver" in window)) return;
+  const box = container.getBoundingClientRect();
+  if (box.top < innerHeight && box.bottom > 0) return; // already on screen: no pop-in
+  container.classList.add("will-enter");
+  const io = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    container.classList.add("entered");
+  }, { rootMargin: "0px 0px -15% 0px" });
+  io.observe(container);
 }
 
 const focusIndexes = new WeakMap(); // container -> column holding the chart's tab stop
 
 function render(container, opts) {
   const { labels, series, format } = opts;
+  const hadFocus = container.contains(document.activeElement); // redrawn while in use: keep focus
   const n = labels.length;
   const width = Math.max(280, container.clientWidth || 600);
   const plotH = opts.height ?? 240;
@@ -152,12 +175,13 @@ function render(container, opts) {
   const top = ticks[ticks.length - 1];
   const tickText = ticks.map(opts.tickFormat ?? format);
   const left = 8 + Math.max(...tickText.map((t) => t.length)) * 7;
-  const margin = { top: 22, right: 8, bottom: 30, left };
+  const margin = { top: 22, right: 8, bottom: opts.groups ? 36 : 30, left };
   const plotW = width - margin.left - margin.right;
   const height = margin.top + plotH + margin.bottom;
   const y = (v) => margin.top + plotH - (v / top) * plotH;
   const band = plotW / n;
-  const barW = Math.min(BAR_MAX, Math.max(6, band * 0.6));
+  // Narrow bands (many months on a phone) keep at least 1px between columns.
+  const barW = Math.min(BAR_MAX, Math.max(Math.min(6, band - 1), band * 0.6));
 
   const svg = el("svg", { viewBox: `0 0 ${width} ${height}`, width, height, role: "group" });
   if (opts.ariaLabel) svg.setAttribute("aria-label", `${opts.ariaLabel}. Use the arrow keys to move between columns.`);
@@ -173,22 +197,41 @@ function render(container, opts) {
     label.textContent = tickText[i];
   });
 
-  // X labels, thinned when columns are narrow.
-  const labelW = Math.max(...labels.map((l) => l.length)) * 7 + 8;
-  const every = Math.max(1, Math.ceil(labelW / band));
-  labels.forEach((label, i) => {
-    if ((n - 1 - i) % every !== 0) return; // always keep the last label
-    const t = el("text", { class: "x-label", x: margin.left + band * (i + 0.5), y: margin.top + plotH + 18, "text-anchor": "middle" }, svg);
-    t.textContent = label;
-  });
+  if (opts.groups) {
+    // One label per run of columns, if it fits; a hairline divider between runs.
+    opts.groups.forEach((g, k) => {
+      const x0 = margin.left + band * g.from;
+      const w = band * (g.to - g.from + 1);
+      if (k > 0) {
+        el("line", { class: "group-divider", x1: Math.round(x0) + 0.5, x2: Math.round(x0) + 0.5, y1: margin.top, y2: margin.top + plotH + 30 }, svg);
+      }
+      if (g.label.length * 7 + 6 > w) return;
+      const t = el("text", { class: "x-label", x: x0 + w / 2, y: margin.top + plotH + 26, "text-anchor": "middle" }, svg);
+      t.textContent = g.label;
+    });
+  } else {
+    // X labels, thinned when columns are narrow.
+    const labelW = Math.max(...labels.map((l) => l.length)) * 7 + 8;
+    const every = Math.max(1, Math.ceil(labelW / band));
+    labels.forEach((label, i) => {
+      if ((n - 1 - i) % every !== 0) return; // always keep the last label
+      const t = el("text", { class: "x-label", x: margin.left + band * (i + 0.5), y: margin.top + plotH + 18, "text-anchor": "middle" }, svg);
+      t.textContent = label;
+    });
+  }
 
   const labelSet = opts.valueLabels === "all" ? new Set(labels.map((_, i) => i))
     : opts.valueLabels === "last" ? new Set([n - 1])
     : new Set(opts.valueLabels ?? []);
 
+  const stagger = Math.min(40, 480 / n); // ms between columns as they grow in
   labels.forEach((_, i) => {
-    const g = el("g", { class: "column" }, svg);
+    const g = el("g", { class: "column", style: `transform-origin: 0 ${margin.top + plotH}px; --enter-delay: ${Math.round(i * stagger)}ms` }, svg);
     const x = margin.left + band * i + (band - barW) / 2;
+    if (opts.selected === i) {
+      g.classList.add("is-selected");
+      el("path", { class: "selected-mark", d: `M${x + barW / 2},${margin.top + plotH + 3}l4,5h-8z` }, svg);
+    }
     let acc = 0;
     const segs = []; // [k, top y, bottom y] of each drawn segment, for clicks
     const nonZero = series.map((s, k) => ((s.values[i] ?? 0) > 0 ? k : -1)).filter((k) => k >= 0);
@@ -234,6 +277,7 @@ function render(container, opts) {
     if (opts.onSelect) {
       hit.classList.add("is-selectable");
       hit.addEventListener("click", (e) => {
+        focusIndexes.set(container, i);
         const box = svg.getBoundingClientRect();
         const py = (e.clientY - box.top) * (height / box.height);
         const seg = segs.find(([, top_, bottom]) => py >= top_ - GAP && py <= bottom);
@@ -243,6 +287,7 @@ function render(container, opts) {
     hit.addEventListener("keydown", (e) => {
       if (opts.onSelect && (e.key === "Enter" || e.key === " ")) {
         e.preventDefault();
+        focusIndexes.set(container, i);
         opts.onSelect(i, null);
         return;
       }
@@ -257,6 +302,7 @@ function render(container, opts) {
   });
 
   container.replaceChildren(svg);
+  if (hadFocus) hits[focusIndex]?.focus({ preventScroll: true });
 }
 
 // ---------- Line chart ----------

@@ -308,3 +308,26 @@ def test_site_json_carries_toolkit(site_json):
     t = summary["toolkit"]
     assert t["resolutions"]["url"].startswith("https://documents.roundrocktexas.gov/")
     assert any("CONFIDENTIAL" in a["ask"] for a in t["asks"])
+
+
+def test_monthly_adds_up_to_fiscal_years(site_json, rr_rules):
+    summary, _ = site_json
+    m, p = summary["monthly"], summary["payments"]
+    assert m["status"] == "ok"
+    assert len(m["months"]) == 48 and m["months"][0] == "2022-10" and m["months"][-1] == "2026-09"
+    assert all(m["complete"])
+    assert [c["name"] for c in m["categories"]] == [c["name"] for c in p["categories"]]
+    for i, fy in enumerate(p["fiscal_years"]):
+        idx = [k for k, y in enumerate(m["fiscal_years"]) if y == fy]
+        assert len(idx) == 12
+        assert sum(m["totals"][k] for k in idx) == pytest.approx(p["totals"]["amount"][i], abs=0.5)
+        assert sum(m["lines"][k] for k in idx) == p["totals"]["lines"][i]
+        assert sum(m["redacted_lines"][k] for k in idx) == p["totals"]["redacted_lines"][i]
+        for mc, pc in zip(m["categories"], p["categories"]):
+            assert sum(mc["amount"][k] for k in idx) == pytest.approx(pc["amount"][i], abs=0.5)
+    for k, rows in enumerate(m["top"]):
+        assert rows == sorted(rows, key=lambda r: -r[2])
+        assert all(r[0].startswith(m["months"][k]) for r in rows)
+    # Descriptions that name residents stay out of the monthly lists too.
+    hidden = set(rr_rules["transactions"]["hide_descriptions_for"])
+    assert all(r[4] is None for rows in m["top"] for r in rows if r[1] in hidden)

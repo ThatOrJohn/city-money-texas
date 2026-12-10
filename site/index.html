@@ -52,6 +52,7 @@
         <ul>
           <li id="nav-leads" hidden><a href="#leads">Who got paid</a></li>
           <li><a href="#spending">Spending</a></li>
+          <li id="nav-monthly" hidden><a href="#monthly">Month by month</a></li>
           <li id="nav-departments" hidden><a href="#departments">Departments</a></li>
           <li><a href="#sales-tax">Sales tax</a></li>
           <li><a href="#debt">Debt</a></li>
@@ -69,6 +70,12 @@
         <h2 id="overview-title" class="visually-hidden">Key figures</h2>
         <div class="tiles" id="overview-tiles"></div>
         <p class="headline" id="overview-headline"></p>
+        <figure class="hundred" id="hundred" aria-labelledby="hundred-title" hidden>
+          <h3 class="chart-title" id="hundred-title"></h3>
+          <div class="hundred-bar" id="hundred-bar" aria-hidden="true"></div>
+          <ol class="hundred-list" id="hundred-list"></ol>
+          <figcaption class="source" id="hundred-note"></figcaption>
+        </figure>
         <aside class="callout" aria-label="How to read these numbers">
           <p>
             <strong>This is cash going out, not the budget.</strong> The payments below are what
@@ -126,6 +133,30 @@
         <h3 class="subhead">What the categories mean</h3>
         <dl class="category-key" id="category-key"></dl>
         <div id="breakdowns"></div>
+      </section>
+
+      <section id="monthly" aria-labelledby="monthly-title" hidden>
+        <h2 id="monthly-title">Month by month</h2>
+        <p class="section-intro" id="monthly-intro"></p>
+        <figure class="chart-card" aria-labelledby="monthly-chart-title">
+          <h3 id="monthly-chart-title" class="chart-title">Payments by category and month</h3>
+          <p class="chart-subtitle" id="monthly-chart-subtitle"></p>
+          <div class="legend" id="monthly-legend"></div>
+          <div class="chart" id="monthly-chart"></div>
+          <details class="table-view">
+            <summary>Show the numbers</summary>
+            <div id="monthly-table"></div>
+          </details>
+          <figcaption class="source" id="monthly-source"></figcaption>
+        </figure>
+        <div class="category-detail" id="month-detail">
+          <h3 class="subhead" id="month-detail-title" tabindex="-1">The largest payments in a month</h3>
+          <div class="category-detail-controls">
+            <label>Month <select id="month-detail-month"></select></label>
+          </div>
+          <p class="category-detail-summary" id="month-detail-summary" aria-live="polite"></p>
+          <div id="month-detail-body"></div>
+        </div>
       </section>
 
       <section id="departments" aria-labelledby="departments-title" hidden>

@@ -300,6 +300,56 @@ def category_detail(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any]
     return {"status": "ok", "by": by, "fiscal_years": fys, "categories": categories}
 
 
+MONTHLY_TOP = 8  # largest payment lines listed for each month
+
+
+def monthly_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any]:
+    """Payments by calendar month and category, for cities whose adapter returns line items.
+
+    Each month also lists its largest payment lines (payee, amount, date, description), so the
+    page can say what made a month big. Lines with no published amount count in `lines` and
+    `redacted_lines` but not in any dollar figure. Descriptions are left out for withheld and
+    one-time payees, as in the transaction files."""
+    p = city.payments
+    if p is None or p.empty:
+        return {"status": "none"}
+    hide = (set(transactions_config(rules).get("hide_descriptions_for", []))
+            | {r["name"] for r in rules.get("withhold_payees", [])})
+    order, _ = chart_stack(rules)
+    df = p.assign(month=pd.to_datetime(p["date"]).dt.to_period("M"),
+                  pay=p["amount"].astype("Float64").fillna(0).astype(float),
+                  red=(p["amount_status"] == "redacted").astype(int))
+    months = pd.period_range(df["month"].min(), df["month"].max(), freq="M")
+    by_cat = df.pivot_table(index="category", columns="month", values="pay", aggfunc="sum", fill_value=0.0)
+    by_cat = by_cat.reindex(columns=months, fill_value=0.0)
+    g = df.groupby("month")
+    lines = g.size().reindex(months, fill_value=0)
+    redacted = g["red"].sum().reindex(months, fill_value=0)
+    as_of = pd.Timestamp(city.as_of)
+    start = rules["fiscal_year_start_month"]
+
+    paid = df[df["amount_status"] != "redacted"].sort_values(["month", "pay", "date"], ascending=[True, False, True])
+    biggest = paid.groupby("month").head(MONTHLY_TOP).groupby("month")
+    top = [[[_date(r.date), r.payee, _money(r.pay), r.category,
+             None if r.payee in hide else _clean(_str(r.description_raw))]
+            for r in biggest.get_group(m).itertuples()] if m in biggest.groups else []
+           for m in months]
+    return {
+        "status": "ok",
+        "months": [str(m) for m in months],
+        "fiscal_years": [fiscal_year(m.start_time.date(), start) for m in months],
+        # A month is complete when the data runs through its last day.
+        "complete": [as_of >= m.end_time.normalize() for m in months],
+        "categories": [{"name": name, "amount": [_money(by_cat.loc[name, m]) for m in months]}
+                       for name in order if name in by_cat.index],
+        "totals": [_money(by_cat[m].sum()) for m in months],
+        "lines": [int(lines[m]) for m in months],
+        "redacted_lines": [int(redacted[m]) for m in months],
+        "top_columns": ["date", "payee", "amount", "category", "description"],
+        "top": top,
+    }
+
+
 LEADS_TOP = 20       # payees in the "largest payees" chart
 LEADS_CHANGES = 6     # payees in each "what changed" list
 LEADS_MIN_SHARE = 0.0005  # a change or new payee must be at least this share of the year's total...
@@ -559,6 +609,7 @@ def write_site_json(out_dir: Path, *, rules: dict[str, Any], city: CityPayments,
         "gaps": gaps_summary(city, rules),
         "leads": leads_summary(city, rules),
         "category_detail": category_detail(city, rules),
+        "monthly": monthly_summary(city, rules),
         "toolkit": toolkit_summary(rules),
     }
     payees = payees_table(city)
