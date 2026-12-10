@@ -1,0 +1,182 @@
+# Waco: city-specific knowledge used by the adapter and core/categorize.py.
+jurisdiction: waco
+display_name: Waco
+search_example: Baylor University
+# Where the city sits on the site's Texas map (city hall, longitude/latitude), and
+# which side of the dot its name goes on.
+map: {lon: -97.1467, lat: 31.5493, label: right}
+fiscal_year_start_month: 10   # FY26 = Oct 2025 - Sep 2026
+# Changes are measured from FY2024: FY2023's records have no employee health claims (see
+# caveats), so changes from FY2023 would mostly show that gap.
+compare_from: 2024
+
+source:
+  name: City of Waco, Open Expenditures
+  url: https://wacotexas.spending.socrata.com/
+  records: checkbook   # what the site calls these records ("as listed in its ...")
+  # The payee column as the source labels it, for "search the files for ..." on the page.
+  payee_field: Vendor
+
+# Site copy for the comparison page: what these payment records include.
+coverage: >-
+  Includes pension contributions, employee health claims and other paycheck deductions sent
+  on, but not salaries or bond payments. Includes the city's share of the regional
+  wastewater system and payments from its tax-increment zones.
+
+# Site copy: how payments are sorted into the categories below.
+category_basis: >-
+  Payments are sorted into categories using the expense type and fund the city records for
+  each payment.
+
+# One CSV per fiscal year from the Open Expenditures site (Download, with that year
+# selected; the site names every file checkbook_data_<download date>.csv, so rename each by
+# its fiscal year). The site's "all years" view starts at FY2023. Saved by hand into
+# data/raw/waco/ (gitignored) and turned into the committed cache with
+# `uv run python -m sources.cities.waco seed`.
+files:
+  2023: checkbook_data_FY2023.csv
+  2024: checkbook_data_FY2024.csv
+  2025: checkbook_data_FY2025.csv
+  2026: checkbook_data_FY2026.csv
+  2027: checkbook_data_FY2027.csv
+
+# Payees who are private people in personal matters: their names and descriptions are
+# replaced by these labels when the cache is written (the repository is public), and the
+# lines are still counted. Same conditions as categories; category_published is the
+# published Expense Subcategory.
+withhold_payees:
+  - name: Court bond refunds (names withheld)
+    category_published_equals: [DEPOSITS COURT BONDS]
+  - name: Court fine overpayment refunds (names withheld)
+    category_published_equals: [DEP OVERPAY COURT FINES MR]
+  - name: Other overpayment and deposit refunds (names withheld)
+    category_published_starts_with: [DEP OVERPAY, DEP AIRPORT]
+  - name: Utility overpayment refunds (names withheld)
+    category_published_equals: [CLEAR ACCT UTILITY OVERPAY]
+  - name: Parks and recreation deposit refunds (names withheld)
+    category_published_equals: [GF-CLEARING ACCT PARKS & REC]
+  - name: Police property and gun-sale refunds (names withheld)
+    category_published_equals: [POLICE -CLEARING ACCT]
+  - name: Child support sent on from paychecks (names withheld)
+    category_published_equals: [CHILD SUPPORT PMTS WITHHELD]
+  - name: Wages of deceased employees paid to family (names withheld)
+    category_published_equals: [PR LIAB DECEASED EMPL WAGES]
+  - name: Payroll deposit corrections (names withheld)
+    category_published_equals: [PR LIAB DIR DEPOSIT CORRECTION]
+  - name: Retiree pension payments (names withheld)
+    category_published_equals: [PENSION-]
+  - name: Other refunds and awards to individuals (names withheld)
+    category_published_equals: [CLEARING ACCOUNT, CASH OVER/SHORT, ACCOUNTS PAYABLE]
+
+# Line items for the payee details on the page.
+transactions:
+  # The water refund account lists each refund's utility account number and customer name.
+  hide_descriptions_for: [CITY OF WACO WATER REFUNDS]
+  hidden_description_note: >-
+    Descriptions aren't shown for water refunds or for payments listed without names: they
+    identify residents, and the refunds list utility account numbers.
+  payment_ids: false   # no payment or check number is published
+
+# Fields: category_published (Expense Subcategory, e.g. CONSTRUCTION), category_group_published
+# (Expense Category, e.g. Capital Expenditures), fund (Fund), payee_raw (Vendor). First match
+# wins, so order matters. 7 colors: 6 categories plus the default.
+categories:
+  - name: Water, wastewater & energy
+    # WMARSS: the Waco Metropolitan Area Regional Sewerage System, which the city runs for
+    # itself and its neighbors; AP UTILITIES INTDEPT: city departments' own utility bills.
+    category_published_starts_with: [ENERGY, OTHER EXPENSES- WMARSS, AP UTILITIES INTDEPT, UTILITY SERVICES, UTILITY SVCS]
+    pass_through: true
+    description: >-
+      Electricity and gas for city buildings, streetlights and plants, the wastewater
+      fund's share of the regional sewer system, and city departments' own water and
+      trash bills.
+  - name: Pensions, health & payroll deductions
+    category_group_published_equals: [Employee Benefits]
+    category_published_starts_with: [PAYROLL LIAB, PR LIAB, PR METLIFE, INSURANCE CLAIMS, CHILD SUPPORT]
+    pass_through: true
+    description: >-
+      The city's and employees' contributions to the Texas Municipal Retirement System,
+      employee and retiree health and prescription claims, workers' compensation, and
+      dental, life and other insurance premiums taken from paychecks. Salaries themselves
+      are not in these records.
+  - name: Other governments & agencies
+    category_group_published_equals: [Intergovernmental]
+    category_published_contains: [MCCAD, INTERGOVERN, MHMR, "CONTRACTS - MCLENNAN COUNTY", HOTCOG, CONTRACTS-MCC]
+    pass_through: true
+    description: >-
+      Payments to other public bodies: the McLennan County Appraisal District, the Heart
+      of Texas community health center and behavioral health network, McLennan County,
+      McLennan Community College and the regional council of governments.
+  - name: Land & real estate
+    category_published_starts_with: [LAND]
+    payee_contains: [" TITLE ", ABSTRACT]
+    # Before grants: land bought with tax-increment or economic development money is
+    # still land. Title companies are paid at real estate closings (also title fees and
+    # down-payment assistance paid at closing, ~$0.9M over four years).
+    description: >-
+      Land and buildings the city bought, mostly paid through title companies at closing,
+      street and utility rights-of-way, and title and closing costs.
+  - name: Grants & economic development
+    payee_equals: [WACO INDUSTRIAL FOUNDATION]
+    fund_starts_with: [Tax Increment District, Economic Development Fund, Cash Cip - Economic, Cdbg, Home, Hud, Health Grants, Texas Anti-Gang]
+    category_group_published_equals: [Contracts with Other]
+    description: >-
+      Tax-increment zone payments (such as to Baylor University for the Foster Pavilion
+      land and to the developer of the riverfront garage), economic development and
+      Chapter 380 agreements, hotel and sales tax rebates, the Waco Industrial Foundation,
+      federal housing and community development grants, health and anti-gang grants, and
+      contracts with local nonprofits and chambers of commerce.
+  - name: Construction & design
+    category_group_published_equals: [Capital Expenditures]
+    description: >-
+      Capital spending: construction of streets, water and sewer lines, buildings and parks,
+      their design, and vehicles and other equipment the city expects to use for years.
+# Spending chart: categories bottom to top, each with its palette slot (1-7). Slots mean
+# the same thing in every city where they can (1 construction, 2 debt service, 3 pensions
+# and benefits, 4 grants and incentives, 5 other public bodies, 6 utilities or equipment,
+# 7 land, payroll or tourism), so a category keeps its color as cities and years change.
+# The default category goes on top in gray. Neighbors must not be a pair that fails the
+# palette check (tests/test_publish.py lists them).
+chart_stack:
+  Construction & design: 1
+  Pensions, health & payroll deductions: 3
+  Grants & economic development: 4
+  Other governments & agencies: 5
+  Land & real estate: 7
+  Water, wastewater & energy: 6
+
+default_category: Everything else
+default_category_description: >-
+  All other payments: contractors and professional services, supplies, fuel and chemicals,
+  repairs and maintenance, insurance, the city's purchasing card (one monthly payment to the
+  bank) and more.
+
+payee_aliases: {}
+
+# Descriptions cite council resolutions as "RES 2023-364", "RES# 2023-734", "RES-2024-740".
+resolution_pattern: '\bRES\.?\s?#?\s?-?\s?(20\d\d)-\s?(\d{2,4})'
+
+# City-specific notes shown in the site's gaps panel.
+caveats:
+  - >-
+    These records list payments to vendors and others, including pension, health and
+    insurance payments made on employees' behalf. Salaries and bond payments are not in
+    them.
+  - >-
+    No payment or check number is published, and about 2,000 lines a year repeat another
+    line exactly (for example, one line per truck when the city buys 22 identical trucks).
+    Every line is counted.
+  - >-
+    Purchasing-card spending appears as one monthly payment to JP Morgan Chase, about
+    $1.5 million a month, without the purchases behind it.
+  - >-
+    The Open Expenditures site starts with fiscal year 2023.
+  - >-
+    Employee health and prescription claims (paid through UMR, $17-24 million a year) appear
+    from fiscal year 2024 on. FY2023 has none, so its pensions and health total is lower,
+    and this page measures changes from FY2024.
+  - >-
+    The wastewater fund's payments for the regional sewer system (WMARSS) appear in FY2023
+    and FY2024 ($10-11 million a year), not in FY2025, and only $0.8 million in FY2026.
+  - >-
+    Some lines are negative: refunds and credits. They're netted into the totals.

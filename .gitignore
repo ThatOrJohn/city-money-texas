@@ -12,3 +12,6 @@ site/public/data/
 # turns them into the committed cache next to them.
 data/raw/fort_worth/*.xlsx
 data/raw/fort_worth/*.xls
+# Waco CSV downloads (~5 MB a year): `python -m sources.cities.waco seed` writes the
+# committed cache next to them, with private people's names already removed.
+data/raw/waco/*.csv

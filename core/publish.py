@@ -91,6 +91,8 @@ def payments_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any
         "fiscal_year_start_month": start,
         # A year is complete when the data runs through its last day.
         "complete": [city.as_of >= fiscal_year_end(fy, start) for fy in fys],
+        # First fiscal year to compare from, when earlier records lack something (rules.yaml).
+        "compare_from": rules.get("compare_from"),
         # Plain-language note on how payments were sorted into categories.
         "category_basis": _clean(rules.get("category_basis")),
         "coverage": _clean(rules.get("coverage")),
@@ -363,6 +365,8 @@ def transaction_shards(city: CityPayments, rules: dict[str, Any]) -> dict[int, d
     descriptions name residents).
     """
     hide = set(transactions_config(rules).get("hide_descriptions_for", []))
+    # False when the city publishes no payment number (the adapter's ids are stand-ins).
+    ids = transactions_config(rules).get("payment_ids", True)
     p = city.payments.sort_values(["date", "payment_id", "line_no"], ascending=[False, True, True])
     shards: dict[int, dict[str, list]] = {}
     for row in p.itertuples(index=False):
@@ -373,7 +377,7 @@ def transaction_shards(city: CityPayments, rules: dict[str, Any]) -> dict[int, d
             None if status == "redacted" else _money(row.amount),
             status,
             None if payee in hide else _clean(_str(row.description_raw)),
-            _str(row.payment_id),
+            _str(row.payment_id) if ids else None,
             _str(row.resolution_ref),
             _str(row.correction_note) if status == "corrected" else None,
             None if row.payee_raw == payee else _str(row.payee_raw),
@@ -426,7 +430,11 @@ def write_site_json(out_dir: Path, *, rules: dict[str, Any], city: CityPayments,
             "shards": TRANSACTION_SHARDS,
             "columns": TRANSACTION_COLUMNS,
             "hidden_description_note": _clean(transactions_config(rules).get("hidden_description_note")),
-            "hidden_descriptions_for": sorted(transactions_config(rules).get("hide_descriptions_for", [])),
+            # Payees whose descriptions were removed: those listed in rules, and the labels
+            # that replace withheld names (core.categorize.withhold_private).
+            "hidden_descriptions_for": sorted(set(transactions_config(rules).get("hide_descriptions_for", []))
+                                              | {r["name"] for r in rules.get("withhold_payees", [])}),
+            "payment_ids": bool(transactions_config(rules).get("payment_ids", True)),
         }
     paths = []
     for name, obj in (("summary.json", summary), ("payees.json", payees)):

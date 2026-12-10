@@ -22,11 +22,14 @@ function cityFromURL() {
 }
 
 
-/** Complete fiscal years: comparisons use these; a partial current year is shown but marked. */
+/** Complete fiscal years: comparisons use these; a partial current year is shown but marked.
+ *  `compare_from` (from rules.yaml) starts comparisons later when an early year's records
+ *  are missing something the later ones have (Waco's FY2023 has no health claims). */
 function yearSpan(p) {
   const complete = p.complete ?? p.fiscal_years.map(() => true);
-  const full = p.fiscal_years.map((_, i) => i).filter((i) => complete[i]);
-  return { complete, first: full[0], last: full.at(-1) };
+  const comparable = p.fiscal_years.map((fy, i) => complete[i] && fy >= (p.compare_from ?? 0));
+  const full = p.fiscal_years.map((_, i) => i).filter((i) => comparable[i]);
+  return { complete, comparable, first: full[0], last: full.at(-1) };
 }
 
 /** Axis labels: a partial year gets an asterisk, explained in the chart subtitle. */
@@ -344,10 +347,10 @@ function renderSalesTax(s) {
  *  common year doesn't. Complete years with both a full payment year and 12 months of tax. */
 function renderGrowth(s) {
   const p = s.payments;
-  const { complete } = yearSpan(p);
+  const { comparable } = yearSpan(p);
   const tax = new Map((s.sales_tax.by_fiscal_year ?? []).filter((r) => r.months === 12).map((r) => [r.fiscal_year, r.amount]));
   const years = p.fiscal_years.map((fy, i) => ({ fy, paid: p.totals.amount[i], tax: tax.get(fy) }))
-    .filter((r, i) => complete[i] && r.tax != null);
+    .filter((r, i) => comparable[i] && r.tax != null);
   if (s.sales_tax.status !== "ok" || years.length < 3) {
     $("growth-figure").hidden = true;
     return;
@@ -696,6 +699,7 @@ function payeeDetail({ city, summary, payees, labels }) {
 
   function linesTable(name, lines, all) {
     const hidden = tx.hidden_descriptions_for.includes(name);
+    const ids = tx.payment_ids !== false;
     const shown = all ? lines : lines.slice(0, LINES);
     const wrap = h("div", {},
       table({
@@ -704,15 +708,16 @@ function payeeDetail({ city, summary, payees, labels }) {
           : `${f.plural(lines.length, "payment line")}, newest first`,
         sortable: true,
         sortedBy: { index: 0, direction: "descending" },
+        // Leave out the payment-number column for cities that don't publish one.
         columns: [{ label: "Date" }, { label: "Amount", num: true }, { label: "Description" },
-          { label: "Check or payment no." }, { label: "Council resolution" }],
+          ...(ids ? [{ label: "Check or payment no." }] : []), { label: "Council resolution" }],
         rows: shown.map(([date, amount, status, description, paymentId, resolution, note, raw]) => [
           { text: f.date(date), value: date, note: status === "corrected" ? note : null },
           status === "redacted"
             ? { text: "not published", note: "redacted by the city" }
             : { text: f.moneyCents(amount), value: amount },
           { text: hidden ? "not shown" : (description ?? "none"), note: raw ? `listed as ${raw}` : null },
-          paymentId ?? "",
+          ...(ids ? [paymentId ?? ""] : []),
           resolution ?? "",
         ]),
       }));

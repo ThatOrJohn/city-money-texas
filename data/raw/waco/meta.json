@@ -1,0 +1,42 @@
+[
+ {
+  "fiscal_year": 2023,
+  "file": "checkbook_data_FY2023.csv",
+  "rows": 29979,
+  "total": 287380755.9,
+  "first_date": "2022-10-01",
+  "last_date": "2023-09-30"
+ },
+ {
+  "fiscal_year": 2024,
+  "file": "checkbook_data_FY2024.csv",
+  "rows": 32683,
+  "total": 401836058.93,
+  "first_date": "2023-10-01",
+  "last_date": "2024-09-30"
+ },
+ {
+  "fiscal_year": 2025,
+  "file": "checkbook_data_FY2025.csv",
+  "rows": 31948,
+  "total": 366228494.79,
+  "first_date": "2024-10-01",
+  "last_date": "2025-09-30"
+ },
+ {
+  "fiscal_year": 2026,
+  "file": "checkbook_data_FY2026.csv",
+  "rows": 28401,
+  "total": 421450655.17,
+  "first_date": "2025-10-01",
+  "last_date": "2026-09-30"
+ },
+ {
+  "fiscal_year": 2027,
+  "file": "checkbook_data_FY2027.csv",
+  "rows": 266,
+  "total": 7266986.09,
+  "first_date": "2026-10-01",
+  "last_date": "2026-10-16"
+ }
+]

@@ -137,7 +137,7 @@ def test_compare_debt_history(site_json):
 FAILING_NEIGHBORS = {(1, 7), (2, 4), (2, 5), (2, 6), (3, 5), (3, 6), (4, 6)}
 
 
-@pytest.mark.parametrize("city", ["round_rock", "austin", "houston", "dallas", "fort_worth"])
+@pytest.mark.parametrize("city", ["round_rock", "austin", "houston", "dallas", "fort_worth", "waco"])
 def test_chart_stack_neighbors_pass_palette_check(city):
     import yaml
     from pathlib import Path

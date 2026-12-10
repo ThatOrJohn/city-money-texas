@@ -42,6 +42,10 @@ def check_rules(rules: dict[str, Any]) -> None:
             raise ValueError(f"category {rule.get('name')!r}: match must be 'any' or 'all'")
         if unknown:
             raise ValueError(f"category {rule.get('name')!r}: unknown keys {sorted(unknown)}")
+    for rule in rules.get("withhold_payees", []):
+        unknown = set(rule) - allowed
+        if unknown or not rule.get("name"):
+            raise ValueError(f"withhold_payees {rule.get('name')!r}: needs a name; unknown keys {sorted(unknown)}")
     names = {r["name"] for r in rules["categories"]} | {rules.get("default_category")}
     for b in rules.get("breakdowns", []):
         unknown = set(b) - BREAKDOWN_KEYS
@@ -90,6 +94,29 @@ def _rule_mask(rule: dict[str, Any], df: pd.DataFrame) -> pd.Series:
     for c in conditions[1:]:
         mask = (mask & c) if rule.get("match") == "all" else (mask | c)
     return mask
+
+
+def withhold_private(df: pd.DataFrame, rules: dict[str, Any]) -> tuple[pd.DataFrame, pd.Series]:
+    """Remove what identifies private people, before anything is cached or published.
+
+    rules['withhold_payees']: lines matching a rule (same conditions as categories) get the
+    rule's name as their payee and no description, e.g. court bond refunds paid to the people
+    who posted bond. rules['transactions']['hide_descriptions_for']: those payees keep their
+    name but lose the description (one-time payees whose descriptions name residents).
+    Returns the frame and a Series with the withholding rule's name per line (null if none).
+    """
+    out = df.copy()
+    withheld = pd.Series(pd.NA, index=out.index, dtype="string")
+    for rule in rules.get("withhold_payees", []):
+        hit = withheld.isna() & _rule_mask(rule, out)
+        withheld[hit] = rule["name"]
+    hit = withheld.notna()
+    out.loc[hit, "payee_raw"] = withheld[hit]
+    out.loc[hit, "description_raw"] = None
+    hide = {h.upper() for h in (rules.get("transactions") or {}).get("hide_descriptions_for", [])}
+    if hide:
+        out.loc[_upper(out, "payee_raw").isin(hide), "description_raw"] = None
+    return out, withheld
 
 
 def categorize_frame(df: pd.DataFrame, rules: dict[str, Any]) -> pd.Series:
