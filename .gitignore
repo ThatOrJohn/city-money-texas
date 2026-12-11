@@ -18,3 +18,5 @@ data/raw/waco/*.csv
 # Corpus Christi's workbooks contain names that are withheld before caching.
 data/raw/corpus_christi/*.xlsx
 data/raw/corpus_christi/*.xls
+# Amarillo's published workbooks are summarized before they enter the public cache.
+data/raw/amarillo/*.xlsx

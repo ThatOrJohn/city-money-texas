@@ -1,0 +1,96 @@
+jurisdiction: amarillo
+display_name: Amarillo
+fiscal_year_start_month: 10
+compare_from: 2023
+map: {lon: -101.83, lat: 35.22, label: below}
+search_example: Xcel Energy
+
+source:
+  name: City of Amarillo, Financial Transparency
+  url: https://www.amarillo.gov/finance/financial-transparency/
+  records: monthly pool-account check registers
+  payee_field: Explanation (through 2024) or Payee / Payor (2025 onward)
+
+coverage: Monthly check registers for the city's pooled bank account starting July 2022. Separate bank accounts, component-unit registers and quarterly account ledgers are outside this report.
+category_basis: Categories use payment types and labels in the registers. Files through December 2024 lack spending categories.
+caveats:
+  - FY2022 covers July through September only. The city's fiscal year runs October through September.
+  - The city says its monthly check registers exclude wires, deposits and several related entities, including the economic development corporation and hospital district.
+  - Through December 2024, posted void reversals reduce payments in the month listed. Starting January 2025, the totals exclude rows marked with a void date and rows labeled Customer Payment, which are receipts.
+  - April 2026 includes 25 rows totaling $29,513.70 with no payee, transaction date or payment category. These amounts are excluded because the register does not identify whether they are outgoing.
+
+withhold_payees:
+  - name: Customer refunds (names withheld)
+    category_published_equals: [Customer Refund]
+  - name: Employee expenses and advances (names withheld)
+    category_published_equals: [Expense Payment, Cash Advance Payment]
+  - name: Payroll deductions (names withheld)
+    category_group_published_equals: [Pool Fund ACH - Child Support]
+    category_published_equals: [Payroll Third-Party Payments]
+
+# Organization labels in the register without a legal suffix or other identifying word.
+organization_payees:
+  - Amarillo Utility Contractors
+  - Amarillo Utility Contractors I
+  - AT&T
+  - Atmos Energy
+  - Canadian River Munc Water Auth
+  - Canadian River Municipal Water
+  - Carpet Tech DBA Bug Tech
+  - Caterpillar Financial Services
+  - Catlett Automotive
+  - COA Health Plan - Health Emplo
+  - Department of the Treasury
+  - Flex Plan - Med
+  - Intermountain Slurry Seal
+  - L A Fuller & Sons
+  - Maxor Pharmacy
+  - Motorola Solutions
+  - Motorola Solutions (R)
+  - Randall County Sheriff's Offic
+  - Randall County Sheriff's Office
+  - Roberts Truck Center
+  - SJ Louis Construction of Texas
+  - Systems and Software
+  - Tri State General Contracting
+  - Utiliuse
+  - Verizon Wireless
+  - Warren CAT
+  - Warren CAT (R)
+  - Western Builders of Amarillo
+  - Xcel Energy
+
+default_category: Other payments
+default_category_description: Payments without a more specific category, including the older registers and payments labeled Ad Hoc.
+
+categories:
+  - name: Pensions, health & payroll deductions
+    description: Newer register entries labeled as child support or third-party payroll payments.
+    pass_through: true
+    category_group_published_equals: [Pool Fund ACH - Child Support]
+    category_published_equals: [Payroll Third-Party Payments]
+  - name: Supplier payments
+    description: Transactions labeled Supplier Payment in the newer registers.
+    category_published_equals: [Supplier Payment]
+  - name: Employee expenses & advances
+    description: Payments labeled Expense Payment or Cash Advance Payment.
+    category_published_equals: [Expense Payment, Cash Advance Payment]
+  - name: Customer refunds
+    description: Outgoing payments labeled Customer Refund.
+    category_published_equals: [Customer Refund]
+
+chart_stack:
+  Pensions, health & payroll deductions: 3
+  Employee expenses & advances: 4
+  Supplier payments: 1
+  Customer refunds: 6
+
+unnamed_payee_pattern: 'names withheld'
+
+records_request:
+  name: City of Amarillo, Public Information Request
+  url: https://amarillo.mycusthelp.com/
+records_asks:
+  - title: Request accounting detail for payments
+    why: The pooled-account check registers give limited detail about which city funds and programs paid vendors.
+    ask: Please provide a machine-readable register of outgoing payments with fund, department, account code and description, along with a data dictionary explaining payment types, voids, reversals and fields withheld from the public registers.
