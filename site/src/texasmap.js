@@ -21,11 +21,6 @@ const SIDES = {
   below: { dx: 0, dy: 12.5, anchor: "middle" },
 };
 
-function listText(names) {
-  if (names.length < 2) return names.join("");
-  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
-}
-
 /**
  * Fill `figure` with the map. The SVG is hidden from assistive tech and its links are out of
  * the tab order because the masthead already links every city.
@@ -33,7 +28,6 @@ function listText(names) {
 export function texasMap(figure, cities, current) {
   const placed = cities.filter((c) => c.map);
   if (!placed.length) return;
-  const comparing = current === "compare";
   const g = svg("g");
   // Current city last, so its dot and label sit on top.
   const order = [...placed].sort((a, b) => (a.jurisdiction === current) - (b.jurisdiction === current));
@@ -54,14 +48,9 @@ export function texasMap(figure, cities, current) {
       viewBox: `${-PAD} ${-PAD / 2} ${TEXAS.width + 2 * PAD} ${(TEXAS.height + PAD).toFixed(1)}`,
       "aria-hidden": "true", focusable: "false",
     },
-    svg("defs", {}, svg("pattern", { id: "engraving", width: 3, height: 3, patternUnits: "userSpaceOnUse" },
-      svg("path", { d: "M-1 1L1 -1 M0 3L3 0 M2 4L4 2", stroke: "#c4e1c8", "stroke-opacity": ".26", "stroke-width": ".55" }))),
-    svg("path", { d: TEXAS.path, class: "outline" }),
-    svg("path", { d: TEXAS.path, fill: "url(#engraving)" }), g),
+    svg("path", { d: TEXAS.path, class: "outline" }), g),
     Object.assign(document.createElement("figcaption"), {
-      textContent: comparing
-        ? `${cityCount} so far: ${listText(placed.map((c) => c.name).sort())}.`
-        : `Payment records for ${cityCount}.`,
+      textContent: `Payment records for ${cityCount}`,
     }));
   figure.hidden = false;
 }

@@ -109,16 +109,17 @@ function sortBy(tbl, button) {
   if (status) status.textContent = `Sorted by ${button.textContent.trim()}, ${direction}, ${keyed.length} rows`;
 }
 
-/** Masthead links: one per city (pages are ./?city=x), then the comparison page. */
+/** Masthead links: city profiles, comparison and the guide. */
 export function cityNav(nav, cities, current) {
   if (cities.length < 2) return;
   nav.replaceChildren(
-    ...cities.map((c) => h("a", {
+    h("div", { class: "nav-group" }, cities.map((c) => h("a", {
       href: `./?city=${c.jurisdiction}`,
       "aria-current": c.jurisdiction === current ? "page" : null,
-    }, c.name)),
-    h("a", { href: "./compare.html", class: "nav-compare", "aria-current": current === "compare" ? "page" : null }, "Compare"),
-    h("a", { href: "./guide.html", "aria-current": current === "guide" ? "page" : null }, "How to read this"));
+    }, c.name))),
+    h("div", { class: "nav-group nav-pages" },
+      h("a", { href: "./compare.html", "aria-current": current === "compare" ? "page" : null }, "Compare"),
+      h("a", { href: "./guide.html", "aria-current": current === "guide" ? "page" : null }, "How to read this")));
   nav.hidden = false;
 }
 
