@@ -7,7 +7,7 @@ are summed by the data portal before download, so only these totals exist for th
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 
 import pandas as pd
 
@@ -23,6 +23,12 @@ class CityPayments:
     notes: list[str] = field(default_factory=list)  # adapter-computed facts for the gaps panel
     department_totals: pd.DataFrame | None = None  # DEPARTMENT_TOTALS_COLUMNS, if published
     breakdown_totals: pd.DataFrame | None = None  # BREAKDOWN_TOTALS_COLUMNS, if rules ask for any
+    coverage_start: date | None = None  # first day covered, when known
+
+    def covers_fiscal_year(self, fy: int, start_month: int) -> bool:
+        return (self.as_of >= fiscal_year_end(fy, start_month)
+                and (self.coverage_start is None
+                     or self.coverage_start <= fiscal_year_end(fy - 1, start_month) + timedelta(days=1)))
 
 
 def totals_from_payments(payments: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:

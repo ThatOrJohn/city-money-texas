@@ -1,0 +1,39 @@
+jurisdiction: midland
+display_name: Midland
+fiscal_year_start_month: 10
+map: {lon: -102.08, lat: 32.00, label: left}
+search_example: Colorado River Municipal Water District
+
+source:
+  name: City of Midland, Check Register Archive
+  url: https://www.midlandtexas.gov/Archive/71
+  records: calendar-year check register workbooks
+  payee_field: Vendor (preceded by the city's vendor number)
+
+# Workbook ID and inclusive report period, as printed in each workbook.
+registers:
+  268: [2022-01-01, 2022-12-31]
+  269: [2023-01-01, 2023-12-31]
+  270: [2024-01-01, 2024-12-31]
+  271: [2025-01-01, 2025-12-31]
+  316: [2026-01-01, 2026-06-30]
+
+coverage: Payments dated January 2022 through June 2026 in the published check registers.
+category_basis: The workbooks list account codes. Payments are shown as a single group pending a published account-code guide.
+caveats:
+  - Midland's fiscal year runs October through September. The archive starts three months into FY2022 and ends three months before the close of FY2026.
+  - The city's printed register totals include red-marked voids. The payment totals here exclude those voids and retain signed adjustments on the remaining lines.
+  - Each row is a register line. A check can span multiple lines.
+
+categories: []
+default_category: Register payments
+default_category_description: Signed amounts for non-void lines in the published check registers.
+unnamed_payee_pattern: 'names withheld'
+
+records_request:
+  name: City of Midland, Open Records Request
+  url: https://www.midlandtexas.gov/460/Open-Public-Records-Request
+records_asks:
+  - title: Request the check register account-code guide
+    why: The register lists account codes without the names of the funds, departments or expense accounts.
+    ask: Please provide the chart of accounts and a data dictionary for the account-code segments in the public check register.

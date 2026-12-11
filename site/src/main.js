@@ -42,13 +42,22 @@ function yearLabels(p) {
 /** Labels for tooltips, screen readers and tables: the partial year reads "FY2027 so far". */
 function yearNames(p) {
   const { complete } = yearSpan(p);
-  return p.fiscal_years.map((fy, i) => (complete[i] ? f.fy(fy) : `${f.fy(fy)} so far`));
+  return p.fiscal_years.map((fy, i) => {
+    if (complete[i]) return f.fy(fy);
+    return `${f.fy(fy)} ${i === 0 && p.coverage_start ? "(partial)" : "so far"}`;
+  });
 }
 
 function partialNote(p) {
   const { complete } = yearSpan(p);
-  const i = complete.indexOf(false);
-  return i < 0 ? "" : `* ${f.fy(p.fiscal_years[i])} so far: payments through ${f.date(p.as_of)}.`;
+  const names = yearNames(p);
+  return names.map((name, i) => {
+    if (complete[i]) return "";
+    if (i === 0 && p.coverage_start) {
+      return `* ${name}: payments starting ${f.date(p.coverage_start)}.`;
+    }
+    return `* ${name}: payments through ${f.date(p.as_of)}.`;
+  }).filter(Boolean).join(" ");
 }
 
 function tile(label, value, detail, trend) {
@@ -415,7 +424,7 @@ function renderCategoryDetail(s, cats, city, openPayee) {
     const i = Number(yearSelect.value);
     const y = byName.get(cat.name).years[i];
     const count = y.rows.length + y.rest_count;
-    const prevNote = i > 0 && complete[i]
+    const prevNote = i > 0 && complete[i] && complete[i - 1]
       ? ` (${f.moneyDelta(cat.amount[i] - cat.amount[i - 1])} from ${names[i - 1]})` : "";
     const topSum = y.rows.reduce((a, r) => a + r[1], 0);
     $("category-detail-title").textContent = `Inside ${cat.name}, ${names[i]}`;
@@ -649,12 +658,11 @@ function renderMonthly(s, cats, city, openPayee) {
 
 // ---------- Breakdowns: one category, payee by payee ----------
 
-/** Years shown in wide tables: first and last complete, the year before last, a partial year. */
+/** Years shown in wide tables: first and last complete, the year before last, and partial years. */
 function shownYears(p) {
   const { complete, first, last } = yearSpan(p);
-  const partial = complete.indexOf(false);
   const prev = last > first ? last - 1 : null;
-  return [first, prev, last, partial >= 0 ? partial : null].filter((i, k, a) => i !== null && a.indexOf(i) === k);
+  return complete.flatMap((ok, i) => !ok || i === first || i === last || i === prev ? [i] : []);
 }
 
 function renderBreakdowns(s) {
@@ -1122,7 +1130,7 @@ function lazySearch(city, summary) {
 
 function renderSearch(payees, city, summary) {
   const fys = payees.fiscal_years;
-  const labels = fys.map(f.fy);
+  const labels = yearNames(summary.payments);
   const unpublished = new Set(payees.unpublished_names ?? []);
   const rows = payees.rows.map(([name, byFy, lines, redacted, category, others]) => ({
     name, byFy, lines, redacted, category, others,
@@ -1143,7 +1151,7 @@ function renderSearch(payees, city, summary) {
       ? (matches.length
         ? `${f.plural(matches.length, "payee")} ${matches.length === 1 ? "matches" : "match"} “${query.trim()}”.${matches.length > LIMIT ? ` Showing the ${LIMIT} largest.` : ""}`
         : `No payees match “${query.trim()}”.`)
-      : `The 25 largest of ${f.count(rows.length)} payees, ${labels[0]}–${labels.at(-1)}. Type to search.`;
+      : `The 25 largest of ${f.count(rows.length)} payees, ${f.fy(fys[0])}–${f.fy(fys.at(-1))}. Type to search.`;
     if (!shown.length) {
       $("search-results").replaceChildren();
       return;

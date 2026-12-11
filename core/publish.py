@@ -24,7 +24,7 @@ import pandas as pd
 
 from core.normalize import fiscal_year
 from core.categorize import pass_through_categories
-from core.totals import CityPayments, fiscal_year_end
+from core.totals import CityPayments
 
 SUMMARY_VERSION = 2
 
@@ -90,8 +90,8 @@ def payments_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any
     return {
         "fiscal_years": fys,
         "fiscal_year_start_month": start,
-        # A year is complete when the data runs through its last day.
-        "complete": [city.as_of >= fiscal_year_end(fy, start) for fy in fys],
+        "complete": [city.covers_fiscal_year(fy, start) for fy in fys],
+        **({"coverage_start": _date(city.coverage_start)} if city.coverage_start else {}),
         # First fiscal year to compare from, when earlier records lack something (rules.yaml).
         "compare_from": rules.get("compare_from"),
         # Plain-language note on how payments were sorted into categories.
@@ -384,7 +384,7 @@ def leads_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any]:
     fys = _fiscal_years(city)
     start = rules["fiscal_year_start_month"]
     compare_from = rules.get("compare_from") or 0
-    complete = [fy for fy in fys if city.as_of >= fiscal_year_end(fy, start) and fy >= compare_from]
+    complete = [fy for fy in fys if city.covers_fiscal_year(fy, start) and fy >= compare_from]
     if not complete:
         return {"status": "none"}
     last = complete[-1]

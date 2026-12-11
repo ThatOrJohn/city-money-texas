@@ -1,6 +1,6 @@
 # city-money-texas
 
-Plain-language views of how Texas cities' money moves: where it comes from (sales tax), what the city has borrowed (bond debt), and where it actually goes (payments). Covers Round Rock, Austin, Houston, Dallas, Fort Worth, Waco, Corpus Christi and Amarillo.
+Plain-language views of how Texas cities' money moves: where it comes from (sales tax), what the city has borrowed (bond debt), and where it actually goes (payments). Covers Round Rock, Austin, Houston, Dallas, Fort Worth, Waco, Corpus Christi, Amarillo and Midland.
 
 Live site: https://thatorjohn.github.io/city-money-texas/
 
@@ -18,6 +18,7 @@ Payments are cash going out, not the budget. Some payments are pass-throughs (he
 | Payments, Dallas | [Vendor Payments for Fiscal Year 2019 - Present](https://www.dallasopendata.com/d/x5ih-idh7), www.dallasopendata.com (Socrata; totals grouped on the portal) | FY2019 to date (Oct–Sep) |
 | Payments, Corpus Christi | [Archived Check Registers](https://www.corpuschristitx.gov/department-directory/finance-procurement/financial-transparency-reports/archived-check-registers/) (Excel, summarized by fiscal year and payee) | Oct 2013–Nov 2026 (Oct–Sep fiscal year) |
 | Payments, Amarillo | [Monthly pool-account check registers](https://www.amarillo.gov/finance/financial-transparency/) (Excel) | Jul 2022–Oct 2026 (Oct–Sep fiscal year) |
+| Payments, Midland | [Check Register Archive](https://www.midlandtexas.gov/Archive/71) (Excel, summarized by fiscal year and payee) | Jan 2022–Jun 2026 (Oct–Sep fiscal year) |
 | Sales-tax revenue | Texas Comptroller, data.texas.gov [`vfba-b57j`](https://data.texas.gov/d/vfba-b57j) | Monthly, 2013 on, every Texas city |
 | Debt outstanding, population, tax rate | Texas Bond Review Board, data.texas.gov [`3qmf-seku`](https://data.texas.gov/d/3qmf-seku) | Yearly (as of Aug 31), FY2016 on, every Texas city |
 
@@ -81,6 +82,12 @@ amounts and posted reversals. Newer files include customer receipts and voided
 payments, which the import excludes. The cache stores aggregate amounts and
 withholds names for personal payments and for payees whose register labels do
 not identify an organization.
+
+To update Midland, add the archive item ID and printed report dates to
+`sources/cities/midland/rules.yaml`, then run `uv run python -m sources.cities.midland fetch`.
+The import reconciles each workbook to its printed total, removes red-marked voids,
+and caches aggregate amounts with names withheld for payees whose labels do not identify
+an organization.
 
 ## Layout
 
