@@ -33,7 +33,7 @@ function listText(names) {
 export function texasMap(figure, cities, current) {
   const placed = cities.filter((c) => c.map);
   if (!placed.length) return;
-  const showAllLabels = current === "compare";
+  const comparing = current === "compare";
   const g = svg("g");
   // Current city last, so its dot and label sit on top.
   const order = [...placed].sort((a, b) => (a.jurisdiction === current) - (b.jurisdiction === current));
@@ -44,20 +44,22 @@ export function texasMap(figure, cities, current) {
     const side = SIDES[c.map.label] ?? SIDES.right;
     g.append(svg("a", { href: `./?city=${c.jurisdiction}`, tabindex: "-1", class: here ? "here" : null },
       svg("title", {}, c.name),
-      here ? svg("circle", { ...point, r: 2.9, class: "ring" }) : null,
-      svg("circle", { ...point, r: showAllLabels ? 2.5 : here ? 1.65 : 1.1, class: "dot" }),
-      showAllLabels || here
-        ? svg("text", { x: (x + side.dx).toFixed(1), y: (y + side.dy).toFixed(1), "text-anchor": side.anchor }, c.name)
-        : null));
+      here ? svg("circle", { ...point, r: 4.2, class: "ring" }) : null,
+      svg("circle", { ...point, r: here ? 2.2 : 1.7, class: "dot" }),
+      svg("text", { x: (x + side.dx).toFixed(1), y: (y + side.dy).toFixed(1), "text-anchor": side.anchor }, c.name)));
   }
   const cityCount = `${placed.length} Texas ${placed.length === 1 ? "city" : "cities"}`;
   figure.replaceChildren(
     svg("svg", {
       viewBox: `${-PAD} ${-PAD / 2} ${TEXAS.width + 2 * PAD} ${(TEXAS.height + PAD).toFixed(1)}`,
       "aria-hidden": "true", focusable: "false",
-    }, svg("path", { d: TEXAS.path, class: "outline" }), g),
+    },
+    svg("defs", {}, svg("pattern", { id: "engraving", width: 3, height: 3, patternUnits: "userSpaceOnUse" },
+      svg("path", { d: "M-1 1L1 -1 M0 3L3 0 M2 4L4 2", stroke: "#c4e1c8", "stroke-opacity": ".26", "stroke-width": ".55" }))),
+    svg("path", { d: TEXAS.path, class: "outline" }),
+    svg("path", { d: TEXAS.path, fill: "url(#engraving)" }), g),
     Object.assign(document.createElement("figcaption"), {
-      textContent: showAllLabels
+      textContent: comparing
         ? `${cityCount} so far: ${listText(placed.map((c) => c.name).sort())}.`
         : `Payment records for ${cityCount}.`,
     }));

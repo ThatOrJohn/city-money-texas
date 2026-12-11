@@ -30,21 +30,25 @@
       </div>
     </header>
 
-    <div class="wrap hero">
-      <p class="kicker" id="kicker">Texas city finances, from public records</p>
-      <h1 id="page-title">Where a Texas city's money comes from and where it goes</h1>
-      <p class="lede">
-        What the city paid out and to whom, the sales tax it received, and the debt it
-        carries, side by side.
-      </p>
-      <div class="payee-shortcut" id="payee-shortcut" hidden>
-        <a class="payee-jump" href="#search">Look up a payee</a>
-        <a class="payee-example" id="payee-example" hidden></a>
+    <div class="hero-band">
+      <div class="wrap hero">
+        <div class="hero-copy">
+          <p class="kicker" id="kicker">Texas city finances, from public records</p>
+          <h1 id="page-title">Where a Texas city's money comes from and where it goes</h1>
+          <p class="lede">
+            What the city paid out and to whom, the sales tax it received, and the debt it
+            carries, side by side.
+          </p>
+          <div class="payee-shortcut" id="payee-shortcut" hidden>
+            <a class="payee-jump" href="#search">Look up a payee</a>
+            <a class="payee-example" id="payee-example" hidden></a>
+          </div>
+          <p class="byline">
+            An independent project, not affiliated with any city or state agency.
+          </p>
+        </div>
+        <figure class="texas-map" id="texas-map" hidden></figure>
       </div>
-      <p class="byline">
-        An independent project, not affiliated with any city or state agency.
-      </p>
-      <figure class="texas-map" id="texas-map" hidden></figure>
     </div>
 
     <nav class="section-nav" aria-label="On this page">
@@ -67,7 +71,7 @@
       <p id="load-status" class="load-status">Loading the data…</p>
 
       <section id="overview" aria-labelledby="overview-title" hidden>
-        <h2 id="overview-title" class="visually-hidden">Key figures</h2>
+        <h2 id="overview-title" class="overview-heading">Key figures</h2>
         <div class="tiles" id="overview-tiles"></div>
         <p class="headline" id="overview-headline"></p>
         <figure class="hundred" id="hundred" aria-labelledby="hundred-title" hidden>

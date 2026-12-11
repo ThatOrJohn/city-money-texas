@@ -1501,28 +1501,17 @@ function renderSources(s) {
 
 // ---------- On-this-page index: which section is in view ----------
 
-/** Marks the index link of the section in view. Browsers with scroll-target-group style
- *  :target-current natively; others get .target-current from an IntersectionObserver.
- *  Either way aria-current follows, so the state isn't visual only. */
 function scrollSpy() {
   const links = [...document.querySelectorAll(".section-nav a")];
   const mark = (current) => links.forEach((a) => {
     if (a === current) a.setAttribute("aria-current", "true");
     else a.removeAttribute("aria-current");
   });
-  if (CSS.supports("scroll-target-group: auto")) {
-    const sync = () => mark(document.querySelector(".section-nav a:target-current"));
-    // The browser picks the current target at its next layout, after the sections were unhidden.
-    requestAnimationFrame(() => requestAnimationFrame(sync));
-    document.addEventListener("scrollend", sync);
-    return;
-  }
   const byId = new Map(links.map((a) => [a.hash.slice(1), a]));
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       const link = byId.get(e.target.id);
-      links.forEach((a) => a.classList.toggle("target-current", a === link));
       mark(link);
     }
   }, { rootMargin: "-50% 0px -50% 0px" });
