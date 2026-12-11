@@ -332,8 +332,12 @@ function renderLeads(s, cats, city, openPayee) {
   const clsOf = new Map(cats.map((c) => [c.name, c.cls]));
   const hasCats = L.top.some((r) => r.category);
   const top = L.top.length;
+  const hasGroupedPayees = s.sources.payments.monthly_aggregates &&
+    L.top.some((r) => /names withheld/i.test(r.payee));
 
-  $("leads-intro").textContent =
+  $("leads-intro").textContent = hasGroupedPayees
+    ? `These ${top} rows account for ${f.pctShare(L.top_share, 1)} of the ${f.money(L.year_total)} paid out in ${fy}, including a combined total for payees whose names are withheld. Select a row to see the yearly totals.`
+    :
     `${s.name} paid ${f.plural(L.payees_paid, "payee")} in ${fy}. The ${top} largest received ` +
     `${f.pctShare(L.top_share, 1)} of the ${f.money(L.year_total)} paid out. ` +
     "Select a name to see what it was paid each year and where to find it in the city's records.";
@@ -365,7 +369,8 @@ function renderLeads(s, cats, city, openPayee) {
     })),
   }));
   $("leads-top-source").replaceChildren(...sourceLine(s.sources.payments,
-    `Payments through ${f.date(s.sources.payments.as_of)}. Amounts net of refunds and voids`));
+    `Payments through ${f.date(s.sources.payments.as_of)}` +
+    (s.sources.payments.monthly_aggregates ? "" : ". Amounts net of refunds and voids")));
 
   if (!prev) {
     $("leads-changes-wrap").hidden = true;
@@ -1131,6 +1136,7 @@ function lazySearch(city, summary) {
 function renderSearch(payees, city, summary) {
   const fys = payees.fiscal_years;
   const labels = yearNames(summary.payments);
+  const monthlyAggregates = summary.sources.payments.monthly_aggregates;
   const unpublished = new Set(payees.unpublished_names ?? []);
   const rows = payees.rows.map(([name, byFy, lines, redacted, category, others]) => ({
     name, byFy, lines, redacted, category, others,
@@ -1159,7 +1165,7 @@ function renderSearch(payees, city, summary) {
     $("search-results").replaceChildren(table({
       caption: q ? "Matching payees" : "Largest payees",
       columns: [{ label: "Payee" }, ...labels.map((l) => ({ label: l, num: true })),
-        { label: "Total", num: true }, { label: "Payments", num: true }],
+        { label: "Total", num: true }, { label: monthlyAggregates ? "Report rows" : "Payments", num: true }],
       rows: shown.map((r) => [
         {
           // A button, not a link: it opens the details panel above the table.
@@ -1204,8 +1210,11 @@ function payeeShard(name, shards) {
 }
 
 /** "Paid $X in N payment lines, FY–FY", counting lines with no published amount once. */
-function paidSentence(r, years) {
+function paidSentence(r, years, monthlyAggregates) {
   const published = r.lines - r.redacted;
+  if (monthlyAggregates) {
+    return `Paid ${f.moneyFull(r.total)} across ${f.plural(published, "monthly report row")}, ${years}.`;
+  }
   if (!published) return `${f.plural(r.redacted, "payment line")}, ${years}, none with a published amount.`;
   return `Paid ${f.moneyFull(r.total)} in ${f.plural(published, "payment line")}, ${years}` +
     (r.redacted ? `, plus ${f.plural(r.redacted, "line")} with no published amount` : "") + ".";
@@ -1419,6 +1428,10 @@ function payeeDetail({ city, summary, payees, labels }) {
   }
 
   function sourceHelp(r) {
+    if (src.monthly_aggregates && /names withheld/i.test(r.name)) {
+      return h("p", { class: "note" }, "Open ", h("a", { href: src.url, rel: "noopener" }, src.name),
+        " to browse the city's report.");
+    }
     const names = r.published.length ? r.published : [r.name];
     const quoted = names.map((n) => `“${n}”`).join(" or ");
     const items = [];
@@ -1456,7 +1469,7 @@ function payeeDetail({ city, summary, payees, labels }) {
     // Through h() so the optional (null) parts are skipped, not written out as "null".
     panel.replaceChildren(...h("div", {},
       h("div", { class: "payee-detail-head" }, heading, closeButton),
-      h("p", {}, paidSentence(r, `${labels[0]}–${labels.at(-1)}`)),
+      h("p", {}, paidSentence(r, `${labels[0]}–${labels.at(-1)}`, src.monthly_aggregates)),
       years.length ? h("p", { class: "cell-note" }, years.join(" · ")) : null,
       r.category ? h("p", { class: "cell-note" }, `Category on this page: ${r.category}.`) : null,
       r.others.length ? h("p", { class: "cell-note" }, `Also listed as ${r.others.join(", ")}.`) : null,
@@ -1470,7 +1483,9 @@ function payeeDetail({ city, summary, payees, labels }) {
 
     if (!tx) {
       linesSlot.append(h("p", { class: "note" },
-        "This site keeps these records as yearly totals, so it can't list single payments. The links below go to the city's own records."),
+        src.monthly_aggregates
+          ? "The city's checkbook groups payments by month, payee and service. Open the checkbook below to see the monthly amounts."
+          : "This site keeps these records as yearly totals, so it can't list single payments. The links below go to the city's own records."),
       h("p", {}, csvButton("Download yearly totals (CSV)", `${city}-${slug(r.name)}-by-year.csv`,
         ["payee", "fiscal_year", "amount"], () => payees.fiscal_years.map((fy, i) => [r.name, fy, r.byFy[i]]))));
       return;

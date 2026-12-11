@@ -1,0 +1,96 @@
+jurisdiction: san_antonio
+display_name: San Antonio
+fiscal_year_start_month: 10
+map: {lon: -98.49, lat: 29.42, label: left}
+search_example: San Antonio Water
+
+source:
+  name: City of San Antonio, Open Checkbook
+  url: https://sanantoniotx.opengov.com/data/#/42542
+  records: monthly payee and service totals
+  payee_field: Payee
+  monthly_aggregates: true
+
+coverage: Monthly totals from San Antonio's published Check Disbursements report.
+category_basis: The city's service labels are grouped into broader spending categories.
+caveats:
+  - Each report row is a monthly total for a payee and a service. The city's report provides no individual check numbers or department names.
+  - The city excludes customer refunds, payments to health care providers, retirement accounts and other third-party payroll deductions. Some transactions are withheld by the city for privacy.
+  - Payee labels can be abbreviated in the source.
+
+categories:
+  - name: Debt payments
+    description: Principal and interest on bonds and notes, plus bond arbitrage costs.
+    pass_through: true
+    category_published_equals:
+      - Payment of Principal on Bonds & Notes
+      - Interest Expense
+      - Interest on Bonds Payable
+      - Arbitrage Liability Expense
+  - name: Benefits and insurance
+    description: Health benefits, insurance premiums and claims such as workers’ compensation and general liability.
+    category_published_contains: [Health Benefits, Compensation Claims, Liability Claims, Insurance Premimum, Insurance Premium]
+  - name: Construction and engineering
+    description: Construction, engineering, capital program administration and land acquisition.
+    category_published_contains: [Construction Cost, Engineering Fees, CAPITAL PROGRAMS ADMIN COST, Land Acquisition]
+  - name: Grants and contributions
+    description: Payments to grant subrecipients and contributions to other agencies.
+    pass_through: true
+    category_published_equals: [Contractual Services - Pmts to Subrecipients, Contributions to Other Agencies]
+  - name: Technology
+    description: Spending on computers, software, subscriptions and information technology services.
+    category_published_contains: [Computer, ITSD, PC Replacement]
+  - name: Vehicles and equipment
+    description: Vehicles, fuel, machinery, tools and equipment, including automotive maintenance.
+    category_published_contains: [Mach & Equip, Machinery & Equipment, Automotive, Motor Fuel, Tools Apparatus, Field Equipment]
+  - name: Contracted services
+    description: Professional contractors, temporary staff, cleaning, security and other contracted services.
+    category_published_contains: [Contractual Services, Fees to Professional Contractors, Fees for Governmental Contractors, Temporary Services, Cleaning Services, Alarm and Security Services, Disposal Services]
+default_category: Other payments
+default_category_description: Payments listed under other service types in the city's checkbook.
+unnamed_payee_pattern: 'names withheld'
+
+# Exact public labels used for organizations whose names lack a legal suffix.
+# Keep the source spelling for payee searches on the city's report.
+named_organizations:
+  - ALAMO COMMUNITY COLL
+  - ALAMO WORKFORCE DEVE
+  - AUSTIN BRIDGE & ROAD
+  - BOKF NA
+  - CENTRO PUBLIC IMPROV
+  - CITY PUBLIC SERVICE
+  - CLARK CONSTRUCTION C
+  - CORGAN ASSOCIATES IN
+  - E-Z BEL CONSTRUCTION
+  - EDGEWOOD ISD
+  - F A NUNNELLY CO
+  - GREAT SOUTH TEXAS CO
+  - H L ZUMWALT CONSTRUC
+  - HEALTH CARE SERVICE
+  - HENSEL PHELPS CONSTR
+  - HJD CAPITAL ELECTRIC
+  - INTER-CON SECURITY S
+  - M&M STRIPING AND POW
+  - PROJECT QUEST
+  - SAN ANTONIO AIRLINES
+  - SAN ANTONIO INDEPEND
+  - SAN ANTONIO RIVER AU
+  - SAN ANTONIO WATER SY
+  - SIDDONS MARTIN EMERG
+  - SKANSKA NUNNELLY A J
+  - SKANSKA USA BUILDING
+  - SOGO WEALTH AND RISK
+  - SPAWGLASS CIVIL CONS
+  - SUNDT CONSTRUCTION I
+  - URT UNITED TOWING IN
+  - US BANK NA
+  - US BANK NATIONAL ASS
+  - VISIT SAN ANTONIO
+
+records_request:
+  name: City of San Antonio, Open Government Request
+  url: https://www.sa.gov/Directory/Departments/CE/Open-Government-Request
+records_asks:
+  - title: Request the records behind the monthly totals
+    why: The checkbook groups payments by month, payee and service and leaves out the department and individual payment dates.
+    ask: Please provide the existing payment records underlying the Check Disbursements report for fiscal year 2026, including payment dates, amounts, service labels, departments and payee names where releasable.
