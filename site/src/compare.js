@@ -205,7 +205,7 @@ async function main() {
   const status = $("load-status");
   try {
     const [cities, compare] = await Promise.all([getJSON("./data/cities.json"), getJSON("./data/compare.json")]);
-    cityNav($("city-nav"), cities, "compare");
+    cityNav($("city-nav"), cities);
     texasMap($("texas-map"), cities, "compare");
     for (const id of ["caveats", "measures", "debt", "all"]) $(id).hidden = false;
     render(compare);

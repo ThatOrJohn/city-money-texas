@@ -109,17 +109,15 @@ function sortBy(tbl, button) {
   if (status) status.textContent = `Sorted by ${button.textContent.trim()}, ${direction}, ${keyed.length} rows`;
 }
 
-/** Masthead links: city profiles, comparison and the guide. */
+/** City profiles in the masthead. */
 export function cityNav(nav, cities, current) {
-  if (cities.length < 2) return;
+  if (!cities.length) return;
   nav.replaceChildren(
-    h("div", { class: "nav-group" }, cities.map((c) => h("a", {
+    h("span", { class: "city-nav-label", "aria-hidden": true }, "Cities"),
+    h("div", { class: "city-nav-links" }, cities.map((c) => h("a", {
       href: `./?city=${c.jurisdiction}`,
       "aria-current": c.jurisdiction === current ? "page" : null,
-    }, c.name))),
-    h("div", { class: "nav-group nav-pages" },
-      h("a", { href: "./compare.html", "aria-current": current === "compare" ? "page" : null }, "Compare"),
-      h("a", { href: "./guide.html", "aria-current": current === "guide" ? "page" : null }, "How to read this")));
+    }, c.name))));
   nav.hidden = false;
 }
 
