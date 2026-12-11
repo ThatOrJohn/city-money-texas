@@ -1,0 +1,68 @@
+jurisdiction: corpus_christi
+display_name: Corpus Christi
+fiscal_year_start_month: 10
+compare_from: 2015
+map: {lon: -97.40, lat: 27.80, label: below}
+search_example: Nueces County
+
+source:
+  name: City of Corpus Christi, Archived Check Registers
+  url: https://www.corpuschristitx.gov/department-directory/finance-procurement/financial-transparency-reports/archived-check-registers/
+  records: check registers
+  payee_field: Vendor Name
+
+coverage: Includes accounts payable and the gross payroll the city lists separately. The oldest workbook includes payroll within accounts payable as well as a separate payroll block.
+category_basis: Categories use the city's account descriptions. Gross payroll is reported separately in the registers.
+caveats:
+  - The earliest workbook also includes payments from before October 2013. Coverage starts in October 2013, the first month of FY2014.
+  - Gross payroll and accounts payable are added as listed. Accounts payable includes payroll withholdings sent to third parties, so the combined total can count those dollars twice.
+  - Negative entries, including retainage adjustments, reduce the totals in their register period. For entries without a single payment date, the totals use the fiscal year covered by the workbook.
+  - The September 2022 accounts payable subtotal omits $12,279,637.66 in listed payments because its Excel formula starts partway down the sheet. The totals here include those payments.
+  - Department and account fields vary across files. Payee totals can be checked in the original registers.
+
+withhold_payees:
+  - name: Court refunds and deposits (names withheld)
+    category_published_contains: [municipal court refund, muni ct overpymt, muni ct bond refunds, bail bond deposits, jury reimbursement]
+  - name: Payroll deductions and corrections (names withheld)
+    category_published_contains: [garnishment, payroll payable, payroll error suspense, deceased employee]
+  - name: Refunds and deposits (names withheld)
+    category_published_contains: [utility refunds, customer refunds, tax refund payable, refund of prior, escrow deposits, deposits payable, rental deposits, marina deposits, recreation center deposits, badge deposits, deposits-spay, deposits-rabies, house moving deposits]
+  - name: Personal reimbursements and assistance (names withheld)
+    category_published_contains: [mileage reimbursement, senior stipend, senior meal reimbursement, tuition reimbursement, relocation grant, relocation expense, loan rehab cost, liability claims, liability to claimants]
+
+default_category: Other payments
+default_category_description: All other register lines, including professional services, supplies, maintenance and payments whose account descriptions do not identify a category.
+
+categories:
+  - name: Payroll
+    description: Gross payroll shown separately in the city's registers.
+    payee_equals: [Payroll, Payroll Gross Pay]
+  - name: Debt service
+    description: Bond principal and interest and other debt principal or interest.
+    pass_through: true
+    category_published_equals: [Bond principal, Bond interest, Other debt principal, Other debt interest]
+  - name: Pensions, health & payroll deductions
+    description: Retirement contributions, health and pharmacy claims, and payroll deductions sent to third parties.
+    pass_through: true
+    category_published_contains: [retirement system, withheld FIT, social security taxes payable, garnishment, deferred income, health plan claims, pharmacy claims, dental basic claims, dental expanded claims, dental plan claims, health insurance exp, group insurance benefits, stop loss claims]
+  - name: Construction & design
+    description: Construction contracts, construction inspection, engineering and architectural services, and construction retainage.
+    category_published_contains: [construction contract, construction inspection, engineering services, architectural services, retainage payable]
+  - name: Utilities & water
+    description: Natural gas and water purchases, water rights and other payments the city identifies as utility expenses.
+    category_published_starts_with: [Natural gas purchases, Water purchases, Water rights/royalty, Utilities - city, Resale - Electric Power]
+
+chart_stack:
+  Payroll: 7
+  Debt service: 2
+  Pensions, health & payroll deductions: 3
+  Construction & design: 1
+  Utilities & water: 6
+
+records_request:
+  name: City of Corpus Christi, Public Records
+  url: https://www.corpuschristitx.gov/department-directory/city-secretary/public-records/
+records_asks:
+  - title: Get the accounting behind the registers
+    why: The archive uses different columns across years and reports gross payroll separately.
+    ask: Please provide the chart of accounts and fund and department code dictionaries used for the check registers, and any written guidance on how gross payroll, deductions and retainage are reported.

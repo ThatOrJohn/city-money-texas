@@ -1,6 +1,6 @@
 # city-money-texas
 
-Plain-language views of how Texas cities' money moves: where it comes from (sales tax), what the city has borrowed (bond debt), and where it actually goes (payments). Covers Round Rock, Austin, Houston and Dallas so far.
+Plain-language views of how Texas cities' money moves: where it comes from (sales tax), what the city has borrowed (bond debt), and where it actually goes (payments). Covers Round Rock, Austin, Houston, Dallas, Fort Worth, Waco and Corpus Christi.
 
 Live site: https://thatorjohn.github.io/city-money-texas/
 
@@ -16,6 +16,7 @@ Payments are cash going out, not the budget. Some payments are pass-throughs (he
 | Payments, Austin | [Austin eCheckbook](https://data.austintexas.gov/d/8c6z-qnmj), data.austintexas.gov `8c6z-qnmj` (totals fetched from the API) | FY2019 to date (Oct–Sep) |
 | Payments, Houston | [Houston checkbook](https://data.houstontx.gov/dataset/checkbook), data.houstontx.gov (CKAN; totals computed on the portal with SQL) | FY2019 to date (Jul–Jun) |
 | Payments, Dallas | [Vendor Payments for Fiscal Year 2019 - Present](https://www.dallasopendata.com/d/x5ih-idh7), www.dallasopendata.com (Socrata; totals grouped on the portal) | FY2019 to date (Oct–Sep) |
+| Payments, Corpus Christi | [Archived Check Registers](https://www.corpuschristitx.gov/department-directory/finance-procurement/financial-transparency-reports/archived-check-registers/) (Excel, summarized by fiscal year and payee) | Oct 2013–Nov 2026 (Oct–Sep fiscal year) |
 | Sales-tax revenue | Texas Comptroller, data.texas.gov [`vfba-b57j`](https://data.texas.gov/d/vfba-b57j) | Monthly, 2013 on, every Texas city |
 | Debt outstanding, population, tax rate | Texas Bond Review Board, data.texas.gov [`3qmf-seku`](https://data.texas.gov/d/3qmf-seku) | Yearly (as of Aug 31), FY2016 on, every Texas city |
 
@@ -56,6 +57,15 @@ Houston's and Dallas's totals are fetched the same way, from their own portals:
 ```sh
 uv run python -m sources.cities.houston fetch   # data/raw/houston/
 uv run python -m sources.cities.dallas fetch    # data/raw/dallas/
+```
+
+To update Corpus Christi, add the new monthly workbook and report tab to
+`sources/cities/corpus_christi/registers.json`, then rebuild the cache from the listed
+downloads. The seed checks the workbooks against their printed subtotals and withholds
+payee names for personal matters before writing the cache.
+
+```sh
+uv run python -m sources.cities.corpus_christi seed /path/to/workbooks
 ```
 
 ## Layout

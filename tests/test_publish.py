@@ -137,7 +137,7 @@ def test_compare_debt_history(site_json):
 FAILING_NEIGHBORS = {(1, 7), (2, 4), (2, 5), (2, 6), (3, 5), (3, 6), (4, 6)}
 
 
-@pytest.mark.parametrize("city", ["round_rock", "austin", "houston", "dallas", "fort_worth", "waco"])
+@pytest.mark.parametrize("city", ["round_rock", "austin", "houston", "dallas", "fort_worth", "waco", "corpus_christi"])
 def test_chart_stack_neighbors_pass_palette_check(city):
     import yaml
     from pathlib import Path
@@ -290,7 +290,7 @@ def test_category_detail_adds_up(site_json):
     assert payroll["years"][3]["rows"][0][0] == "EMPLOYEES"
 
 
-@pytest.mark.parametrize("city", ["round_rock", "austin", "houston", "dallas", "fort_worth", "waco"])
+@pytest.mark.parametrize("city", ["round_rock", "austin", "houston", "dallas", "fort_worth", "waco", "corpus_christi"])
 def test_toolkit_config(city):
     """Every city names its records-request page and drafts requests for what its records leave out."""
     from core.categorize import load_rules

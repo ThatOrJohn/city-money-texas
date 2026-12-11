@@ -15,3 +15,6 @@ data/raw/fort_worth/*.xls
 # Waco CSV downloads (~5 MB a year): `python -m sources.cities.waco seed` writes the
 # committed cache next to them, with private people's names already removed.
 data/raw/waco/*.csv
+# Corpus Christi's workbooks contain names that are withheld before caching.
+data/raw/corpus_christi/*.xlsx
+data/raw/corpus_christi/*.xls
