@@ -2,6 +2,7 @@ jurisdiction: amarillo
 display_name: Amarillo
 fiscal_year_start_month: 10
 compare_from: 2023
+category_compare_from: 2026  # January 2025 begins the categorized format, partway through FY2025
 map: {lon: -101.83, lat: 35.22, label: below}
 search_example: Xcel Energy
 

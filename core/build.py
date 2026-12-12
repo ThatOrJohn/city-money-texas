@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from core.availability import write_availability
 from core.categorize import load_rules
 from core.publish import write_city_index, write_compare, write_site_json
 from core.schema import DEBT_COLUMNS, REVENUE_COLUMNS, conform
@@ -100,6 +101,7 @@ def main() -> None:
     write_city_index(OUT, city_index())
     summaries = [json.loads((OUT / c["jurisdiction"] / "summary.json").read_text()) for c in city_index()]
     write_compare(OUT, summaries)
+    write_availability(OUT, summaries)
 
 
 def city_index() -> list[dict]:

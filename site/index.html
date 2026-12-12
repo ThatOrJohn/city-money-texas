@@ -17,46 +17,35 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="City Money Texas: where Texas cities’ money goes, with a map of the covered cities." />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='8' width='3' height='6' rx='1' fill='%23257de0'/%3E%3Crect x='6.5' y='5' width='3' height='9' rx='1' fill='%23257de0'/%3E%3Crect x='11' y='2' width='3' height='12' rx='1' fill='%23257de0'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="./src/style.css" />
+    <script type="module" src="./src/shell.js"></script>
     <script type="module" src="./src/main.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="masthead">
-      <div class="wrap">
-        <div class="masthead-row">
-          <a class="wordmark" href="./">City Money <span>Texas</span></a>
-          <nav class="page-nav" aria-label="Site pages">
-            <a class="compare-link" href="./compare.html">Compare</a>
-            <a class="guide-link" href="./guide.html">How to read this</a>
-          </nav>
-        </div>
-        <nav class="city-nav" id="city-nav" aria-label="Cities" hidden></nav>
-      </div>
-    </header>
+    <header class="masthead" data-page="overview"></header>
 
     <div class="wrap hero">
       <div class="hero-copy">
-        <p class="kicker" id="kicker">Texas city finances, from public records</p>
-        <h1 id="page-title">Where a Texas city's money comes from and where it goes</h1>
-        <p class="lede">
-          Who the city paid, how much sales tax it received, and what it still owes.
-        </p>
+        <p class="kicker" id="kicker">City overview</p>
+        <h1 id="page-title">City overview</h1>
+        <p class="lede" id="hero-finding">Who the city paid, the sales tax it received, and what it owes.</p>
         <div class="payee-shortcut" id="payee-shortcut" hidden>
+          <a class="primary-button" id="investigate-link" href="./investigate.html">Investigate payees <span aria-hidden="true">→</span></a>
           <a class="payee-jump" href="#search">Look up a payee</a>
-          <a class="payee-example" id="payee-example" hidden></a>
         </div>
-        <p class="byline">
-          An independent project, not affiliated with any city or state agency.
-        </p>
+        <p class="byline" id="record-dates"></p>
       </div>
       <figure class="texas-map" id="texas-map" hidden></figure>
     </div>
 
+    <div class="wrap report-layout">
     <nav class="section-nav" aria-label="On this page">
-      <div class="wrap">
+      <div class="section-menu">
+        <p class="rail-title">In this report</p>
+        <label class="section-picker" hidden>In this report <select id="section-picker"></select></label>
         <ul>
+          <li><a href="#overview" aria-current="true">Key figures</a></li>
           <li id="nav-leads" hidden><a href="#leads">Who got paid</a></li>
           <li><a href="#spending">Spending</a></li>
           <li id="nav-monthly" hidden><a href="#monthly">Month by month</a></li>
@@ -70,13 +59,17 @@
       </div>
     </nav>
 
-    <main id="main" class="wrap" aria-busy="true">
+    <main id="main" class="city-report" aria-busy="true">
       <p id="load-status" class="load-status">Loading the data…</p>
 
       <section id="overview" aria-labelledby="overview-title" hidden>
-        <h2 id="overview-title" class="overview-heading">Key figures</h2>
+        <div class="report-heading">
+          <h2 id="overview-title" class="overview-heading">Key figures</h2>
+          <label class="year-control">Complete fiscal year <select id="report-year"></select></label>
+        </div>
         <div class="tiles" id="overview-tiles"></div>
         <p class="headline" id="overview-headline"></p>
+        <div class="overview-context">
         <figure class="hundred" id="hundred" aria-labelledby="hundred-title" hidden>
           <h3 class="chart-title" id="hundred-title"></h3>
           <div class="hundred-bar" id="hundred-bar" aria-hidden="true"></div>
@@ -85,15 +78,12 @@
         </figure>
         <aside class="callout" aria-label="How to read these numbers">
           <p>
-            <strong>This is cash going out, not the budget.</strong> The payments below are what
-            the city actually paid, as listed in its <span id="records-name">payment records</span>.
-            A payment in one year can settle a decision made years earlier, and some payments
-            are pass-throughs: money the city collects or owes and sends on to others, such as
-            bond payments or pension contributions. Categories marked “Pass-through” are
-            explained below the chart. New to city records? Read
-            <a href="./guide.html">how to read a city's checkbook</a>.
+            <strong>Reading the checkbook</strong>
+            The city’s <span id="records-name">payment records</span> track cash paid out. A payment can settle an earlier contract or pass money on to bondholders and pension systems. Budgets and council authorizations record different decisions.
+            <a href="./guide.html">How to read these records</a>
           </p>
         </aside>
+        </div>
       </section>
 
       <section id="leads" aria-labelledby="leads-title" hidden>
@@ -258,6 +248,7 @@
           <input type="search" id="search-input" name="q" autocomplete="off" spellcheck="false"
                  placeholder="For example: construction, library, county" />
         </form>
+        <a class="payee-example" id="payee-example" hidden></a>
         <p id="search-status" class="search-status"></p>
         <!-- Announces the result count once typing pauses, not on every keystroke. -->
         <p id="search-announcer" class="visually-hidden" role="status"></p>
@@ -265,6 +256,7 @@
         <div id="search-results"></div>
       </section>
     </main>
+    </div>
 
     <footer class="site-footer">
       <div class="wrap">

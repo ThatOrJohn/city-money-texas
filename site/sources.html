@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Sources and coverage · City Money Texas</title>
+    <meta name="description" content="Compare the public records behind each Texas city’s payment history and see which investigations the data supports." />
+    <link rel="stylesheet" href="./src/style.css" />
+    <script type="module" src="./src/shell.js"></script>
+    <script type="module" src="./src/sources.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="masthead" data-page="sources"></header>
+    <main class="wrap workbench" id="main">
+      <header class="work-heading">
+        <p class="kicker">Public records</p>
+        <h1>Sources and coverage</h1>
+        <p class="lede">Find the original records and see which questions each city’s checkbook can answer.</p>
+      </header>
+      <p id="load-status" role="status">Loading source directory…</p>
+      <section id="selected-source" hidden aria-labelledby="selected-title">
+        <h2 id="selected-title"></h2>
+        <div id="source-details"></div>
+      </section>
+      <section id="availability" hidden aria-labelledby="availability-title">
+        <h2 id="availability-title">Compare data availability</h2>
+        <p>Use payee histories to explore increases, decreases and first appearances. Check a city’s reporting period before comparing years.</p>
+        <div id="coverage-table"></div>
+      </section>
+      <p><a href="./guide.html">How to read a city’s checkbook</a></p>
+    </main>
+  </body>
+</html>

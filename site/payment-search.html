@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Search payment records · City Money Texas</title>
+  <meta name="description" content="Search city payment lines by payee, description, date, amount and published reference.">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/shell.js"></script>
+  <script type="module" src="./src/payment-search.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="masthead" data-page="payments"></header>
+  <main id="main" class="wrap workbench">
+    <header class="work-heading">
+      <p class="kicker" id="jurisdiction">City payment register</p>
+      <h1>Search payment records</h1>
+      <p class="lede" id="coverage"></p>
+    </header>
+    <div id="workspace" aria-busy="true"><p>Loading the city’s records…</p></div>
+    <footer id="provenance"></footer>
+  </main>
+</body>
+</html>

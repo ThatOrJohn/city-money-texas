@@ -25,6 +25,7 @@ import pandas as pd
 from core.normalize import fiscal_year
 from core.categorize import pass_through_categories
 from core.totals import CityPayments
+from core.payment_search import PublicLine, public_lines, write_year_partitions
 
 SUMMARY_VERSION = 2
 
@@ -96,6 +97,7 @@ def payments_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any
            if city.partial_year_ends else {}),
         # First fiscal year to compare from, when earlier records lack something (rules.yaml).
         "compare_from": rules.get("compare_from"),
+        **({"category_compare_from": rules["category_compare_from"]} if rules.get("category_compare_from") else {}),
         # Plain-language note on how payments were sorted into categories.
         "category_basis": _clean(rules.get("category_basis")),
         "coverage": _clean(rules.get("coverage")),
@@ -256,6 +258,14 @@ def payees_table(city: CityPayments) -> dict[str, Any]:
     variants = g["payee_raw"].unique()
     # Category carrying the most dollars (or lines, when all are redacted); null if unknown.
     top_cat = _payee_categories(pt)
+    # The legacy dense amount array alone cannot distinguish absent, redacted
+    # and observed net-zero years. Only exceptional observed cells need metadata.
+    annual = pt.groupby(["payee", "fiscal_year"]).agg(
+        amount=("amount", "sum"), lines=("lines", "sum"), redacted=("redacted_lines", "sum"))
+    annual_status = {}
+    for (name, year), cell in annual[(annual.amount == 0) | (annual.redacted > 0)].iterrows():
+        state = "withheld" if cell.redacted == cell.lines else "partial" if cell.redacted else "net_zero"
+        annual_status.setdefault(name, {})[int(year)] = state
     rows = []
     for payee in by_fy.index:
         amounts = [_money(by_fy.loc[payee, fy]) if fy in by_fy.columns else 0.0 for fy in fys]
@@ -263,6 +273,7 @@ def payees_table(city: CityPayments) -> dict[str, Any]:
                      sorted(v for v in variants[payee] if v != payee)])
     rows.sort(key=lambda r: -sum(r[1]))
     return {"fiscal_years": fys,
+            "year_amount_status": annual_status,
             "columns": ["payee", "amount_by_fy", "lines", "redacted_lines", "category", "other_names"],
             "rows": rows,
             # Normalized names that never appear as such in the records (e.g. an alias target):
@@ -366,6 +377,39 @@ def looks_like_person(name: str) -> bool:
     return "," in name and not _ORG_WORDS.search(name)
 
 
+def investigative_payees(pt: pd.DataFrame, rules: dict[str, Any]) -> set[str]:
+    """Only rank identifiable organizations whose amounts are fully published."""
+    hidden = {r["name"] for r in rules.get("withhold_payees", [])}
+    hidden.update(transactions_config(rules).get("hide_descriptions_for", []))
+    hidden.update(pt.loc[(pt["redacted_lines"] > 0) | pt["amount"].isna(), "payee"])
+    unnamed = re.compile(rules["unnamed_payee_pattern"], re.I) if rules.get("unnamed_payee_pattern") else None
+    named = {str(name).upper() for key in ("named_organizations", "organization_payees")
+             for name in rules.get(key, [])}
+    return {name for name in pt["payee"].unique() if name not in hidden
+            and not (unnamed and unnamed.search(name))
+            and (_ORG_WORDS.search(name) or name.upper() in named)}
+
+
+def investigation_table(city: CityPayments, eligible: set[str]) -> dict[str, Any]:
+    """Sparse annual net amounts by organization and actual category, in integer cents.
+
+    A present zero is a recorded net zero. An absent tuple means no matching row in
+    that year's available records. Fiscal coverage and denominators live in summary.json.
+    """
+    pt = city.payee_totals
+    pt = pt[pt["payee"].isin(eligible)]
+    linked = city.payee_totals["category"].notna().all()
+    categories = sorted(city.payee_totals["category"].dropna().unique()) if linked else []
+    category_ids = {name: i for i, name in enumerate(categories)}
+    grouped = (pt.assign(group=pt["category"].map(category_ids).fillna(-1).astype(int))
+               .groupby(["payee", "fiscal_year", "group"])["amount"].sum())
+    rows = []
+    for payee, history in grouped.groupby(level="payee", sort=False):
+        rows.append([payee, [[int(year), int(category), round(float(amount) * 100)]
+                             for (_, year, category), amount in history.items()]])
+    return {"categories": categories, "rows": rows}
+
+
 def _payee_categories(pt: pd.DataFrame) -> dict[str, str]:
     """Each payee's category carrying the most dollars (or lines, when all are redacted)."""
     known = pt.dropna(subset=["category"])
@@ -375,13 +419,11 @@ def _payee_categories(pt: pd.DataFrame) -> dict[str, str]:
     return cat.sort_values(["a", "n"], ascending=False).drop_duplicates("payee").set_index("payee")["category"].to_dict()
 
 
-def leads_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any]:
+def leads_summary(city: CityPayments, rules: dict[str, Any], eligible: set[str] | None = None) -> dict[str, Any]:
     """Where to start looking: the largest payees of the latest complete year, and the payees
     whose payments changed the most from the year before (or who are new).
 
-    Withheld groups, one-time-payee labels and names that look like private people are left
-    out of the change lists (they stay in the largest-payees list only as labels the city or
-    this site already uses), because a lead should point at an organization someone can ask about.
+    Only organizations eligible for the investigative lenses appear in the rankings.
     """
     fys = _fiscal_years(city)
     start = rules["fiscal_year_start_month"]
@@ -390,7 +432,7 @@ def leads_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any]:
     if not complete:
         return {"status": "none"}
     last = complete[-1]
-    prev = last - 1 if last - 1 in complete else None
+    prev = complete[-2] if len(complete) > 1 else None
     pt = city.payee_totals
     by_fy = pt.pivot_table(index="payee", columns="fiscal_year", values="amount", aggfunc="sum", fill_value=0)
     amount = lambda fy: by_fy[fy] if fy in by_fy.columns else pd.Series(0.0, index=by_fy.index)
@@ -399,13 +441,9 @@ def leads_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any]:
     cats = _payee_categories(pt)
     pass_through = set(pass_through_categories(rules))
 
-    labels = {r["name"] for r in rules.get("withhold_payees", [])} | set(transactions_config(rules).get("hide_descriptions_for", []))
-    unnamed = re.compile(rules["unnamed_payee_pattern"], re.IGNORECASE) if rules.get("unnamed_payee_pattern") else None
-    redacted = set(pt.loc[pt["redacted_lines"] > 0, "payee"])
-
-    def leadable(name: str) -> bool:
-        return (name not in labels and name not in redacted and not looks_like_person(name)
-                and not (unnamed and unnamed.search(name)))
+    if eligible is None:
+        eligible = investigative_payees(pt, rules)
+    names = by_fy.index.intersection(eligible)
 
     def row(name: str, fy_prev: int | None) -> dict[str, Any]:
         cat = cats.get(name)
@@ -413,7 +451,7 @@ def leads_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any]:
                 "prev_amount": _money(amount(fy_prev)[name]) if fy_prev else None,
                 "category": cat, "pass_through": cat in pass_through}
 
-    top = cur[cur > 0].sort_values(ascending=False).head(LEADS_TOP)
+    top = cur[names][cur[names] > 0].sort_values(ascending=False).head(LEADS_TOP)
     out: dict[str, Any] = {
         "status": "ok",
         "fiscal_year": last,
@@ -426,15 +464,15 @@ def leads_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any]:
     if prev is None:
         return out
 
-    floor = max(LEADS_MIN_AMOUNT, LEADS_MIN_SHARE * year_total)
-    names = [n for n in by_fy.index if leadable(n)]
+    floor = _money(max(LEADS_MIN_AMOUNT, LEADS_MIN_SHARE * year_total))
     before = amount(prev)
-    earlier = [fy for fy in fys if fy < prev]
-    ever_before = by_fy[[prev, *earlier]].abs().sum(axis=1) if earlier else before.abs()
+    # Presence includes a published net zero or refund in an earlier, even partial, year.
+    observed_before = set(pt.loc[pt["fiscal_year"] < last, "payee"])
     delta = (cur - before)[names]
-    is_new = ever_before[names] == 0
+    is_new = ~names.isin(observed_before)
     new = cur[names][is_new & (cur[names] >= floor)].sort_values(ascending=False).head(LEADS_CHANGES)
-    up = delta[~is_new & (delta >= floor)].sort_values(ascending=False).head(LEADS_CHANGES)
+    recorded = names.isin(set(pt.loc[pt["fiscal_year"] == last, "payee"]))
+    up = delta[~is_new & recorded & (delta >= floor)].sort_values(ascending=False).head(LEADS_CHANGES)
     down = delta[delta <= -floor].sort_values().head(LEADS_CHANGES)
     out.update({
         "min_change": _money(floor),
@@ -540,25 +578,13 @@ def transaction_shards(city: CityPayments, rules: dict[str, Any]) -> dict[int, d
     for payees listed in rules transactions.hide_descriptions_for (one-time payees whose
     descriptions name residents).
     """
-    hide = set(transactions_config(rules).get("hide_descriptions_for", []))
-    # False when the city publishes no payment number (the adapter's ids are stand-ins).
-    ids = transactions_config(rules).get("payment_ids", True)
-    p = city.payments.sort_values(["date", "payment_id", "line_no"], ascending=[False, True, True])
+    return _shard_public_lines(public_lines(city, rules))
+
+
+def _shard_public_lines(lines) -> dict[int, dict[str, list]]:
     shards: dict[int, dict[str, list]] = {}
-    for row in p.itertuples(index=False):
-        payee = row.payee
-        status = None if row.amount_status == "ok" else row.amount_status
-        line = [
-            _date(row.date),
-            None if status == "redacted" else _money(row.amount),
-            status,
-            None if payee in hide else _clean(_str(row.description_raw)),
-            _str(row.payment_id) if ids else None,
-            _str(row.resolution_ref),
-            _str(row.correction_note) if status == "corrected" else None,
-            None if row.payee_raw == payee else _str(row.payee_raw),
-        ]
-        shards.setdefault(payee_shard(payee), {}).setdefault(payee, []).append(line)
+    for line in lines:
+        shards.setdefault(payee_shard(line.payee), {}).setdefault(line.payee, []).append(line.values)
     return shards
 
 
@@ -596,6 +622,7 @@ def check_search_example(example: str | None, payees: dict[str, Any]) -> None:
 def write_site_json(out_dir: Path, *, rules: dict[str, Any], city: CityPayments,
                     revenue: pd.DataFrame, debt: pd.DataFrame, sources: dict[str, dict[str, Any]]) -> list[Path]:
     """Write summary.json and payees.json into out_dir."""
+    eligible = investigative_payees(city.payee_totals, rules)
     summary = {
         "version": SUMMARY_VERSION,
         "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
@@ -609,14 +636,17 @@ def write_site_json(out_dir: Path, *, rules: dict[str, Any], city: CityPayments,
         "sales_tax": revenue_summary(revenue, rules),
         "debt": debt_summary(debt),
         "gaps": gaps_summary(city, rules),
-        "leads": leads_summary(city, rules),
+        "leads": leads_summary(city, rules, eligible),
         "category_detail": category_detail(city, rules),
         "monthly": monthly_summary(city, rules),
         "toolkit": toolkit_summary(rules),
     }
     payees = payees_table(city)
+    investigation = investigation_table(city, eligible)
     check_search_example(summary["search_example"], payees)
     out_dir.mkdir(parents=True, exist_ok=True)
+    lines: list[PublicLine] = list(public_lines(city, rules)) if city.payments is not None else []
+    summary["payment_search"] = write_year_partitions(out_dir / "search-lines", lines)
     tx_dir = out_dir / "transactions"
     shutil.rmtree(tx_dir, ignore_errors=True)
     if city.payments is not None:
@@ -631,13 +661,13 @@ def write_site_json(out_dir: Path, *, rules: dict[str, Any], city: CityPayments,
             "payment_ids": bool(transactions_config(rules).get("payment_ids", True)),
         }
     paths = []
-    for name, obj in (("summary.json", summary), ("payees.json", payees)):
+    for name, obj in (("summary.json", summary), ("payees.json", payees), ("investigation.json", investigation)):
         path = out_dir / name
         path.write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False, allow_nan=False))
         paths.append(path)
     if city.payments is not None:
         tx_dir.mkdir()
-        for shard, lines in sorted(transaction_shards(city, rules).items()):
+        for shard, payee_lines in sorted(_shard_public_lines(lines).items()):
             path = tx_dir / f"{shard:02d}.json"
-            path.write_text(json.dumps(lines, separators=(",", ":"), ensure_ascii=False, allow_nan=False))
+            path.write_text(json.dumps(payee_lines, separators=(",", ":"), ensure_ascii=False, allow_nan=False))
     return paths

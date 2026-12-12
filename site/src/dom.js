@@ -109,18 +109,6 @@ function sortBy(tbl, button) {
   if (status) status.textContent = `Sorted by ${button.textContent.trim()}, ${direction}, ${keyed.length} rows`;
 }
 
-/** City profiles in the masthead. */
-export function cityNav(nav, cities, current) {
-  if (!cities.length) return;
-  nav.replaceChildren(
-    h("span", { class: "city-nav-label", "aria-hidden": true }, "Cities"),
-    h("div", { class: "city-nav-links" }, cities.map((c) => h("a", {
-      href: `./?city=${c.jurisdiction}`,
-      "aria-current": c.jurisdiction === current ? "page" : null,
-    }, c.name))));
-  nav.hidden = false;
-}
-
 /** Source line for a chart: "Source: <a>name</a>. Data through X." */
 export function sourceLine(src, through) {
   return [

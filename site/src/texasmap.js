@@ -23,7 +23,7 @@ const SIDES = {
 
 /**
  * Fill `figure` with the map. The SVG is hidden from assistive tech and its links are out of
- * the tab order because the masthead already links every city.
+ * the tab order because the masthead offers the same city choices.
  */
 export function texasMap(figure, cities, current) {
   const placed = cities.filter((c) => c.map);
@@ -45,13 +45,23 @@ export function texasMap(figure, cities, current) {
         ? svg("text", { x: (x + side.dx).toFixed(1), y: (y + side.dy).toFixed(1), "text-anchor": side.anchor }, c.name)
         : null));
   }
+  // Reference lines every two degrees using the same projection as the city locations.
+  const grid = svg("g", { class: "graticule" });
+  for (let lon = -106; lon <= -94; lon += 2) {
+    const [x] = project([lon, 31]);
+    grid.append(svg("line", { x1: x, x2: x, y1: 0, y2: TEXAS.height }));
+  }
+  for (let lat = 26; lat <= 36; lat += 2) {
+    const [, y] = project([-100, lat]);
+    grid.append(svg("line", { x1: 0, x2: TEXAS.width, y1: y, y2: y }));
+  }
   const cityCount = `${placed.length} Texas ${placed.length === 1 ? "city" : "cities"}`;
   figure.replaceChildren(
     svg("svg", {
       viewBox: `${-PAD} ${-PAD / 2} ${TEXAS.width + 2 * PAD} ${(TEXAS.height + PAD).toFixed(1)}`,
       "aria-hidden": "true", focusable: "false",
     },
-    svg("path", { d: TEXAS.path, class: "outline" }), g),
+    grid, svg("path", { d: TEXAS.path, class: "outline" }), g),
     Object.assign(document.createElement("figcaption"), {
       textContent: `Payment records for ${cityCount}`,
     }));

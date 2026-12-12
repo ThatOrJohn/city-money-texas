@@ -50,6 +50,8 @@ def test_modern_register_excludes_receipts_and_voids_and_withholds_refund_names(
 
 def test_archive_cache_reconciles():
     city = payments.load_city()
+    assert city.coverage_start == date(2022, 7, 1)
+    assert not city.covers_fiscal_year(2022, 10)
     assert city.as_of == pd.Period(max(payments.registers()), freq="M").end_time.date()
     categories = city.category_totals.groupby("fiscal_year")[["amount", "lines"]].sum()
     payees = city.payee_totals.groupby("fiscal_year")[["amount", "lines"]].sum()
