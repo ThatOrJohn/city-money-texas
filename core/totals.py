@@ -24,9 +24,11 @@ class CityPayments:
     department_totals: pd.DataFrame | None = None  # DEPARTMENT_TOTALS_COLUMNS, if published
     breakdown_totals: pd.DataFrame | None = None  # BREAKDOWN_TOTALS_COLUMNS, if rules ask for any
     coverage_start: date | None = None  # first day covered, when known
+    partial_year_ends: dict[int, date] = field(default_factory=dict)  # historical years with an early cutoff
 
     def covers_fiscal_year(self, fy: int, start_month: int) -> bool:
-        return (self.as_of >= fiscal_year_end(fy, start_month)
+        return (fy not in self.partial_year_ends
+                and self.as_of >= fiscal_year_end(fy, start_month)
                 and (self.coverage_start is None
                      or self.coverage_start <= fiscal_year_end(fy - 1, start_month) + timedelta(days=1)))
 

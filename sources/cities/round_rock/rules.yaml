@@ -6,7 +6,7 @@ display_name: Round Rock
 search_example: Dell Computer
 # Where the city sits on the site's Texas map (city hall, longitude/latitude), and
 # which side of the dot its name goes on.
-map: {lon: -97.6789, lat: 30.5083, label: left}
+map: {lon: -97.6789, lat: 30.5083, label: right}
 fiscal_year_start_month: 10   # FY26 = Oct 2025 - Sep 2026
 
 source:

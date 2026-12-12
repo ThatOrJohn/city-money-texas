@@ -1,0 +1,88 @@
+jurisdiction: fredericksburg
+display_name: Fredericksburg
+fiscal_year_start_month: 10
+map: {lon: -98.872, lat: 30.275, label: left}
+search_example: Texas Municipal Retirement
+
+source:
+  name: City of Fredericksburg, Check Registers
+  url: https://www.fbgtx.org/768/Check-Registers
+  records: annual accounts payable check register PDFs
+  payee_field: Vendor Name
+
+registers:
+  2014: /DocumentCenter/View/824/Check-Register-FY-2014
+  2015: /DocumentCenter/View/825/Check-Register-FY-2015
+  2016: /DocumentCenter/View/1581/Check-Register-FY-2016
+  2017: /DocumentCenter/View/2623/FY-2017-Check-Register
+  2018: /DocumentCenter/View/2624/FY-2018-Check-Register
+  2019: /DocumentCenter/View/2625/FY-2019-Check-Register
+  2020: /DocumentCenter/View/4075/FY-2020-Check-Register
+  2021: /DocumentCenter/View/4076/FY-2021-Check-Register
+  2022: /DocumentCenter/View/7075/Check-Detail---FY-2022
+  2023: /DocumentCenter/View/7076/Check-Detail---FY-2023
+  2024: /DocumentCenter/View/7721/FY-2024-AP-Checks-by-Check-Number-1-Register
+  2025: /DocumentCenter/View/8660/FY-2025-Check-Register
+  2026: /DocumentCenter/View/9071/Check-Register-FY-2026
+
+partial_year_ends:
+  2019: 2019-04-30
+  2021: 2021-04-30
+
+named_organizations:
+  - Admiral Nimitz Foundation
+  - American Electric Power
+  - Atmos Energy
+  - Austin Energy
+  - Brazos Electric
+  - Central Texas Electric
+  - Central Texas Electric Cooperative
+  - Chase Equipment Finance
+  - City of Fredericksburg
+  - City of Garland
+  - Cox Commerical Construction
+  - Don Krueger Construction Co
+  - Frost National Bank
+  - HEB Fredericksburg
+  - Hill Country Memorial Hospital
+  - Houston Community Bank
+  - Independent Bank
+  - JK Bernhard Construction Co.
+  - JPMorgan Equipment Finance
+  - LCRA
+  - Loftin Equipment Co
+  - Lower Colorado River Authority
+  - MetLife
+  - Nationwide Retirement Solutions
+  - South Texas Electric
+  - Texas Municipal Power Agency
+  - Texas-New Mexico Power Co
+  - Texas Municipal Retirement
+  - Texas Municipal Retirement System
+  - Texas Municipal League
+  - Texas Municipal League Intergovernmental Risk Pool
+  - The Blanco National Bank
+  - United States Postmaster
+  - WESCO Receivables Corp
+
+coverage: Accounts payable checks and electronic payments listed in Fredericksburg's annual registers. The reports give no purpose for each payment, so the figures include any pass-throughs.
+category_basis: The registers list payees, dates and amounts. The published rows are shown as one group because they give no payment purpose, fund or department.
+caveats:
+  - The FY2019 and FY2021 registers cover October through April. Payments from May through September are missing for those years.
+  - The totals follow the city's report and include electronic payments and signed adjustments.
+
+categories: []
+default_category: Register payments
+default_category_description: Signed amounts in the city's accounts payable check registers.
+unnamed_payee_pattern: 'names withheld'
+
+records_request:
+  name: City of Fredericksburg, Public Information and Open Records
+  url: https://www.fbgtx.org/258/Public-Information-Open-Records
+records_asks:
+  - title: Request the missing months of the check registers
+    why: The posted FY2019 and FY2021 reports end in April.
+    ask: Please provide the existing accounts payable check registers or payment exports for May 1 through September 30, 2019, and May 1 through September 30, 2021, with payment dates, amounts, and releasable payee names.
+  - title: Request payment details by fund and department
+    why: The check register lists dates, payees, and amounts, with no descriptions, funds, or departments.
+    ask: Please provide the existing detailed accounts payable export for October 1, 2025, through September 30, 2026, including payment dates, amounts, releasable payee names, descriptions, funds, departments, and expense account codes where available.

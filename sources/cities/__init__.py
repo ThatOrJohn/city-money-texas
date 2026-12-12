@@ -5,6 +5,7 @@ from sources.cities.austin import payments as austin
 from sources.cities.corpus_christi import payments as corpus_christi
 from sources.cities.dallas import payments as dallas
 from sources.cities.fort_worth import payments as fort_worth
+from sources.cities.fredericksburg import payments as fredericksburg
 from sources.cities.houston import payments as houston
 from sources.cities.midland import payments as midland
 from sources.cities.round_rock import payments as round_rock
@@ -15,4 +16,5 @@ from sources.cities.waco import payments as waco
 # load_city(raw_dir, rules=None, refresh=False) -> core.totals.CityPayments
 CITIES = {"round_rock": round_rock, "austin": austin, "houston": houston, "dallas": dallas,
           "fort_worth": fort_worth, "waco": waco, "corpus_christi": corpus_christi,
-          "amarillo": amarillo, "midland": midland, "san_antonio": san_antonio}
+          "amarillo": amarillo, "midland": midland, "san_antonio": san_antonio,
+          "fredericksburg": fredericksburg}

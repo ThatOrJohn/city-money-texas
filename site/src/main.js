@@ -44,7 +44,8 @@ function yearNames(p) {
   const { complete } = yearSpan(p);
   return p.fiscal_years.map((fy, i) => {
     if (complete[i]) return f.fy(fy);
-    return `${f.fy(fy)} ${i === 0 && p.coverage_start ? "(partial)" : "so far"}`;
+    const historical = p.partial_year_ends?.[fy] || (i === 0 && p.coverage_start);
+    return `${f.fy(fy)} ${historical ? "(partial)" : "so far"}`;
   });
 }
 
@@ -53,6 +54,8 @@ function partialNote(p) {
   const names = yearNames(p);
   return names.map((name, i) => {
     if (complete[i]) return "";
+    const earlyEnd = p.partial_year_ends?.[p.fiscal_years[i]];
+    if (earlyEnd) return `* ${name}: payments through ${f.date(earlyEnd)}.`;
     if (i === 0 && p.coverage_start) {
       return `* ${name}: payments starting ${f.date(p.coverage_start)}.`;
     }
@@ -157,7 +160,7 @@ function renderOverview(s, cats) {
     sentences.push(sp === 0 ? "Its sales tax was about the same over those years."
       : `Over the same years, its sales tax ${sales.to > sales.from ? "grew" : "fell"} ${sp}%.`);
   }
-  if (drivers.length && pct > 0) {
+  if (cats.length > 1 && drivers.length && pct > 0) {
     sentences.push(`Most of the ${f.money(Math.abs(change))} ${change > 0 ? "increase" : "decrease"} came from ` +
       `${drivers.map((g) => `${g.name.toLowerCase()} (${f.moneyDelta(g.d)})`).join(" and ")}; ` +
       `all other categories together changed by ${f.moneyDelta(rest)}.`);

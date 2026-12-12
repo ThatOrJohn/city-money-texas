@@ -1,6 +1,6 @@
 # city-money-texas
 
-Plain-language views of how Texas cities' money moves: where it comes from (sales tax), what the city has borrowed (bond debt), and where it actually goes (payments). Covers Round Rock, Austin, Houston, Dallas, Fort Worth, Waco, Corpus Christi, Amarillo, Midland and San Antonio.
+Plain-language views of how Texas cities' money moves: where it comes from (sales tax), what the city has borrowed (bond debt), and where it actually goes (payments). Covers Round Rock, Austin, Houston, Dallas, Fort Worth, Waco, Corpus Christi, Amarillo, Midland, San Antonio and Fredericksburg.
 
 Live site: https://thatorjohn.github.io/city-money-texas/
 
@@ -20,6 +20,7 @@ Payments are cash going out, not the budget. Some payments are pass-throughs (he
 | Payments, Amarillo | [Monthly pool-account check registers](https://www.amarillo.gov/finance/financial-transparency/) (Excel) | Jul 2022–Oct 2026 (Oct–Sep fiscal year) |
 | Payments, Midland | [Check Register Archive](https://www.midlandtexas.gov/Archive/71) (Excel, summarized by fiscal year and payee) | Jan 2022–Jun 2026 (Oct–Sep fiscal year) |
 | Payments, San Antonio | [Open Checkbook](https://www.sa.gov/Directory/Departments/Finance/Transparency/Payments) (monthly totals by payee and service) | Oct 2020–Oct 2026 (Oct–Sep fiscal year) |
+| Payments, Fredericksburg | [Check Registers](https://www.fbgtx.org/768/Check-Registers) (PDF, summarized by fiscal year and payee) | FY2014–FY2026 (Oct–Sep, with FY2019 and FY2021 through April) |
 | Sales-tax revenue | Texas Comptroller, data.texas.gov [`vfba-b57j`](https://data.texas.gov/d/vfba-b57j) | Monthly, 2013 on, every Texas city |
 | Debt outstanding, population, tax rate | Texas Bond Review Board, data.texas.gov [`3qmf-seku`](https://data.texas.gov/d/3qmf-seku) | Yearly (as of Aug 31), FY2016 on, every Texas city |
 
@@ -94,6 +95,12 @@ To update San Antonio, run `uv run python -m sources.cities.san_antonio fetch`.
 The import reconciles its row count and signed amounts to the published Check
 Disbursements report. The cache withholds names when the report's payee label
 does not clearly identify an organization.
+
+To update Fredericksburg, install Poppler for `pdftotext`, add the new report to
+`sources/cities/fredericksburg/rules.yaml`, then run `uv run python -m sources.cities.fredericksburg fetch`.
+The import reconciles each PDF to its printed check count and total before writing
+the aggregate cache. To use local PDFs named by fiscal year, run
+`uv run python -m sources.cities.fredericksburg seed /path/to/pdfs`.
 
 ## Layout
 

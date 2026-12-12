@@ -20,3 +20,5 @@ data/raw/corpus_christi/*.xlsx
 data/raw/corpus_christi/*.xls
 # Amarillo's published workbooks are summarized before they enter the public cache.
 data/raw/amarillo/*.xlsx
+# Fredericksburg's PDFs contain names withheld from the published aggregate cache.
+data/raw/fredericksburg/*.pdf

@@ -28,6 +28,7 @@ const SIDES = {
 export function texasMap(figure, cities, current) {
   const placed = cities.filter((c) => c.map);
   if (!placed.length) return;
+  const showAllLabels = current === "compare";
   const g = svg("g");
   // Current city last, so its dot and label sit on top.
   const order = [...placed].sort((a, b) => (a.jurisdiction === current) - (b.jurisdiction === current));
@@ -40,7 +41,9 @@ export function texasMap(figure, cities, current) {
       svg("title", {}, c.name),
       here ? svg("circle", { ...point, r: 4.2, class: "ring" }) : null,
       svg("circle", { ...point, r: here ? 2.2 : 1.7, class: "dot" }),
-      svg("text", { x: (x + side.dx).toFixed(1), y: (y + side.dy).toFixed(1), "text-anchor": side.anchor }, c.name)));
+      showAllLabels || here
+        ? svg("text", { x: (x + side.dx).toFixed(1), y: (y + side.dy).toFixed(1), "text-anchor": side.anchor }, c.name)
+        : null));
   }
   const cityCount = `${placed.length} Texas ${placed.length === 1 ? "city" : "cities"}`;
   figure.replaceChildren(
