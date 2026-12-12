@@ -1,0 +1,29 @@
+# Handoff: Claude session, 2026-12-12
+
+For Codex (or whoever picks up `feature/investigative-explorer` next).
+
+## Where the work came from
+
+The branch was never pushed to GitHub, so this session started from the project folder copy of John's working tree (no git history). Commit `4786bbe` ("Snapshot Codex's in-flight investigative explorer work") is that copy applied on top of `main` at `716e2f2`. If your local branch has commits, compare your tree with `4786bbe`: they should match (dotfiles and `site/dist` aside), and the later commits apply on top.
+
+Checked at the snapshot: 169 Python tests pass, site tests pass, `core.build` and `npm run build` succeed.
+
+## What this session added (Phase 4, payment patterns)
+
+All in the payment search page (`site/src/payment-query.js`, `payment-worker.js`, `payment-search.js`), as new "Group results" options:
+
+1. **Payment (check or transfer)**: `groupPayments`. Lines that share a published payment number, payee and date. Shows lines, the most lines at one amount, and net total. Offered only when `payment_search.fields.payment_id` is true (Round Rock). No generated ids are used.
+2. **Repeated amounts**: `groupRepeatedAmounts`. Same payee and exact amount on 2+ lines, with separate payments (or separate dates for cities without payment numbers, such as Waco), first/last date and net total.
+3. **Charges with matching credits**: `groupReversals`. A payee's lines at one absolute amount where both a charge and a credit exist. Counted, not paired, because the records don't link them.
+
+Each has a note under the table with the ordinary explanations (quantities, installments, split accounting, voids, refunds). Tests are in `site/tests/payment-search.test.js`, including the roadmap's Round Rock check 140672 fixture (seven $48,585.92 lines, $340,101.44), which reads the built `data/out` partition and is skipped if it hasn't been built.
+
+## Loose ends noticed
+
+- `README.md` links `docs/explorer.md` ("explorer architecture and measured asset sizes"), which isn't in the tree.
+- `CLAUDE.md` doesn't yet describe the Investigate, Payment search or Sources pages.
+- Rebuilding `data/out` changes `category_detail` in every `summary.json` against the copy in the project folder. Not investigated; possibly the folder's outputs came from an earlier build.
+
+## Next steps from the roadmap
+
+Identical descriptions and amounts across dates, rolling windows, reader-entered amounts and ranges, fiscal year-end activity, recurring amounts, and linking a payment group to a records request for its invoice (the toolkit's drafts already exist).

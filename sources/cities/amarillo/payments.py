@@ -136,6 +136,7 @@ def load_city(raw_dir: Path = RAW_DIR, rules: dict | None = None, refresh: bool 
         category_totals=conform(categories, CATEGORY_TOTALS_COLUMNS),
         payee_totals=conform(payees, PAYEE_TOTALS_COLUMNS),
         as_of=months.max().end_time.date(),
+        coverage_start=months.min().start_time.date(),
         notes=[f"Payee names are withheld on {count:,} lines, including personal refunds, "
                "reimbursements, and names that could not be identified as organizations from the register. "
                "Their amounts are included."],

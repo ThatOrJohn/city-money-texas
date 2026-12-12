@@ -1,0 +1,229 @@
+import {h, sourceLine, table} from "./dom.js";
+import {moneyCents, money, count, date} from "./format.js";
+import {sparkline} from "./charts.js";
+import {csvButton} from "./toolkit.js";
+import {lenses, comparableYears, readFilters, vendorChanges, concentration, sortResults, changeExport} from "./investigate-model.js";
+
+const $ = id => document.getElementById(id);
+const cityParam = new URLSearchParams(location.search).get("city") || "round_rock";
+const city = /^[a-z_]+$/.test(cityParam) ? cityParam : "round_rock";
+const pageSize = 40;
+const pct = n => n === null ? "Unavailable" : n.toLocaleString("en-US", {maximumFractionDigits: 1}) + "%";
+const option = (value, label) => h("option", {value}, label);
+const payeeLink = name => h("a", {href: `./?${new URLSearchParams({city, payee: name})}#search`}, name);
+const fy = year => `FY${year}`;
+
+const guide = {
+  increase: ["Which organizations received more?", "Compare changes in net payments to organizations already seen in the records.", "Construction milestones, a new service agreement or a payment carried over from an earlier year can raise a payee’s total."],
+  decrease: ["Which organizations received less?", "Find falling totals, refunds and organizations with no matching payment in the selected year.", "A project may have ended, a refund may have posted or the city may have recorded the payee under a different name."],
+  first: ["Who appears for the first time?", "Find organizations with a positive payment total and no earlier record under their published or matched names.", "An organization may have worked with the city before the records begin or under a name we have yet to match."],
+  concentration: ["Who receives the largest share?", "Track the share of published net dollars going to the largest identifiable organizations each year.", "A utility agreement, large capital project or bond payment can account for much of a category in a single year."],
+};
+
+function navigate(params) {
+  const next = new URL(location.href);
+  next.search = params;
+  if (next.href !== location.href) history.pushState(null, "", next);
+}
+
+function field(name, label, control) {
+  control.id = `filter-${name}`;
+  control.name = name;
+  return h("label", {for: control.id}, label, control);
+}
+
+function selectField(name, label, choices, value) {
+  const select = h("select", {}, choices.map(([k, v]) => option(k, v)));
+  select.value = String(value ?? "");
+  return field(name, label, select);
+}
+
+function numberField(name, label, value, attrs = {}) {
+  return field(name, label, h("input", {type: "number", min: "0", step: "any", value, ...attrs}));
+}
+
+function checkbox(name, label, checked) {
+  return h("label", {class: "check-label"}, h("input", {type: "checkbox", name, value: "1", checked}), " " + label);
+}
+
+function renderFilters(payments, index, filters, refresh) {
+  const form = $("filters");
+  const years = comparableYears(payments, filters);
+  const {lens, year} = filters;
+  const isChange = ["increase", "decrease"].includes(lens);
+  const baseChoices = y => [...years.filter(n => n < y).reverse().map(n => [n, fy(n)]), ["average", "Earlier complete years · average"]];
+  const grid = [selectField("year", "Fiscal year", [...years].reverse().map(y => [y, fy(y)]), year)];
+  if (isChange) grid.push(selectField("base", "Compare with", baseChoices(year), filters.baseline));
+  if (lens === "concentration") grid.push(selectField("top", "Recipients per year", [1, 5, 10].map(n => [n, `Top ${n}`]), filters.top));
+  if (index.categories.length > 1) grid.push(selectField("category", "Payment category",
+    [["", "All categories"], ...index.categories.map(c => [c, c])], filters.category));
+  if (isChange) {
+    grid.push(numberField("change", "Minimum change ($)", filters.change));
+    grid.push(numberField("percent", "Minimum change (%)", filters.percent));
+  }
+  if (lens !== "concentration") grid.push(numberField("minimum", "Minimum current total ($)", filters.minimum, {placeholder: "Any amount"}));
+  if (lens === "first") grid.push(numberField("history", "Earlier complete years required", filters.history, {step: "1", min: "1"}));
+  const checks = [];
+  if (index.categories.some(name => payments.categories.some(c => c.name === name && c.pass_through))) {
+    checks.push(checkbox("excludePass", "Exclude identifiable pass-through payments", filters.excludePass));
+  }
+  if (lens === "decrease") checks.push(checkbox("absent", "Only payees with no matching record this year", filters.absent));
+  const reset = h("button", {type: "button", class: "text-button"}, "Reset filters");
+  reset.addEventListener("click", () => {
+    navigate(new URLSearchParams({city, lens}));
+    refresh("Apply filters");
+  });
+  form.replaceChildren(h("div", {class: "filter-grid"}, grid), checks.length ? h("div", {class: "actions"}, checks) : null,
+    h("div", {class: "actions"}, h("button", {type: "submit", class: "primary-button"}, "Apply filters"), reset));
+  if (isChange) form.elements.year.addEventListener("change", () => {
+    const base = form.elements.base;
+    const previous = base.value;
+    base.replaceChildren(...baseChoices(+form.elements.year.value).map(([k, v]) => option(k, v)));
+    if ([...base.options].some(o => o.value === previous)) base.value = previous;
+  });
+  form.onsubmit = event => {
+    event.preventDefault();
+    const params = new URLSearchParams({city, lens});
+    for (const [name, value] of new FormData(form)) if (value !== "") params.set(name, value);
+    navigate(params);
+    refresh("Apply filters");
+  };
+}
+
+function headerButtons(region, columns, key, desc, change) {
+  for (const [i, th] of [...region.querySelectorAll("thead th")].entries()) {
+    const [field, label, numeric] = columns[i];
+    if (!field) continue;
+    if (key === field) th.setAttribute("aria-sort", desc ? "descending" : "ascending");
+    const btn = h("button", {type: "button", "aria-label": `Sort by ${label}`}, label);
+    btn.addEventListener("click", () => change(field, field === key ? !desc : numeric === true));
+    th.replaceChildren(btn);
+  }
+}
+
+function trendCell(years, series) {
+  const history = years.map((year, i) => `${fy(year)} ${series[i] === null ? "no matching row" : moneyCents(series[i])}`).join(", ");
+  const timeline = Array(years.at(-1) - years[0] + 1).fill(null);
+  for (const [i, year] of years.entries()) timeline[year - years[0]] = series[i];
+  const graphic = sparkline(timeline, {ariaLabel: history, height: 20, breakAtGaps: true});
+  return h("details", {class: "history-detail"}, h("summary", {"aria-label": "View yearly totals"}, graphic), h("span", {class: "cell-note"}, history));
+}
+
+function render(summary, index, focus) {
+  const params = new URLSearchParams(location.search);
+  const p = summary.payments;
+  const filters = readFilters(params, p, index);
+  const {lens, year} = filters;
+  const concentrationLens = lens === "concentration";
+  const years = comparableYears(p, filters).filter(y => y <= year);
+  const first = lens === "first";
+  const refresh = label => render(summary, index, label);
+  const links = Object.entries(lenses).map(([value, label]) => {
+    const query = new URLSearchParams({city, lens: value});
+    if (year) query.set("year", year);
+    return h("a", {href: `?${query}`, "aria-current": lens === value ? "page" : null}, label);
+  });
+  $("lenses").replaceChildren(...links);
+  $("city-kicker").textContent = summary.name + " · Public payment records";
+  document.title = `${lenses[lens]} · ${summary.name} | City Money Texas`;
+  $("lens-title").textContent = guide[lens][0];
+  $("lens-note").textContent = guide[lens][1];
+  $("explanation").textContent = guide[lens][2] + " Contracts, dated invoices and approval records can help verify the explanation.";
+  $("source").replaceChildren(...sourceLine(summary.sources.payments, `Records through ${date(p.as_of)}`));
+  $("next-steps").replaceChildren(h("a", {href: `./?city=${city}#ask`}, `Request records from ${summary.name}`), " · ",
+    h("a", {href: `./payment-search.html?city=${city}`}, "Search payment lines"), " · ",
+    h("a", {href: `./?city=${city}#spending`}, "See citywide payment, revenue and debt context"));
+  renderFilters(p, index, filters, refresh);
+  const skipped = p.fiscal_years.filter(y => !comparableYears(p, filters).includes(y));
+  const notes = [`Complete fiscal years only.${skipped.length ? " Coverage limits exclude " + skipped.map(fy).join(", ") + " from comparisons." : ""}`,
+    !index.categories.length ? "These totals do not link individual payees to categories." : null,
+    "Rankings include identifiable organizations with fully published amounts."];
+  if ((filters.category || filters.excludePass) && p.category_compare_from) notes.push(`Comparable category data begins in ${fy(p.category_compare_from)}.`);
+  if (first) notes.push("Earlier observations in partial years also count.");
+  $("period-note").textContent = notes.filter(Boolean).join(" ");
+  const empty = message => {
+    $("result-bar").replaceChildren();
+    $("results").replaceChildren(h("p", {class: "empty-state"}, message));
+    $("announcer").textContent = message;
+  };
+  if (!year || (!concentrationLens && years.length < 2)) {
+    empty("This selection has no earlier comparable fiscal year. Choose a later year to see changes.");
+    if (focus) $("filters").querySelector("[type=submit]").focus({preventScroll: true});
+    return;
+  }
+  const rows = concentrationLens ? concentration(index, p, filters) : vendorChanges(index, p, filters);
+  if (!rows.length) {
+    empty("No organizations match these filters. Lower the minimums, choose another category or reset the filters.");
+    if (focus) $("filters").querySelector("[type=submit]").focus({preventScroll: true});
+    return;
+  }
+  const baseLabel = filters.baseline === "average" ? "Prior average" : fy(filters.baseline);
+  const columns = concentrationLens
+    ? [["year", "Fiscal year", true], ["amount", "Leading recipients ($)", true], ["denominator", "Published net ($)", true], ["share", "Combined share", true], [null, "Leading recipients"]]
+    : [["name", "Organization"], ["current", fy(year), true], ...(first ? [["first", "First observed", true]] :
+      [["base", baseLabel, true], ["delta", "Change ($)", true], ["percent", "Change (%)", true]]), [null, "History"]];
+  const defaultKey = concentrationLens ? "year" : first ? "current" : "delta";
+  const sortKey = columns.some(([key]) => key && key === params.get("sort")) ? params.get("sort") : defaultKey;
+  const descending = params.has("dir") ? params.get("dir") !== "asc" : lens !== "decrease";
+  const sorted = sortResults(rows, sortKey, descending);
+  const page = Math.max(1, Math.min(Math.trunc(Number(params.get("page"))) || 1, Math.ceil(rows.length / pageSize)));
+  const start = (page - 1) * pageSize;
+  const summaryRow = concentrationLens ? rows[0] : null;
+  const summaryText = concentrationLens
+    ? `${fy(year)} · ${summaryRow.recipients.length} leading recipients · ${pct(summaryRow.share)} of published net payments`
+    : `${count(rows.length)} ${rows.length === 1 ? "organization" : "organizations"} · ${money(rows.reduce((s, r) => s + Math.round(r.current * 100), 0) / 100)} in matching net payments in ${fy(year)}`;
+  const concentrationHeader = ["Fiscal year", "Category", "Excluding pass-throughs", "Top N", "Combined dollars", "All published net dollars", "Share percent", "Redacted lines", "Rank", "Payee", "Individual net dollars"];
+  const csv = csvButton("Export CSV", `${city}-${lens}-${year}.csv`, concentrationLens ? concentrationHeader : changeExport([], years, filters).header,
+    () => concentrationLens ? sorted.flatMap(r => (r.recipients.length ? r.recipients : [null]).map((v, i) => [
+      r.year, filters.category || "All", filters.excludePass, filters.top, r.recipients.length ? r.amount : null, r.denominator, r.share, r.redacted,
+      v ? i + 1 : null, v?.name, v?.amount,
+    ])) : changeExport(sorted, years, filters).rows);
+  $("result-bar").replaceChildren(h("strong", {}, summaryText), csv);
+  const display = sorted.slice(start, start + pageSize).map(r => concentrationLens
+    ? [fy(r.year), r.recipients.length ? moneyCents(r.amount) : "No eligible recipients", r.denominator === null ? "No published amount" : moneyCents(r.denominator), {text: pct(r.share), note: r.redacted ? `${count(r.redacted)} redacted lines excluded from dollars` : null},
+      r.recipients.length ? h("ol", {class: "recipient-list"}, r.recipients.map(v => h("li", {}, payeeLink(v.name), " · ", money(v.amount)))) : "No eligible recipients"]
+    : [payeeLink(r.name), r.currentObserved ? moneyCents(r.current) : "No matching row",
+      ...(first ? [fy(r.first)] : [r.baseObserved ? moneyCents(r.base) : "No matching row", moneyCents(r.delta),
+        r.percent === null ? (r.base < 0 ? "Negative baseline" : "No positive baseline") : pct(r.percent)]), trendCell(years, r.history)]);
+  const region = table({caption: `${lenses[lens]} in ${summary.name} · ${fy(year)}`,
+    columns: columns.map(([, label, num]) => ({label, num})), rows: display});
+  const updateParams = (changes, target) => {
+    const next = new URLSearchParams(location.search);
+    for (const [key, value] of Object.entries(changes)) next.set(key, value);
+    navigate(next);
+    refresh(target);
+  };
+  headerButtons(region, columns, sortKey, descending, (key, desc) => updateParams({sort: key, dir: desc ? "desc" : "asc", page: 1}, key));
+  const pagination = h("div", {class: "actions"});
+  if (sorted.length > pageSize) {
+    for (const [label, dest] of [["Previous", page - 1], ["Next", page + 1]]) {
+      const button = h("button", {type: "button", class: "text-button", disabled: dest < 1 || dest > Math.ceil(sorted.length / pageSize)}, label);
+      button.addEventListener("click", () => updateParams({page: dest}, "results"));
+      pagination.append(button);
+    }
+    pagination.append(h("span", {class: "cell-note"}, `Rows ${start+1}–${Math.min(start+pageSize, sorted.length)} of ${count(sorted.length)}`));
+  }
+  const method = concentrationLens
+    ? "The denominator includes all published net amounts in the selection, including payments to excluded payees. Refunds reduce net totals. A positive denominator is required for a share."
+    : first ? `First observed within the available records starting in ${fy(p.fiscal_years[0])}. The search checks all categories for earlier activity.`
+    : "Change is in net payments, including refunds. A missing payee row contributes no dollars to the comparison of complete years. Percent change requires a positive baseline.";
+  $("results").replaceChildren(region, pagination, h("p", {class: "note"}, method));
+  $("announcer").textContent = summaryText + `. Showing rows ${start+1} to ${Math.min(start+pageSize, rows.length)}.`;
+  if (focus === "Apply filters") $("filters").querySelector("[type=submit]").focus({preventScroll: true});
+  else if (focus === "results") region.focus({preventScroll: true});
+  else if (focus) region.querySelector('[aria-sort] button')?.focus({preventScroll: true});
+}
+
+try {
+  const [summary, index] = await Promise.all(["summary", "investigation"].map(async file => {
+    const response = await fetch(`./data/${city}/${file}.json`);
+    if (!response.ok) throw new Error(file);
+    return response.json();
+  }));
+  render(summary, index);
+  $("load-status").hidden = true;
+  $("workspace").hidden = false;
+  addEventListener("popstate", () => render(summary, index));
+} catch {
+  $("load-status").textContent = "The investigation records could not be loaded. Choose a covered city or reload this page to try again.";
+}

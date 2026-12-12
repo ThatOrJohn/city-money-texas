@@ -1,0 +1,61 @@
+import { h, table } from "./dom.js";
+import { date, month } from "./format.js";
+
+const $ = (id) => document.getElementById(id);
+const link = (href, label) => h("a", { href }, label);
+const local = (page, city, hash = "") => `./${page}?${new URLSearchParams({ city })}${hash}`;
+const fieldLabels = { description: "descriptions", payment_id: "check or payment numbers",
+  reference: "references", department: "departments" };
+
+function period(value) {
+  return value?.length === 7 ? month(value) : date(value);
+}
+
+function sourceNotes(row) {
+  const { city, sources } = row;
+  const fields = Object.keys(fieldLabels).filter((key) => row.fields[key]).map((key) => fieldLabels[key]);
+  const search = row.payment_lines
+    ? h("p", {}, link(local("payment-search.html", city), "Search individual lines"),
+      " by payee, date or amount", fields.length ? `, plus ${new Intl.ListFormat("en-US").format(fields)}.` : ".")
+    : h("p", {}, row.monthly_report
+      ? "The city publishes monthly totals by payee and service. Its report cannot identify individual checks."
+      : "This site summarizes the city’s records by fiscal year and payee. Consult the city’s source for individual payments.");
+  const notes = [];
+  if (row.partial.length) notes.push(`Partial coverage in ${row.partial.map((y) => "FY" + y).join(", ")}.`);
+  if (row.compare_from) notes.push(`Year-to-year comparisons start in FY${row.compare_from}.`);
+  const sourceList = h("ul", { class: "sources-list" }, Object.values(sources).map((src) =>
+    h("li", {}, link(src.url, src.name), src.status === "none_reported"
+      ? " · No records reported" : src.as_of ? ` · Through ${period(src.as_of)}` : "")));
+  return [h("p", {}, row.coverage), search, h("p", { class: "note" }, [row.category_basis, ...notes].filter(Boolean).join(" ")),
+    sourceList, h("p", { class: "actions" }, link(local("", city, "#gaps"), "Read the data gaps"),
+      " · ", link(local("", city, "#ask"), "Request the underlying records"))];
+}
+
+function render(rows) {
+  const requested = new URL(location.href).searchParams.get("city") || "round_rock";
+  const selected = rows.find((row) => row.city === requested) ?? rows[0];
+  $("selected-title").textContent = selected.name;
+  $("source-details").replaceChildren(...sourceNotes(selected));
+  $("coverage-table").replaceChildren(table({
+    caption: `Investigative coverage in ${rows.length} cities`,
+    columns: ["City", "Payee history", "Category comparisons", "Individual payment lines"].map((label) => ({ label })),
+    rows: rows.map((r) => [
+      link(local("sources.html", r.city, "#selected-source"), r.name),
+      link(local("investigate.html", r.city), `FY${r.years[0]}–${r.years.at(-1)}`),
+      r.by_category ? "Payees by category" : r.payee_categories ? "Single register group" : "Category totals only",
+      r.payment_lines ? link(local("payment-search.html", r.city), "Search lines")
+        : r.monthly_report ? "Monthly source totals" : "Summarized here",
+    ]),
+  }));
+  $("selected-source").hidden = false;
+  $("availability").hidden = false;
+  $("load-status").hidden = true;
+  if (location.hash === "#selected-source") $("selected-source").scrollIntoView();
+}
+
+fetch("./data/availability.json").then((response) => {
+  if (!response.ok) throw new Error(`Source directory: HTTP ${response.status}`);
+  return response.json();
+}).then(render).catch(() => {
+  $("load-status").textContent = "The source directory could not be loaded. Reload this page to try again.";
+});

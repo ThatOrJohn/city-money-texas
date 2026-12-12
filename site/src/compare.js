@@ -1,6 +1,7 @@
 // City comparison measures from data/compare.json.
 import { barChart, columnChart, dumbbellChart } from "./charts.js";
-import { cityNav, h, table } from "./dom.js";
+import { h, table } from "./dom.js";
+import { cityDirectory } from "./shell.js";
 import { texasMap } from "./texasmap.js";
 import * as f from "./format.js";
 
@@ -204,8 +205,7 @@ function renderDebt(cities) {
 async function main() {
   const status = $("load-status");
   try {
-    const [cities, compare] = await Promise.all([getJSON("./data/cities.json"), getJSON("./data/compare.json")]);
-    cityNav($("city-nav"), cities);
+    const [cities, compare] = await Promise.all([cityDirectory, getJSON("./data/compare.json")]);
     texasMap($("texas-map"), cities, "compare");
     for (const id of ["caveats", "measures", "debt", "all"]) $(id).hidden = false;
     render(compare);

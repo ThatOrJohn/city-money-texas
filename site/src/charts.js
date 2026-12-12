@@ -574,18 +574,23 @@ function renderDumbbell(container, { rows, format, ariaLabel }) {
  * values: numbers (null = no data; the line skips it). ariaLabel names the trend in words.
  * Drawn on a fixed viewBox and stretched to the tile's width; the stroke doesn't scale.
  */
-export function sparkline(values, { ariaLabel, height = 28 } = {}) {
+export function sparkline(values, { ariaLabel, height = 28, breakAtGaps = false } = {}) {
   const W = 120;
   const pts = values.map((v, i) => (v === null || v === undefined ? null : [i, v])).filter(Boolean);
   const svg = el("svg", { class: "sparkline", viewBox: `0 0 ${W} ${height}`, preserveAspectRatio: "none", role: "img", "aria-label": ariaLabel ?? "" });
-  if (pts.length < 2) return svg;
+  if (!pts.length || (!breakAtGaps && pts.length < 2)) return svg;
   const vs = pts.map((p) => p[1]);
   const lo = Math.min(...vs);
   const hi = Math.max(...vs);
   const pad = 4; // room for the end dot
-  const x = (i) => pad + (i / (values.length - 1)) * (W - 2 * pad);
+  const x = (i) => values.length < 2 ? W / 2 : pad + (i / (values.length - 1)) * (W - 2 * pad);
   const y = (v) => (hi === lo ? height / 2 : pad + (1 - (v - lo) / (hi - lo)) * (height - 2 * pad));
-  el("polyline", { class: "spark-line", points: pts.map(([i, v]) => `${x(i)},${y(v)}`).join(" "), "vector-effect": "non-scaling-stroke" }, svg);
+  // A zero-length line draws an isolated observed year with the round line cap.
+  const path = pts.map(([i, v], k) => {
+    const xy = `${x(i)},${y(v)}`;
+    return !k || (breakAtGaps && i !== pts[k - 1][0] + 1) ? `M${xy}L${xy}` : `L${xy}`;
+  }).join(" ");
+  el("path", { class: "spark-line", d: path, "vector-effect": "non-scaling-stroke" }, svg);
   const [li, lv] = pts.at(-1);
   // The dot is drawn in HTML-space units so preserveAspectRatio="none" can't squash it.
   el("line", { class: "spark-dot", x1: x(li), x2: x(li), y1: y(lv), y2: y(lv), "vector-effect": "non-scaling-stroke" }, svg);

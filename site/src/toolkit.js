@@ -2,6 +2,8 @@
 // Nothing here sends anything: drafts are copied by the reader and filed on the city's own page.
 
 import { h } from "./dom.js";
+import { toCSV } from "./csv.js";
+export { toCSV } from "./csv.js";
 
 /** A Texas Public Information Act request asking for `ask` (one paragraph). */
 export function requestLetter(cityName, ask) {
@@ -58,17 +60,6 @@ export function requestBox({ letter, requestPage, label = "Draft a request" }) {
     node,
     setLetter(text) { if (!edited) area.value = text; },
   };
-}
-
-/** CSV text; a cell that starts with = + - @ is prefixed so spreadsheets don't run it as a formula. */
-export function toCSV(header, rows) {
-  const cell = (v) => {
-    if (v === null || v === undefined) return "";
-    let s = String(v);
-    if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-    return /[",\n\r]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
-  };
-  return [header, ...rows].map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
 }
 
 /** A button that downloads rows as a CSV file, built when clicked. getRows: () => rows. */
