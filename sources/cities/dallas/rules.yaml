@@ -158,3 +158,11 @@ records_asks:
     ask: >-
       A list of the city's outgoing wire payments in fiscal year 2026, excluding investment
       purchases: for each, the date, recipient organization, amount and purpose.
+
+# "What it was for" search (core.publish.purposes_table -> purposes.json): the expense object
+# and commodity description the city records on each payment line.
+purposes:
+  purpose_label: Expense type
+  detail_label: Commodity
+  examples: [asphalt, software, uniform]
+  note: Expense types and commodity descriptions are the city's own labels on each payment line. Many lines have no commodity description.

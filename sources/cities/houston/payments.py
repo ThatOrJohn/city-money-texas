@@ -6,6 +6,8 @@ adapter asks for three totals per year and caches them under data/raw/houston/:
   by_type.json   fiscal year x department x GL account, after spreading deductions
   by_payee.json  fiscal year x vendor
   meta.json      per year: lines, net total, fiscal-year values, last clearing date
+  by_purpose.parquet  fiscal year x vendor x GL account description x capital project (WBS),
+                 after spreading deductions: what each payment was for
 
 Deductions: a payment document has several GL lines, and accounts 211010 (General Vendor -
 Primary Reconciliation) and 101061 (JP - Vendor Disbursement - Checks) hold amounts taken
@@ -30,8 +32,8 @@ import pandas as pd
 from core import ckan, socrata
 from core.categorize import breakdown_totals, categorize_frame, load_rules
 from core.normalize import clean_text, normalize_payees
-from core.schema import CATEGORY_TOTALS_COLUMNS, DEPARTMENT_TOTALS_COLUMNS, PAYEE_TOTALS_COLUMNS, conform
-from core.totals import CityPayments
+from core.schema import CATEGORY_TOTALS_COLUMNS, DEPARTMENT_TOTALS_COLUMNS, PAYEE_TOTALS_COLUMNS, PURPOSE_TOTALS_COLUMNS, conform
+from core.totals import CityPayments, check_purpose_totals
 
 RULES_PATH = Path(__file__).with_name("rules.yaml")
 RAW_DIR = Path(__file__).resolve().parents[3] / "data" / "raw" / "houston"
@@ -68,6 +70,27 @@ FROM l JOIN d ON l.doc = d.doc
 GROUP BY l.dept, l.gl, l.gld, l.vendor'''
 
 
+def purpose_sql(table: str, deduction_accounts: list[str]) -> str:
+    """Totals by vendor x GL account description x capital project, deductions spread as in type_sql."""
+    ded = _quoted_list(deduction_accounts)
+    return f'''
+WITH l AS (
+  SELECT "Payment Document Number" AS doc, "Vendor Name" AS vendor, "GL Account Description" AS gld,
+         "WBS Description" AS wbs, "Amount"::numeric AS amt,
+         CASE WHEN "GL Account Number" IN ({ded}) THEN 1 ELSE 0 END AS ded
+  FROM {table}),
+d AS (
+  SELECT doc, sum(CASE WHEN ded = 0 THEN amt ELSE 0 END) AS gross,
+              sum(CASE WHEN ded = 1 THEN amt ELSE 0 END) AS deduct
+  FROM l GROUP BY doc)
+SELECT l.vendor AS vendor, l.gld AS gld, l.wbs AS wbs, count(*) AS lines,
+       round(sum(CASE WHEN d.gross = 0 THEN l.amt
+                      WHEN l.ded = 1 THEN 0
+                      ELSE l.amt * (d.gross + d.deduct) / d.gross END), 2) AS amount
+FROM l JOIN d ON l.doc = d.doc
+GROUP BY l.vendor, l.gld, l.wbs'''
+
+
 def payee_sql(table: str) -> str:
     return f'''SELECT "Vendor Name" AS vendor, count(*) AS lines, round(sum("Amount"::numeric), 2) AS amount
 FROM {table} GROUP BY "Vendor Name"'''
@@ -97,7 +120,7 @@ def year_resources(rules: dict[str, Any], session=None) -> dict[int, str]:
 
 def fetch_all(rules: dict[str, Any], session=None) -> dict[str, list[dict[str, Any]]]:
     domain = rules["ckan"]["domain"]
-    by_type, by_payee, meta = [], [], []
+    by_type, by_payee, meta, by_purpose = [], [], [], []
     for fy, rid in year_resources(rules, session).items():
         table = ckan.resource_table(rid)
         for row in ckan.fetch_sql(domain, type_sql(table, rules["deduction_accounts"], rules.get("vendor_detail_accounts", [])),
@@ -107,20 +130,28 @@ def fetch_all(rules: dict[str, Any], session=None) -> dict[str, list[dict[str, A
             by_payee.append({**row, "fiscal_year": fy})
         for row in ckan.sql(domain, meta_sql(table), session=session):
             meta.append({**row, "fiscal_year": fy, "resource_id": rid})
-    return {"by_type": by_type, "by_payee": by_payee, "meta": meta}
+        for row in ckan.fetch_sql(domain, purpose_sql(table, rules["deduction_accounts"]),
+                                  order_by="vendor, gld, wbs", session=session):
+            by_purpose.append({**row, "fiscal_year": fy})
+    return {"by_type": by_type, "by_payee": by_payee, "meta": meta, "by_purpose": by_purpose}
 
 
 def write_cache(raw_dir: Path, data: dict[str, list[dict[str, Any]]]) -> None:
     raw_dir.mkdir(parents=True, exist_ok=True)
     for name, rows in data.items():
-        (raw_dir / f"{name}.json").write_text(socrata.dump_rows(rows))
+        if name == "by_purpose":  # ~70k rows: Parquet keeps it small in git
+            socrata.cached_parquet(raw_dir / "by_purpose.parquet", lambda rows=rows: rows, refresh=True)
+        else:
+            (raw_dir / f"{name}.json").write_text(socrata.dump_rows(rows))
 
 
 def read_cache(raw_dir: Path, rules: dict[str, Any], refresh: bool) -> dict[str, list[dict[str, Any]]]:
     names = ("by_type", "by_payee", "meta")
-    if refresh or not all((raw_dir / f"{n}.json").exists() for n in names):
+    if refresh or not all((raw_dir / f"{n}.json").exists() for n in names) or not (raw_dir / "by_purpose.parquet").exists():
         write_cache(raw_dir, fetch_all(rules))
-    return {n: json.loads((raw_dir / f"{n}.json").read_text()) for n in names}
+    data = {n: json.loads((raw_dir / f"{n}.json").read_text()) for n in names}
+    data["by_purpose"] = socrata.cached_parquet(raw_dir / "by_purpose.parquet", lambda: [], refresh=False)
+    return data
 
 
 # ---------- Totals for the build ----------
@@ -176,12 +207,23 @@ def load_city(raw_dir: Path = RAW_DIR, rules: dict[str, Any] | None = None, refr
                 abs(a.loc[fy, "amount"] - m["amount"]) > 0.01 * groups[fy]:
             raise ValueError(f"Houston FY{fy}: totals disagree; refetch")
 
+    # What it was for: the GL account description plus the capital project (WBS), when given.
+    u = _num(pd.DataFrame(data["by_purpose"]))
+    u["payee"] = normalize_payees(u["vendor"].map(clean_text).fillna("(no payee name)"), rules.get("payee_aliases"))
+    u["purpose"] = u["gld"].map(clean_text).fillna("(no account description)")
+    u["purpose_detail"] = u["wbs"].map(clean_text)
+    purpose_totals = (u.groupby(["fiscal_year", "payee", "purpose", "purpose_detail"], as_index=False, dropna=False)
+                      .agg(amount=("amount", "sum"), lines=("lines", "sum"))
+                      .assign(jurisdiction=jurisdiction))
+    check_purpose_totals(purpose_totals, p, "Houston", cents_per_group=0.01)
+
     as_of = pd.to_datetime(meta["last_date"]).max().date()
     return CityPayments(category_totals=conform(category_totals, CATEGORY_TOTALS_COLUMNS),
                         payee_totals=conform(payee_totals, PAYEE_TOTALS_COLUMNS),
                         as_of=as_of, notes=unnamed_payee_notes(p, rules),
                         department_totals=conform(department_totals, DEPARTMENT_TOTALS_COLUMNS),
-                        breakdown_totals=breakdown_totals(t, rules, jurisdiction))
+                        breakdown_totals=breakdown_totals(t, rules, jurisdiction),
+                        purpose_totals=conform(purpose_totals, PURPOSE_TOTALS_COLUMNS))
 
 
 def unnamed_payee_notes(p: pd.DataFrame, rules: dict[str, Any]) -> list[str]:

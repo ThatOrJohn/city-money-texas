@@ -1,6 +1,8 @@
 import "./payment-search.css";
 import { h, sourceLine, table } from "./dom.js";
 import * as f from "./format.js";
+import { csvButton, slug } from "./toolkit.js";
+import { GROUPS, searchPurposes } from "./purpose-model.js";
 
 const PAGE_SIZE = 40;
 const params = () => new URLSearchParams(location.search);
@@ -145,6 +147,7 @@ function columnSpecs(group) {
 
 function refresh() {
   if (!form) return;
+  if (purposeForm) return void refreshPurposes();
   token++;
   const query = params();
   const filters = Object.fromEntries(entryKeys.map(k => [k, query.get(k)?.trim() || ""]));
@@ -314,6 +317,166 @@ function display({ rows, summary: counts, page, lastPage, rowCount }) {
   pendingFocus = undefined;
 }
 
+// ---------- "What it was for" (totals-only cities that label each payment) ----------
+
+const PURPOSE_KEYS = ["q", "fy", "by"];
+const PURPOSE_ROWS = 100;
+let purposeData, purposeForm;
+
+function purposeState() {
+  const query = params();
+  const state = Object.fromEntries(PURPOSE_KEYS.map((k) => [k, query.get(k)?.trim() || ""]));
+  state.fy ||= "all";
+  if (!GROUPS[state.by]) state.by = "row";
+  state.all = query.get("show") === "all";
+  return state;
+}
+
+function purposeLink(label, q) {
+  const query = new URLSearchParams({ city, q });
+  const link = h("a", { href: `?${query}` }, label);
+  link.addEventListener("click", (event) => {
+    if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    navigate(query, "results-title");
+  });
+  return link;
+}
+
+function makePurposeForm() {
+  const p = summary.payments;
+  const labels = summary.purposes;
+  const q = h("input", { type: "search", name: "q", id: "payment-query", maxlength: 200,
+    placeholder: "e.g. asphalt, software, a company name" });
+  const fy = h("select", { name: "fy" }, option("all", "All available years"),
+    [...p.fiscal_years].reverse().map((y) => option(String(y), `FY${y}${p.complete[p.fiscal_years.indexOf(y)] ? "" : " (partial)"}`)));
+  const by = h("select", { name: "by" }, Object.entries(GROUPS).map(([v, t]) => option(v, t)));
+  const reset = h("button", { type: "button", class: "text-button" }, "Reset");
+  reset.onclick = () => navigate(cityQuery(), "payment-query");
+  const element = h("form", { class: "filter-panel", role: "search", "aria-label": "What payments were for" },
+    h("div", { class: "filter-grid payment-filter-primary" },
+      h("label", {}, `What it was for, or a payee (searches ${labels.purpose_label.toLowerCase()}, ${labels.detail_label.toLowerCase()} and payee names)`, q),
+      h("label", {}, "Fiscal year", fy),
+      h("label", {}, "Group by", by)),
+    h("div", { class: "actions" }, h("button", { type: "submit", class: "primary-button" }, "Search"), reset));
+  element.onsubmit = (e) => {
+    e.preventDefault();
+    const query = cityQuery();
+    if (q.value.trim()) query.set("q", q.value.trim());
+    if (fy.value !== "all") query.set("fy", fy.value);
+    if (by.value !== "row") query.set("by", by.value);
+    if (!q.value.trim()) query.set("fy", fy.value);
+    navigate(query, "results-title");
+  };
+  return { element, controls: { q, fy, by } };
+}
+
+async function loadPurposes() {
+  if (purposeData) return purposeData;
+  const res = await fetch(`./data/${city}/purposes.json`);
+  if (!res.ok) throw new Error("Purposes unavailable");
+  purposeData = await res.json();
+  return purposeData;
+}
+
+function purposeExamples(data) {
+  return h("div", { class: "payment-examples" }, h("strong", {}, "Try a search"), " ",
+    (data?.examples ?? []).map((term, i) => h("span", {}, i ? " · " : "", purposeLink(term, term))));
+}
+
+async function refreshPurposes() {
+  const state = purposeState();
+  const { q, fy, by } = purposeForm.controls;
+  q.value = state.q; fy.value = state.fy; by.value = state.by;
+  const submitted = PURPOSE_KEYS.some((k) => params().has(k));
+  const t = ++token;
+  results.setAttribute("aria-busy", "true");
+  results.replaceChildren(h("p", { class: "search-status" }, "Loading what each payment was for…"));
+  let data;
+  try {
+    data = await loadPurposes();
+  } catch {
+    results.removeAttribute("aria-busy");
+    results.replaceChildren(h("p", { role: "alert" }, "The city’s payment labels could not be loaded. ",
+      h("a", { href: location.href }, "Reload")));
+    return;
+  }
+  if (t !== token) return;
+  results.removeAttribute("aria-busy");
+  if (!submitted) {
+    results.replaceChildren(purposeExamples(data));
+    announcement.textContent = "";
+    if (pendingFocus === "payment-query") $("payment-query").focus();
+    pendingFocus = undefined;
+    return;
+  }
+  if (state.fy !== "all" && !data.fiscal_years.includes(Number(state.fy))) {
+    results.replaceChildren(h("p", { role: "alert" }, "Choose a fiscal year covered by this city."));
+    return;
+  }
+  const found = searchPurposes(data, state);
+  const years = state.fy === "all" ? `FY${data.fiscal_years[0]}–FY${data.fiscal_years.at(-1)}` : `FY${state.fy}`;
+  const title = h("h2", { id: "results-title", tabindex: "-1" },
+    state.q ? `“${state.q}” in ${summary.name}’s payments, ${years}` : `${summary.name}’s payments, ${years}`);
+  const meta = `${f.plural(found.rows.length, "match", "matches")} · ${f.moneyFull(found.total)} paid`;
+  const showPayee = state.by !== "purpose";
+  const showPurpose = state.by !== "payee";
+  const columns = [
+    ...(showPayee ? [{ label: "Payee" }] : []),
+    ...(showPurpose ? [{ label: data.purpose_label }, { label: data.detail_label }] : []),
+    ...(state.by === "purpose" ? [{ label: "Payees", num: true }] : []),
+    { label: "Amount", num: true },
+  ];
+  const cells = (r) => [
+    ...(showPayee ? [h("a", { href: profile("search", r.payee) }, r.payee)] : []),
+    ...(showPurpose ? [r.purpose, r.detail ?? { text: "", note: "Not published" }] : []),
+    ...(state.by === "purpose" ? [{ text: f.count(r.payees), value: r.payees }] : []),
+    { text: f.moneyFull(r.amount), value: r.amount },
+  ];
+  const shown = state.all ? found.rows : found.rows.slice(0, PURPOSE_ROWS);
+  const header = [...(showPayee ? ["Payee"] : []), ...(showPurpose ? [data.purpose_label, data.detail_label] : []),
+    ...(state.by === "purpose" ? ["Payees"] : []), `Amount ${years}`];
+  const csvRows = () => found.rows.map((r) => [...(showPayee ? [r.payee] : []),
+    ...(showPurpose ? [r.purpose, r.detail ?? ""] : []), ...(state.by === "purpose" ? [r.payees] : []), r.amount.toFixed(2)]);
+  const parts = [title, h("p", { class: "search-summary" }, meta)];
+  if (!found.rows.length) {
+    parts.push(h("p", {}, "Nothing matched. Try a shorter or more general word (“pipe” rather than “water pipes”)."),
+      purposeExamples(data));
+  } else {
+    parts.push(table({ caption: `${GROUPS[state.by]}, largest first`, columns, rows: shown.map(cells), sortable: true }));
+    const actions = h("div", { class: "actions" });
+    if (shown.length < found.rows.length) {
+      actions.append(h("span", {}, `Showing the largest ${f.count(shown.length)} of ${f.count(found.rows.length)}`));
+      const more = h("button", { type: "button", class: "text-button" }, "Show all");
+      more.onclick = () => { const query = params(); query.set("show", "all"); navigate(query, "results-title"); };
+      actions.append(more);
+    }
+    actions.append(csvButton("Download CSV", `${city}-${slug(state.q || "payments")}-${state.fy}.csv`, header, csvRows));
+    parts.push(actions);
+  }
+  parts.push(h("p", { class: "note" }, data.note ? `${data.note} ` : "",
+    "Amounts are totals of payment lines, not individual checks: this city’s data portal is summed by payee and label. ",
+    "Labels say what kind of thing was bought; they don’t say whether it was a good price or who approved it. ",
+    h("a", { href: profile("ask") }, "Ask the city for the contracts and invoices"), "."));
+  results.replaceChildren(...parts);
+  announcement.textContent = `${title.textContent}. ${meta}.`;
+  if (pendingFocus) $(pendingFocus)?.focus();
+  pendingFocus = undefined;
+}
+
+function initPurposes() {
+  const p = summary.purposes;
+  $("jurisdiction").textContent = `${summary.name} / What payments were for`;
+  document.title = `Search what ${summary.name} paid for · City Money Texas`;
+  $("coverage").textContent = `${summary.name} publishes payment totals, not single checks, but labels each line with ` +
+    `${p.purpose_label === "Account" ? "an account" : "an expense type"} and, often, a ${p.detail_label.toLowerCase()}. ` +
+    `Search those labels to find who was paid for something, even if you don’t know the company’s name.`;
+  purposeForm = makePurposeForm();
+  form = purposeForm;
+  $("workspace").replaceChildren(purposeForm.element, results, announcement);
+  refreshPurposes();
+}
+
 async function initialize() {
   const res = await fetch(`./data/${city}/summary.json`);
   if (!res.ok) throw new Error("City unavailable");
@@ -327,6 +490,10 @@ async function initialize() {
   $("provenance").replaceChildren(h("p", { class: "source" }, ...sourceLine(source, `Records through ${f.date(source.as_of)}`)),
     h("p", {class: "actions"}, investigate, records, h("a", {href: profile("sales-tax")}, "Revenue and debt context")));
   $("workspace").setAttribute("aria-busy", "false");
+  if (!manifest?.available && summary.purposes?.available) {
+    initPurposes();
+    return;
+  }
   if (!manifest?.available) {
     $("coverage").textContent = `Individual payment lines are unavailable here for ${summary.name}.`;
     $("workspace").replaceChildren(h("p", {}, source.monthly_aggregates ?

@@ -13,8 +13,10 @@ def main() -> None:
     parser.parse_args()
     rules = load_rules(payments.RULES_PATH)
     by_type, by_payee = payments.fetch_by_type(rules), payments.fetch_by_payee(rules)
-    payments.write_cache(payments.RAW_DIR, by_type, by_payee)
-    print(f"by_type: {len(by_type):,} rows, by_payee: {len(by_payee):,} rows -> {payments.RAW_DIR}")
+    by_purpose = payments.fetch_by_purpose(rules)
+    payments.write_cache(payments.RAW_DIR, by_type, by_payee, by_purpose)
+    print(f"by_type: {len(by_type):,} rows, by_payee: {len(by_payee):,} rows, "
+          f"by_purpose: {len(by_purpose):,} rows -> {payments.RAW_DIR}")
 
 
 if __name__ == "__main__":

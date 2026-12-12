@@ -41,4 +41,8 @@ Done on this branch so far:
 4. **Static city pages + sitemap.** `site/scripts/static-pages.mjs` runs after `vite build` and writes `dist/city/<id>/` summaries, `sitemap.xml` and `robots.txt` (tested in `site/tests/static-pages.test.js`). John still needs to submit the sitemap in Google Search Console.
 5. **Cite or share.** Payee details end with a ready-to-paste citation, copy buttons and a print view of just that payee (`site/src/cite.js`, `site/tests/cite.test.js`, `body.print-payee` rules in `style.css`).
 
-Next, in order: "what it was for" search in totals-only cities.
+PR 2 (items 1–5) merged to main as `d4c7cf5` on 2026-12-12. The branch was restarted from that merge for:
+
+6. **Search by what was bought (Austin, Dallas, Houston).** These cities publish totals, not checks, but label every line with an expense type (Houston: GL account) and often a commodity (Houston: capital project). Each adapter now pulls a third grouped table, `by_purpose`, cached as Parquet in `data/raw/<city>/by_purpose.parquet` and checked against payee totals. `core/publish.py` writes `purposes.json`; the payment search page searches it when the city has no line partitions (`purpose-model.js`, `site/tests/purpose-search.test.js`). The front door and Sources page link to it. Example searches live in `rules.yaml` and are checked at build time.
+
+Not started: a guided worked example (Round Rock SpawGlass → R2024-199 → records request).

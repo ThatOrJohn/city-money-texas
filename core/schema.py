@@ -86,6 +86,18 @@ DEPARTMENT_TOTALS_COLUMNS = {
     "lines": "int64",
 }
 
+# What each payment was for, for cities that publish it with totals only (no line items):
+# fiscal year x payee x the city's expense type x a finer description (commodity, project).
+PURPOSE_TOTALS_COLUMNS = {
+    "jurisdiction": "string",
+    "fiscal_year": "int64",
+    "payee": "string",  # normalized, as in payee_totals
+    "purpose": "string",  # the city's expense type, e.g. "Other Supplies", "Maintenance-buildings"
+    "purpose_detail": "string",  # finer description when published (commodity, capital project), else null
+    "amount": "Float64",
+    "lines": "int64",
+}
+
 REVENUE_COLUMNS = {
     "jurisdiction": "string",
     "source": "string",  # e.g. sales_tax

@@ -25,6 +25,7 @@ class CityPayments:
     breakdown_totals: pd.DataFrame | None = None  # BREAKDOWN_TOTALS_COLUMNS, if rules ask for any
     coverage_start: date | None = None  # first day covered, when known
     partial_year_ends: dict[int, date] = field(default_factory=dict)  # historical years with an early cutoff
+    purpose_totals: pd.DataFrame | None = None  # PURPOSE_TOTALS_COLUMNS, for totals-only cities that publish it
 
     def covers_fiscal_year(self, fy: int, start_month: int) -> bool:
         return (fy not in self.partial_year_ends
@@ -41,6 +42,18 @@ def totals_from_payments(payments: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataF
     payee = (df.groupby(["jurisdiction", "fiscal_year", "payee", "payee_raw", "category"], as_index=False)
              .agg(amount=("amount", "sum"), lines=("amount", "size"), redacted_lines=("_redacted", "sum")))
     return conform(cat, CATEGORY_TOTALS_COLUMNS), conform(payee, PAYEE_TOTALS_COLUMNS)
+
+
+def check_purpose_totals(purpose: pd.DataFrame, payee: pd.DataFrame, city: str, cents_per_group: float = 0.0) -> None:
+    """Purpose totals come from their own query, so their lines and dollars per year must match
+    the payee totals. `cents_per_group` allows per-group rounding (Houston rounds each group)."""
+    a = purpose.groupby("fiscal_year").agg(lines=("lines", "sum"), amount=("amount", "sum"), n=("amount", "size"))
+    b = payee.groupby("fiscal_year").agg(lines=("lines", "sum"), amount=("amount", "sum"))
+    if not a.index.equals(b.index) or not (a["lines"] == b["lines"]).all():
+        raise ValueError(f"{city}: purpose totals cover different lines than payee totals; refetch both")
+    slack = 0.01 + a["n"] * cents_per_group
+    if not ((a["amount"] - b["amount"]).abs() <= slack).all():
+        raise ValueError(f"{city}: purpose totals disagree with payee totals; refetch both")
 
 
 def fiscal_year_end(fy: int, start_month: int) -> date:

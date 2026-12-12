@@ -17,6 +17,9 @@ function sourceNotes(row) {
   const search = row.payment_lines
     ? h("p", {}, link(local("payment-search.html", city), "Search individual lines"),
       " by payee, date or amount", fields.length ? `, plus ${new Intl.ListFormat("en-US").format(fields)}.` : ".")
+    : row.purposes
+    ? h("p", {}, link(local("payment-search.html", city), "Search what payments were for"),
+      " (the city’s expense labels), summed by payee and fiscal year. The city does not publish single checks.")
     : h("p", {}, row.monthly_report
       ? "The city publishes monthly totals by payee and service. Its report cannot identify individual checks."
       : "This site summarizes the city’s records by fiscal year and payee. Consult the city’s source for individual payments.");
@@ -44,6 +47,7 @@ function render(rows) {
       link(local("investigate.html", r.city), `FY${r.years[0]}–${r.years.at(-1)}`),
       r.by_category ? "Payees by category" : r.payee_categories ? "Single register group" : "Category totals only",
       r.payment_lines ? link(local("payment-search.html", r.city), "Search lines")
+        : r.purposes ? link(local("payment-search.html", r.city), "Search what it was for")
         : r.monthly_report ? "Monthly source totals" : "Summarized here",
     ]),
   }));

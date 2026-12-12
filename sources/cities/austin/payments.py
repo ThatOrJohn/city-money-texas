@@ -5,6 +5,7 @@ keep in git. Instead the adapter asks the portal for two grouped totals (FY2019 
 
   by_type.json   fiscal year x department x expense category x expense object x check status
   by_payee.json  fiscal year x payee
+  by_purpose.parquet  fiscal year x payee x expense object x commodity description (what it was for)
 
 Both are cached under data/raw/austin/. The two are independent queries over the same rows,
 so their per-year totals must agree; load_city() checks that.
@@ -35,14 +36,15 @@ import pandas as pd
 from core import socrata
 from core.categorize import categorize_frame, load_rules
 from core.normalize import clean_text, normalize_payees
-from core.schema import CATEGORY_TOTALS_COLUMNS, DEPARTMENT_TOTALS_COLUMNS, PAYEE_TOTALS_COLUMNS, conform
-from core.totals import CityPayments
+from core.schema import CATEGORY_TOTALS_COLUMNS, DEPARTMENT_TOTALS_COLUMNS, PAYEE_TOTALS_COLUMNS, PURPOSE_TOTALS_COLUMNS, conform
+from core.totals import CityPayments, check_purpose_totals
 
 RULES_PATH = Path(__file__).with_name("rules.yaml")
 RAW_DIR = Path(__file__).resolve().parents[3] / "data" / "raw" / "austin"
 
 TYPE_KEYS = ["fy_dc", "dept_nm", "ocat_nm", "obj_nm", "cvl_chk_sta_dv"]
 PAYEE_KEYS = ["fy_dc", "lgl_nm"]
+PURPOSE_KEYS = ["fy_dc", "lgl_nm", "obj_nm", "comm_dscr"]
 
 
 # ---------- Fetch from the API ----------
@@ -67,10 +69,18 @@ def fetch_by_payee(rules: dict[str, Any], session=None) -> list[dict[str, Any]]:
                          group=keys, order=keys)
 
 
+def fetch_by_purpose(rules: dict[str, Any], session=None) -> list[dict[str, Any]]:
+    s = rules["socrata"]
+    keys = ", ".join(PURPOSE_KEYS)
+    return socrata.fetch(s["domain"], s["dataset_id"], session=session, where=_where(rules),
+                         select=f"{keys}, count(*) as lines, sum(amount) as amount",
+                         group=keys, order=keys)
+
+
 # ---------- Build the same files from a downloaded CSV ----------
 
-def aggregate_csv(csv_path: Path, rules: dict[str, Any]) -> tuple[list[dict], list[dict]]:
-    """(by_type, by_payee) rows from the full CSV, shaped like the API's answers."""
+def aggregate_csv(csv_path: Path, rules: dict[str, Any]) -> tuple[list[dict], list[dict], list[dict]]:
+    """(by_type, by_payee, by_purpose) rows from the full CSV, shaped like the API's answers."""
     import duckdb
 
     con = duckdb.connect()
@@ -98,11 +108,13 @@ def aggregate_csv(csv_path: Path, rules: dict[str, Any]) -> tuple[list[dict], li
             out.append(row)
         return out
 
-    return rows(TYPE_KEYS, ", max(chk_eft_iss_dt) as last_date"), rows(PAYEE_KEYS, "")
+    return rows(TYPE_KEYS, ", max(chk_eft_iss_dt) as last_date"), rows(PAYEE_KEYS, ""), rows(PURPOSE_KEYS, "")
 
 
-def write_cache(raw_dir: Path, by_type: list[dict], by_payee: list[dict]) -> None:
+def write_cache(raw_dir: Path, by_type: list[dict], by_payee: list[dict], by_purpose: list[dict] | None = None) -> None:
     raw_dir.mkdir(parents=True, exist_ok=True)
+    if by_purpose is not None:
+        socrata.cached_parquet(raw_dir / "by_purpose.parquet", lambda: by_purpose, refresh=True)
     for name, rows in (("by_type.json", by_type), ("by_payee.json", by_payee)):
         (raw_dir / name).write_text(socrata.dump_rows(rows))
 
@@ -125,6 +137,7 @@ def load_city(raw_dir: Path = RAW_DIR, rules: dict[str, Any] | None = None, refr
     raw_dir = Path(raw_dir)
     type_rows = socrata.cached(raw_dir / "by_type.json", lambda: fetch_by_type(rules), refresh, one_row_per_line=True)
     payee_rows = socrata.cached(raw_dir / "by_payee.json", lambda: fetch_by_payee(rules), refresh, one_row_per_line=True)
+    purpose_rows = socrata.cached_parquet(raw_dir / "by_purpose.parquet", lambda: fetch_by_purpose(rules), refresh)
     jurisdiction = rules["jurisdiction"]
 
     t = _frame(type_rows, TYPE_KEYS).rename(columns={
@@ -154,11 +167,22 @@ def load_city(raw_dir: Path = RAW_DIR, rules: dict[str, Any] | None = None, refr
             and ((a["amount"] - b["amount"]).abs() < 0.01).all()):
         raise ValueError("Austin by_type and by_payee totals disagree; refetch both")
 
+    # What it was for: the city's expense object plus the commodity description, when given.
+    u = _frame(purpose_rows, PURPOSE_KEYS)
+    u["payee"] = normalize_payees(u["lgl_nm"].map(clean_text).fillna("(no payee name)"), rules.get("payee_aliases"))
+    u["purpose"] = u["obj_nm"].map(clean_text).fillna("(no expense type)")
+    u["purpose_detail"] = u["comm_dscr"].map(clean_text)
+    purpose_totals = (u.groupby(["fiscal_year", "payee", "purpose", "purpose_detail"], as_index=False, dropna=False)
+                      .agg(amount=("amount", "sum"), lines=("lines", "sum"))
+                      .assign(jurisdiction=jurisdiction))
+    check_purpose_totals(purpose_totals, p, "Austin")
+
     as_of = pd.to_datetime(t["last_date"]).max().date()
     return CityPayments(category_totals=conform(category_totals, CATEGORY_TOTALS_COLUMNS),
                         payee_totals=conform(payee_totals, PAYEE_TOTALS_COLUMNS),
                         as_of=as_of, notes=status_notes(t),
-                        department_totals=conform(department_totals, DEPARTMENT_TOTALS_COLUMNS))
+                        department_totals=conform(department_totals, DEPARTMENT_TOTALS_COLUMNS),
+                        purpose_totals=conform(purpose_totals, PURPOSE_TOTALS_COLUMNS))
 
 
 def status_notes(t: pd.DataFrame) -> list[str]:
