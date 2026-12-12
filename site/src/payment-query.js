@@ -23,7 +23,33 @@ export function relevantYears(years, filters) {
     && (!filters.from || filters.from <= year.last_date) && (!filters.to || filters.to >= year.first_date));
 }
 
-export function filterRecords(records, filters) {
+function compile(node, matchFlag) {
+  if (node.op) {
+    const tests = node.children.map(child => compile(child, matchFlag));
+    return node.op === "OR" ? r => tests.some(test => test(r)) : r => tests.every(test => test(r));
+  }
+  const { key, value } = node;
+  const text = normalize(value);
+  function matches(r) {
+    switch (key) {
+      case "flag": return matchFlag(r, value);
+      case "text": return r.nameText.includes(text) || r.lineText.includes(text);
+      case "vendor": return r.nameText.includes(text);
+      case "description": return normalize(r.description).includes(text);
+      case "ref": return normalize(r.reference).split(/;\s*/).includes(text);
+      case "fy": return String(r.fy) === value;
+      case "min": return r.amount !== null && r.amount >= Number(value);
+      case "max": return r.amount !== null && r.amount <= Number(value);
+      case "from": return r.date >= value;
+      case "to": return r.date <= value;
+      default: return r[key] === value;
+    }
+  }
+  return node.exclude ? r => !matches(r) : matches;
+}
+
+export function filterRecords(records, filters, matchFlag) {
+  const matches = filters.tree && compile(filters.tree, matchFlag);
   const terms = normalize(filters.q).trim().split(/\s+/).filter(Boolean);
   const ref = normalize(filters.ref);
   const min = filters.min ? Number(filters.min) : null;
@@ -35,6 +61,7 @@ export function filterRecords(records, filters) {
     && (!filters.category || r.category === filters.category)
     && (!filters.department || r.department === filters.department)
     && (!ref || normalize(r.reference).split(/;\s*/).includes(ref))
+    && (!matches || matches(r))
     && terms.every((term) => r.nameText.includes(term) || r.lineText.includes(term)));
 }
 

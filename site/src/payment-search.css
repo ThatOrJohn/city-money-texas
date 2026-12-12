@@ -9,3 +9,30 @@
   .workbench .payment-filter-primary { grid-template-columns: 1fr; }
   .workbench .result-bar .payment-order { display: inline-flex; }
 }
+.payment-filter-primary label { min-width: 0; }
+.payment-filter-primary rich-input {
+  --ri-primary: var(--accent);
+  --ri-focus-ring: var(--border);
+  --ri-input-bg: var(--plane);
+  --ri-input-color: var(--ink);
+  --ri-input-border: var(--ink-2);
+  --ri-input-radius: 0;
+  --ri-keyword-color: var(--accent);
+  --ri-popover-bg: var(--plane);
+  --ri-popover-border: var(--border);
+  --ri-popover-radius: 0;
+  --ri-header-bg: var(--callout);
+  --ri-header-color: var(--ink-2);
+  --ri-placeholder-color: var(--ink-2);
+  --ri-item-title-color: var(--ink);
+  --ri-item-desc-color: var(--ink-2);
+  --ri-item-selected-bg: var(--callout);
+  --ri-item-active-bg: var(--border);
+  /* Vendor suggestions are partial matches. Validate on submit instead. */
+  --ri-invalid-color: transparent;
+}
+.payment-filter-primary rich-input::part(input) { font: 400 1rem/1.35 var(--sans); }
+.query-guide code { color: var(--accent); white-space: pre; }
+.query-guide p { margin-block: .5rem; font-size: .9rem; }
+.query-error:empty { display: none; }
+.query-error { font-weight: 600; }

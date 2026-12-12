@@ -1,4 +1,7 @@
+import { flagSettings } from "./payment-flags.js";
 import "./payment-search.css";
+import "../vendor/rich-input/index.js";
+import { searchFields as fieldsFor, parsePaymentSearch, splitSearch, formatSearch } from "./payment-expression.js";
 import { h, sourceLine, table, sortBy, loadError, shareView } from "./dom.js";
 import * as f from "./format.js";
 import { csvButton, slug } from "./toolkit.js";
@@ -17,7 +20,7 @@ const profile = (anchor, payee) => {
 const cityQuery = () => new URLSearchParams({ city });
 const $ = (id) => document.getElementById(id);
 const option = (value, label) => h("option", { value }, label);
-const entryKeys = ["q", "fy", "from", "to", "min", "max", "category", "department", "ref"];
+const entryKeys = ["q", "fy", "from", "to", "min", "max", "category", "department", "ref", "threshold", "expr"];
 let summary, manifest, source, form, worker, token = 0;
 let pendingFocus, currentState;
 const results = h("section", { "aria-label": "Search results" });
@@ -51,6 +54,24 @@ function amend(changes, focus) {
   navigate(query, focus);
 }
 
+function flagGuide() {
+  const examples = [
+    ["round-amount", "Positive multiples of $1,000."],
+    ["possible-duplicate", "Same payee, date and positive amount " + (manifest.fields.payment_id
+      ? "on different payment numbers." : "with matching descriptions. Payment numbers are unavailable, so these may be lines on one check.")],
+    ["new-vendor", "Positive lines in the payee’s first recorded fiscal year. We check all available years and skip the earliest year because it has no comparison."],
+    ["near-threshold", "From 98% of your reference amount up to, but excluding, that amount. Change 50000 to any positive dollar amount."],
+  ];
+  return h("details", { class: "payment-filters query-guide" }, h("summary", {}, "Investigative flags"),
+    h("p", {}, "Select an example to run a new search. Add filters or combine flags with AND or OR."),
+    examples.map(([flag, note]) => {
+      const expr = "flag:" + flag;
+      const values = flag === "near-threshold" ? { expr, threshold: "50000" } : { expr };
+      return h("p", {}, searchLink(formatSearch(values), values), " — ", note);
+    }),
+    h("p", {}, "Flags apply to individual payment lines. Duplicate and new-vendor checks skip known shared payee labels. A reference amount carries no legal meaning. Check invoices and contracts before drawing conclusions."));
+}
+
 function makeForm() {
   const controls = new Map();
   function field(name, label, node) {
@@ -78,26 +99,98 @@ function makeForm() {
   reset.onclick = () => navigate(cityQuery(), "payment-query");
   const searchFields = ["Payee or alias", manifest.fields.description && "description",
     manifest.fields.payment_id && "payment number", manifest.fields.reference && "resolution"].filter(Boolean).join(", ");
+  const fields = fieldsFor(summary);
+  const box = h("rich-input", { id: "payment-query", "aria-label": searchFields, operators: "-", combinators: "AND OR",
+    delimiters: "()", placeholder: "Search by name or try min:10000" },
+    [...fields].map(([id, values]) => h("datalist", { id }, values.map(v => option(v, v)))));
+  const error = h("p", { role: "alert", class: "query-error" });
+  const help = h("details", { class: "payment-filters query-guide" }, h("summary", {}, "Search syntax"),
+    h("p", {}, "Type a name or combine filters. Use quotes for multiword values. Vendor includes aliases. Dates use YYYY-MM-DD and amounts include both limits."),
+    h("p", {}, [...fields.keys()].map(key => h("code", {}, key + ": "))),
+    h("p", {}, "Spaces mean AND. Use OR for alternatives, parentheses to group them and a minus sign to exclude a match. The form filters apply to the whole search."),
+    h("p", {}, "Use the arrow keys and Enter to select a suggestion. Press Escape to keep what you typed."),
+    h("p", {}, searchLink("(vendor:bank OR vendor:credit) min:10000", { expr: "(vendor:bank OR vendor:credit)", min: "10000" })));
   const element = h("form", { class: "filter-panel", role: "search", "aria-label": "Payment records" },
     h("div", { class: "filter-grid payment-filter-primary" },
-      input("q", searchFields, "search", { id: "payment-query", placeholder: "Enter a name, word or phrase", maxlength: 350 }),
+      h("label", {}, searchFields, box),
       select("fy", "Fiscal year", [["all", "All available years"], ...years])),
-    filters,
+    error, filters, flagGuide(), help,
     h("div", { class: "actions" }, h("button", { type: "submit", class: "primary-button" }, "Search records"), reset));
+  function syncControls(values) {
+    for (const [key, node] of controls) node.value = values[key] || (key === "fy" ? "all" : "");
+  }
+  function restore(values) {
+    error.textContent = "";
+    box.value = formatSearch(values);
+    syncControls(values);
+  }
+  box.addEventListener("input", () => {
+    error.textContent = "";
+    try {
+      syncControls(splitSearch(box.value, fields));
+    } catch { /* Keep the last valid controls while typing a partial filter. */ }
+  });
+  for (const [key, node] of controls) node.addEventListener("input", () => {
+    try {
+      const values = splitSearch(box.value, fields);
+      box.value = formatSearch({ ...values, [key]: node.value.trim() });
+      error.textContent = "";
+    } catch (err) {
+      error.textContent = err.message;
+    }
+  });
+  box.addEventListener("search", () => element.requestSubmit());
   element.onsubmit = (e) => {
     e.preventDefault();
-    const query = cityQuery();
-    for (const [k, node] of controls) if (node.value.trim()) query.set(k, node.value.trim());
-    navigate(query, "results-title");
+    try {
+      const values = splitSearch(box.value, fields);
+      flagSettings(values.expr && parsePaymentSearch(values.expr, fields), values.threshold);
+      navigate(new URLSearchParams({ city, fy: "all", ...values }), "results-title");
+    } catch (err) {
+      error.textContent = err.message;
+      box.focus();
+    }
   };
-  return { element, controls, filters };
+  suggestVendors(box);
+  return { element, controls, filters, restore, fields };
+}
+
+// Load the smaller payee index only when someone starts a vendor filter.
+function suggestVendors(box) {
+  let names;
+  const list = box.querySelector("#vendor");
+  box.addEventListener("input", async () => {
+    const raw = box.value;
+    if (raw.length > 1000) return;
+    const active = box.getParsedQuery().tokens.find(t => t.keywordLower === "vendor" &&
+      t.valueStart <= box.selectionStart && box.selectionStart <= t.end);
+    const prefix = active?.innerValue.trim().toLowerCase();
+    list.replaceChildren();
+    if (!prefix || prefix.length < 2) return;
+    names ??= fetch(`./data/${city}/payees.json`).then(r => r.json())
+      .then(data => data.rows.map(row => row[0])).catch(() => []);
+    const vendors = await names;
+    if (raw !== box.value) return;
+    const options = [];
+    for (const name of vendors) {
+      if (name.toLowerCase().includes(prefix) && !name.includes('"')) options.push(option(name, name));
+      if (options.length === 8) break;
+    }
+    list.replaceChildren(...options);
+    // The component refreshes its option index in a mutation observer.
+    queueMicrotask(() => {
+      if (box.matches(":focus-within") && box.value === raw) box.updateSuggestions();
+    });
+  });
 }
 
 function instructions() {
   const samples = manifest.fields.description ? ["Consulting", "Legal services"] : [];
-  samples.push(summary.search_example);
+  const vendor = summary.search_example && `vendor:"${summary.search_example}"`;
   return h("div", { class: "payment-examples" }, h("strong", {}, "Try a search"), " ",
-    samples.filter(Boolean).map((term, i) => h("span", {}, i ? " · " : "", searchLink(term, { q: term, fy: "all" }))));
+    samples.filter(Boolean).map((term, i) => h("span", {}, i ? " · " : "", searchLink(term, { q: term, fy: "all" }))),
+    " · ", searchLink("min:49000 max:49999.99", { min: "49000", max: "49999.99" }),
+    vendor && " · ", vendor && searchLink(vendor, { expr: vendor }));
 }
 
 function makeWorker() {
@@ -155,10 +248,14 @@ function refresh() {
   // Search every year unless the reader picks one: a phrase typed into the box
   // shouldn't quietly miss earlier years.
   filters.fy ||= "all";
-  for (const [k, node] of form.controls) node.value = filters[k];
-  if (entryKeys.slice(2).some(k => filters[k])) form.filters.open = true;
+  form.restore(filters);
+  if ([...form.controls.keys()].some(k => k !== "fy" && filters[k])) form.filters.open = true;
   if (!submitted) form.filters.open = false;
-  let error;
+  let error, tree, settings;
+  try {
+    if (filters.expr) tree = parsePaymentSearch(filters.expr, form.fields);
+    settings = flagSettings(tree, filters.threshold);
+  } catch (err) { error = err.message; }
   if (filters.fy !== "all" && !manifest.years.some(y => String(y.fy) === filters.fy)) error = "Choose a fiscal year covered by this city.";
   if (filters.min && !Number.isFinite(Number(filters.min)) || filters.max && !Number.isFinite(Number(filters.max))) error = "Enter a valid amount.";
   if (filters.min && filters.max && Number(filters.min) > Number(filters.max)) error = "Minimum amount must be at or below the maximum.";
@@ -182,14 +279,14 @@ function refresh() {
   const sort = columns.some(([key]) => key === query.get("sort")) ? query.get("sort") : defaultSort;
   const dir = ["asc", "desc"].includes(query.get("dir")) ? query.get("dir") : defaultDir;
   const page = Math.max(1, Number.parseInt(query.get("page"), 10) || 1);
-  currentState = { group, sort, dir, columns, filters };
+  currentState = { group, sort, dir, columns, filters, settings };
   results.setAttribute("aria-busy", "true");
   results.replaceChildren(h("p", { class: "search-status" }, "Searching payment lines…"));
   if (!worker) {
     try { makeWorker(); }
     catch { showError(); return; }
   }
-  worker.postMessage({ type: "search", id: token, filters, sort, dir, group, page, pageSize: PAGE_SIZE,
+  worker.postMessage({ type: "search", id: token, filters: { ...filters, tree }, sort, dir, group, page, pageSize: PAGE_SIZE,
     paymentIds: Boolean(manifest.fields.payment_id),
     years: manifest.years, base: new URL(`./data/${city}/search-lines/`, location.href).href });
 }
@@ -271,6 +368,9 @@ function display({ rows, summary: counts, page, lastPage, rowCount }) {
   const meta = [totalText, counts.lines && f.plural(counts.payees, "distinct payee label"),
     counts.unpublished && `${f.plural(counts.unpublished, "line")} with an unpublished amount`].filter(Boolean).join(" · ");
   results.replaceChildren(title);
+  if (currentState.settings.flags.length) {
+    results.append(h("p", { class: "note" }, "Flags highlight payment lines for review. Routine purchases and accounting splits can match. See Investigative flags for the criteria."));
+  }
   if (!counts.lines) {
     results.append(h("p", {}, "No lines match these filters. Try fewer words, widen the dates or choose all available years."));
   } else {

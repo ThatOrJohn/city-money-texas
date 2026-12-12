@@ -1,3 +1,4 @@
+import { flagMatcher, flagSettings } from "./payment-flags.js";
 import { decodeYear, filterRecords, groupPayments, groupRecords, groupRepeatedAmounts, groupReversals, paymentCSV, relevantYears, sortRecords, summarizeRecords } from "./payment-query.js";
 
 const cache = new Map();
@@ -33,10 +34,12 @@ self.onmessage = async ({ data }) => {
     const { filters, group, sort, dir } = data;
     const filterKey = JSON.stringify([data.base, filters]);
     if (filterKey !== lastFilterKey) {
-      const years = relevantYears(data.years, filters);
+      const settings = flagSettings(filters.tree, filters.threshold);
+      const years = settings.flags.includes("new-vendor") ? data.years : relevantYears(data.years, filters);
       const chunks = await Promise.all(years.map(({ fy }) => loadYear(data.base, fy)));
       if (generation !== data.id) return;
-      latest = chunks.flatMap((chunk) => filterRecords(chunk, filters));
+      const matchFlag = flagMatcher(chunks, settings, data.paymentIds);
+      latest = chunks.flatMap((chunk) => filterRecords(chunk, filters, matchFlag));
       summary = summarizeRecords(latest);
       lastFilterKey = filterKey;
       lastOrderKey = undefined;
