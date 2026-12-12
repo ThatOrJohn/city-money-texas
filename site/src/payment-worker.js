@@ -1,4 +1,4 @@
-import { decodeYear, filterRecords, groupPayments, groupRecords, groupRepeatedAmounts, paymentCSV, relevantYears, sortRecords, summarizeRecords } from "./payment-query.js";
+import { decodeYear, filterRecords, groupPayments, groupRecords, groupRepeatedAmounts, groupReversals, paymentCSV, relevantYears, sortRecords, summarizeRecords } from "./payment-query.js";
 
 const cache = new Map();
 let generation = 0;
@@ -45,6 +45,7 @@ self.onmessage = async ({ data }) => {
     if (orderKey !== lastOrderKey) {
       const grouped = group === "payment" ? groupPayments(latest)
         : group === "repeated" ? groupRepeatedAmounts(latest, data.paymentIds)
+        : group === "reversals" ? groupReversals(latest)
         : group ? groupRecords(latest, group) : latest;
       rows = sortRecords(grouped, sort, dir);
       lastOrderKey = orderKey;

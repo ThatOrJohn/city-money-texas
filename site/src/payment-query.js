@@ -114,6 +114,26 @@ export function groupRepeatedAmounts(records, hasPaymentIds) {
     ...summarize(g), dates: g.dates.size, payments: hasPaymentIds ? g.payments.size : null }));
 }
 
+// A charge and a credit of the same size to the same payee: voids, reversals, refunds and
+// corrections. Pairs are counted, not matched line to line, because the records don't link them.
+export function groupReversals(records) {
+  const groups = new Map();
+  for (const record of records) {
+    if (record.amount === null || record.amount === 0) continue;
+    const key = JSON.stringify([record.payee, Math.abs(cents(record.amount))]);
+    if (!groups.has(key)) groups.set(key, { ...totals(), payee: record.payee, each: Math.abs(record.amount),
+      charges: 0, credits: 0, first: record.date, last: record.date });
+    const group = groups.get(key);
+    addLine(group, record);
+    group[record.amount > 0 ? "charges" : "credits"] += 1;
+    if (record.date < group.first) group.first = record.date;
+    if (record.date > group.last) group.last = record.date;
+  }
+  return Array.from(groups.values()).filter((g) => g.charges && g.credits).map((g) => ({
+    key: JSON.stringify([g.payee, cents(g.each)]), payee: g.payee, each: g.each, charges: g.charges,
+    credits: g.credits, first: g.first, last: g.last, ...summarize(g) }));
+}
+
 export function sortRecords(rows, key, direction) {
   const sign = direction === "asc" ? 1 : -1;
   return rows.sort((a, b) => {

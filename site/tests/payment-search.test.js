@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { decodeYear, filterRecords, groupPayments, groupRecords, groupRepeatedAmounts, paymentCSV, relevantYears, sortRecords, summarizeRecords } from "../src/payment-query.js";
+import { decodeYear, filterRecords, groupPayments, groupRecords, groupRepeatedAmounts, groupReversals, paymentCSV, relevantYears, sortRecords, summarizeRecords } from "../src/payment-query.js";
 
 const lines = decodeYear(2026, [
   ["Acme, Inc.", ["ACME LABS"], [
@@ -94,4 +94,18 @@ test("Round Rock check 140672 on June 26, 2026 is one payment of seven SUV lines
   assert.deepEqual([check[0].lines, check[0].repeated, check[0].amount], [7, 7, 340101.44]);
   const repeats = groupRepeatedAmounts(records, true).find((r) => r.payee === check[0].payee && r.each === 48585.92);
   assert.ok(repeats.lines >= 7);
+});
+
+test("reversals pair charges and credits of one size to one payee", () => {
+  const records = decodeYear(2026, [["Hayday Inc", [], [
+    ["2026-09-30", 9.05, null, "OVERAGE", null, null, null, null, "Everything else", null, null],
+    ["2026-09-30", -9.05, null, "S ONLY", null, null, null, null, "Everything else", null, null],
+    ["2026-09-30", 9.05, null, "OVERAGE", null, null, null, null, "Everything else", null, null],
+    ["2026-08-01", 9.05, null, "OVERAGE", null, null, null, null, "Everything else", null, null],
+    ["2026-08-01", 20, null, "FEE", null, null, null, null, "Everything else", null, null]]],
+  ["Other", [], [["2026-08-01", -20, null, "CREDIT", null, null, null, null, "Everything else", null, null]]]]);
+  const pairs = groupReversals(records);
+  assert.equal(pairs.length, 1);
+  assert.deepEqual({ ...pairs[0], key: undefined }, { key: undefined, payee: "Hayday Inc", each: 9.05, charges: 3,
+    credits: 1, first: "2026-08-01", last: "2026-09-30", lines: 4, unpublished: 0, amount: 18.1 });
 });

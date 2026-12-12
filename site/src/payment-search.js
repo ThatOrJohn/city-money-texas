@@ -132,6 +132,8 @@ function columnSpecs(group) {
   if (group === "repeated") return [["payee", "Payee"], ["each", "Amount each", true], ["lines", "Lines", true],
     manifest.fields.payment_id ? ["payments", "Separate payments", true] : ["dates", "Separate dates", true],
     ["first", "First"], ["last", "Last"], ["amount", "Net total", true]];
+  if (group === "reversals") return [["payee", "Payee"], ["each", "Amount", true], ["charges", "Charges", true],
+    ["credits", "Credits", true], ["first", "First"], ["last", "Last"], ["amount", "Net total", true]];
   if (group) return [
     ["key", { payee: "Payee", fy: "Fiscal year", reference: "Reference" }[group]],
     ["lines", "Payment lines", true], ["unpublished", "Amounts unavailable", true], ["amount", "Published total", true],
@@ -170,7 +172,7 @@ function refresh() {
   }
   const group = groupOptions().some(([value]) => value && value === query.get("group")) ? query.get("group") : "";
   const columns = columnSpecs(group);
-  const [defaultSort, defaultDir] = { payment: ["date", "desc"], repeated: ["lines", "desc"] }[group]
+  const [defaultSort, defaultDir] = { payment: ["date", "desc"], repeated: ["lines", "desc"], reversals: ["each", "desc"] }[group]
     || (group ? ["key", "asc"] : ["date", "desc"]);
   const sort = columns.some(([key]) => key === query.get("sort")) ? query.get("sort") : defaultSort;
   const dir = ["asc", "desc"].includes(query.get("dir")) ? query.get("dir") : defaultDir;
@@ -186,7 +188,7 @@ function refresh() {
 
 function groupOptions() {
   return [["", "Individual lines"], ...(manifest.fields.payment_id ? [["payment", "Payment (check or transfer)"]] : []),
-    ["repeated", "Repeated amounts"], ["payee", "Payee"], ["fy", "Fiscal year"],
+    ["repeated", "Repeated amounts"], ["reversals", "Charges with matching credits"], ["payee", "Payee"], ["fy", "Fiscal year"],
     ...(manifest.fields.reference ? [["reference", "Reference"]] : [])];
 }
 
@@ -205,7 +207,16 @@ function repeatedCells(r) {
     f.date(r.first), f.date(r.last), total(r.amount)];
 }
 
+function reversalCells(r) {
+  const lines = (n, amount) => searchLink(f.count(n), { q: r.payee, min: amount.toFixed(2), max: amount.toFixed(2), fy: "all" });
+  return [payeeLink(r.payee), f.moneyCents(r.each), lines(r.charges, r.each), lines(r.credits, -r.each),
+    f.date(r.first), f.date(r.last), total(r.amount)];
+}
+
 function groupNote(group) {
+  if (group === "reversals") return "A charge and a credit of the same size to the same payee. These are usually voided " +
+    "or reissued payments, returned goods, refunds or accounting corrections. The records don’t link a credit to the charge " +
+    "it reverses, so each row counts the lines at that size, and the net total shows what was left paid.";
   if (group === "payment") return "A payment here is the lines that share a published payment number, payee and date. " +
     "Several lines at one amount usually mean a quantity of the same item, an installment or a cost split across accounts. " +
     "The invoice and purchase order say which.";
@@ -259,6 +270,7 @@ function display({ rows, summary: counts, page, lastPage, rowCount }) {
       h("div", { class: "result-bar" }, h("label", {}, "Group results ", groupMenu), h("label", {class: "payment-order"}, "Sort ", order), exportButton));
     if (!rowCount) {
       results.append(h("p", {}, group === "repeated" ? "No payee received the same exact amount on more than one of these lines."
+        : group === "reversals" ? "No charge among these lines has a credit of the same size to the same payee."
         : "None of these lines has a published payment number."), h("p", { class: "note" }, groupNote(group)));
       announcement.textContent = `${title.textContent}. ${meta}. No groups.`;
       if (pendingFocus) $(pendingFocus)?.focus();
@@ -266,6 +278,7 @@ function display({ rows, summary: counts, page, lastPage, rowCount }) {
       return;
     }
     const cells = group === "payment" ? rows.map(paymentCells) : group === "repeated" ? rows.map(repeatedCells)
+      : group === "reversals" ? rows.map(reversalCells)
       : group ? rows.map(r => [
       group === "payee" ? h("a", { href: profile("search", r.key) }, r.key) :
         group === "fy" ? f.fy(r.key) : r.key || "No reference listed",
