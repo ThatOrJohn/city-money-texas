@@ -46,20 +46,12 @@ export async function renderStart(root, citiesPromise) {
   select.addEventListener("change", update);
 
   const figure = document.getElementById("start-map");
-  const missing = h("a", {
-    href: "https://github.com/ThatOrJohn/city-money-texas/issues/new?title=" +
-      encodeURIComponent("Add a city: ") + "&body=" +
-      encodeURIComponent("Which city? Link to its check register or payment records, if you know it:\n"),
-  }, "Ask for your city");
 
   root.replaceChildren(
     h("section", { class: "start-step", "aria-labelledby": "start-city-title" },
       h("h2", { id: "start-city-title" }, h("span", { class: "step-number" }, "1"), " Choose your city"),
       h("div", { class: "start-picker" }, h("label", { for: "start-city" }, "City"), select, overview),
-      h("p", { class: "note" }, `${cities.length} Texas cities so far. Cities publish their payments in different ways, so each is added by hand. `,
-        missing, " if it isn’t here."),
-      h("p", { class: "note" }, "One-page summaries: ",
-        cities.map((c, i) => [i ? " · " : "", h("a", { href: `./city/${c.jurisdiction}/` }, c.name)]))),
+      h("p", { class: "note" }, `${cities.length} Texas cities so far. Cities publish their payments in different ways, so each is added by hand.`)),
     h("section", { class: "start-step", "aria-labelledby": "start-q-title" },
       h("h2", { id: "start-q-title" }, h("span", { class: "step-number" }, "2"), " Pick a question"),
       prompt, list),
