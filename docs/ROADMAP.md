@@ -4,6 +4,8 @@ The current release covers city-level financial context, annual payee comparison
 
 ## Phase 4 — Payment patterns
 
+Status (2026-12-12): payment search groups results by payment (published number + payee + date; Round Rock only), by repeated amount (separate payments, or separate dates where numbers aren't published) and by charges with matching credits. Still open: identical descriptions and amounts across dates, rolling windows, reader-entered reference amounts and ranges, fiscal year-end activity, recurring amounts, and a route from a payment to its invoice request.
+
 Start with cities that publish line items. Group lines by a source-supported payment identifier within its jurisdiction and date context. Retain the lines inside each group. If the identifier is absent or ambiguous, explain which comparisons are possible. Never substitute a generated row number for a check number.
 
 Investigate repeated amounts on separate checks, identical descriptions and amounts across dates, repeated lines on one check, reversals and refunds. Add configurable rolling windows, user-entered reference amounts and ranges, fiscal year-end activity and recurring amounts. Use the city's fiscal calendar and compare like coverage periods. Procurement thresholds depend on the governing rules and contract, so amounts entered by the reader should carry no automatic legal interpretation.
