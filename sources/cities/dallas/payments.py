@@ -96,7 +96,6 @@ def load_city(raw_dir: Path = RAW_DIR, rules: dict[str, Any] | None = None, refr
     raw_dir = Path(raw_dir)
     type_rows = socrata.cached(raw_dir / "by_type.json", lambda: fetch_by_type(rules), refresh, one_row_per_line=True)
     payee_rows = socrata.cached(raw_dir / "by_payee.json", lambda: fetch_by_payee(rules), refresh, one_row_per_line=True)
-    purpose_rows = socrata.cached_parquet(raw_dir / "by_purpose.parquet", lambda: fetch_by_purpose(rules), refresh)
     jurisdiction = rules["jurisdiction"]
 
     t = _frame(type_rows, TYPE_KEYS).rename(columns={
@@ -126,6 +125,7 @@ def load_city(raw_dir: Path = RAW_DIR, rules: dict[str, Any] | None = None, refr
         raise ValueError("Dallas by_type and by_payee totals disagree; refetch both")
 
     # What it was for: the city's expense object plus its commodity description ("NONE" = not given).
+    purpose_rows = socrata.cached_parquet(raw_dir / "by_purpose.parquet", lambda: fetch_by_purpose(rules), refresh)
     u = _frame(purpose_rows, PURPOSE_KEYS)
     u["payee"] = normalize_payees(u["vendor"].map(clean_text).fillna("(no payee name)"), rules.get("payee_aliases"))
     u["purpose"] = u["object"].map(clean_text).fillna("(no expense type)")
