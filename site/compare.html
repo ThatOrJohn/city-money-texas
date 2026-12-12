@@ -17,34 +17,20 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="City Money Texas: where Texas cities’ money goes, with a map of the covered cities." />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='8' width='3' height='6' rx='1' fill='%23257de0'/%3E%3Crect x='6.5' y='5' width='3' height='9' rx='1' fill='%23257de0'/%3E%3Crect x='11' y='2' width='3' height='12' rx='1' fill='%23257de0'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="./src/style.css" />
+    <script type="module" src="./src/shell.js"></script>
     <script type="module" src="./src/compare.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="masthead">
-      <div class="wrap">
-        <div class="masthead-row">
-          <a class="wordmark" href="./">City Money <span>Texas</span></a>
-          <nav class="page-nav" aria-label="Site pages">
-            <a class="compare-link" href="./compare.html" aria-current="page">Compare</a>
-            <a class="guide-link" href="./guide.html">How to read this</a>
-          </nav>
-        </div>
-        <nav class="city-nav" id="city-nav" aria-label="Cities" hidden></nav>
-      </div>
-    </header>
+    <header class="masthead" data-page="compare"></header>
 
     <div class="wrap hero">
       <div class="hero-copy">
-        <p class="kicker">Texas city finances, from public records</p>
+        <p class="kicker">Cross-city comparison</p>
         <h1>Compare cities</h1>
         <p class="lede">
           Compare city payments, sales tax and bond debt per resident, along with property tax rates.
-        </p>
-        <p class="byline">
-          An independent project, not affiliated with any city or state agency.
         </p>
       </div>
       <figure class="texas-map" id="texas-map" hidden></figure>
@@ -62,7 +48,7 @@
             vary by city. Use these figures for a sense of scale, not as a ranking.
           </p>
         </aside>
-        <dl class="coverage" id="coverage"></dl>
+        <details class="table-view"><summary>What each city includes</summary><dl class="coverage" id="coverage"></dl></details>
       </section>
 
       <section id="measures" aria-labelledby="measures-title" hidden>
