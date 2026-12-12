@@ -2,6 +2,7 @@ import { columnChart, legend, lineChart, monthGrid, sparkline } from "./charts.j
 import { h, sourceLine, table } from "./dom.js";
 import { cityDirectory } from "./shell.js";
 import { texasMap } from "./texasmap.js";
+import { citeText } from "./cite.js";
 import { csvButton, requestBox, requestLetter, slug } from "./toolkit.js";
 import * as f from "./format.js";
 
@@ -389,8 +390,8 @@ function renderLeads(s, cats, city, openPayee) {
   $("leads-changes").replaceChildren(
     list("Paid much more", "increase", L.increases,
       (r) => `${f.money(r.amount)}, up ${f.money(r.amount - r.prev_amount)} from ${f.money(r.prev_amount)}`, "No large increases."),
-    list(`First observed in ${fy}`, "first", L.new,
-      (r) => `${f.money(r.amount)} · no earlier row since ${f.fy(L.new_since)}`, "No large new payees."),
+    list(`New in ${fy}`, "first", L.new,
+      (r) => `${f.money(r.amount)} · not paid in any earlier year back to ${f.fy(L.new_since)}`, "No large new payees."),
     list("Paid much less", "decrease", L.decreases,
       (r) => `${f.money(r.amount)}, down ${f.money(r.prev_amount - r.amount)} from ${f.money(r.prev_amount)}`, "No large decreases."),
   );
@@ -1463,6 +1464,44 @@ function payeeDetail({ city, summary, payees, labels }) {
     return h("ul", { class: "notes" }, items);
   }
 
+  /** "Cite or share": a ready-to-paste sentence with source and link, and a printable page. */
+  function citeBox(r) {
+    const text = citeText({
+      payee: r.name,
+      city: summary.name,
+      years: payees.fiscal_years.map((fy, i) => ({ label: labels[i], amount: annualPayeeAmount(r, fy, i).amount,
+        complete: summary.payments.complete[i] })),
+      source: src,
+      url: location.href,
+    });
+    const id = `cite-${slug(r.name)}`;
+    const area = h("textarea", { id, class: "request-draft cite-text", rows: "5", readonly: true });
+    area.value = text;
+    const status = h("span", { class: "copy-status", role: "status" });
+    const copy = (value, done) => async () => {
+      try { await navigator.clipboard.writeText(value); status.textContent = done; }
+      catch { area.select(); status.textContent = "Select the text and copy it."; }
+      setTimeout(() => { status.textContent = ""; }, 4000);
+    };
+    const copyText = h("button", { type: "button", class: "text-button" }, "Copy the citation");
+    copyText.addEventListener("click", copy(text, "Copied."));
+    const copyLink = h("button", { type: "button", class: "text-button" }, "Copy the link");
+    copyLink.addEventListener("click", () => copy(location.href, "Link copied.")());
+    const print = h("button", { type: "button", class: "text-button" }, "Print a one-page summary");
+    print.addEventListener("click", () => {
+      document.body.classList.add("print-payee");
+      addEventListener("afterprint", () => document.body.classList.remove("print-payee"), { once: true });
+      print.blur();
+      window.print();
+    });
+    return h("div", { class: "cite-box" },
+      h("h4", { class: "subhead" }, "Cite or share"),
+      h("p", { class: "note" }, "For a public comment, a letter to the editor or a post. Check the figures against the city's records before you rely on them."),
+      h("label", { for: id, class: "visually-hidden" }, "Citation"),
+      area,
+      h("p", { class: "request-actions" }, copyText, copyLink, print, status));
+  }
+
   function open(r, opts = {}) {
     if (!r) return;
     returnTo = opts.returnTo ?? null;
@@ -1475,7 +1514,7 @@ function payeeDetail({ city, summary, payees, labels }) {
       ? [`${labels[i]} ${annualPayeeAmount(r, fy, i).label}`] : []);
     const linesSlot = h("div", {});
     const ask = askAbout(r);
-    const askSlot = ask ? h("div", {}, h("h4", { class: "subhead" }, "Ask the city about this payee"), ask.node) : null;
+    const askSlot = ask ? h("div", { class: "ask-slot" }, h("h4", { class: "subhead" }, "Ask the city about this payee"), ask.node) : null;
     // Through h() so the optional (null) parts are skipped, not written out as "null".
     panel.replaceChildren(...h("div", {},
       h("div", { class: "payee-detail-head" }, heading, closeButton),
@@ -1486,6 +1525,7 @@ function payeeDetail({ city, summary, payees, labels }) {
       linesSlot,
       h("h4", { class: "subhead" }, "Check the original records"),
       sourceHelp(r),
+      citeBox(r),
       askSlot).childNodes);
     panel.hidden = false;
     heading.focus();
@@ -1573,6 +1613,22 @@ function scrollSpy() {
 // ---------- Boot ----------
 
 async function main() {
+  // The site root with no city is the front door: pick a city, then a question.
+  if (!new URLSearchParams(location.search).has("city")) {
+    const { renderStart } = await import("./start.js");
+    document.querySelector(".hero").hidden = true;
+    document.querySelector(".report-layout").hidden = true;
+    const start = $("start");
+    start.hidden = false;
+    document.title = "City Money Texas: follow your city’s money";
+    try {
+      await renderStart(start, cityDirectory);
+    } catch (err) {
+      console.error(err);
+      start.replaceChildren(h("p", { role: "alert" }, "The city list didn't load. Try reloading the page."));
+    }
+    return;
+  }
   const city = cityFromURL();
   const status = $("load-status");
   try {

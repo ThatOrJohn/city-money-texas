@@ -27,3 +27,18 @@ Each has a note under the table with the ordinary explanations (quantities, inst
 ## Next steps from the roadmap
 
 Identical descriptions and amounts across dates, rolling windows, reader-entered amounts and ranges, fiscal year-end activity, recurring amounts, and linking a payment group to a records request for its invoice (the toolkit's drafts already exist).
+
+# Handoff: Claude session, 2026-12-12 (later): making the site work for newcomers
+
+Branch `claude/project-thread-71rm4x`, off `main` at `417a583`. Goal: make the site usable by residents who aren't journalists or data people. The plan and reasoning are in the gap assessment John reviewed (top 5: question-first front door, search by what was bought, cite/share, get found by search engines, plain language).
+
+Done on this branch so far:
+
+1. **Bugs.** Investigate printed a stray "null" under the filters (`replaceChildren` turns a null child into text). Payment search limited a typed search to the latest fiscal year; it now searches all years unless the reader picks one (`defaultYear` removed).
+2. **Plain language on Investigate.** Lenses are "Paid more / New payees / Paid less / Who gets the most". The default dollar threshold is rounded down to two significant figures (Dallas: $1,062,551.83 → $1,000,000) in both `investigate-model.js` and `core/publish.py` so the overview's lists still match the page (`tests/investigate.test.js`). Percent, current-total and history filters and the checkboxes moved under "More options". Table words: "Not paid", "Not paid before", "Earlier average", "First paid".
+
+3. **Front door.** The site root without `?city=` now shows a city picker and seven question links (`site/src/start.js`, `start-model.js`, tested in `site/tests/start.test.js`). Every `?city=` URL works as before; only the bare root changed (it used to open Round Rock). The wordmark goes to the front door.
+4. **Static city pages + sitemap.** `site/scripts/static-pages.mjs` runs after `vite build` and writes `dist/city/<id>/` summaries, `sitemap.xml` and `robots.txt` (tested in `site/tests/static-pages.test.js`). John still needs to submit the sitemap in Google Search Console.
+5. **Cite or share.** Payee details end with a ready-to-paste citation, copy buttons and a print view of just that payee (`site/src/cite.js`, `site/tests/cite.test.js`, `body.print-payee` rules in `style.css`).
+
+Next, in order: "what it was for" search in totals-only cities.

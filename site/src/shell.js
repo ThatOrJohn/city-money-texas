@@ -4,6 +4,8 @@ import { h } from "./dom.js";
 const masthead = document.querySelector(".masthead");
 const page = masthead.dataset.page;
 const city = new URLSearchParams(location.search).get("city") || "round_rock";
+// The site root without a city is the front door: no city is chosen yet.
+const frontDoor = page === "overview" && !new URLSearchParams(location.search).has("city");
 const cityPages = ["overview", "investigate", "payments", "sources"];
 const pages = [
   ["overview", "Overview", "./"],
@@ -49,7 +51,7 @@ const select = h("select", { id: "site-city", disabled: true },
   h("option", {}, "Loading…"));
 const chooseCity = h("label", { class: "shell-control" },
   cityPages.includes(page) ? "City" : "Open city", select);
-const wordmark = h("a", { class: "wordmark", href: address("overview", "./") },
+const wordmark = h("a", { class: "wordmark", href: "./" },
   h("i", { class: "ledger-mark", "aria-hidden": "true" }),
   h("span", {}, "City Money ", h("em", {}, "Texas")));
 const nav = h("nav", { class: "page-nav", "aria-label": "Site pages" });
@@ -79,8 +81,8 @@ masthead.replaceChildren(
 cityDirectory.then((cities) => {
   select.replaceChildren(...cities.map((entry) =>
     h("option", { value: entry.jurisdiction }, entry.name)));
-  if (!cityPages.includes(page)) select.prepend(h("option", { value: "" }, "Select city"));
-  select.value = cityPages.includes(page) ? city : "";
+  if (!cityPages.includes(page) || frontDoor) select.prepend(h("option", { value: "" }, "Select city"));
+  select.value = cityPages.includes(page) && !frontDoor ? city : "";
   select.disabled = false;
 }).catch(() => { select.replaceChildren(h("option", {}, "Unavailable")); });
 select.addEventListener("change", () => {

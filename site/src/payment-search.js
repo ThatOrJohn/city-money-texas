@@ -16,7 +16,7 @@ const cityQuery = () => new URLSearchParams({ city });
 const $ = (id) => document.getElementById(id);
 const option = (value, label) => h("option", { value }, label);
 const entryKeys = ["q", "fy", "from", "to", "min", "max", "category", "department", "ref"];
-let summary, manifest, source, form, worker, defaultYear, token = 0;
+let summary, manifest, source, form, worker, token = 0;
 let pendingFocus, currentState;
 const results = h("section", { "aria-label": "Search results" });
 const announcement = h("p", { role: "status", class: "visually-hidden" });
@@ -149,7 +149,9 @@ function refresh() {
   const query = params();
   const filters = Object.fromEntries(entryKeys.map(k => [k, query.get(k)?.trim() || ""]));
   const submitted = entryKeys.some(k => query.has(k));
-  filters.fy ||= submitted ? "all" : defaultYear;
+  // Search every year unless the reader picks one: a phrase typed into the box
+  // shouldn't quietly miss earlier years.
+  filters.fy ||= "all";
   for (const [k, node] of form.controls) node.value = filters[k];
   if (entryKeys.slice(2).some(k => filters[k])) form.filters.open = true;
   if (!submitted) form.filters.open = false;
@@ -334,7 +336,6 @@ async function initialize() {
     return;
   }
   const p = summary.payments;
-  defaultYear = String(p.fiscal_years.filter((_,i) => p.complete[i]).at(-1) || manifest.years.at(-1).fy);
   const available = manifest.years.reduce((sum, year) => sum + year.lines, 0);
   const partial = p.fiscal_years.filter((_, i) => !p.complete[i]);
   const coverageNote = partial.length ? ` The records cover only part of ${partial.map(f.fy).join(", ")}.` : "";
