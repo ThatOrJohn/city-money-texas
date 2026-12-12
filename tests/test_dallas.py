@@ -90,3 +90,14 @@ def test_renamed_departments_line_up(city, rules):
     assert not set(rules["department_aliases"]) & set(dt.index)
     water = dt.loc["Dallas Water Utilities"]
     assert water[2019] == pytest.approx(342e6, rel=0.01) and water[2026] == pytest.approx(496e6, rel=0.01)
+
+
+def test_purpose_totals_match_targets():
+    """What each payment was for (object x commodity) adds up to the reconciled totals."""
+    from sources.cities.dallas import payments as dallas
+    city = dallas.load_city()
+    totals = city.purpose_totals.groupby("fiscal_year")["amount"].sum()
+    assert totals[2026] == pytest.approx(2_125_103_654.08, abs=0.01)
+    axon = city.purpose_totals[city.purpose_totals["payee"].str.contains("Axon Enterprise", case=False)]
+    assert axon["purpose_detail"].str.contains("STUN", na=False).any()
+    assert not city.purpose_totals["purpose_detail"].fillna("").str.upper().eq("NONE").any()

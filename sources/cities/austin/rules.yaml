@@ -138,3 +138,11 @@ records_asks:
     ask: >-
       A schedule of the city's debt-service payments for fiscal year 2026: for each bond issue, the
       payment date, the trustee paid, and the principal and interest amounts.
+
+# "What it was for" search (core.publish.purposes_table -> purposes.json): the expense object
+# and commodity description the city records on each payment line.
+purposes:
+  purpose_label: Expense type
+  detail_label: Commodity
+  examples: [body camera, asphalt, software]
+  note: Expense types and commodity descriptions are the city's own labels on each payment line. Many lines have no commodity description.

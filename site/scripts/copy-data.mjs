@@ -20,6 +20,8 @@ for (const city of readdirSync(src, { withFileTypes: true })) {
   if (!existsSync(join(src, city.name, "summary.json"))) continue;
   mkdirSync(join(dest, city.name), { recursive: true });
   for (const f of FILES) cpSync(join(src, city.name, f), join(dest, city.name, f));
+  // Optional: what each payment was for (totals-only cities that publish it).
+  if (existsSync(join(src, city.name, "purposes.json"))) cpSync(join(src, city.name, "purposes.json"), join(dest, city.name, "purposes.json"));
   for (const folder of ["transactions", "search-lines"]) {
     const path = join(src, city.name, folder);
     if (existsSync(path)) cpSync(path, join(dest, city.name, folder), { recursive: true });

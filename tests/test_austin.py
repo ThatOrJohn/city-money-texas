@@ -93,21 +93,24 @@ def test_seed_from_csv(tmp_path, rules):
     """A downloaded CSV builds the same cache shape the API returns."""
     csv = tmp_path / "echeckbook.csv"
     pd.DataFrame([
-        # fy_dc, dept, ocat, obj, status, payee, amount, date
-        ("2018", "Fire", "Commodities", "Fuel", "Paid", "OLD CO", "9", "2018-01-02T00:00:00.000"),
+        # fy_dc, dept, ocat, obj, status, payee, amount, date, commodity
+        ("2018", "Fire", "Commodities", "Fuel", "Paid", "OLD CO", "9", "2018-01-02T00:00:00.000", "DIESEL"),
         ("2026", "Nondepartmental", "Contractuals", "Services-other", "Paid",
-         "Austin Transit Partnership Local Government Corporation", "100.50", "2026-03-02T00:00:00.000"),
+         "Austin Transit Partnership Local Government Corporation", "100.50", "2026-03-02T00:00:00.000", None),
         ("2026", "Austin Water", "Contractuals", "Services-construction contr", "Outstanding", "BUILDER LLC",
-         "1000", "2026-09-30T00:00:00.000"),
+         "1000", "2026-09-30T00:00:00.000", "PIPE, WATER MAIN"),
         ("2026", "Austin Water", "Contractuals", "Services-construction contr", "Paid", "BUILDER LLC",
-         "-20.25", "2026-04-01T00:00:00.000"),
+         "-20.25", "2026-04-01T00:00:00.000", "PIPE, WATER MAIN"),
     ], columns=["fy_dc", "dept_nm", "ocat_nm", "obj_nm", "cvl_chk_sta_dv", "lgl_nm", "amount",
-                "chk_eft_iss_dt"]).to_csv(csv, index=False)
-    by_type, by_payee = austin.aggregate_csv(csv, rules)
+                "chk_eft_iss_dt", "comm_dscr"]).to_csv(csv, index=False)
+    by_type, by_payee, by_purpose = austin.aggregate_csv(csv, rules)
     assert {r["fy_dc"] for r in by_type} == {"2026"}  # before first_fiscal_year is left out
     assert sorted(r["amount"] for r in by_payee) == ["100.50", "979.75"]
-    austin.write_cache(tmp_path / "raw", by_type, by_payee)
+    austin.write_cache(tmp_path / "raw", by_type, by_payee, by_purpose)
     city = austin.load_city(tmp_path / "raw", rules)
+    pipe = city.purpose_totals[city.purpose_totals["purpose_detail"] == "PIPE, WATER MAIN"]
+    assert pipe["amount"].sum() == pytest.approx(979.75) and pipe["lines"].sum() == 2
+    assert pipe["purpose"].iloc[0] == "Services-construction contr"
     cats = city.category_totals.set_index("category")["amount"]
     assert cats["Austin Transit Partnership"] == pytest.approx(100.50)
     assert cats["Construction & design"] == pytest.approx(979.75)

@@ -631,6 +631,46 @@ def check_search_example(example: str | None, payees: dict[str, Any]) -> None:
         raise ValueError(f"search_example {example!r} matches no payee; pick another in rules.yaml")
 
 
+def purposes_table(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any] | None:
+    """purposes.json: what each payment was for, for totals-only cities that publish it.
+
+    One row per payee x expense type x detail, with an amount per fiscal year, so a reader can
+    search "body cameras" or "legal services" without knowing the vendor's name.
+    """
+    pt = city.purpose_totals
+    if pt is None or pt.empty:
+        return None
+    fys = sorted(pt["fiscal_year"].unique().tolist())
+    pt = pt.assign(purpose_detail=pt["purpose_detail"].astype("string").fillna(""))
+    wide = (pt.pivot_table(index=["payee", "purpose", "purpose_detail"], columns="fiscal_year",
+                           values="amount", aggfunc="sum", fill_value=0)
+            .reindex(columns=fys, fill_value=0))
+    lines = pt.groupby(["payee", "purpose", "purpose_detail"])["lines"].sum()
+    payees = sorted(wide.index.get_level_values(0).unique())
+    purposes = sorted(wide.index.get_level_values(1).unique())
+    details = sorted(d for d in wide.index.get_level_values(2).unique() if d)
+    pi, ui, di = ({v: i for i, v in enumerate(xs)} for xs in (payees, purposes, details))
+    rows = []
+    for (payee, purpose, detail), amounts in wide.iterrows():
+        rows.append([pi[payee], ui[purpose], di[detail] if detail else -1,
+                     [round(float(a), 2) for a in amounts], int(lines[(payee, purpose, detail)])])
+    cfg = rules.get("purposes") or {}
+    texts = [" ".join([payees[r[0]], purposes[r[1]], details[r[2]] if r[2] >= 0 else ""]).lower() for r in rows]
+    for example in cfg.get("examples") or []:
+        # Same rule as searchPurposes in purpose-model.js: each word starts a word.
+        pats = [re.compile(r"(^|[^a-z0-9])" + re.escape(w)) for w in str(example).lower().split()]
+        if not any(all(p.search(t) for p in pats) for t in texts):
+            raise ValueError(f"purposes example {example!r} matches nothing; pick another in rules.yaml")
+    return {
+        "fiscal_years": fys,
+        "purpose_label": cfg.get("purpose_label", "Expense type"),
+        "detail_label": cfg.get("detail_label", "Details"),
+        "note": _clean(cfg.get("note")),
+        "examples": [str(e) for e in cfg.get("examples") or []],
+        "payees": payees, "purposes": purposes, "details": details, "rows": rows,
+    }
+
+
 def write_site_json(out_dir: Path, *, rules: dict[str, Any], city: CityPayments,
                     revenue: pd.DataFrame, debt: pd.DataFrame, sources: dict[str, dict[str, Any]]) -> list[Path]:
     """Write summary.json and payees.json into out_dir."""
@@ -672,8 +712,15 @@ def write_site_json(out_dir: Path, *, rules: dict[str, Any], city: CityPayments,
                                               | {r["name"] for r in rules.get("withhold_payees", [])}),
             "payment_ids": bool(transactions_config(rules).get("payment_ids", True)),
         }
+    purposes = purposes_table(city, rules)
+    summary["purposes"] = {"available": purposes is not None,
+                           **({k: purposes[k] for k in ("purpose_label", "detail_label")} if purposes else {})}
+    (out_dir / "purposes.json").unlink(missing_ok=True)
     paths = []
-    for name, obj in (("summary.json", summary), ("payees.json", payees), ("investigation.json", investigation)):
+    outputs = [("summary.json", summary), ("payees.json", payees), ("investigation.json", investigation)]
+    if purposes is not None:
+        outputs.append(("purposes.json", purposes))
+    for name, obj in outputs:
         path = out_dir / name
         path.write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False, allow_nan=False))
         paths.append(path)

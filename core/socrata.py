@@ -57,6 +57,22 @@ def fetch(domain: str, dataset_id: str, *, where: str | None = None, select: str
             return rows
 
 
+def cached_parquet(path: Path, fetcher: Callable[[], list[dict[str, Any]]], refresh: bool = False) -> list[dict[str, Any]]:
+    """Like cached(), but stores the rows as Parquet (all text): for large grouped pulls
+    (~100k rows) that would be 15+ MB as JSON in git."""
+    import pandas as pd
+
+    path = Path(path)
+    if path.exists() and not refresh:
+        df = pd.read_parquet(path)
+        return df.astype(object).where(df.notna(), None).to_dict("records")
+    rows = fetcher()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    df = pd.DataFrame(rows).astype("string")
+    df.sort_values(list(df.columns)).to_parquet(path, index=False, compression="zstd")
+    return rows
+
+
 def dump_rows(rows: list[dict[str, Any]]) -> str:
     """One row per line: compact, and diffs stay readable when a refresh changes a few rows."""
     return "[\n" + ",\n".join(json.dumps(r, sort_keys=True, ensure_ascii=False) for r in rows) + "\n]\n"

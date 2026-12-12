@@ -4,6 +4,7 @@
 export function questions(city, entry, name = "the city") {
   const q = (text, detail, href) => ({ text, detail, href });
   const lines = entry?.payment_lines;
+  const purposes = entry?.purposes;
   return [
     q(`Who did ${name} pay the most?`, "The largest payees in the latest full year, and what each was paid for.",
       `./?city=${city}#leads`),
@@ -11,6 +12,9 @@ export function questions(city, entry, name = "the city") {
       `./?city=${city}#search`),
     lines
       ? q(`What did ${name} pay for something specific?`, "Search every payment line by what it was for: try fireworks, consulting or a street name.",
+        `./payment-search.html?city=${city}`)
+      : purposes
+      ? q(`What did ${name} pay for something specific?`, "Search what payments were for, such as asphalt or software, and see who was paid and how much. This city publishes totals, not each check.",
         `./payment-search.html?city=${city}`)
       : q(`What kinds of things does ${name} pay for?`, "This city publishes totals by payee and type of spending, not each payment, so start from the categories and open the payees inside them.",
         `./?city=${city}#spending`),

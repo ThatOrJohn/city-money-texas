@@ -19,6 +19,7 @@ def availability_row(summary: dict) -> dict:
         "by_category": by_payee and len(payments["categories"]) > 1,
         "payee_categories": by_payee,
         "payment_lines": search["available"],
+        "purposes": bool(summary.get("purposes", {}).get("available")),
         "fields": search.get("fields", {}),
         "monthly_report": bool(source.get("monthly_aggregates")),
         "coverage": payments["coverage"],

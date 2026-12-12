@@ -3,6 +3,7 @@
 import json
 from datetime import date
 
+import pandas as pd
 import pytest
 
 from core.categorize import load_rules
@@ -84,13 +85,15 @@ def test_unnamed_payees_are_reported(city):
 
 def test_queries_avoid_blocked_functions():
     """The portal refuses coalesce/nullif; the adapter must not use them."""
-    sql = houston.type_sql('"abc-1"', ["211010", "101061"]) + houston.payee_sql('"abc-1"') + houston.meta_sql('"abc-1"')
+    sql = (houston.type_sql('"abc-1"', ["211010", "101061"]) + houston.payee_sql('"abc-1"') + houston.meta_sql('"abc-1"')
+           + houston.purpose_sql('"abc-1"', ["211010", "101061"]))
     assert "coalesce" not in sql.lower() and "nullif" not in sql.lower()
     assert "IN ('211010', '101061')" in sql
 
 
 def test_meta_mismatch_fails(tmp_path, rules):
     data = {n: json.loads((RAW / f"{n}.json").read_text()) for n in ("by_type", "by_payee", "meta")}
+    data["by_purpose"] = pd.read_parquet(RAW / "by_purpose.parquet").to_dict("records")
     data["meta"][0] = {**data["meta"][0], "lines": str(int(data["meta"][0]["lines"]) + 1)}
     houston.write_cache(tmp_path, data)
     with pytest.raises(ValueError, match="line counts disagree"):
@@ -124,3 +127,13 @@ def test_tax_increment_zones_by_payee(city):
     assert fy[2022] == pytest.approx(441.6e6, rel=0.005)
     ct = city.category_totals.set_index(["category", "fiscal_year"])["amount"]
     assert (fy <= ct.xs("Other governments & agencies").reindex(fy.index) + 0.01).all()
+
+
+def test_purpose_totals_match_payee_totals(city):
+    """What each payment was for comes from its own query; every year must add up."""
+    pt = city.purpose_totals.groupby("fiscal_year")["amount"].sum()
+    py = city.payee_totals.groupby("fiscal_year")["amount"].sum()
+    assert ((pt - py).abs() < 50).all()  # a cent of rounding per group at most
+    assert pt[2026] == pytest.approx(7_048_668_429.61, abs=50)
+    parks = city.purpose_totals[city.purpose_totals["purpose_detail"].notna()]
+    assert len(parks) > 1000  # capital projects (WBS) are kept as the detail

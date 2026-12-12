@@ -15,3 +15,10 @@ test("cities with payment lines get the line search", () => {
   const qs = questions("waco", {payment_lines: true}, "Waco");
   assert.ok(qs.some(q => q.href === "./payment-search.html?city=waco"));
 });
+
+test("totals-only cities with expense labels get the what-it-was-for search", () => {
+  const qs = questions("dallas", {payment_lines: false, purposes: true}, "Dallas");
+  const q = qs.find(q => q.href === "./payment-search.html?city=dallas");
+  assert.ok(q);
+  assert.match(q.detail, /totals, not each check/);
+});

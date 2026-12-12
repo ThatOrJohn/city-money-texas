@@ -169,3 +169,11 @@ records_asks:
     ask: >-
       For fiscal year 2026, the annual reports or project-plan budgets of each tax-increment
       reinvestment zone that received payments from the city, showing how the money was spent.
+
+# "What it was for" search (core.publish.purposes_table -> purposes.json): the GL account
+# description and capital project (WBS) on each payment line, deductions spread as for categories.
+purposes:
+  purpose_label: Account
+  detail_label: Capital project
+  examples: [asphalt, software, security]
+  note: Accounts and capital projects are the city's own labels on each payment line. Retainage and other deductions are spread across each payment's lines, so amounts are net.
