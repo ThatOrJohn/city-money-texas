@@ -59,7 +59,17 @@ export function table({ caption, columns, rows, footer, sortable = false, sorted
     h("tbody", {}, bodyRows(rows)),
     footer ? h("tfoot", {}, bodyRows(footer)) : null);
   if (sortable) makeSortable(tbl);
-  return h("div", { class: "table-wrapper", tabindex: "0", role: "region", "aria-labelledby": id }, tbl);
+  const region = h("div", { class: "table-wrapper", tabindex: "0", role: "region", "aria-labelledby": id }, tbl);
+  if (typeof ResizeObserver !== "undefined") {
+    const hint = h("div", { class: "scroll-hint", hidden: true }, "Scroll for more columns →");
+    tbl.caption.append(hint);
+    const observer = new ResizeObserver(() => {
+      hint.hidden = region.scrollWidth <= region.clientWidth + 1;
+    });
+    observer.observe(region);
+    observer.observe(tbl);
+  }
+  return region;
 }
 
 // ---------- Sortable tables (header buttons with invoker commands) ----------
@@ -80,14 +90,14 @@ function makeSortable(tbl) {
   }
 }
 
-function sortBy(tbl, button) {
+export function sortBy(tbl, button, requestedDirection) {
   const th = button.closest("th");
   // Numbers start with the largest first; text starts A to Z.
   const isNum = th.dataset.type === "number";
   const current = th.getAttribute("aria-sort");
-  const direction = current
+  const direction = requestedDirection ?? (current
     ? (current === "ascending" ? "descending" : "ascending")
-    : (isNum ? "descending" : "ascending");
+    : (isNum ? "descending" : "ascending"));
   for (const header of tbl.tHead.rows[0].cells) header.removeAttribute("aria-sort");
   th.setAttribute("aria-sort", direction);
 
@@ -116,4 +126,34 @@ export function sourceLine(src, through) {
     h("a", { href: src.url, rel: "noopener" }, src.name),
     through ? `. ${through}.` : ".",
   ];
+}
+
+export function loadError(target, message, retry = () => location.reload()) {
+  const button = h("button", { type: "button", class: "text-button" }, "Try again");
+  button.onclick = retry;
+  target.setAttribute("role", "alert");
+  target.replaceChildren(message + " ", button, " · ",
+    h("a", { href: "https://github.com/ThatOrJohn/city-money-texas/issues/new" }, "Report a problem on GitHub"));
+}
+
+// Capture the applied view at render time, independent of edits still in the form.
+export function shareView(fields) {
+  const button = h("button", { class: "text-button", type: "button" }, "Copy link to this view");
+  const status = h("span", { role: "status", class: "copy-status" });
+  button.onclick = async () => {
+    const url = new URL(location.pathname, location.origin);
+    for (const [key, value] of Object.entries(fields)) {
+      if (value != null && value !== "") url.searchParams.set(key, value);
+    }
+    try {
+      await navigator.clipboard.writeText(url.href);
+      status.textContent = " Link copied.";
+      setTimeout(() => { status.textContent = ""; }, 4000);
+    } catch {
+      const input = h("input", { readonly: true, value: url.href, "aria-label": "Link to this view" });
+      status.replaceChildren(" Copy this link ", input);
+      input.select();
+    }
+  };
+  return h("span", { class: "share-view" }, button, status);
 }

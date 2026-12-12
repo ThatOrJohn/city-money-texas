@@ -1,5 +1,5 @@
 import "./payment-search.css";
-import { h, sourceLine, table } from "./dom.js";
+import { h, sourceLine, table, sortBy, loadError, shareView } from "./dom.js";
 import * as f from "./format.js";
 import { csvButton, slug } from "./toolkit.js";
 import { GROUPS, searchPurposes } from "./purpose-model.js";
@@ -122,10 +122,10 @@ function makeWorker() {
 }
 
 function showError() {
-  const retry = h("button", { type: "button", class: "text-button" }, "Try again");
-  retry.onclick = refresh;
   results.removeAttribute("aria-busy");
-  results.replaceChildren(h("p", { role: "alert" }, "The payment files could not be loaded. ", retry));
+  const error = h("p");
+  results.replaceChildren(error);
+  loadError(error, "The payment files didn’t load.", refresh);
 }
 
 function columnSpecs(group) {
@@ -182,10 +182,13 @@ function refresh() {
   const sort = columns.some(([key]) => key === query.get("sort")) ? query.get("sort") : defaultSort;
   const dir = ["asc", "desc"].includes(query.get("dir")) ? query.get("dir") : defaultDir;
   const page = Math.max(1, Number.parseInt(query.get("page"), 10) || 1);
-  currentState = { group, sort, dir, columns };
+  currentState = { group, sort, dir, columns, filters };
   results.setAttribute("aria-busy", "true");
   results.replaceChildren(h("p", { class: "search-status" }, "Searching payment lines…"));
-  if (!worker) makeWorker();
+  if (!worker) {
+    try { makeWorker(); }
+    catch { showError(); return; }
+  }
   worker.postMessage({ type: "search", id: token, filters, sort, dir, group, page, pageSize: PAGE_SIZE,
     paymentIds: Boolean(manifest.fields.payment_id),
     years: manifest.years, base: new URL(`./data/${city}/search-lines/`, location.href).href });
@@ -272,7 +275,8 @@ function display({ rows, summary: counts, page, lastPage, rowCount }) {
     results.append(h("p", {}, "No lines match these filters. Try fewer words, widen the dates or choose all available years."));
   } else {
     results.append(h("p", { class: "payment-totals" }, meta),
-      h("div", { class: "result-bar" }, h("label", {}, "Group results ", groupMenu), h("label", {class: "payment-order"}, "Sort ", order), exportButton));
+      h("div", { class: "result-bar" }, h("label", {}, "Group results ", groupMenu), h("label", {class: "payment-order"}, "Sort ", order), exportButton,
+        shareView({ city, ...currentState.filters, group, sort, dir, page })));
     if (!rowCount) {
       results.append(h("p", {}, group === "repeated" ? "No payee received the same exact amount on more than one of these lines."
         : group === "reversals" ? "No charge among these lines has a credit of the same size to the same payee."
@@ -396,9 +400,7 @@ async function refreshPurposes() {
   try {
     data = await loadPurposes();
   } catch {
-    results.removeAttribute("aria-busy");
-    results.replaceChildren(h("p", { role: "alert" }, "The city’s payment labels could not be loaded. ",
-      h("a", { href: location.href }, "Reload")));
+    if (t === token) showError();
     return;
   }
   if (t !== token) return;
@@ -443,7 +445,17 @@ async function refreshPurposes() {
     parts.push(h("p", {}, "Nothing matched. Try a shorter or more general word (“pipe” rather than “water pipes”)."),
       purposeExamples(data));
   } else {
-    parts.push(table({ caption: `${GROUPS[state.by]}, largest first`, columns, rows: shown.map(cells), sortable: true }));
+    const region = table({ caption: GROUPS[state.by], columns, rows: shown.map(cells), sortable: true });
+    const grid = region.querySelector("table");
+    const view = { city, q: state.q, fy: state.fy, by: state.by, show: state.all ? "all" : "" };
+    // Purpose tables sort the visible subset locally, outside the payment worker.
+    const column = grid.tHead.rows[0].cells.item(Number(params().get("column")));
+    const dir = params().get("dir");
+    if (params().has("column") && column && ["ascending", "descending"].includes(dir)) {
+      sortBy(grid, column.querySelector("button"), dir);
+    }
+
+    parts.push(region);
     const actions = h("div", { class: "actions" });
     if (shown.length < found.rows.length) {
       actions.append(h("span", {}, `Showing the largest ${f.count(shown.length)} of ${f.count(found.rows.length)}`));
@@ -452,6 +464,11 @@ async function refreshPurposes() {
       actions.append(more);
     }
     actions.append(csvButton("Download CSV", `${city}-${slug(state.q || "payments")}-${state.fy}.csv`, header, csvRows));
+    actions.append(shareView({
+      ...view,
+      get column() { return grid.querySelector("[aria-sort]")?.cellIndex; },
+      get dir() { return grid.querySelector("[aria-sort]")?.getAttribute("aria-sort"); },
+    }));
     parts.push(actions);
   }
   parts.push(h("p", { class: "note" }, data.note ? `${data.note} ` : "",
@@ -514,6 +531,5 @@ async function initialize() {
 window.addEventListener("popstate", () => { pendingFocus = undefined; refresh(); });
 initialize().catch(() => {
   $("workspace").removeAttribute("aria-busy");
-  $("workspace").replaceChildren(h("p", { role: "alert" },
-    "The city’s payment data could not be loaded. ", h("a", { href: location.href }, "Reload payment search")));
+  loadError($("workspace"), "The city’s payment data didn’t load.");
 });

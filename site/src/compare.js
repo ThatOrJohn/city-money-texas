@@ -1,6 +1,6 @@
 // City comparison measures from data/compare.json.
 import { barChart, columnChart, dumbbellChart } from "./charts.js";
-import { h, table } from "./dom.js";
+import { h, table, loadError } from "./dom.js";
 import { cityDirectory } from "./shell.js";
 import { texasMap } from "./texasmap.js";
 import * as f from "./format.js";
@@ -212,8 +212,7 @@ async function main() {
     status.remove();
   } catch (err) {
     console.error(err);
-    status.setAttribute("role", "alert");
-    status.textContent = "The data didn't load. Try reloading the page.";
+    loadError(status, "The data didn’t load.");
   } finally {
     $("main").removeAttribute("aria-busy");
   }

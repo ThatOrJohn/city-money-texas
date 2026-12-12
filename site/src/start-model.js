@@ -16,7 +16,7 @@ export function questions(city, entry, name = "the city") {
       : purposes
       ? q(`What did ${name} pay for something specific?`, "Search what payments were for, such as asphalt or software, and see who was paid and how much. This city publishes totals, not each check.",
         `./payment-search.html?city=${city}`)
-      : q(`What kinds of things does ${name} pay for?`, "This city publishes totals by payee and type of spending, not each payment, so start from the categories and open the payees inside them.",
+      : q(`What kinds of things does ${name} pay for?`, "Start with spending categories and open the payees inside them.",
         `./?city=${city}#spending`),
     q("Who is being paid more than last year, and who is new?", "Big jumps, new names and big drops, each a place to start asking.",
       `./investigate.html?city=${city}`),

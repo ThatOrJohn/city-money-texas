@@ -1,5 +1,5 @@
 import { columnChart, legend, lineChart, monthGrid, sparkline } from "./charts.js";
-import { h, sourceLine, table } from "./dom.js";
+import { h, sourceLine, table, loadError } from "./dom.js";
 import { cityDirectory } from "./shell.js";
 import { texasMap } from "./texasmap.js";
 import { citeText } from "./cite.js";
@@ -1111,8 +1111,7 @@ function lazySearch(city, summary) {
     getJSON(`./data/${city}/payees.json`).then((payees) => resolveReady(renderSearch(payees, city, summary))).catch((err) => {
       resolveReady(null);
       console.error(err);
-      $("search-status").setAttribute("role", "alert");
-      $("search-status").textContent = "The payee list didn't load. Try reloading the page.";
+      loadError($("search-status"), "The payee list didn’t load.");
     });
   };
   const observer = new IntersectionObserver((entries) => {
@@ -1514,6 +1513,12 @@ function payeeDetail({ city, summary, payees, labels }) {
       ? [`${labels[i]} ${annualPayeeAmount(r, fy, i).label}`] : []);
     const linesSlot = h("div", {});
     const ask = askAbout(r);
+    const jump = h("button", { type: "button", class: "text-button" }, "Draft a records request");
+    jump.onclick = () => {
+      ask.node.open = true;
+      ask.node.querySelector("summary").focus();
+      ask.node.scrollIntoView({ block: "center" });
+    };
     const askSlot = ask ? h("div", { class: "ask-slot" }, h("h4", { class: "subhead" }, "Ask the city about this payee"), ask.node) : null;
     // Through h() so the optional (null) parts are skipped, not written out as "null".
     panel.replaceChildren(...h("div", {},
@@ -1522,6 +1527,7 @@ function payeeDetail({ city, summary, payees, labels }) {
       years.length ? h("p", { class: "cell-note" }, years.join(" · ")) : null,
       r.category ? h("p", { class: "cell-note" }, `Category on this page: ${r.category}.`) : null,
       r.others.length ? h("p", { class: "cell-note" }, `Also listed as ${r.others.join(", ")}.`) : null,
+      ask ? jump : null,
       linesSlot,
       h("h4", { class: "subhead" }, "Check the original records"),
       sourceHelp(r),
@@ -1556,7 +1562,7 @@ function payeeDetail({ city, summary, payees, labels }) {
       if (refs.length && ask) ask.setLetter(requestLetter(summary.name, askText(r, refs)));
     }).catch((err) => {
       console.error(err);
-      if (mine === token) linesSlot.replaceChildren(h("p", { role: "alert" }, "The payment lines didn't load. Try again."));
+      if (mine === token) loadError(linesSlot, "The payment lines didn’t load.");
     });
   }
 
@@ -1615,17 +1621,14 @@ function scrollSpy() {
 async function main() {
   // The site root with no city is the front door: pick a city, then a question.
   if (!new URLSearchParams(location.search).has("city")) {
-    const { renderStart } = await import("./start.js");
-    document.querySelector(".hero").hidden = true;
-    document.querySelector(".report-layout").hidden = true;
-    const start = $("start");
-    start.hidden = false;
+    const start = $("start-content");
     document.title = "City Money Texas: follow your city’s money";
     try {
+      const { renderStart } = await import("./start.js");
       await renderStart(start, cityDirectory);
     } catch (err) {
       console.error(err);
-      start.replaceChildren(h("p", { role: "alert" }, "The city list didn't load. Try reloading the page."));
+      loadError(start, "The city list didn’t load.");
     }
     return;
   }
@@ -1695,11 +1698,10 @@ async function main() {
     scrollSpy();
   } catch (err) {
     console.error(err);
-    status.setAttribute("role", "alert");
-    status.textContent = "The data didn't load. Try reloading the page.";
+    loadError(status, "The data didn’t load.");
     status.classList.add("error");
   } finally {
-    $("main").removeAttribute("aria-busy");
+    $("city-report").removeAttribute("aria-busy");
   }
 }
 

@@ -1,4 +1,4 @@
-import {h, sourceLine, table} from "./dom.js";
+import { h, sourceLine, table, loadError, shareView } from "./dom.js";
 import {moneyCents, money, count, date} from "./format.js";
 import {sparkline} from "./charts.js";
 import {csvButton} from "./toolkit.js";
@@ -186,7 +186,9 @@ function render(summary, index, focus) {
       r.year, filters.category || "All", filters.excludePass, filters.top, r.recipients.length ? r.amount : null, r.denominator, r.share, r.redacted,
       v ? i + 1 : null, v?.name, v?.amount,
     ])) : changeExport(sorted, years, filters).rows);
-  $("result-bar").replaceChildren(h("strong", {}, summaryText), csv);
+  const applied = Object.fromEntries(new FormData($("filters")));
+  const share = shareView({ city, lens, ...applied, sort: sortKey, dir: descending ? "desc" : "asc", page });
+  $("result-bar").replaceChildren(h("strong", {}, summaryText), csv, share);
   const display = sorted.slice(start, start + pageSize).map(r => concentrationLens
     ? [fy(r.year), r.recipients.length ? moneyCents(r.amount) : "No eligible recipients", r.denominator === null ? "No published amount" : moneyCents(r.denominator), {text: pct(r.share), note: r.redacted ? `${count(r.redacted)} redacted lines excluded from dollars` : null},
       r.recipients.length ? h("ol", {class: "recipient-list"}, r.recipients.map(v => h("li", {}, payeeLink(v.name), " · ", money(v.amount)))) : "No eligible recipients"]
@@ -233,5 +235,5 @@ try {
   $("workspace").hidden = false;
   addEventListener("popstate", () => render(summary, index));
 } catch {
-  $("load-status").textContent = "The investigation records could not be loaded. Choose a covered city or reload this page to try again.";
+  loadError($("load-status"), "The investigation records didn’t load. Choose a covered city or try again.");
 }

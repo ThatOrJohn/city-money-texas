@@ -4,7 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>City money, Texas</title>
+    <title>City Money Texas · Follow your city’s money</title>
+    <script>
+      if (new URLSearchParams(location.search).has("city")) document.documentElement.classList.add("city-view");
+    </script>
     <meta name="description" content="Plain-language views of where a Texas city's money comes from, what it has borrowed, and where it goes. Built from public records." />
     <!-- Link previews. Crawlers need absolute URLs: these point at the GitHub Pages site. -->
     <meta property="og:type" content="website" />
@@ -25,7 +28,18 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="masthead" data-page="overview"></header>
 
-    <div class="wrap start" id="start" hidden></div>
+    <main id="main" tabindex="-1">
+    <div class="wrap start" id="start">
+      <div class="start-hero">
+        <div>
+          <p class="kicker">Texas city spending, in plain language</p>
+          <h1>Follow your city’s money</h1>
+          <p class="lede">A budget shows what your city plans to spend. Payment records show who got paid and how much. Explore those payments alongside sales tax revenue and city debt.</p>
+        </div>
+        <figure class="texas-map" id="start-map"></figure>
+      </div>
+      <div id="start-content"><p role="status">Loading cities…</p></div>
+    </div>
 
     <div class="wrap hero">
       <div class="hero-copy">
@@ -61,7 +75,7 @@
       </div>
     </nav>
 
-    <main id="main" class="city-report" aria-busy="true">
+    <div id="city-report" class="city-report" aria-busy="true">
       <p id="load-status" class="load-status">Loading the data…</p>
 
       <section id="overview" aria-labelledby="overview-title" hidden>
@@ -257,12 +271,14 @@
         <article id="payee-detail" class="payee-detail" aria-labelledby="payee-detail-title" hidden></article>
         <div id="search-results"></div>
       </section>
-    </main>
     </div>
+    </div>
+    </main>
 
     <footer class="site-footer">
       <div class="wrap">
         <h2 class="footer-title">Sources and method</h2>
+        <p><a href="./guide.html">How to read a city’s checkbook</a></p>
         <ul id="sources-list" class="sources-list"></ul>
         <p id="generated-at"></p>
         <p>

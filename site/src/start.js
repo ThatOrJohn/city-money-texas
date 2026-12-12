@@ -15,11 +15,10 @@ function remembered(cities) {
 }
 
 export async function renderStart(root, citiesPromise) {
-  const [cities, availability] = await Promise.all([
-    citiesPromise,
-    fetch("./data/availability.json").then((r) => (r.ok ? r.json() : [])).catch(() => []),
-  ]);
-  const byCity = new Map(availability.map((a) => [a.city, a]));
+  const availability = fetch("./data/availability.json")
+    .then((r) => r.ok ? r.json() : []).catch(() => []);
+  const cities = await citiesPromise;
+  let byCity;
   const select = h("select", { id: "start-city" },
     h("option", { value: "" }, "Choose a city"),
     cities.map((c) => h("option", { value: c.jurisdiction }, c.name)));
@@ -30,22 +29,23 @@ export async function renderStart(root, citiesPromise) {
 
   const update = () => {
     const city = select.value;
-    const entry = byCity.get(city);
+    const entry = byCity?.get(city);
     const name = cities.find((c) => c.jurisdiction === city)?.name;
     overview.hidden = !city;
-    prompt.hidden = !!city;
-    prompt.textContent = "Choose a city above to get its questions.";
-    list.hidden = !city;
+    prompt.hidden = !!city && !!byCity;
+    prompt.textContent = city ? "Loading questions…" : "Choose a city above to get its questions.";
+    list.hidden = !city || !byCity;
     if (!city) return;
     try { localStorage.setItem(STORAGE_KEY, city); } catch { /* This page still works. */ }
     overview.href = `./?city=${city}`;
     overview.replaceChildren(`Open ${name}’s overview `, h("span", { "aria-hidden": "true" }, "→"));
+    if (!byCity) return;
     list.replaceChildren(...questions(city, entry, name).map((item) => h("li", {},
       h("a", { href: item.href }, item.text), h("p", {}, item.detail))));
   };
   select.addEventListener("change", update);
 
-  const figure = h("figure", { class: "texas-map", id: "start-map" });
+  const figure = document.getElementById("start-map");
   const missing = h("a", {
     href: "https://github.com/ThatOrJohn/city-money-texas/issues/new?title=" +
       encodeURIComponent("Add a city: ") + "&body=" +
@@ -53,12 +53,6 @@ export async function renderStart(root, citiesPromise) {
   }, "Ask for your city");
 
   root.replaceChildren(
-    h("div", { class: "start-hero" },
-      h("div", {},
-        h("p", { class: "kicker" }, "Texas city spending, in plain language"),
-        h("h1", { id: "page-title" }, "Follow your city’s money"),
-        h("p", { class: "lede" }, "See who your city paid, how much and for what, straight from its own payment records, next to the sales tax it took in and the debt it owes.")),
-      figure),
     h("section", { class: "start-step", "aria-labelledby": "start-city-title" },
       h("h2", { id: "start-city-title" }, h("span", { class: "step-number" }, "1"), " Choose your city"),
       h("div", { class: "start-picker" }, h("label", { for: "start-city" }, "City"), select, overview),
@@ -79,4 +73,7 @@ export async function renderStart(root, citiesPromise) {
   );
   texasMap(figure, cities, "compare");
   update();
+  // Optional questions can appear as soon as their coverage is known.
+  byCity = new Map((await availability).map(entry => [entry.city, entry]));
+  if (select.value) update();
 }

@@ -1,4 +1,4 @@
-import { h, table } from "./dom.js";
+import { h, table, loadError } from "./dom.js";
 import { date, month } from "./format.js";
 
 const $ = (id) => document.getElementById(id);
@@ -61,5 +61,5 @@ fetch("./data/availability.json").then((response) => {
   if (!response.ok) throw new Error(`Source directory: HTTP ${response.status}`);
   return response.json();
 }).then(render).catch(() => {
-  $("load-status").textContent = "The source directory could not be loaded. Reload this page to try again.";
+  loadError($("load-status"), "The source directory didn’t load.");
 });

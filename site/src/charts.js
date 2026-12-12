@@ -89,7 +89,8 @@ function closeActive() {
   clearTimeout(hideTimer);
   activeClose?.();
   activeClose = null;
-  tooltip().hidden = true;
+  const tip = tooltip();
+  if (tip) tip.hidden = true;
 }
 const scheduleHide = () => { clearTimeout(hideTimer); hideTimer = setTimeout(closeActive, 200); };
 const cancelHide = () => clearTimeout(hideTimer);
@@ -109,7 +110,7 @@ document.addEventListener("DOMContentLoaded", () => {
   tooltip()?.addEventListener("pointerenter", cancelHide);
   tooltip()?.addEventListener("pointerleave", scheduleHide);
 });
-window.addEventListener("scroll", () => { if (!tooltip()?.hidden) closeActive(); }, { passive: true });
+window.addEventListener("scroll", () => { if (activeClose) closeActive(); }, { passive: true });
 
 // ---------- Column chart ----------
 
