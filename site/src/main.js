@@ -389,8 +389,8 @@ function renderLeads(s, cats, city, openPayee) {
   $("leads-changes").replaceChildren(
     list("Paid much more", "increase", L.increases,
       (r) => `${f.money(r.amount)}, up ${f.money(r.amount - r.prev_amount)} from ${f.money(r.prev_amount)}`, "No large increases."),
-    list(`First observed in ${fy}`, "first", L.new,
-      (r) => `${f.money(r.amount)} · no earlier row since ${f.fy(L.new_since)}`, "No large new payees."),
+    list(`New in ${fy}`, "first", L.new,
+      (r) => `${f.money(r.amount)} · not paid in any earlier year back to ${f.fy(L.new_since)}`, "No large new payees."),
     list("Paid much less", "decrease", L.decreases,
       (r) => `${f.money(r.amount)}, down ${f.money(r.prev_amount - r.amount)} from ${f.money(r.prev_amount)}`, "No large decreases."),
   );

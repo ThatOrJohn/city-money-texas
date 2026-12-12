@@ -1,9 +1,17 @@
 // Only comparable, complete years can serve as either side of a comparison.
 // All ingested years still count when deciding if an organization was observed before.
 export const lenses = {
-  increase: "Payment increases", first: "First observed", decrease: "Payment decreases",
-  concentration: "Recipient concentration",
+  increase: "Paid more", first: "New payees", decrease: "Paid less",
+  concentration: "Who gets the most",
 };
+
+// Round down to two significant figures so a default threshold reads as a round
+// number ($1.0M, not $1,062,551.83). core/publish.py `_round_down_2sf` must match.
+export function roundDown2sf(x) {
+  if (!(x > 0)) return x;
+  const step = 10 ** (Math.floor(Math.log10(x)) - 1);
+  return Math.floor(x / step + 1e-9) * step;
+}
 
 export function comparableYears(payments, filters = {}) {
   const categoryFloor = filters.category || filters.excludePass ? payments.category_compare_from || 0 : 0;
@@ -19,7 +27,7 @@ export function readFilters(params, payments, index) {
   const lens = Object.hasOwn(lenses, params.get("lens")) ? params.get("lens") : "increase";
   const baseline = params.get("base") === "average" ? "average"
     : earlier.includes(+params.get("base")) ? +params.get("base") : earlier.at(-1);
-  const threshold = Math.max(100000, Math.round((payments.totals.amount[payments.fiscal_years.indexOf(year)] || 0) * 0.05) / 100);
+  const threshold = roundDown2sf(Math.max(100000, Math.round((payments.totals.amount[payments.fiscal_years.indexOf(year)] || 0) * 0.05) / 100));
   const numeric = (key, fallback) => {
     const value = params.get(key);
     return value && Number.isFinite(+value) && +value >= 0 ? +value : fallback;

@@ -367,6 +367,18 @@ LEADS_TOP = 20       # payees in the "largest payees" chart
 LEADS_CHANGES = 6     # payees in each "what changed" list
 LEADS_MIN_SHARE = 0.0005  # a change or new payee must be at least this share of the year's total...
 LEADS_MIN_AMOUNT = 100_000  # ...and at least this many dollars
+
+
+def _round_down_2sf(x: float) -> float:
+    """Round down to two significant figures, so a threshold reads "$1.0M", not "$1,062,551.83".
+
+    site/src/investigate-model.js `roundDown2sf` must match.
+    """
+    if x <= 0:
+        return x
+    step = 10 ** (math.floor(math.log10(x)) - 1)
+    return math.floor(x / step + 1e-9) * step
+
 _ORG_WORDS = re.compile(r"\b(INC|LLC|L\.?L\.?C|LTD|LP|LLP|PLLC|CO|CORP|CORPORATION|COMPANY|BANK|TRUST|"
                         r"ASSOCIATION|ASSN|FOUNDATION|AUTHORITY|DISTRICT|CITY|COUNTY|STATE|ISD|GROUP|PARTNERS|"
                         r"SERVICES|UNIVERSITY|COLLEGE|CENTER|DEPT|DEPARTMENT|AGENCY|FUND)\b", re.IGNORECASE)
@@ -464,7 +476,7 @@ def leads_summary(city: CityPayments, rules: dict[str, Any], eligible: set[str] 
     if prev is None:
         return out
 
-    floor = _money(max(LEADS_MIN_AMOUNT, LEADS_MIN_SHARE * year_total))
+    floor = _money(_round_down_2sf(max(LEADS_MIN_AMOUNT, LEADS_MIN_SHARE * year_total)))
     before = amount(prev)
     # Presence includes a published net zero or refund in an earlier, even partial, year.
     observed_before = set(pt.loc[pt["fiscal_year"] < last, "payee"])

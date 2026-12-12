@@ -51,30 +51,37 @@ function renderFilters(payments, index, filters, refresh) {
   const years = comparableYears(payments, filters);
   const {lens, year} = filters;
   const isChange = ["increase", "decrease"].includes(lens);
-  const baseChoices = y => [...years.filter(n => n < y).reverse().map(n => [n, fy(n)]), ["average", "Earlier complete years · average"]];
+  const baseChoices = y => [...years.filter(n => n < y).reverse().map(n => [n, fy(n)]), ["average", "Average of all earlier years"]];
   const grid = [selectField("year", "Fiscal year", [...years].reverse().map(y => [y, fy(y)]), year)];
   if (isChange) grid.push(selectField("base", "Compare with", baseChoices(year), filters.baseline));
   if (lens === "concentration") grid.push(selectField("top", "Recipients per year", [1, 5, 10].map(n => [n, `Top ${n}`]), filters.top));
   if (index.categories.length > 1) grid.push(selectField("category", "Payment category",
     [["", "All categories"], ...index.categories.map(c => [c, c])], filters.category));
-  if (isChange) {
-    grid.push(numberField("change", "Minimum change ($)", filters.change));
-    grid.push(numberField("percent", "Minimum change (%)", filters.percent));
-  }
-  if (lens !== "concentration") grid.push(numberField("minimum", "Minimum current total ($)", filters.minimum, {placeholder: "Any amount"}));
-  if (lens === "first") grid.push(numberField("history", "Earlier complete years required", filters.history, {step: "1", min: "1"}));
+  if (isChange) grid.push(numberField("change", "Only changes of at least ($)", filters.change));
+  if (lens === "first") grid.push(numberField("minimum", "Only payees paid at least ($)", filters.minimum, {placeholder: "Any amount"}));
+  // Everything else is for readers who want to narrow further: keep it folded so
+  // the first view is a year, a comparison and one dollar amount.
+  const more = [];
+  if (isChange) more.push(numberField("percent", "…and a change of at least (%)", filters.percent));
+  if (isChange) more.push(numberField("minimum", `Only payees paid at least ($) in ${fy(year)}`, filters.minimum, {placeholder: "Any amount"}));
+  if (lens === "first") more.push(numberField("history", "Years with no payments before", filters.history, {step: "1", min: "1"}));
   const checks = [];
   if (index.categories.some(name => payments.categories.some(c => c.name === name && c.pass_through))) {
-    checks.push(checkbox("excludePass", "Exclude identifiable pass-through payments", filters.excludePass));
+    checks.push(checkbox("excludePass", "Leave out pass-throughs (money the city sends on, such as bond and pension payments)", filters.excludePass));
   }
-  if (lens === "decrease") checks.push(checkbox("absent", "Only payees with no matching record this year", filters.absent));
+  if (lens === "decrease") checks.push(checkbox("absent", "Only payees the city stopped paying this year", filters.absent));
   const reset = h("button", {type: "button", class: "text-button"}, "Reset filters");
   reset.addEventListener("click", () => {
     navigate(new URLSearchParams({city, lens}));
     refresh("Apply filters");
   });
   // replaceChildren would print a null child as the text "null", so leave empty groups out.
-  form.replaceChildren(...[h("div", {class: "filter-grid"}, grid), checks.length ? h("div", {class: "actions"}, checks) : null,
+  const changed = (isChange && (filters.percent > 0 || filters.minimum !== null)) || (lens === "first" && filters.history > 1)
+    || filters.excludePass || filters.absent;
+  const options = more.length || checks.length ? h("details", {class: "payment-filters", open: changed},
+    h("summary", {}, "More options"), more.length ? h("div", {class: "filter-grid"}, more) : null,
+    checks.length ? h("div", {class: "actions"}, checks) : null) : null;
+  form.replaceChildren(...[h("div", {class: "filter-grid"}, grid), options,
     h("div", {class: "actions"}, h("button", {type: "submit", class: "primary-button"}, "Apply filters"), reset)].filter(Boolean));
   if (isChange) form.elements.year.addEventListener("change", () => {
     const base = form.elements.base;
@@ -103,7 +110,7 @@ function headerButtons(region, columns, key, desc, change) {
 }
 
 function trendCell(years, series) {
-  const history = years.map((year, i) => `${fy(year)} ${series[i] === null ? "no matching row" : moneyCents(series[i])}`).join(", ");
+  const history = years.map((year, i) => `${fy(year)} ${series[i] === null ? "not paid" : moneyCents(series[i])}`).join(", ");
   const timeline = Array(years.at(-1) - years[0] + 1).fill(null);
   for (const [i, year] of years.entries()) timeline[year - years[0]] = series[i];
   const graphic = sparkline(timeline, {ariaLabel: history, height: 20, breakAtGaps: true});
@@ -138,7 +145,7 @@ function render(summary, index, focus) {
   const skipped = p.fiscal_years.filter(y => !comparableYears(p, filters).includes(y));
   const notes = [`Complete fiscal years only.${skipped.length ? " Coverage limits exclude " + skipped.map(fy).join(", ") + " from comparisons." : ""}`,
     !index.categories.length ? "These totals do not link individual payees to categories." : null,
-    "Rankings include identifiable organizations with fully published amounts."];
+    "Only organizations are ranked, not people paid as individuals, and only when every amount was published."];
   if ((filters.category || filters.excludePass) && p.category_compare_from) notes.push(`Comparable category data begins in ${fy(p.category_compare_from)}.`);
   if (first) notes.push("Earlier observations in partial years also count.");
   $("period-note").textContent = notes.filter(Boolean).join(" ");
@@ -158,10 +165,10 @@ function render(summary, index, focus) {
     if (focus) $("filters").querySelector("[type=submit]").focus({preventScroll: true});
     return;
   }
-  const baseLabel = filters.baseline === "average" ? "Prior average" : fy(filters.baseline);
+  const baseLabel = filters.baseline === "average" ? "Earlier average" : fy(filters.baseline);
   const columns = concentrationLens
-    ? [["year", "Fiscal year", true], ["amount", "Leading recipients ($)", true], ["denominator", "Published net ($)", true], ["share", "Combined share", true], [null, "Leading recipients"]]
-    : [["name", "Organization"], ["current", fy(year), true], ...(first ? [["first", "First observed", true]] :
+    ? [["year", "Fiscal year", true], ["amount", "Largest payees ($)", true], ["denominator", "All payments ($)", true], ["share", "Their share", true], [null, "Largest payees"]]
+    : [["name", "Organization"], ["current", fy(year), true], ...(first ? [["first", "First paid", true]] :
       [["base", baseLabel, true], ["delta", "Change ($)", true], ["percent", "Change (%)", true]]), [null, "History"]];
   const defaultKey = concentrationLens ? "year" : first ? "current" : "delta";
   const sortKey = columns.some(([key]) => key && key === params.get("sort")) ? params.get("sort") : defaultKey;
@@ -183,9 +190,9 @@ function render(summary, index, focus) {
   const display = sorted.slice(start, start + pageSize).map(r => concentrationLens
     ? [fy(r.year), r.recipients.length ? moneyCents(r.amount) : "No eligible recipients", r.denominator === null ? "No published amount" : moneyCents(r.denominator), {text: pct(r.share), note: r.redacted ? `${count(r.redacted)} redacted lines excluded from dollars` : null},
       r.recipients.length ? h("ol", {class: "recipient-list"}, r.recipients.map(v => h("li", {}, payeeLink(v.name), " · ", money(v.amount)))) : "No eligible recipients"]
-    : [payeeLink(r.name), r.currentObserved ? moneyCents(r.current) : "No matching row",
-      ...(first ? [fy(r.first)] : [r.baseObserved ? moneyCents(r.base) : "No matching row", moneyCents(r.delta),
-        r.percent === null ? (r.base < 0 ? "Negative baseline" : "No positive baseline") : pct(r.percent)]), trendCell(years, r.history)]);
+    : [payeeLink(r.name), r.currentObserved ? moneyCents(r.current) : "Not paid",
+      ...(first ? [fy(r.first)] : [r.baseObserved ? moneyCents(r.base) : "Not paid", moneyCents(r.delta),
+        r.percent === null ? (r.base < 0 ? "Refunds exceeded payments" : "Not paid before") : pct(r.percent)]), trendCell(years, r.history)]);
   const region = table({caption: `${lenses[lens]} in ${summary.name} · ${fy(year)}`,
     columns: columns.map(([, label, num]) => ({label, num})), rows: display});
   const updateParams = (changes, target) => {
@@ -205,9 +212,9 @@ function render(summary, index, focus) {
     pagination.append(h("span", {class: "cell-note"}, `Rows ${start+1}–${Math.min(start+pageSize, sorted.length)} of ${count(sorted.length)}`));
   }
   const method = concentrationLens
-    ? "The denominator includes all published net amounts in the selection, including payments to excluded payees. Refunds reduce net totals. A positive denominator is required for a share."
-    : first ? `First observed within the available records starting in ${fy(p.fiscal_years[0])}. The search checks all categories for earlier activity.`
-    : "Change is in net payments, including refunds. A missing payee row contributes no dollars to the comparison of complete years. Percent change requires a positive baseline.";
+    ? "“All payments” counts every published amount in the selection, including payees left out of the ranking (such as people paid as individuals). Refunds subtract."
+    : first ? `“New” means no payment in these records, which start in ${fy(p.fiscal_years[0])}. The company may have worked for the city before that, or under another name.`
+    : "Changes are in net payments: refunds subtract. A payee with no payments in a year counts as $0, so it has no percent change.";
   $("results").replaceChildren(region, pagination, h("p", {class: "note"}, method));
   $("announcer").textContent = summaryText + `. Showing rows ${start+1} to ${Math.min(start+pageSize, rows.length)}.`;
   if (focus === "Apply filters") $("filters").querySelector("[type=submit]").focus({preventScroll: true});
