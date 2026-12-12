@@ -73,8 +73,9 @@ function renderFilters(payments, index, filters, refresh) {
     navigate(new URLSearchParams({city, lens}));
     refresh("Apply filters");
   });
-  form.replaceChildren(h("div", {class: "filter-grid"}, grid), checks.length ? h("div", {class: "actions"}, checks) : null,
-    h("div", {class: "actions"}, h("button", {type: "submit", class: "primary-button"}, "Apply filters"), reset));
+  // replaceChildren would print a null child as the text "null", so leave empty groups out.
+  form.replaceChildren(...[h("div", {class: "filter-grid"}, grid), checks.length ? h("div", {class: "actions"}, checks) : null,
+    h("div", {class: "actions"}, h("button", {type: "submit", class: "primary-button"}, "Apply filters"), reset)].filter(Boolean));
   if (isChange) form.elements.year.addEventListener("change", () => {
     const base = form.elements.base;
     const previous = base.value;
