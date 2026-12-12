@@ -9,6 +9,7 @@
     "dev": "vite",
     "prebuild": "npm run data",
     "build": "vite build",
+    "postbuild": "node scripts/static-pages.mjs",
     "preview": "vite preview"
   },
   "devDependencies": {

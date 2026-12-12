@@ -38,5 +38,6 @@ Done on this branch so far:
 2. **Plain language on Investigate.** Lenses are "Paid more / New payees / Paid less / Who gets the most". The default dollar threshold is rounded down to two significant figures (Dallas: $1,062,551.83 → $1,000,000) in both `investigate-model.js` and `core/publish.py` so the overview's lists still match the page (`tests/investigate.test.js`). Percent, current-total and history filters and the checkboxes moved under "More options". Table words: "Not paid", "Not paid before", "Earlier average", "First paid".
 
 3. **Front door.** The site root without `?city=` now shows a city picker and seven question links (`site/src/start.js`, `start-model.js`, tested in `site/tests/start.test.js`). Every `?city=` URL works as before; only the bare root changed (it used to open Round Rock). The wordmark goes to the front door.
+4. **Static city pages + sitemap.** `site/scripts/static-pages.mjs` runs after `vite build` and writes `dist/city/<id>/` summaries, `sitemap.xml` and `robots.txt` (tested in `site/tests/static-pages.test.js`). John still needs to submit the sitemap in Google Search Console.
 
-Next, in order: static per-city pages + sitemap; "Cite this" and a printable payee fact sheet; "what it was for" search in totals-only cities.
+Next, in order: "Cite this" and a printable payee fact sheet; "what it was for" search in totals-only cities.
