@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Follow changes in municipal payments, discover first-observed payees, and trace the largest recipients in a spending category.">
+  <title>Investigate payments | City Money Texas</title>
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/shell.js"></script>
+  <script type="module" src="./src/investigate.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="masthead" data-page="investigate"></header>
+  <main id="main" class="wrap workbench">
+    <div class="work-heading">
+      <p class="kicker" id="city-kicker">City payment records</p>
+      <h1>Investigate payments</h1>
+      <p class="lede">Follow a change in who gets paid, then open the payee’s record to see what could explain it.</p>
+    </div>
+    <p id="load-status" role="status">Loading payment history…</p>
+    <div id="workspace" hidden>
+      <nav aria-label="Investigation lens" class="lens-nav" id="lenses"></nav>
+      <section aria-labelledby="lens-title">
+        <h2 id="lens-title"></h2>
+        <p id="lens-note" class="chart-subtitle"></p>
+        <form id="filters" class="filter-panel"></form>
+        <p id="period-note" class="note"></p>
+        <div id="result-bar" class="result-bar"></div>
+        <div id="results"></div>
+        <p id="source" class="source"></p>
+        <details class="table-view">
+          <summary>What could explain this pattern?</summary>
+          <p id="explanation"></p>
+          <p id="next-steps"></p>
+        </details>
+      </section>
+    </div>
+  </main>
+  <div class="visually-hidden" role="status" id="announcer"></div>
+</body>
+</html>

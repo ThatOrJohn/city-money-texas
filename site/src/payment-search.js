@@ -1,0 +1,290 @@
+import "./payment-search.css";
+import { h, sourceLine, table } from "./dom.js";
+import * as f from "./format.js";
+
+const PAGE_SIZE = 40;
+const params = () => new URLSearchParams(location.search);
+const city = /^[a-z_]+$/.test(params().get("city") || "") ? params().get("city") : "round_rock";
+const profile = (anchor, payee) => {
+  const url = new URL("./", location.href);
+  url.searchParams.set("city", city);
+  if (payee) url.searchParams.set("payee", payee);
+  url.hash = anchor;
+  return url;
+};
+const cityQuery = () => new URLSearchParams({ city });
+const $ = (id) => document.getElementById(id);
+const option = (value, label) => h("option", { value }, label);
+const entryKeys = ["q", "fy", "from", "to", "min", "max", "category", "department", "ref"];
+let summary, manifest, source, form, worker, defaultYear, token = 0;
+let pendingFocus, currentState;
+const results = h("section", { "aria-label": "Search results" });
+const announcement = h("p", { role: "status", class: "visually-hidden" });
+
+function searchLink(label, values) {
+  const query = new URLSearchParams({ city, ...values });
+  const link = h("a", { href: `?${query}` }, label);
+  link.addEventListener("click", (event) => {
+    if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    navigate(query, "results-title");
+  });
+  return link;
+}
+
+function navigate(query, focus) {
+  if (query.toString() !== params().toString()) history.pushState(null, "", `?${query}`);
+  pendingFocus = focus;
+  refresh();
+}
+
+function amend(changes, focus) {
+  const query = params();
+  query.set("city", city);
+  query.delete("page");
+  for (const [key, value] of Object.entries(changes)) {
+    if (value) query.set(key, value);
+    else query.delete(key);
+  }
+  navigate(query, focus);
+}
+
+function makeForm() {
+  const controls = new Map();
+  function field(name, label, node) {
+    node.name = name;
+    controls.set(name, node);
+    return h("label", {}, label, node);
+  }
+  const input = (name, label, type, attrs = {}) => field(name, label, h("input", { type, ...attrs }));
+  const select = (name, label, options) => field(name, label, h("select", {}, options.map(([v, t]) => option(v, t))));
+  const p = summary.payments;
+  const years = [...manifest.years].reverse().map(({fy}) => [fy,
+    `FY${fy}${p.complete[p.fiscal_years.indexOf(fy)] ? "" : " (partial)"}`]);
+  const dateAmount = [
+    input("from", "From date", "date"), input("to", "Through date", "date"),
+    input("min", "Minimum amount ($)", "number", { step: "0.01" }),
+    input("max", "Maximum amount ($)", "number", { step: "0.01" }),
+    select("category", "Spending category", [["", "All categories"], ...p.categories.map(c => [c.name, c.name])]),
+  ];
+  if (manifest.fields.department) dateAmount.push(select("department", "Department", [["", "All departments"],
+    ...manifest.departments.map(d => [d, d])]));
+  if (manifest.fields.reference) dateAmount.push(input("ref", "Exact resolution", "text", { placeholder: "e.g. R2024-199" }));
+  const filters = h("details", { class: "payment-filters" },
+    h("summary", {}, "More filters"), h("div", { class: "filter-grid" }, dateAmount));
+  const reset = h("button", { type: "button", class: "text-button" }, "Reset");
+  reset.onclick = () => navigate(cityQuery(), "payment-query");
+  const searchFields = ["Payee or alias", manifest.fields.description && "description",
+    manifest.fields.payment_id && "payment number", manifest.fields.reference && "resolution"].filter(Boolean).join(", ");
+  const element = h("form", { class: "filter-panel", role: "search", "aria-label": "Payment records" },
+    h("div", { class: "filter-grid payment-filter-primary" },
+      input("q", searchFields, "search", { id: "payment-query", placeholder: "Enter a name, word or phrase", maxlength: 350 }),
+      select("fy", "Fiscal year", [["all", "All available years"], ...years])),
+    filters,
+    h("div", { class: "actions" }, h("button", { type: "submit", class: "primary-button" }, "Search records"), reset));
+  element.onsubmit = (e) => {
+    e.preventDefault();
+    const query = cityQuery();
+    for (const [k, node] of controls) if (node.value.trim()) query.set(k, node.value.trim());
+    navigate(query, "results-title");
+  };
+  return { element, controls, filters };
+}
+
+function instructions() {
+  const samples = manifest.fields.description ? ["Consulting", "Legal services"] : [];
+  samples.push(summary.search_example);
+  return h("div", { class: "payment-examples" }, h("strong", {}, "Try a search"), " ",
+    samples.filter(Boolean).map((term, i) => h("span", {}, i ? " · " : "", searchLink(term, { q: term, fy: "all" }))));
+}
+
+function makeWorker() {
+  worker = new Worker(new URL("./payment-worker.js", import.meta.url), { type: "module" });
+  worker.onmessage = ({ data }) => {
+    if (data.id !== token) return;
+    if (data.type === "result") display(data);
+    if (data.type === "error") showError();
+    if (data.type === "csv") {
+      const url = URL.createObjectURL(data.blob);
+      const a = h("a", { href: url, download: `${city}-payment-lines.csv` });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const exportButton = $("payment-export");
+      if (exportButton) exportButton.disabled = false;
+      announcement.textContent = "CSV download prepared.";
+    }
+  };
+  worker.onerror = () => { worker.terminate(); worker = null; showError(); };
+}
+
+function showError() {
+  const retry = h("button", { type: "button", class: "text-button" }, "Try again");
+  retry.onclick = refresh;
+  results.removeAttribute("aria-busy");
+  results.replaceChildren(h("p", { role: "alert" }, "The payment files could not be loaded. ", retry));
+}
+
+function columnSpecs(group) {
+  if (group) return [
+    ["key", { payee: "Payee", fy: "Fiscal year", reference: "Reference" }[group]],
+    ["lines", "Payment lines", true], ["unpublished", "Amounts unavailable", true], ["amount", "Published total", true],
+  ];
+  return [["date", "Date"], ["payee", "Payee"], ...(manifest.fields.description ? [["description", "Description"]] : []),
+    ...(manifest.fields.payment_id ? [["paymentId", "Payment no."]] : []),
+    ...(manifest.fields.reference ? [["reference", "Resolution"]] : []), ["amount", "Amount", true]];
+}
+
+function refresh() {
+  if (!form) return;
+  token++;
+  const query = params();
+  const filters = Object.fromEntries(entryKeys.map(k => [k, query.get(k)?.trim() || ""]));
+  const submitted = entryKeys.some(k => query.has(k));
+  filters.fy ||= submitted ? "all" : defaultYear;
+  for (const [k, node] of form.controls) node.value = filters[k];
+  if (entryKeys.slice(2).some(k => filters[k])) form.filters.open = true;
+  if (!submitted) form.filters.open = false;
+  let error;
+  if (filters.fy !== "all" && !manifest.years.some(y => String(y.fy) === filters.fy)) error = "Choose a fiscal year covered by this city.";
+  if (filters.min && !Number.isFinite(Number(filters.min)) || filters.max && !Number.isFinite(Number(filters.max))) error = "Enter a valid amount.";
+  if (filters.min && filters.max && Number(filters.min) > Number(filters.max)) error = "Minimum amount must be at or below the maximum.";
+  if (["from", "to"].some(k => filters[k] && form.controls.get(k).value !== filters[k])) error = "Enter a valid date in each date field.";
+  if (filters.from && filters.to && filters.from > filters.to) error = "Choose an end date on or after the start date.";
+  for (const key of ["category", "department", "ref"]) {
+    if (filters[key] && form.controls.get(key)?.value !== filters[key]) error = "This city does not have the selected category, department or resolution field.";
+  }
+  if (!submitted || error) {
+    results.removeAttribute("aria-busy");
+    results.replaceChildren(error ? h("p", { role: "alert" }, error) : instructions());
+    announcement.textContent = "";
+    if (pendingFocus === "payment-query") $("payment-query").focus();
+    pendingFocus = undefined;
+    return;
+  }
+  const group = ["payee", "fy", ...(manifest.fields.reference ? ["reference"] : [])].includes(query.get("group")) ? query.get("group") : "";
+  const columns = columnSpecs(group);
+  const sort = columns.some(([key]) => key === query.get("sort")) ? query.get("sort") : (group ? "key" : "date");
+  const dir = ["asc", "desc"].includes(query.get("dir")) ? query.get("dir") : (group ? "asc" : "desc");
+  const page = Math.max(1, Number.parseInt(query.get("page"), 10) || 1);
+  currentState = { group, sort, dir, columns };
+  results.setAttribute("aria-busy", "true");
+  results.replaceChildren(h("p", { class: "search-status" }, "Searching payment lines…"));
+  if (!worker) makeWorker();
+  worker.postMessage({ type: "search", id: token, filters, sort, dir, group, page, pageSize: PAGE_SIZE,
+    years: manifest.years, base: new URL(`./data/${city}/search-lines/`, location.href).href });
+}
+
+function lineCells(r) {
+  const detail = h("a", { href: profile("search", r.payee) }, r.payee);
+  const named = { text: detail, note: [r.category, r.department].filter(Boolean).join(" · ") };
+  const cells = [ { text: f.date(r.date), note: r.status === "corrected" ? r.note : null }, named ];
+  if (manifest.fields.description) cells.push(r.description || "Unavailable");
+  if (manifest.fields.payment_id) cells.push({ text: r.paymentId || "Unavailable", note: r.lineNo ? `Line ${f.count(r.lineNo)}` : null });
+  if (manifest.fields.reference) cells.push(r.reference ? h("span", {}, r.reference.split(/;\s*/).map((ref, i) =>
+    h("span", {}, i ? ", " : "", searchLink(ref, { ref, fy: "all" })))) : "—");
+  cells.push(r.amount === null ? "Withheld" : f.moneyCents(r.amount));
+  return cells;
+}
+
+function display({ rows, summary: counts, page, lastPage, rowCount }) {
+  const { group, sort, dir, columns } = currentState;
+  results.removeAttribute("aria-busy");
+  const groupMenu = h("select", { id: "payment-group" }, option("", "Individual lines"), option("payee", "Payee"),
+    option("fy", "Fiscal year"), manifest.fields.reference ? option("reference", "Reference") : null);
+  groupMenu.value = group;
+  groupMenu.onchange = () => amend({ group: groupMenu.value, sort: "", dir: "" }, "payment-group");
+  const order = h("select", { id: "payment-order" },
+    columns.flatMap(([key, label]) => ["asc", "desc"].map(direction =>
+      option(`${key}:${direction}`, `${label}, ${direction === "asc" ? "ascending" : "descending"}`))));
+  order.value = `${sort}:${dir}`;
+  order.onchange = () => {
+    const [key, direction] = order.value.split(":");
+    amend({ sort: key, dir: direction }, "payment-order");
+  };
+  const exportButton = h("button", { type: "button", class: "text-button", id: "payment-export" }, "Export all matching lines (CSV)");
+  exportButton.onclick = () => {
+    exportButton.disabled = true;
+    worker.postMessage({ type: "export", id: token, source: source.url });
+  };
+  const title = h("h2", { id: "results-title", tabindex: "-1" }, f.plural(counts.lines, "matching payment line"));
+  const totalText = counts.amount === null ? (counts.lines ? "No amounts published" : "") : f.moneyCents(counts.amount) + " in published amounts";
+  const meta = [totalText, counts.lines && f.plural(counts.payees, "distinct payee label"),
+    counts.unpublished && `${f.plural(counts.unpublished, "line")} with an unpublished amount`].filter(Boolean).join(" · ");
+  results.replaceChildren(title);
+  if (!counts.lines) {
+    results.append(h("p", {}, "No lines match these filters. Try fewer words, widen the dates or choose all available years."));
+  } else {
+    results.append(h("p", { class: "payment-totals" }, meta),
+      h("div", { class: "result-bar" }, h("label", {}, "Group results ", groupMenu), h("label", {class: "payment-order"}, "Sort ", order), exportButton));
+    const cells = group ? rows.map(r => [
+      group === "payee" ? h("a", { href: profile("search", r.key) }, r.key) :
+        group === "fy" ? f.fy(r.key) : r.key || "No reference listed",
+      f.count(r.lines), f.count(r.unpublished), r.amount === null ? "Unpublished" : f.moneyCents(r.amount),
+    ]) : rows.map(lineCells);
+    const caption = group ? `Matching lines grouped by ${groupMenu.selectedOptions[0].textContent.toLowerCase()}` : "Matching payment lines";
+    const wrapper = table({ caption, columns: columns.map(([,label,num]) => ({label, num})), rows: cells });
+    [...wrapper.querySelectorAll("thead th")].forEach((th, i) => {
+      const [key, label, numeric] = columns[i];
+      const button = h("button", { type: "button", id: `sort-${key}`, "aria-label": `Sort by ${label.toLowerCase()}` }, label);
+      if (sort === key) th.setAttribute("aria-sort", dir === "asc" ? "ascending" : "descending");
+      button.onclick = () => amend({ sort: key, dir: sort === key ? (dir === "desc" ? "asc" : "desc") :
+        (numeric || key === "date" ? "desc" : "asc") }, button.id);
+      th.replaceChildren(button);
+    });
+    results.append(wrapper);
+    const pager = h("div", { class: "actions" });
+    const start = (page - 1) * PAGE_SIZE + 1;
+    pager.append(h("span", {}, `${f.count(start)}–${f.count(start + rows.length - 1)} of ${f.count(rowCount)} ${group ? "groups" : "lines"}`));
+    for (const [label, value] of [["Previous", page - 1], ["Next", page + 1]]) {
+      if (value < 1 || value > lastPage) continue;
+      const btn = h("button", { type: "button", class: "text-button" }, label);
+      btn.onclick = () => amend({ page: String(value) }, "results-title");
+      pager.append(btn);
+    }
+    results.append(pager, h("p", { class: "note" }, "One payment can have several lines. Withheld and one-time payees may share a label.",
+      group === "reference" ? " Lines citing multiple resolutions stay in one group so each amount counts once." : ""));
+  }
+  announcement.textContent = `${title.textContent}. ${meta}. Page ${page} of ${lastPage}.`;
+  if (pendingFocus) $(pendingFocus)?.focus();
+  pendingFocus = undefined;
+}
+
+async function initialize() {
+  const res = await fetch(`./data/${city}/summary.json`);
+  if (!res.ok) throw new Error("City unavailable");
+  summary = await res.json();
+  manifest = summary.payment_search;
+  source = summary.sources.payments;
+  document.title = `Search ${summary.name} payment records · City Money Texas`;
+  $("jurisdiction").textContent = `${summary.name} / Payment register`;
+  const investigate = h("a", { href: `./investigate.html?city=${city}` }, "Investigate payee trends");
+  const records = h("a", { href: profile("ask") }, "Request supporting records");
+  $("provenance").replaceChildren(h("p", { class: "source" }, ...sourceLine(source, `Records through ${f.date(source.as_of)}`)),
+    h("p", {class: "actions"}, investigate, records, h("a", {href: profile("sales-tax")}, "Revenue and debt context")));
+  $("workspace").setAttribute("aria-busy", "false");
+  if (!manifest?.available) {
+    $("coverage").textContent = `Individual payment lines are unavailable here for ${summary.name}.`;
+    $("workspace").replaceChildren(h("p", {}, source.monthly_aggregates ?
+      "The city’s report groups payments by month, payee and service. It does not identify individual checks." :
+      "This site has imported payee totals. For individual records, consult the city’s payment source below."),
+    h("p", {}, h("a", { href: profile("search") }, "Look up a payee’s annual totals")));
+    return;
+  }
+  const p = summary.payments;
+  defaultYear = String(p.fiscal_years.filter((_,i) => p.complete[i]).at(-1) || manifest.years.at(-1).fy);
+  const available = manifest.years.reduce((sum, year) => sum + year.lines, 0);
+  const partial = p.fiscal_years.filter((_, i) => !p.complete[i]);
+  const coverageNote = partial.length ? ` The records cover only part of ${partial.map(f.fy).join(", ")}.` : "";
+  $("coverage").textContent = `${f.plural(available, "payment line")} in ${summary.name}’s records, FY${manifest.years[0].fy}–FY${manifest.years.at(-1).fy}.${coverageNote} Search a name or phrase, or browse a fiscal year.`;
+  form = makeForm();
+  $("workspace").replaceChildren(form.element, results, announcement);
+  refresh();
+}
+window.addEventListener("popstate", () => { pendingFocus = undefined; refresh(); });
+initialize().catch(() => {
+  $("workspace").removeAttribute("aria-busy");
+  $("workspace").replaceChildren(h("p", { role: "alert" },
+    "The city’s payment data could not be loaded. ", h("a", { href: location.href }, "Reload payment search")));
+});

@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const src = join(here, "..", "..", "data", "out");
 const dest = join(here, "..", "public", "data");
-const FILES = ["summary.json", "payees.json"];
+const FILES = ["summary.json", "payees.json", "investigation.json"];
 
 if (!existsSync(src)) {
   console.error(`No build output at ${src}. Run: uv run python -m core.build`);
@@ -17,13 +17,13 @@ rmSync(dest, { recursive: true, force: true });
 const cities = [];
 for (const city of readdirSync(src, { withFileTypes: true })) {
   if (!city.isDirectory()) continue;
-  const files = FILES.filter((f) => existsSync(join(src, city.name, f)));
-  if (files.length !== FILES.length) continue;
+  if (!existsSync(join(src, city.name, "summary.json"))) continue;
   mkdirSync(join(dest, city.name), { recursive: true });
-  for (const f of files) cpSync(join(src, city.name, f), join(dest, city.name, f));
-  // Line items split by payee, for cities that keep them (see core/publish.py).
-  const tx = join(src, city.name, "transactions");
-  if (existsSync(tx)) cpSync(tx, join(dest, city.name, "transactions"), { recursive: true });
+  for (const f of FILES) cpSync(join(src, city.name, f), join(dest, city.name, f));
+  for (const folder of ["transactions", "search-lines"]) {
+    const path = join(src, city.name, folder);
+    if (existsSync(path)) cpSync(path, join(dest, city.name, folder), { recursive: true });
+  }
   cities.push(city.name);
 }
 if (!cities.length) {
@@ -36,6 +36,7 @@ if (!existsSync(index)) {
   process.exit(1);
 }
 cpSync(index, join(dest, "cities.json"));
+cpSync(join(src, "availability.json"), join(dest, "availability.json"));
 const compare = join(src, "compare.json");
 if (existsSync(compare)) cpSync(compare, join(dest, "compare.json"));
 console.log(`Copied site data for: ${cities.join(", ")}`);
