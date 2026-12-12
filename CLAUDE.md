@@ -266,3 +266,7 @@ Out of scope for M1: council agenda scraping, budget PDFs, individual salaries, 
 - Site copy is plain language for residents; avoid accounting jargon or explain it inline.
 - Every chart shows its source and as-of date.
 - Note on the site: independent project, not affiliated with any city; built from public records.
+
+## Investigative explorer
+
+The shared masthead links Overview, Investigate, Payees, Payment search, Compare cities and Sources. The city overview keeps its source and financial context, and its complete fiscal year selector updates the key figures and investigative entry link. The Sources directory is generated from city summaries and search capabilities. See [docs/explorer.md](docs/explorer.md) for the public data contracts, privacy rules and measured sizes, and [docs/ROADMAP.md](docs/ROADMAP.md) for later phases. Run `npm --prefix site test` after building the data to check the frontend calculations and their agreement with published overview leads.
