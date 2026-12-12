@@ -1,0 +1,32 @@
+# Investigative explorer architecture
+
+The build publishes city summaries, a compact coverage directory, sparse annual payee histories and searchable payment lines. All assets are static JSON under `data/` and all routes work under the GitHub Pages project path.
+
+## Annual investigation
+
+`investigation.json` stores net cents by payee, fiscal year and attributable category. A recorded zero has a row. A missing row contributes zero to arithmetic only when the fiscal period is complete and comparable, and the table still labels it as absent. First observed checks the entire ingested history, including partial years, and applies a minimum count of earlier complete years. Percent change needs a positive baseline. The default comparison follows the city's fiscal calendar and any published comparison floor. For Amarillo, comparisons involving category filters start in FY2026 because the register format changed during FY2025.
+
+The overview and Explore use the same build-time eligibility rules. Tests compare the overview previews with the default lens results for each built city. Rankings require a recognizable organization name and exclude withheld labels, identifiable one-time labels and payees with redacted amounts. The conservative name check can omit real organizations whose names lack an identifying term. Reviewed organization aliases can be added in city rules. Concentration uses a positive published net denominator for the category or register, including dollars attributable to groups that cannot appear in the rankings. Negative lines reduce net dollars and can push a reported share above 100%.
+
+## Line search
+
+The shared public-line projection in `core/payment_search.py` feeds the existing payee shards and the new fiscal-year search partitions. Each partition includes compact payee and alias entries, signed line amounts, dates, and source-supported fields. The partition directory in the city summary declares which fields exist and which dates each file covers. Withholding remains upstream of public assets. The shared projection also clears descriptions and derived references for hidden labels. Redacted amounts remain null, including in CSV. Check numbers and line identifiers are shown only for sources that publish payment identifiers.
+
+The search landing loads the city summary and directory. On submit or when opening a saved query, a Web Worker requests only the fiscal years overlapping the selected filters, caches decoded records for the tab, and returns one page at a time. The worker builds complete exports from the filtered records. Reference grouping keeps multi-reference lines together to avoid double counting. Reference links search across available years. Round Rock and Waco currently support line search. San Antonio's source report provides monthly totals. The other adapters publish aggregate data on this site.
+
+## Measurements
+
+Local build with the repository's cached source records. Gzip figures are estimates for comparing assets. HTTP transfer depends on the host and browser.
+
+| Asset | Records | Raw | Gzip |
+|---|---:|---:|---:|
+| Round Rock annual investigation | 1,283 ranked organizations across all years | 94 KB | 30 KB |
+| Austin annual investigation | 7,433 ranked organizations across all years | 663 KB | 213 KB |
+| Round Rock search partitions | 83,651 lines across four files | 9.20 MB | 1.19 MB |
+| Waco search partitions | 123,277 lines across five files | 13.26 MB | 1.30 MB |
+
+The largest single-year search partition in this build is about 3.52 MB raw and 355 KB gzipped. A local Node 24 run read, parsed and decoded an entire city in about 200 ms. A cached text filter, sort and count took 12–21 ms. Those timings exclude network latency and browser rendering.
+
+A second orientation of the public data keeps payee lookup and line search independent, at the cost of roughly 22.5 MB in static build output. Fiscal-year partitions cut request count and scope for date-bound queries. A term index could improve broad searches on larger future datasets, but would add a publication schema, additional privacy tests and more work for non-text filters. Measure real all-year transfer as line coverage grows before adding another index.
+
+See [the roadmap](ROADMAP.md) for payment identity, cross-city aliases, local workspaces and project attribution.
