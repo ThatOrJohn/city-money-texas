@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { decodeYear, filterRecords, groupRecords, paymentCSV, relevantYears, sortRecords, summarizeRecords } from "../src/payment-query.js";
+import { decodeYear, filterRecords, groupPayments, groupRecords, groupRepeatedAmounts, paymentCSV, relevantYears, sortRecords, summarizeRecords } from "../src/payment-query.js";
 
 const lines = decodeYear(2026, [
   ["Acme, Inc.", ["ACME LABS"], [
@@ -50,4 +51,47 @@ test("CSV exports matching lines across page boundaries with blank unpublished a
   assert.ok(csv.includes(",-0.09,ok,'=SUM(123),100,1,"));
   assert.ok(csv.includes("Withheld label,Withheld label,,redacted,,,,,Other,"));
   assert.ok(csv.includes("https://example.org/register"));
+});
+
+const suv = ["2026-06-26", 48585.92, null, "POLICE SUV PATROL NEW PROGRAM", "140672", null, null, null, "Everything else", null];
+const fleet = decodeYear(2026, [
+  ["Caldwell Country Chevrolet", [], [
+    ...Array.from({ length: 7 }, (_, i) => [...suv, i + 1]),
+    ["2026-05-01", 48585.92, null, "POLICE SUV", "139900", null, null, null, "Everything else", null, 1],
+    ["2026-05-01", 125.5, null, "TITLE FEES", "139900", null, null, null, "Everything else", null, 2]]],
+  ["Other dealer", [], [["2026-06-26", 48585.92, null, "SUV", "140672", null, null, null, "Everything else", null, 1]]],
+  ["Withheld label", [], [["2026-06-26", null, "redacted", null, null, null, null, null, "Other", null, null],
+    ["2026-06-27", null, "redacted", null, null, null, null, null, "Other", null, null]]],
+]);
+
+test("a payment groups lines by its published number within payee and date", () => {
+  const payments = groupPayments(fleet);
+  assert.equal(payments.length, 3);
+  const check = payments.find((p) => p.payee === "Caldwell Country Chevrolet" && p.paymentId === "140672");
+  assert.deepEqual({ lines: check.lines, repeated: check.repeated, amount: check.amount, date: check.date },
+    { lines: 7, repeated: 7, amount: 340101.44, date: "2026-06-26" });
+  assert.equal(payments.find((p) => p.paymentId === "139900").repeated, 1);
+  // Lines without a published number are never grouped under a stand-in.
+  assert.equal(payments.reduce((n, p) => n + p.lines, 0), 10);
+});
+
+test("repeated amounts count separate payments, or dates where numbers aren't published", () => {
+  const repeated = groupRepeatedAmounts(fleet, true);
+  assert.equal(repeated.length, 1);
+  assert.deepEqual({ lines: repeated[0].lines, payments: repeated[0].payments, dates: repeated[0].dates,
+    first: repeated[0].first, last: repeated[0].last, amount: repeated[0].amount },
+  { lines: 8, payments: 2, dates: 2, first: "2026-05-01", last: "2026-06-26", amount: 388687.36 });
+  assert.equal(groupRepeatedAmounts(fleet, false)[0].payments, null);
+  // Withheld amounts never match each other.
+  assert.ok(!repeated.some((r) => r.payee === "Withheld label"));
+});
+
+const published = new URL("../../data/out/round_rock/search-lines/2026.json", import.meta.url);
+test("Round Rock check 140672 on June 26, 2026 is one payment of seven SUV lines", { skip: !existsSync(published) }, () => {
+  const records = decodeYear(2026, JSON.parse(readFileSync(published, "utf8")));
+  const check = groupPayments(records).filter((p) => p.paymentId === "140672" && p.date === "2026-06-26");
+  assert.equal(check.length, 1);
+  assert.deepEqual([check[0].lines, check[0].repeated, check[0].amount], [7, 7, 340101.44]);
+  const repeats = groupRepeatedAmounts(records, true).find((r) => r.payee === check[0].payee && r.each === 48585.92);
+  assert.ok(repeats.lines >= 7);
 });

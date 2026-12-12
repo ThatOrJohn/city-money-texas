@@ -127,6 +127,11 @@ function showError() {
 }
 
 function columnSpecs(group) {
+  if (group === "payment") return [["date", "Date"], ["payee", "Payee"], ["paymentId", "Payment no."],
+    ["lines", "Lines", true], ["repeated", "Lines at one amount", true], ["amount", "Net total", true]];
+  if (group === "repeated") return [["payee", "Payee"], ["each", "Amount each", true], ["lines", "Lines", true],
+    manifest.fields.payment_id ? ["payments", "Separate payments", true] : ["dates", "Separate dates", true],
+    ["first", "First"], ["last", "Last"], ["amount", "Net total", true]];
   if (group) return [
     ["key", { payee: "Payee", fy: "Fiscal year", reference: "Reference" }[group]],
     ["lines", "Payment lines", true], ["unpublished", "Amounts unavailable", true], ["amount", "Published total", true],
@@ -163,17 +168,52 @@ function refresh() {
     pendingFocus = undefined;
     return;
   }
-  const group = ["payee", "fy", ...(manifest.fields.reference ? ["reference"] : [])].includes(query.get("group")) ? query.get("group") : "";
+  const group = groupOptions().some(([value]) => value && value === query.get("group")) ? query.get("group") : "";
   const columns = columnSpecs(group);
-  const sort = columns.some(([key]) => key === query.get("sort")) ? query.get("sort") : (group ? "key" : "date");
-  const dir = ["asc", "desc"].includes(query.get("dir")) ? query.get("dir") : (group ? "asc" : "desc");
+  const [defaultSort, defaultDir] = { payment: ["date", "desc"], repeated: ["lines", "desc"] }[group]
+    || (group ? ["key", "asc"] : ["date", "desc"]);
+  const sort = columns.some(([key]) => key === query.get("sort")) ? query.get("sort") : defaultSort;
+  const dir = ["asc", "desc"].includes(query.get("dir")) ? query.get("dir") : defaultDir;
   const page = Math.max(1, Number.parseInt(query.get("page"), 10) || 1);
   currentState = { group, sort, dir, columns };
   results.setAttribute("aria-busy", "true");
   results.replaceChildren(h("p", { class: "search-status" }, "Searching payment lines…"));
   if (!worker) makeWorker();
   worker.postMessage({ type: "search", id: token, filters, sort, dir, group, page, pageSize: PAGE_SIZE,
+    paymentIds: Boolean(manifest.fields.payment_id),
     years: manifest.years, base: new URL(`./data/${city}/search-lines/`, location.href).href });
+}
+
+function groupOptions() {
+  return [["", "Individual lines"], ...(manifest.fields.payment_id ? [["payment", "Payment (check or transfer)"]] : []),
+    ["repeated", "Repeated amounts"], ["payee", "Payee"], ["fy", "Fiscal year"],
+    ...(manifest.fields.reference ? [["reference", "Reference"]] : [])];
+}
+
+const payeeLink = (payee) => h("a", { href: profile("search", payee) }, payee);
+const total = (amount) => amount === null ? "Unpublished" : f.moneyCents(amount);
+
+function paymentCells(r) {
+  const lines = searchLink(r.paymentId, { q: r.paymentId, from: r.date, to: r.date, fy: "all" });
+  return [f.date(r.date), payeeLink(r.payee), lines, f.count(r.lines),
+    r.repeated > 1 ? f.count(r.repeated) : "—", total(r.amount)];
+}
+
+function repeatedCells(r) {
+  const each = searchLink(f.moneyCents(r.each), { q: r.payee, min: r.each.toFixed(2), max: r.each.toFixed(2), fy: "all" });
+  return [payeeLink(r.payee), each, f.count(r.lines), f.count(manifest.fields.payment_id ? r.payments : r.dates),
+    f.date(r.first), f.date(r.last), total(r.amount)];
+}
+
+function groupNote(group) {
+  if (group === "payment") return "A payment here is the lines that share a published payment number, payee and date. " +
+    "Several lines at one amount usually mean a quantity of the same item, an installment or a cost split across accounts. " +
+    "The invoice and purchase order say which.";
+  if (group === "repeated") return (manifest.fields.payment_id
+    ? "Lines with the same payee and the same exact amount. Repeats on one payment are often a quantity or split accounting; repeats on separate payments are often installments, subscriptions or recurring fees. "
+    : "Lines with the same payee and the same exact amount. This city doesn’t publish payment numbers, so repeated lines on one payment can’t be told apart from separate payments; the count shows distinct dates instead. ") +
+    "A match is a place to start asking, not a finding. Withheld amounts are left out.";
+  return group === "reference" ? "Lines citing multiple resolutions stay in one group so each amount counts once." : "";
 }
 
 function lineCells(r) {
@@ -191,8 +231,7 @@ function lineCells(r) {
 function display({ rows, summary: counts, page, lastPage, rowCount }) {
   const { group, sort, dir, columns } = currentState;
   results.removeAttribute("aria-busy");
-  const groupMenu = h("select", { id: "payment-group" }, option("", "Individual lines"), option("payee", "Payee"),
-    option("fy", "Fiscal year"), manifest.fields.reference ? option("reference", "Reference") : null);
+  const groupMenu = h("select", { id: "payment-group" }, groupOptions().map(([value, label]) => option(value, label)));
   groupMenu.value = group;
   groupMenu.onchange = () => amend({ group: groupMenu.value, sort: "", dir: "" }, "payment-group");
   const order = h("select", { id: "payment-order" },
@@ -218,7 +257,16 @@ function display({ rows, summary: counts, page, lastPage, rowCount }) {
   } else {
     results.append(h("p", { class: "payment-totals" }, meta),
       h("div", { class: "result-bar" }, h("label", {}, "Group results ", groupMenu), h("label", {class: "payment-order"}, "Sort ", order), exportButton));
-    const cells = group ? rows.map(r => [
+    if (!rowCount) {
+      results.append(h("p", {}, group === "repeated" ? "No payee received the same exact amount on more than one of these lines."
+        : "None of these lines has a published payment number."), h("p", { class: "note" }, groupNote(group)));
+      announcement.textContent = `${title.textContent}. ${meta}. No groups.`;
+      if (pendingFocus) $(pendingFocus)?.focus();
+      pendingFocus = undefined;
+      return;
+    }
+    const cells = group === "payment" ? rows.map(paymentCells) : group === "repeated" ? rows.map(repeatedCells)
+      : group ? rows.map(r => [
       group === "payee" ? h("a", { href: profile("search", r.key) }, r.key) :
         group === "fy" ? f.fy(r.key) : r.key || "No reference listed",
       f.count(r.lines), f.count(r.unpublished), r.amount === null ? "Unpublished" : f.moneyCents(r.amount),
@@ -243,8 +291,8 @@ function display({ rows, summary: counts, page, lastPage, rowCount }) {
       btn.onclick = () => amend({ page: String(value) }, "results-title");
       pager.append(btn);
     }
-    results.append(pager, h("p", { class: "note" }, "One payment can have several lines. Withheld and one-time payees may share a label.",
-      group === "reference" ? " Lines citing multiple resolutions stay in one group so each amount counts once." : ""));
+    results.append(pager, h("p", { class: "note" }, "One payment can have several lines. Withheld and one-time payees may share a label. ",
+      groupNote(group)));
   }
   announcement.textContent = `${title.textContent}. ${meta}. Page ${page} of ${lastPage}.`;
   if (pendingFocus) $(pendingFocus)?.focus();

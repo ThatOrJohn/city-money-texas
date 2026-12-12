@@ -1,4 +1,4 @@
-import { decodeYear, filterRecords, groupRecords, paymentCSV, relevantYears, sortRecords, summarizeRecords } from "./payment-query.js";
+import { decodeYear, filterRecords, groupPayments, groupRecords, groupRepeatedAmounts, paymentCSV, relevantYears, sortRecords, summarizeRecords } from "./payment-query.js";
 
 const cache = new Map();
 let generation = 0;
@@ -43,7 +43,10 @@ self.onmessage = async ({ data }) => {
     }
     const orderKey = JSON.stringify([group, sort, dir]);
     if (orderKey !== lastOrderKey) {
-      rows = sortRecords(group ? groupRecords(latest, group) : latest, sort, dir);
+      const grouped = group === "payment" ? groupPayments(latest)
+        : group === "repeated" ? groupRepeatedAmounts(latest, data.paymentIds)
+        : group ? groupRecords(latest, group) : latest;
+      rows = sortRecords(grouped, sort, dir);
       lastOrderKey = orderKey;
     }
     const lastPage = Math.max(1, Math.ceil(rows.length / data.pageSize));

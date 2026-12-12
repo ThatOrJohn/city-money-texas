@@ -74,6 +74,46 @@ export function groupRecords(records, groupBy) {
   return Array.from(groups, ([key, value]) => ({ key, ...summarize(value) }));
 }
 
+const cents = (amount) => Math.round(amount * 100);
+
+// A payment is a published payment number within its payee and date. Generated row numbers are
+// never used as identifiers, so cities without payment numbers can't be grouped this way.
+export function groupPayments(records) {
+  const groups = new Map();
+  for (const record of records) {
+    if (!record.paymentId) continue;
+    const key = JSON.stringify([record.payee, record.date, record.paymentId]);
+    if (!groups.has(key)) groups.set(key, { ...totals(), payee: record.payee, date: record.date,
+      paymentId: record.paymentId, amounts: new Map() });
+    const group = groups.get(key);
+    addLine(group, record);
+    if (record.amount !== null) group.amounts.set(cents(record.amount), (group.amounts.get(cents(record.amount)) || 0) + 1);
+  }
+  return Array.from(groups, ([key, g]) => ({ key, payee: g.payee, date: g.date, paymentId: g.paymentId,
+    ...summarize(g), repeated: Math.max(0, ...g.amounts.values()) }));
+}
+
+// The same payee and the same exact amount on two or more lines. Where the city publishes payment
+// numbers, the count of separate payments tells a repeated line on one check from repeats over time.
+export function groupRepeatedAmounts(records, hasPaymentIds) {
+  const groups = new Map();
+  for (const record of records) {
+    if (record.amount === null || record.amount === 0) continue;
+    const key = JSON.stringify([record.payee, cents(record.amount)]);
+    if (!groups.has(key)) groups.set(key, { ...totals(), payee: record.payee, each: record.amount,
+      first: record.date, last: record.date, payments: new Set(), dates: new Set() });
+    const group = groups.get(key);
+    addLine(group, record);
+    if (record.date < group.first) group.first = record.date;
+    if (record.date > group.last) group.last = record.date;
+    group.dates.add(record.date);
+    if (record.paymentId) group.payments.add(JSON.stringify([record.date, record.paymentId]));
+  }
+  return Array.from(groups.values()).filter((g) => g.lines > 1).map((g) => ({
+    key: JSON.stringify([g.payee, cents(g.each)]), payee: g.payee, each: g.each, first: g.first, last: g.last,
+    ...summarize(g), dates: g.dates.size, payments: hasPaymentIds ? g.payments.size : null }));
+}
+
 export function sortRecords(rows, key, direction) {
   const sign = direction === "asc" ? 1 : -1;
   return rows.sort((a, b) => {
