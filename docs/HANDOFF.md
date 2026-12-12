@@ -39,5 +39,6 @@ Done on this branch so far:
 
 3. **Front door.** The site root without `?city=` now shows a city picker and seven question links (`site/src/start.js`, `start-model.js`, tested in `site/tests/start.test.js`). Every `?city=` URL works as before; only the bare root changed (it used to open Round Rock). The wordmark goes to the front door.
 4. **Static city pages + sitemap.** `site/scripts/static-pages.mjs` runs after `vite build` and writes `dist/city/<id>/` summaries, `sitemap.xml` and `robots.txt` (tested in `site/tests/static-pages.test.js`). John still needs to submit the sitemap in Google Search Console.
+5. **Cite or share.** Payee details end with a ready-to-paste citation, copy buttons and a print view of just that payee (`site/src/cite.js`, `site/tests/cite.test.js`, `body.print-payee` rules in `style.css`).
 
-Next, in order: "Cite this" and a printable payee fact sheet; "what it was for" search in totals-only cities.
+Next, in order: "what it was for" search in totals-only cities.

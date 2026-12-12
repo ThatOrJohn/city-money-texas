@@ -708,3 +708,13 @@ th > button:focus-visible { outline: 2px solid var(--link); outline-offset: -2px
 .static-table { border-collapse: collapse; inline-size: 100%; font-variant-numeric: tabular-nums; }
 .static-table th, .static-table td { text-align: start; padding: .45rem .5rem .45rem 0; border-block-end: 1px solid var(--border); vertical-align: top; }
 .static-table .num { text-align: end; white-space: nowrap; }
+
+/* Payee details: "Cite or share", and printing just that payee. */
+.cite-text { font-size: .875rem; }
+.request-actions .text-button + .text-button { margin-inline-start: 1rem; }
+@media print {
+  body.print-payee :is(.hero, .section-nav, .site-footer, #search > :not(#payee-detail), main > section:not(#search)) { display: none !important; }
+  body.print-payee .report-layout { display: block; }
+  body.print-payee #payee-detail :is(button, .request-box, .heat-legend, .ask-slot) { display: none !important; }
+  body.print-payee .cite-text { border: 0; resize: none; block-size: auto; }
+}
