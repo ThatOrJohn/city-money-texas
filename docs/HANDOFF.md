@@ -37,4 +37,6 @@ Done on this branch so far:
 1. **Bugs.** Investigate printed a stray "null" under the filters (`replaceChildren` turns a null child into text). Payment search limited a typed search to the latest fiscal year; it now searches all years unless the reader picks one (`defaultYear` removed).
 2. **Plain language on Investigate.** Lenses are "Paid more / New payees / Paid less / Who gets the most". The default dollar threshold is rounded down to two significant figures (Dallas: $1,062,551.83 → $1,000,000) in both `investigate-model.js` and `core/publish.py` so the overview's lists still match the page (`tests/investigate.test.js`). Percent, current-total and history filters and the checkboxes moved under "More options". Table words: "Not paid", "Not paid before", "Earlier average", "First paid".
 
-Next, in order: question-first front door on the home page; static per-city pages + sitemap; "Cite this" and a printable payee fact sheet; "what it was for" search in totals-only cities.
+3. **Front door.** The site root without `?city=` now shows a city picker and seven question links (`site/src/start.js`, `start-model.js`, tested in `site/tests/start.test.js`). Every `?city=` URL works as before; only the bare root changed (it used to open Round Rock). The wordmark goes to the front door.
+
+Next, in order: static per-city pages + sitemap; "Cite this" and a printable payee fact sheet; "what it was for" search in totals-only cities.

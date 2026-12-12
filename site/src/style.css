@@ -677,3 +677,24 @@ th > button:focus-visible { outline: 2px solid var(--link); outline-offset: -2px
   .section-nav, .payee-shortcut:not([hidden]), .search-form, .table-view summary, .skip-link { display: none; }
   .table-view > :not(summary) { display: block; }
 }
+
+/* Front door (site root with no city): pick a city, then a question. */
+.hero[hidden], .report-layout[hidden], .start[hidden], .start [hidden] { display: none !important; }
+.start { padding-block: clamp(1.6rem, 3vw, 2.55rem) 3rem; }
+.start-hero { display: grid; gap: clamp(1rem, 4vw, 3.25rem); align-items: center; margin-block-end: 1.5rem; }
+@media (min-width: 44rem) {
+  .start-hero { grid-template-columns: minmax(0, 1fr) minmax(16rem, 32%); }
+  .start-hero .texas-map { border-inline-start: 1px solid var(--border); padding-inline-start: 1.25rem; }
+}
+.start-step { border-block-start: 2px solid var(--ink); padding-block: 1.1rem 1.5rem; max-inline-size: 48rem; }
+.start-step h2 { margin: 0 0 .75rem; font: 500 clamp(1.45rem, 1.2rem + .8vw, 1.9rem)/1.15 var(--serif); }
+.step-number { font: 500 .8em var(--mono); color: var(--accent); }
+.start-picker { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.start-picker label { font-weight: 600; }
+.start-picker select { font-size: 1rem; padding: .45rem .6rem; min-inline-size: 13rem; }
+.question-list { list-style: none; margin: 0; padding: 0; }
+.question-list li { padding-block: .7rem; border-block-end: 1px solid var(--border); }
+.question-list a { font: 500 1.15rem/1.3 var(--serif); }
+.question-list p { margin: .2rem 0 0; color: var(--ink-2); max-inline-size: var(--measure); }
+.start-points { margin: 0 0 .75rem; padding-inline-start: 1.1rem; max-inline-size: var(--measure); }
+.start-points li { margin-block: .35rem; }

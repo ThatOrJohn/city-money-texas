@@ -1573,6 +1573,22 @@ function scrollSpy() {
 // ---------- Boot ----------
 
 async function main() {
+  // The site root with no city is the front door: pick a city, then a question.
+  if (!new URLSearchParams(location.search).has("city")) {
+    const { renderStart } = await import("./start.js");
+    document.querySelector(".hero").hidden = true;
+    document.querySelector(".report-layout").hidden = true;
+    const start = $("start");
+    start.hidden = false;
+    document.title = "City Money Texas: follow your city’s money";
+    try {
+      await renderStart(start, cityDirectory);
+    } catch (err) {
+      console.error(err);
+      start.replaceChildren(h("p", { role: "alert" }, "The city list didn't load. Try reloading the page."));
+    }
+    return;
+  }
   const city = cityFromURL();
   const status = $("load-status");
   try {
