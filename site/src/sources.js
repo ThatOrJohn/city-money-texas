@@ -1,5 +1,6 @@
 import { h, table, loadError } from "./dom.js";
 import { date, month } from "./format.js";
+import { cityChoice, cityPrompt } from "./shell.js";
 
 const $ = (id) => document.getElementById(id);
 const link = (href, label) => h("a", { href }, label);
@@ -34,11 +35,17 @@ function sourceNotes(row) {
       " · ", link(local("", city, "#ask"), "Request the underlying records"))];
 }
 
-function render(rows) {
-  const requested = new URL(location.href).searchParams.get("city") || "round_rock";
-  const selected = rows.find((row) => row.city === requested) ?? rows[0];
-  $("selected-title").textContent = selected.name;
-  $("source-details").replaceChildren(...sourceNotes(selected));
+function render(rows, requested) {
+  // With no city chosen, ask for one; the table of every city still follows.
+  const selected = rows.find((row) => row.city === requested);
+  if (selected) {
+    $("selected-title").textContent = selected.name;
+    $("source-details").replaceChildren(...sourceNotes(selected));
+  } else {
+    const prompt = cityPrompt();
+    prompt.id = "selected-source";
+    $("selected-source").replaceWith(prompt);
+  }
   $("coverage-table").replaceChildren(table({
     caption: `Investigative coverage in ${rows.length} cities`,
     columns: ["City", "Payee history", "Category comparisons", "Individual payment lines"].map((label) => ({ label })),
@@ -57,9 +64,9 @@ function render(rows) {
   if (location.hash === "#selected-source") $("selected-source").scrollIntoView();
 }
 
-fetch("./data/availability.json").then((response) => {
+Promise.all([fetch("./data/availability.json").then((response) => {
   if (!response.ok) throw new Error(`Source directory: HTTP ${response.status}`);
   return response.json();
-}).then(render).catch(() => {
+}), cityChoice]).then(([rows, choice]) => render(rows, choice.city)).catch(() => {
   loadError($("load-status"), "The source directory didn’t load.");
 });

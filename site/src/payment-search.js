@@ -6,10 +6,12 @@ import { h, sourceLine, table, sortBy, loadError, shareView } from "./dom.js";
 import * as f from "./format.js";
 import { csvButton, slug } from "./toolkit.js";
 import { GROUPS, searchPurposes } from "./purpose-model.js";
+import { cityChoice, cityPrompt } from "./shell.js";
 
 const PAGE_SIZE = 40;
 const params = () => new URLSearchParams(location.search);
-const city = /^[a-z_]+$/.test(params().get("city") || "") ? params().get("city") : "round_rock";
+// ?city=, then the city this browser saved, then none (the page asks).
+const { city } = await cityChoice;
 const profile = (anchor, payee) => {
   const url = new URL("./", location.href);
   url.searchParams.set("city", city);
@@ -628,8 +630,13 @@ async function initialize() {
   $("workspace").replaceChildren(form.element, results, announcement);
   refresh();
 }
-window.addEventListener("popstate", () => { pendingFocus = undefined; refresh(); });
-initialize().catch(() => {
+if (!city) {
   $("workspace").removeAttribute("aria-busy");
-  loadError($("workspace"), "The city’s payment data didn’t load.");
-});
+  $("workspace").replaceChildren(cityPrompt());
+} else {
+  window.addEventListener("popstate", () => { pendingFocus = undefined; refresh(); });
+  initialize().catch(() => {
+    $("workspace").removeAttribute("aria-busy");
+    loadError($("workspace"), "The city’s payment data didn’t load.");
+  });
+}

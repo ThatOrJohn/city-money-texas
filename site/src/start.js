@@ -3,8 +3,7 @@
 import { h } from "./dom.js";
 import { texasMap } from "./texasmap.js";
 import { questions } from "./start-model.js";
-
-const STORAGE_KEY = "cmt-city";
+import { CITY_KEY as STORAGE_KEY, chooseCityText } from "./city-model.js";
 
 function remembered(cities) {
   try {
@@ -20,7 +19,7 @@ export async function renderStart(root, citiesPromise) {
   const cities = await citiesPromise;
   let byCity;
   const select = h("select", { id: "start-city" },
-    h("option", { value: "" }, "Choose a city"),
+    h("option", { value: "" }, chooseCityText.placeholder),
     cities.map((c) => h("option", { value: c.jurisdiction }, c.name)));
   select.value = remembered(cities);
   const list = h("ol", { class: "question-list" });
@@ -49,9 +48,9 @@ export async function renderStart(root, citiesPromise) {
 
   root.replaceChildren(
     h("section", { class: "start-step", "aria-labelledby": "start-city-title" },
-      h("h2", { id: "start-city-title" }, h("span", { class: "step-number" }, "1"), " Choose your city"),
-      h("div", { class: "start-picker" }, h("label", { for: "start-city" }, "City"), select, overview),
-      h("p", { class: "note" }, `${cities.length} Texas cities so far. Cities publish their payments in different ways, so each is added by hand.`)),
+      h("h2", { id: "start-city-title" }, h("span", { class: "step-number" }, "1"), ` ${chooseCityText.title}`),
+      h("div", { class: "start-picker" }, h("label", { for: "start-city" }, chooseCityText.label), select, overview),
+      h("p", { class: "note" }, chooseCityText.note(cities.length))),
     h("section", { class: "start-step", "aria-labelledby": "start-q-title" },
       h("h2", { id: "start-q-title" }, h("span", { class: "step-number" }, "2"), " Pick a question"),
       prompt, list,

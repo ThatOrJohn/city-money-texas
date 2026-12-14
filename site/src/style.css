@@ -726,3 +726,7 @@ html:not(.city-view) body:has(#start) .site-footer :is(.footer-title, #sources-l
 .share-view input { max-width: 100%; }
 .scroll-hint { color: var(--ink-2); font: 400 .8125rem/1.5 var(--sans); }
 @media print { .share-view, .scroll-hint { display: none; } }
+
+/* City pages opened without ?city=: the saved city is named, or a city is asked for. */
+.city-notice p { margin: .75rem 0 0; color: var(--ink-2); }
+.city-prompt { border-block-start: 0; padding-block-start: 0; margin-block-start: 1.5rem; }

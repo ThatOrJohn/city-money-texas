@@ -3,10 +3,11 @@ import {moneyCents, money, count, date} from "./format.js";
 import {sparkline} from "./charts.js";
 import {csvButton} from "./toolkit.js";
 import {lenses, comparableYears, readFilters, vendorChanges, concentration, sortResults, changeExport} from "./investigate-model.js";
+import {cityChoice, cityPrompt} from "./shell.js";
 
 const $ = id => document.getElementById(id);
-const cityParam = new URLSearchParams(location.search).get("city") || "round_rock";
-const city = /^[a-z_]+$/.test(cityParam) ? cityParam : "round_rock";
+// ?city=, then the city this browser saved, then none (the page asks).
+const {city} = await cityChoice;
 const pageSize = 40;
 const pct = n => n === null ? "Unavailable" : n.toLocaleString("en-US", {maximumFractionDigits: 1}) + "%";
 const option = (value, label) => h("option", {value}, label);
@@ -224,7 +225,9 @@ function render(summary, index, focus) {
   else if (focus) region.querySelector('[aria-sort] button')?.focus({preventScroll: true});
 }
 
-try {
+if (!city) {
+  $("load-status").replaceWith(cityPrompt());
+} else try {
   const [summary, index] = await Promise.all(["summary", "investigation"].map(async file => {
     const response = await fetch(`./data/${city}/${file}.json`);
     if (!response.ok) throw new Error(file);
