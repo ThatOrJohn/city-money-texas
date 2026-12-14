@@ -18,7 +18,7 @@ import pandas as pd
 
 from core.availability import write_availability
 from core.categorize import load_rules
-from core.publish import write_city_index, write_compare, write_site_json
+from core.publish import write_city_index, write_compare, write_site_json, write_walkthroughs
 from core.schema import DEBT_COLUMNS, REVENUE_COLUMNS, conform
 from sources.cities import CITIES
 from sources.state.brb_local_debt import debt
@@ -102,6 +102,7 @@ def main() -> None:
     summaries = [json.loads((OUT / c["jurisdiction"] / "summary.json").read_text()) for c in city_index()]
     write_compare(OUT, summaries)
     write_availability(OUT, summaries)
+    write_walkthroughs(OUT, summaries)
 
 
 def city_index() -> list[dict]:

@@ -19,6 +19,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="./src/style.css" />
     <script type="module" src="./src/shell.js"></script>
+    <script type="module" src="./src/guide.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -153,6 +154,47 @@
           A change or a large number is a reason to ask, not evidence that anything is wrong. Most
           answers turn out to be ordinary, and the records themselves sometimes contain errors.
         </p>
+
+        <div class="walkthrough" id="walkthrough" data-city="round_rock"
+             data-payee="SPAWGLASS CONTRACTORS, INC." role="group" aria-labelledby="walkthrough-title">
+          <h3 class="subhead" id="walkthrough-title">Walk through a real one</h3>
+          <p>
+            Round Rock publishes every payment line, so you can follow one contractor from a jump in
+            its total to the decision behind it. Each step opens the page that answers it.
+          </p>
+          <ol class="notes steps">
+            <li>
+              <strong>Who's being paid more?</strong>
+              <a href="./investigate.html?city=round_rock&amp;lens=increase&amp;year=2026&amp;base=2025">Open
+              Round Rock's “Paid more” list for FY2026 compared with FY2025</a>. SpawGlass Contractors, a
+              construction company, is on it<span data-walkthrough="change"></span>.
+            </li>
+            <li>
+              <strong>Open the payee.</strong>
+              <a href="./?city=round_rock&amp;payee=SPAWGLASS+CONTRACTORS%2C+INC.#search">Open SpawGlass
+              Contractors' payee details</a>. They list every payment line with its date and
+              description. Most descriptions name the project, though many are cut short.
+            </li>
+            <li>
+              <strong>Find the approval.</strong> Many of its lines cite council resolution
+              R2024-199<span data-walkthrough="lines"></span>. Search for that number in the city's
+              <a href="https://documents.roundrocktexas.gov/WebLink/Browse.aspx?id=1658899&amp;dbid=0&amp;repo=CORR">Ordinances
+              and Resolutions archive</a> to read what the council approved, and for how much. Other
+              lines cite other resolutions: a contractor's yearly total can combine several jobs.
+            </li>
+            <li>
+              <strong>Ask for the rest.</strong>
+              <a href="./?city=round_rock#ask">Open Round Rock's draft records requests</a>. The payee
+              details also have a draft asking for SpawGlass's contracts, invoices and approving
+              resolutions, with the resolution numbers filled in.
+            </li>
+          </ol>
+          <p>
+            The payments alone can't tell you why the total changed. Payment timing reflects when work
+            was billed and paid, which can follow construction milestones, a new contract or a delay.
+            The resolution and the invoices are where the answer is.
+          </p>
+        </div>
       </section>
     </main>
 
