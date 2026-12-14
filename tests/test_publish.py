@@ -331,3 +331,69 @@ def test_monthly_adds_up_to_fiscal_years(site_json, rr_rules):
     # Descriptions that name residents stay out of the monthly lists too.
     hidden = set(rr_rules["transactions"]["hide_descriptions_for"])
     assert all(r[4] is None for rows in m["top"] for r in rows if r[1] in hidden)
+
+
+# ---------- The guide's worked example (site/guide.html#walkthrough) ----------
+
+WALK_RULES = {"jurisdiction": "town", "display_name": "Town",
+              "walkthrough": {"payee": "ACME", "year": 2026, "base": 2025, "reference": "R2024-199"}}
+
+
+def walk_city(amounts: dict[int, float], refs: list[str | None]) -> CityPayments:
+    payee = pd.DataFrame({"payee": "ACME", "fiscal_year": list(amounts), "amount": list(amounts.values())})
+    lines = pd.DataFrame({"payee": "ACME", "resolution_ref": pd.Series(refs, dtype="string")})
+    return CityPayments(category_totals=pd.DataFrame(), payee_totals=payee,
+                        as_of=pd.Timestamp("2026-09-30").date(), payments=lines)
+
+
+def test_walkthrough_checks_pass_and_report_figures():
+    from core.publish import walkthrough_summary
+
+    city = walk_city({2025: 100.0, 2026: 250_000.5}, [None, "R2019-0112; R2024-199", "R2024-199"])
+    w = walkthrough_summary(city, WALK_RULES, {"ACME"})
+    assert (w["base_amount"], w["amount"], w["lines_citing"]) == (100.0, 250_000.5, 2)
+    assert walkthrough_summary(city, {"jurisdiction": "x"}, set()) is None  # not configured
+
+
+@pytest.mark.parametrize("amounts, refs, eligible, message", [
+    ({2025: 100.0}, ["R2024-199"], {"ACME"}, "not more than"),              # nothing in FY2026
+    ({2025: 300.0, 2026: 250.0}, ["R2024-199"], {"ACME"}, "not more than"),  # fell
+    ({2025: 100.0, 2026: 250_000.0}, ["R2024-1990", None], {"ACME"}, "cites R2024-199"),  # no exact ref
+    ({2025: 100.0, 2026: 250_000.0}, ["R2024-199"], set(), "Paid more list"),  # not an organization
+    ({2025: 100.0, 2026: 50_000.0}, ["R2024-199"], {"ACME"}, "Paid more list"),  # under $100,000
+])
+def test_walkthrough_fails_when_the_story_breaks(amounts, refs, eligible, message):
+    from core.publish import walkthrough_summary
+
+    with pytest.raises(ValueError, match=message):
+        walkthrough_summary(walk_city(amounts, refs), WALK_RULES, eligible)
+
+
+def test_walkthrough_fails_when_payee_is_gone():
+    from core.publish import walkthrough_summary
+
+    rules = {**WALK_RULES, "walkthrough": {**WALK_RULES["walkthrough"], "payee": "GONE INC"}}
+    with pytest.raises(ValueError, match="no longer a payee"):
+        walkthrough_summary(walk_city({2025: 1.0, 2026: 2.0}, ["R2024-199"]), rules, {"ACME"})
+
+
+def test_round_rock_walkthrough_holds(site_json):
+    summary, _ = site_json
+    w = summary["walkthrough"]
+    assert w["payee"] == "SPAWGLASS CONTRACTORS, INC." and w["reference"] == "R2024-199"
+    assert (w["base_amount"], w["amount"]) == (46_450_759.00, 95_392_285.00)
+    assert w["lines_citing"] > 0
+
+
+def test_guide_links_match_the_checked_walkthrough(rr_rules):
+    """The guide names the payee and resolution in its HTML; they must be the checked ones."""
+    from pathlib import Path
+    from urllib.parse import quote_plus
+
+    cfg = rr_rules["walkthrough"]
+    html = (Path(__file__).parents[1] / "site" / "guide.html").read_text()
+    section = html[html.index('id="walkthrough"'):]
+    assert f"payee={quote_plus(cfg['payee'])}" in section
+    assert cfg["reference"] in section
+    assert f"year={cfg['year']}&amp;base={cfg['base']}" in section
+    assert "$" not in section[:section.index("</section>")], "dollar figures come from walkthrough.json"

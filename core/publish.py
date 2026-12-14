@@ -631,6 +631,56 @@ def check_search_example(example: str | None, payees: dict[str, Any]) -> None:
         raise ValueError(f"search_example {example!r} matches no payee; pick another in rules.yaml")
 
 
+def walkthrough_summary(city: CityPayments, rules: dict[str, Any],
+                        eligible: set[str]) -> dict[str, Any] | None:
+    """The guide's worked example: one payee whose total rose, and a resolution its lines cite.
+
+    Configured by `walkthrough` in rules.yaml. Fails the build when a data refresh makes the
+    guide's story untrue, so the page never walks a reader to something that isn't there.
+    """
+    cfg = rules.get("walkthrough")
+    if not cfg:
+        return None
+    payee, year, base, ref = cfg["payee"], int(cfg["year"]), int(cfg["base"]), cfg["reference"]
+    where = f"walkthrough in {rules['jurisdiction']} rules.yaml"
+    pt = city.payee_totals
+    by_year = pt[pt["payee"] == payee].groupby("fiscal_year")["amount"].sum()
+    if by_year.empty:
+        raise ValueError(f"{where}: {payee!r} is no longer a payee; update site/guide.html#walkthrough")
+    amount, base_amount = float(by_year.get(year, 0)), float(by_year.get(base, 0))
+    if not amount > base_amount:
+        raise ValueError(f"{where}: {payee!r} was paid ${amount:,.2f} in FY{year}, not more than "
+                         f"${base_amount:,.2f} in FY{base}; update site/guide.html#walkthrough")
+    # The guide sends readers to Investigate's "Paid more" list with its default threshold
+    # (the same one readFilters in investigate-model.js uses), so the payee must be on it.
+    ct = city.category_totals
+    year_total = float(ct.loc[ct["fiscal_year"] == year, "amount"].sum()) if len(ct) else 0.0
+    threshold = _round_down_2sf(max(100_000, round(year_total * 0.05) / 100))
+    if payee not in eligible or amount - base_amount < threshold:
+        raise ValueError(f"{where}: {payee!r} isn't on Investigate's Paid more list for FY{year} vs FY{base} "
+                         f"(rise ${amount - base_amount:,.2f}, threshold ${threshold:,.0f}); "
+                         "update site/guide.html#walkthrough")
+    lines = city.payments
+    if lines is None:
+        raise ValueError(f"{where}: the city has no payment lines to cite {ref}")
+    refs = lines.loc[lines["payee"] == payee, "resolution_ref"].dropna().str.split("; ")
+    citing = int(refs.map(lambda r: ref in r).sum())
+    if not citing:
+        raise ValueError(f"{where}: no payment line for {payee!r} cites {ref}; "
+                         "update site/guide.html#walkthrough")
+    return {"jurisdiction": rules["jurisdiction"], "city": rules["display_name"], "payee": payee,
+            "year": year, "base": base, "amount": round(amount, 2), "base_amount": round(base_amount, 2),
+            "reference": ref, "lines_citing": citing}
+
+
+def write_walkthroughs(out_dir: Path, summaries: list[dict[str, Any]]) -> Path:
+    """walkthrough.json: every city's checked worked example, for the reading guide."""
+    path = out_dir / "walkthrough.json"
+    path.write_text(json.dumps([s["walkthrough"] for s in summaries if s.get("walkthrough")],
+                               separators=(",", ":"), ensure_ascii=False, allow_nan=False))
+    return path
+
+
 def purposes_table(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any] | None:
     """purposes.json: what each payment was for, for totals-only cities that publish it.
 
@@ -692,6 +742,7 @@ def write_site_json(out_dir: Path, *, rules: dict[str, Any], city: CityPayments,
         "category_detail": category_detail(city, rules),
         "monthly": monthly_summary(city, rules),
         "toolkit": toolkit_summary(rules),
+        "walkthrough": walkthrough_summary(city, rules, eligible),
     }
     payees = payees_table(city)
     investigation = investigation_table(city, eligible)

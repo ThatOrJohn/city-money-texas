@@ -162,6 +162,15 @@ resolutions:
   url: https://documents.roundrocktexas.gov/WebLink/Browse.aspx?id=1658899&dbid=0&repo=CORR
   agendas_name: council agendas, minutes and videos
   agendas_url: https://roundrock.legistar.com/Calendar.aspx
+# The guide's "Walk through a real one" (site/guide.html#walkthrough) follows this payee.
+# The build fails if the payee no longer rose from `base` to `year`, isn't listed by
+# Investigate, or no line cites `reference`; the guide reads its dollar figures from
+# walkthrough.json, so only the names below are written into the page.
+walkthrough:
+  payee: SPAWGLASS CONTRACTORS, INC.
+  year: 2026
+  base: 2025
+  reference: R2024-199
 records_asks:
   - title: The redacted payment amounts
     why: >-
