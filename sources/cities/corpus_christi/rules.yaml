@@ -2,7 +2,7 @@ jurisdiction: corpus_christi
 display_name: Corpus Christi
 fiscal_year_start_month: 10
 compare_from: 2015
-map: {lon: -97.40, lat: 27.80, label: below}
+map: {lon: -97.40, lat: 27.80, label: left}
 search_example: Nueces County
 
 source:
@@ -66,3 +66,10 @@ records_asks:
   - title: Get the accounting behind the registers
     why: The archive uses different columns across years and reports gross payroll separately.
     ask: Please provide the chart of accounts and fund and department code dictionaries used for the check registers, and any written guidance on how gross payroll, deductions and retainage are reported.
+
+# How these records are updated (automatic: the monthly refresh workflow; script: run the
+# adapter's fetch command; download: save the files by hand, then seed) and, unless
+# automatic, the day they were last retrieved. Steps: docs/DATA_UPDATES.md.
+updates:
+  method: download
+  retrieved: 2026-12-11

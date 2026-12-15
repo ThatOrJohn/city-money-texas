@@ -4,7 +4,7 @@ display_name: Fort Worth
 search_example: Tarrant Regional Water District
 # Where the city sits on the site's Texas map (city hall, longitude/latitude), and
 # which side of the dot its name goes on.
-map: {lon: -97.3308, lat: 32.7555, label: left}
+map: {lon: -97.3308, lat: 32.7555, label: below}
 
 # Placeholder vendor names that hide who was paid (SINGLE EFT: one-time payments such as
 # developer escrow refunds and claim settlements). Kept out of the page's "what changed" leads.
@@ -146,3 +146,10 @@ records_asks:
       For fiscal year 2026 payments recorded to the supplier "SINGLE EFT", a summary showing the
       fund, account and total amount for each purpose of payment, and the names of any businesses
       or organizations paid.
+
+# How these records are updated (automatic: the monthly refresh workflow; script: run the
+# adapter's fetch command; download: save the files by hand, then seed) and, unless
+# automatic, the day they were last retrieved. Steps: docs/DATA_UPDATES.md.
+updates:
+  method: download
+  retrieved: 2026-12-09

@@ -187,3 +187,10 @@ records_asks:
     ask: >-
       The purchasing-card (procard) transaction detail for fiscal year 2026: for each transaction,
       the date, merchant, amount and department.
+
+# How these records are updated (automatic: the monthly refresh workflow; script: run the
+# adapter's fetch command; download: save the files by hand, then seed) and, unless
+# automatic, the day they were last retrieved. Steps: docs/DATA_UPDATES.md.
+updates:
+  method: download
+  retrieved: 2026-12-09

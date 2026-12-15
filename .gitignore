@@ -22,3 +22,6 @@ data/raw/corpus_christi/*.xls
 data/raw/amarillo/*.xlsx
 # Fredericksburg's PDFs contain names withheld from the published aggregate cache.
 data/raw/fredericksburg/*.pdf
+# Abilene's downloads name residents; only the seeded cache (names withheld) is committed.
+data/raw/abilene/*.csv
+data/raw/abilene/*.xlsx

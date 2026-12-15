@@ -1,5 +1,6 @@
 """City adapters. Adding a city = adding a package here and an entry in CITIES."""
 
+from sources.cities.abilene import payments as abilene
 from sources.cities.amarillo import payments as amarillo
 from sources.cities.austin import payments as austin
 from sources.cities.corpus_christi import payments as corpus_christi
@@ -17,4 +18,4 @@ from sources.cities.waco import payments as waco
 CITIES = {"round_rock": round_rock, "austin": austin, "houston": houston, "dallas": dallas,
           "fort_worth": fort_worth, "waco": waco, "corpus_christi": corpus_christi,
           "amarillo": amarillo, "midland": midland, "san_antonio": san_antonio,
-          "fredericksburg": fredericksburg}
+          "fredericksburg": fredericksburg, "abilene": abilene}

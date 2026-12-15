@@ -4,7 +4,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { money, moneyDelta, count, pctChangeWords } from "../src/format.js";
+import { money, moneyDelta, count, pctChangeWords, updated } from "../src/format.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, "..", "dist");
@@ -125,7 +125,7 @@ ${list(`New in ${fy(L.fiscal_year)}`, L.new, (r) => `${money(r.amount)}`)}
 ${list("Paid much less", L.decreases, (r) => `${money(r.amount)}, down ${money(r.prev_amount - r.amount)}`)}
 </section>` : "";
   const src = summary.sources ?? {};
-  const sourceItem = (s, what) => s?.name ? `<li>${what}: <a href="${esc(s.url)}">${esc(s.name)}</a>${s.as_of ? `, through ${longDate(s.as_of)}` : ""}</li>` : "";
+  const sourceItem = (s, what) => s?.name ? `<li>${what}: <a href="${esc(s.url)}">${esc(s.name)}</a>${s.as_of ? `, through ${longDate(s.as_of)}` : ""}${updated(s.updates) ? ` (${esc(updated(s.updates))})` : ""}</li>` : "";
   const body = `
 <p class="kicker">Texas city spending</p>
 <h1>Where ${possessive(name)} money goes</h1>

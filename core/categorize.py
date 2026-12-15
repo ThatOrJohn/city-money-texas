@@ -46,6 +46,17 @@ def check_rules(rules: dict[str, Any]) -> None:
         unknown = set(rule) - allowed
         if unknown or not rule.get("name"):
             raise ValueError(f"withhold_payees {rule.get('name')!r}: needs a name; unknown keys {sorted(unknown)}")
+    employees = rules.get("withhold_employee_expenses")
+    if employees:
+        keys = {"name", "expense_patterns", "pay_period_patterns", "travel_destinations",
+                "max_other_payments", "public_official_patterns"}
+        unknown = set(employees) - keys
+        if unknown or not employees.get("name"):
+            raise ValueError(f"withhold_employee_expenses: needs a name; unknown keys {sorted(unknown)}")
+    for i, rule in enumerate((rules.get("transactions") or {}).get("hide_descriptions_where", [])):
+        unknown = set(rule) - allowed
+        if unknown:
+            raise ValueError(f"transactions.hide_descriptions_where[{i}]: unknown keys {sorted(unknown)}")
     names = {r["name"] for r in rules["categories"]} | {rules.get("default_category")}
     for b in rules.get("breakdowns", []):
         unknown = set(b) - BREAKDOWN_KEYS
@@ -96,13 +107,29 @@ def _rule_mask(rule: dict[str, Any], df: pd.DataFrame) -> pd.Series:
     return mask
 
 
+def matches_any(rules: list[dict[str, Any]], df: pd.DataFrame) -> pd.Series:
+    """Lines matching any of several rules (same conditions as categories), e.g. the
+    transfers to a city's own accounts that an adapter leaves out of payments."""
+    allowed = RULE_META_KEYS | {f"{field}_{op}" for field in RULE_FIELDS for op in RULE_OPS}
+    mask = pd.Series(False, index=df.index)
+    for rule in rules:
+        unknown = set(rule) - allowed
+        if unknown:
+            raise ValueError(f"rule {rule.get('name')!r}: unknown keys {sorted(unknown)}")
+        mask |= _rule_mask(rule, df)
+    return mask
+
+
 def withhold_private(df: pd.DataFrame, rules: dict[str, Any]) -> tuple[pd.DataFrame, pd.Series]:
     """Remove what identifies private people, before anything is cached or published.
 
     rules['withhold_payees']: lines matching a rule (same conditions as categories) get the
     rule's name as their payee and no description, e.g. court bond refunds paid to the people
-    who posted bond. rules['transactions']['hide_descriptions_for']: those payees keep their
-    name but lose the description (one-time payees whose descriptions name residents).
+    who posted bond. rules['withhold_employee_expenses']: the same for employees paid back for
+    travel and other work costs (see core.people). rules['transactions']['hide_descriptions_for']: those payees keep their
+    name but lose the description (one-time payees whose descriptions name residents);
+    rules['transactions']['hide_descriptions_where']: lines matching any of these rules lose
+    the description too (e.g. home-repair grants, whose descriptions are the home's address).
     Returns the frame and a Series with the withholding rule's name per line (null if none).
     """
     out = df.copy()
@@ -110,12 +137,25 @@ def withhold_private(df: pd.DataFrame, rules: dict[str, Any]) -> tuple[pd.DataFr
     for rule in rules.get("withhold_payees", []):
         hit = withheld.isna() & _rule_mask(rule, out)
         withheld[hit] = rule["name"]
+    employees = rules.get("withhold_employee_expenses")
+    if employees:
+        # City employees paid back for work costs: see core.people.
+        from core.people import employee_expense_lines, scrub_names
+
+        organizations = frozenset(str(n).upper() for key in ("named_organizations", "organization_payees")
+                                  for n in rules.get(key, []))
+        lines, names = employee_expense_lines(out, employees, organizations)
+        withheld[withheld.isna() & lines] = employees["name"]
+        out["description_raw"] = scrub_names(out["description_raw"], names)
     hit = withheld.notna()
     out.loc[hit, "payee_raw"] = withheld[hit]
     out.loc[hit, "description_raw"] = None
     hide = {h.upper() for h in (rules.get("transactions") or {}).get("hide_descriptions_for", [])}
     if hide:
         out.loc[_upper(out, "payee_raw").isin(hide), "description_raw"] = None
+    where = (rules.get("transactions") or {}).get("hide_descriptions_where", [])
+    if where:
+        out.loc[matches_any(where, out), "description_raw"] = None
     return out, withheld
 
 

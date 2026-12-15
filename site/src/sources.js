@@ -1,5 +1,5 @@
 import { h, table, loadError } from "./dom.js";
-import { date, month } from "./format.js";
+import { date, month, updated } from "./format.js";
 import { cityChoice, cityPrompt } from "./shell.js";
 
 const $ = (id) => document.getElementById(id);
@@ -10,6 +10,13 @@ const fieldLabels = { description: "descriptions", payment_id: "check or payment
 
 function period(value) {
   return value?.length === 7 ? month(value) : date(value);
+}
+
+/** Short form for the coverage table: "Monthly, Dec 12, 2026" or "By hand, Dec 15, 2026". */
+function keptCurrent(u) {
+  if (!u?.method) return "";
+  const how = u.method === "automatic" ? "Monthly" : "By hand";
+  return u.retrieved ? `${how}, ${date(u.retrieved)}` : how;
 }
 
 function sourceNotes(row) {
@@ -29,7 +36,8 @@ function sourceNotes(row) {
   if (row.compare_from) notes.push(`Year-to-year comparisons start in FY${row.compare_from}.`);
   const sourceList = h("ul", { class: "sources-list" }, Object.values(sources).map((src) =>
     h("li", {}, link(src.url, src.name), src.status === "none_reported"
-      ? " · No records reported" : src.as_of ? ` · Through ${period(src.as_of)}` : "")));
+      ? " · No records reported" : src.as_of ? ` · Through ${period(src.as_of)}` : "",
+      updated(src.updates) ? ` · ${updated(src.updates)[0].toUpperCase()}${updated(src.updates).slice(1)}` : "")));
   return [h("p", {}, row.coverage), search, h("p", { class: "note" }, [row.category_basis, ...notes].filter(Boolean).join(" ")),
     sourceList, h("p", { class: "actions" }, link(local("", city, "#gaps"), "Read the data gaps"),
       " · ", link(local("", city, "#ask"), "Request the underlying records"))];
@@ -48,10 +56,13 @@ function render(rows, requested) {
   }
   $("coverage-table").replaceChildren(table({
     caption: `Investigative coverage in ${rows.length} cities`,
-    columns: ["City", "Payee history", "Category comparisons", "Individual payment lines"].map((label) => ({ label })),
+    columns: ["City", "Payee history", "Records through", "Kept current", "Category comparisons",
+      "Individual payment lines"].map((label) => ({ label })),
     rows: rows.map((r) => [
       link(local("sources.html", r.city, "#selected-source"), r.name),
       link(local("investigate.html", r.city), `FY${r.years[0]}–${r.years.at(-1)}`),
+      r.sources.payments.as_of ? date(r.sources.payments.as_of) : "",
+      keptCurrent(r.sources.payments.updates),
       r.by_category ? "Payees by category" : r.payee_categories ? "Single register group" : "Category totals only",
       r.payment_lines ? link(local("payment-search.html", r.city), "Search lines")
         : r.purposes ? link(local("payment-search.html", r.city), "Search what it was for")

@@ -54,5 +54,13 @@ export const date = (iso) => {
   const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
   return `${MONTHS[m - 1]} ${d}, ${y}`;
 };
+/** How a source is kept current, from summary.json `updates` ({method, retrieved}):
+ * "checked every month, last on Dec 12, 2026" or "updated by hand when the city posts new
+ * files, last on Dec 15, 2026". Empty when there is nothing to say. */
+export const updated = (u) => {
+  if (!u?.method) return "";
+  const how = u.method === "automatic" ? "checked every month" : "updated by hand when the city posts new files";
+  return u.retrieved ? `${how}, last on ${date(u.retrieved)}` : how;
+};
 /** Plural helper: plural(3, "payment") -> "3 payments" */
 export const plural = (n, word, many = `${word}s`) => `${count(n)} ${n === 1 ? word : many}`;

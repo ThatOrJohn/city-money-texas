@@ -37,3 +37,10 @@ records_asks:
   - title: Request the check register account-code guide
     why: The register lists account codes without the names of the funds, departments or expense accounts.
     ask: Please provide the chart of accounts and a data dictionary for the account-code segments in the public check register.
+
+# How these records are updated (automatic: the monthly refresh workflow; script: run the
+# adapter's fetch command; download: save the files by hand, then seed) and, unless
+# automatic, the day they were last retrieved. Steps: docs/DATA_UPDATES.md.
+updates:
+  method: script
+  retrieved: 2026-12-11

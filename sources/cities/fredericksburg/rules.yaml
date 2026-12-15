@@ -86,3 +86,10 @@ records_asks:
   - title: Request payment details by fund and department
     why: The check register lists dates, payees, and amounts, with no descriptions, funds, or departments.
     ask: Please provide the existing detailed accounts payable export for October 1, 2025, through September 30, 2026, including payment dates, amounts, releasable payee names, descriptions, funds, departments, and expense account codes where available.
+
+# How these records are updated (automatic: the monthly refresh workflow; script: run the
+# adapter's fetch command; download: save the files by hand, then seed) and, unless
+# automatic, the day they were last retrieved. Steps: docs/DATA_UPDATES.md.
+updates:
+  method: script
+  retrieved: 2026-12-11
