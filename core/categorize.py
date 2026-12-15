@@ -24,6 +24,8 @@ RULE_FIELDS = {
 RULE_OPS = ("equals", "contains", "starts_with")
 RULE_META_KEYS = {"name", "description", "pass_through", "note", "has_resolution", "match"}
 BREAKDOWN_KEYS = {"name", "category", "description", "groups", "default_group"}
+# Extra keys a withhold_payees rule may carry (see withhold_private).
+WITHHOLD_KEYS = {"payee_is_person", "payee_may_be_person", "except_payees"}
 
 
 def load_rules(path: Path) -> dict[str, Any]:
@@ -43,7 +45,7 @@ def check_rules(rules: dict[str, Any]) -> None:
         if unknown:
             raise ValueError(f"category {rule.get('name')!r}: unknown keys {sorted(unknown)}")
     for rule in rules.get("withhold_payees", []):
-        unknown = set(rule) - allowed
+        unknown = set(rule) - allowed - WITHHOLD_KEYS
         if unknown or not rule.get("name"):
             raise ValueError(f"withhold_payees {rule.get('name')!r}: needs a name; unknown keys {sorted(unknown)}")
     employees = rules.get("withhold_employee_expenses")
@@ -130,20 +132,42 @@ def withhold_private(df: pd.DataFrame, rules: dict[str, Any]) -> tuple[pd.DataFr
     name but lose the description (one-time payees whose descriptions name residents);
     rules['transactions']['hide_descriptions_where']: lines matching any of these rules lose
     the description too (e.g. home-repair grants, whose descriptions are the home's address).
+    A withhold_payees rule may also say `payee_is_person: true` (only lines whose payee reads
+    as a person's name, in either word order, e.g. one-time checks to residents),
+    `payee_may_be_person: true` (looser: any name-shaped payee that isn't a listed
+    organization; see core.people.could_be_person) and
+    `except_payees: [...]` (payees it never withholds, e.g. elected officials, whose expenses
+    stay public).
     Returns the frame and a Series with the withholding rule's name per line (null if none).
     """
     out = df.copy()
     withheld = pd.Series(pd.NA, index=out.index, dtype="string")
+    organizations = frozenset(str(n).upper() for key in ("named_organizations", "organization_payees")
+                              for n in rules.get(key, []))
     for rule in rules.get("withhold_payees", []):
         hit = withheld.isna() & _rule_mask(rule, out)
+        if rule.get("payee_is_person"):
+            from core.people import looks_like_person
+
+            def person(name: object) -> bool:
+                words = str(name).replace(",", " ").split()  # "LAST, FIRST M." too
+                name = " ".join(words)
+                return (looks_like_person(name, organizations)
+                        or looks_like_person(" ".join(words[1:] + words[:1]), organizations))
+
+            hit &= _upper(out, "payee_raw").map(person).astype(bool)
+        if rule.get("payee_may_be_person"):
+            from core.people import could_be_person
+
+            hit &= _upper(out, "payee_raw").map(lambda n: could_be_person(n, organizations)).astype(bool)
+        if rule.get("except_payees"):
+            hit &= ~_upper(out, "payee_raw").isin([p.upper() for p in rule["except_payees"]])
         withheld[hit] = rule["name"]
     employees = rules.get("withhold_employee_expenses")
     if employees:
         # City employees paid back for work costs: see core.people.
         from core.people import employee_expense_lines, scrub_names
 
-        organizations = frozenset(str(n).upper() for key in ("named_organizations", "organization_payees")
-                                  for n in rules.get(key, []))
         lines, names = employee_expense_lines(out, employees, organizations)
         withheld[withheld.isna() & lines] = employees["name"]
         out["description_raw"] = scrub_names(out["description_raw"], names)

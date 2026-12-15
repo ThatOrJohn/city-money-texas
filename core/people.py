@@ -71,6 +71,18 @@ def looks_like_person(name: str, organizations: frozenset[str] = frozenset()) ->
             and words[0] in _names("given_names.txt"))
 
 
+def could_be_person(name: str, organizations: frozenset[str] = frozenset()) -> bool:
+    """Shaped like a person's name (two to four words of letters, in either order, commas
+    ignored) with no organization or business word, whether or not the first name is a common
+    one. Looser than looks_like_person, for withholding one-time payees: organizations without
+    a business word must be listed in rules.yaml (named_organizations)."""
+    name = " ".join(str(name).upper().replace(",", " ").replace("\u2019", "'").split())
+    if not name or name in organizations or _NOT_A_PERSON.search(name):
+        return False
+    words = _SUFFIX.sub("", re.sub(r"^DR\.? ", "", name)).split()
+    return 2 <= len(words) <= 4 and all(_WORD.fullmatch(w) for w in words)
+
+
 def starts_with_destination(description: str) -> bool:
     """"AUSTIN 10/08-10/10/24", "LAS VEGAS, NV 10/25-10/30 PER DIEM", "GRAPEVINE"."""
     m = _DESTINATION.match(" ".join(str(description).upper().split()))

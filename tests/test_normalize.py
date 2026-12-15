@@ -119,3 +119,25 @@ def test_breakdown_totals_groups_and_merges():
     assert out[("Zones", "ZONE ONE")] == 15.0
     assert out[("Schools", "SOME ISD")] == 2.0
     assert out.sum() == 17.0
+
+
+def test_withhold_people_by_name_shape():
+    """withhold_payees keys: payee_is_person (common first name, either order),
+    payee_may_be_person (any name-shaped payee that isn't a listed organization) and
+    except_payees (never withheld, e.g. elected officials)."""
+    import pandas as pd
+
+    from core.categorize import withhold_private
+
+    df = pd.DataFrame({"payee_raw": ["JOHN SMITH", "SMITH JOHN", "DOWNES, SHERRY L.", "Deric Sheriff",
+                                     "MAS TACOS", "ACME PAVING INC", "JIM ROSS"],
+                       "description_raw": ["x"] * 7, "fund": ["A", "A", "B", "B", "B", "B", "C"]})
+    rules = {"named_organizations": ["MAS TACOS"], "withhold_payees": [
+        {"name": "Strict", "payee_is_person": True, "fund_equals": ["A"]},
+        {"name": "Loose", "payee_may_be_person": True, "fund_equals": ["B"]},
+        {"name": "Officials", "fund_equals": ["C"], "except_payees": ["Jim Ross"]},
+    ]}
+    out, withheld = withhold_private(df, rules)
+    assert withheld.fillna("-").tolist() == ["Strict", "Strict", "Loose", "Loose", "-", "-", "-"]
+    assert out["payee_raw"].tolist()[4:] == ["MAS TACOS", "ACME PAVING INC", "JIM ROSS"]
+    assert out.loc[:3, "description_raw"].isna().all()

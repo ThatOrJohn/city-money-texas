@@ -1,0 +1,356 @@
+# Arlington: city-specific knowledge used by the adapter and core/categorize.py.
+jurisdiction: arlington
+display_name: Arlington
+search_example: Tiseo Paving
+# Where the city sits on the site's Texas map (city hall, longitude/latitude), and
+# which side of the dot its name goes on (Fort Worth's label is to the left, just west).
+map: {lon: -97.1081, lat: 32.7357, label: above}
+fiscal_year_start_month: 10   # FY26 = Oct 2025 - Sep 2026
+
+source:
+  name: City of Arlington, Check Registers
+  url: https://www.arlingtontx.gov/Government/Budget-Finance/Financial-Transparency/Traditional-Finances/Check-Registers
+  records: check registers   # what the site calls these records ("as listed in its ...")
+  # The payee column as the source labels it, for "search the files for ..." on the page.
+  payee_field: Payee/Description
+
+# Site copy for the comparison page: what these payment records include.
+coverage: >-
+  Includes payroll (as one amount a month), pension contributions, taxes withheld from
+  paychecks, bond payments, regional water and wastewater charges, and the city's tax rebates
+  to stadium-area developers. Leaves out deposits, transfers between the city's own accounts
+  and investments.
+
+# Site copy: how payments are sorted into the categories below.
+category_basis: >-
+  Payments are sorted into categories using the spend category the city records for most
+  payment lines (for example "Construction Services - Buildings"), and the payee.
+
+# One workbook per fiscal year from the Check Registers page, saved by hand into
+# data/raw/arlington/ (gitignored; the site answers scripts with 403) and turned into the
+# committed cache with `uv run python -m sources.cities.arlington seed`. Files go back to
+# FY2013, but only FY2022 on are used: the city moved to Workday in August 2021, and the older
+# Lawson registers have no spend category or payroll, and mix fund sweeps and investment
+# moves with payments. Every file's lines must add up to its own summary sheet.
+files:
+  2022: fiscal-year-2022-check-register.xlsx
+  2023: fiscal-year-2023-check-register.xlsx
+  2024: fiscal-year-2024-check-register.xlsx
+  2025: fiscal-year-2025-check-register.xlsx
+  2026: fiscal-year-2026-check-register.xlsx
+
+# Years whose posted file stops before the year ended (checked at seed). The FY2025 workbook
+# is titled "through March 30, 2025" and its last line is dated March 31; it isn't compared
+# with full years. If the city posts a full FY2025 file, download it, remove this entry and
+# reseed. (The newest file, FY2026 through June 30, 2026, is partial too, and is marked as
+# such because the records end there.)
+partial_year_ends:
+  2025: 2025-03-31
+
+# Where a workbook's own summary sheet disagrees with its lines (summary minus lines, checked
+# at seed). FY2023: every month agrees except October 2022, where the summary is $284,821.12
+# higher than the register lines it summarizes. The lines are used.
+summary_differences:
+  2023: 284821.12
+
+# Lines that aren't payments to anyone. Kept in the cache as counts only (no names or
+# memos), left out of every total and listed in the gaps panel. Same conditions as
+# categories; first match wins. category_group_published is the Payment Source column.
+not_payments:
+  - name: Uncashed checks carried over from the old system
+    match: all
+    category_group_published_equals: [Miscellaneous Payment]
+    description_equals: [Cash Conversion]
+  - name: Transfers to the city's own receipts account
+    payee_starts_with: [CITY OF ARL RECEIPTS ACCOUNT]
+  - name: Investments by the Arlington Tomorrow Foundation
+    payee_contains: [DODGE & COX, EATON VANCE, VANGUARD]
+    account_equals: [SC0103]
+
+# "Ad Hoc Bank Transaction" lines are entries in the city's bank ledger. They count as
+# payments only when a `payments` rule below names who was paid (its name becomes the payee);
+# entries matching `not_payments` first, or no rule at all, are left out under `other`. The
+# memo is published in both Payee and Purpose, sometimes differently, so rules read both.
+bank_transactions:
+  other: Other bank entries (deposits and receipts, sweeps between accounts, investments, corrections)
+  not_payments:
+    - name: Reversals, corrections and adjustments
+      payee_contains: &corrections [REVERS, CORRECT, " CORR ", DUPLICATE, ADJUST, RECONCIL, BANK REC, RETURN, " RTN",
+                                    RECLASS, "FIX ", WORKTAG, DEPOSIT, RECEIPT]
+      description_contains: *corrections
+      payee_starts_with: &starts ["REV ", "CORR "]
+      description_starts_with: *starts
+  payments:
+    - name: Bond payments (bank transfers)
+      payee_contains: &debt [DEBT PAYMENT, DEBT P&I, "P & I DEBT", DEBT INTEREST, INTEREST DEBT, BONDS INTEREST,
+                             PIB REFUNDING, REVENUE BONDS]
+      description_contains: *debt
+    - name: Internal Revenue Service (taxes withheld from pay)
+      payee_contains: &irs [IRS PAYROLL, FEDERAL WITHHOLDING, IRS PAYMENT]
+      description_contains: *irs
+    - name: ADP (payroll taxes and garnishments)
+      payee_contains: &adp [ADP TAX, ADP GARNISH]
+      description_contains: *adp
+    - name: Texas Municipal Retirement System
+      payee_contains: &tmrs [TMRS]
+      description_contains: *tmrs
+    - name: Child support (state disbursement units)
+      payee_contains: &support [CHILD SUPPORT]
+      description_contains: *support
+    - name: Texas Workforce Commission (unemployment insurance)
+      payee_contains: &twc [WORKFORCE COMMISSION]
+      description_contains: *twc
+    - name: City purchasing cards (monthly bill)
+      payee_contains: &pcard [P-CARD, PCARD]
+      description_contains: *pcard
+    - name: Texas Comptroller (sales tax, state court costs, unclaimed property)
+      payee_contains: &state [SALES TAX LIABILITY, STATE CRIMINAL COSTS, "STATE'S SHARE", ESCHEAT PMT]
+      description_contains: *state
+    - name: WEX Health (employee health accounts)
+      payee_contains: &wex [WEX HEALTH]
+      description_contains: *wex
+    - name: Bank and payment-processing fees
+      payee_contains: &fees [BANK FEES, SAFEKEEPING FEE, ACTIVENET FEES, BRAIN TREE FEES, CLUB PROPHET FEES,
+                             CREDIT CARD FEE, AMEX FEE]
+      description_contains: *fees
+
+# Payees who are private people in personal matters: their names and descriptions are
+# replaced by these labels when the cache is written (the repository is public), and the
+# lines are still counted. account is the Workday spend category code (SC....).
+withhold_payees:
+  - name: Employee travel and work expenses (names withheld)
+    category_group_published_equals: [Expense Payment, Cash Advance Payment]
+    # Elected officials have worker records too; their expenses stay public. The mayor and
+    # council members found among expense payees (worker ids 12918, 11775, 13674, 11157,
+    # 13793, 15554, 12490, 12760, 12491, 10017), checked against the published names on
+    # 2026-12-15.
+    except_payees: [JIM ROSS, BARBARA ODOM-WESLEY, BOWIE HOGG, HELEN MOISE, LONG PHAM, MAURICIO GALANTE,
+                    RAUL GONZALEZ, REBECCA BOXALL, RUBY WOOLRIDGE, VICTORIA FARRAR-MYERS]
+  - name: Court refunds (names withheld)
+    account_equals: [SC5004, SC0409]
+  - name: Police fee refunds and returned seized money (names withheld)
+    account_equals: [SC0412, SC0854]
+  - name: Parks, animal services and records fee refunds (names withheld)
+    account_equals: [SC2800, SC0844, SC0408, SC0405]
+  - name: Utility, permit and other refunds and reissued checks (names withheld)
+    account_equals: [SC0828, SC0851, SC0857, SC0836, SC2900, SC2901, SC2907]
+    category_group_published_equals: [Customer Refund Payment]
+  - name: Payments to former employees and estates (names withheld)
+    account_equals: [SC0806]
+  - name: Benefit payments to individuals (names withheld)
+    payee_is_person: true
+    account_equals: [SC55003, SC0644, SC0645, SC0639, SC0805, SC0820]
+  - name: One-time payments to individuals (names withheld)
+    # Any name-shaped payee: one-time payees' first names are often not common ones.
+    payee_may_be_person: true
+    category_group_published_equals: [Miscellaneous Payment]
+    # The monthly payroll entries (April, May and June read as given names).
+    except_payees: &payroll [OCTOBER PAYROLL, NOVEMBER PAYROLL, DECEMBER PAYROLL, JANUARY PAYROLL, FEBRUARY PAYROLL,
+                             MARCH PAYROLL, APRIL PAYROLL, MAY PAYROLL, JUNE PAYROLL, JULY PAYROLL, AUGUST PAYROLL,
+                             SEPTEMBER PAYROLL]
+
+# One-time payees: the name isn't the organization paid, so they stay out of the
+# "who got paid" lists.
+unnamed_payee_pattern: 'names withheld'
+# Organizations whose names carry no INC/LLC-style word, so the "who got paid" lists
+# (and the one-time payee rule above) would otherwise take them for people. Checked by hand
+# on 2026-12-15 for one-time payees paid $3,000 or more; smaller ones stay withheld.
+named_organizations:
+  - DUNCAN DISPOSAL
+  - TRINITY RIVER AUTHORITY
+  - TARRANT REGIONAL WATER DISTRICT
+  - MISSION SQUARE
+  - VIA TRANSPORTATION
+  - HILTON GARDEN
+  - DALLAS MAVERICKS
+  - DALLAS STAGE SCENERY
+  - DALLAS AUTOMATIC GATE
+  - MARX GOLF OPERATIONS
+  - GOLDEN MECHANICAL
+  - ANTON CABINETRY
+  - EDEN GLEN ESTATES HOA
+  - KING GEORGE FLEET SERVICES
+  - TEXAS MUNICIPAL RETIREMENT SYS
+  - VIRIDIAN MMD TIRZ COLLECTIONS
+  - AUTOMATIC DATA PROCESSING
+  - CHILD CARE ASSOCIATES
+  - UTA CONCENTRATION ACCT
+  - WESTERN ATHLETIC CONFERENCE
+  - ALLSTATE BENEFITS
+  - UNITED STATES TREASURY
+  - UNITED STATES POSTMASTER
+  - STADT BAD KONIGSHOFEN
+  - TARRANT REGIONAL TRANSPORTATION CAOLITION
+  - AIR LIQUIDE
+  - POLICE EXECUTIVE RESEARCH FORM
+  - CONNECTIONS HOUSING
+  - ARLINGTON WATER UTILITIES
+  - ARLINGTON UTILITIES
+  - EQUINOX APARTMENTS
+  - UHC PREMIUM BILLING
+  - EMPLOYEE PREMIUM REIMBURSEMENT
+  - PETTY CASH
+  - MOMO TO GO
+  - MAS TACOS
+  - ARLINGTON SENIOR HOUSING L.P
+  - CONSULTANT CONNECT
+  - HILLS AT ARLINGTON
+  - GLOBAL MEDIA POST LIMITED
+  - TANGLEWOOD APTS
+  - COOPER PARK APARTMENTS
+  - TX RRP
+  - THE LOUISE
+  - VENTURA APARTMENTS
+
+transactions:
+  payment_ids: false   # see document_ref: check and transaction numbers repeat across lines
+
+# Fields: account (spend category code, e.g. SC0676), category_published (its name),
+# category_group_published (Payment Source), payee_raw, description_raw (Purpose). First
+# match wins, so order matters. 7 colors: 6 categories plus the default.
+categories:
+  - name: Payroll
+    payee_equals: *payroll
+    description: >-
+      Employees' pay, sent as one amount a month. The names and salaries behind it are not in
+      these records, and they don't say whether the amount is before or after taxes and
+      deductions.
+  - name: Pensions, health & payroll deductions
+    pass_through: true
+    account_equals: [SC0813, SC0805, SC0820, SC0803, SC0818, SC0808, SC0801, SC0802, SC0810, SC0809,
+                     SC0812, SC0815, SC0816, SC0817, SC0804, SC0806, SC0850, SC0744, SC0649, SC0652,
+                     SC0639, SC0640, SC0642, SC0641, SC0644, SC0645, SC55003]
+    payee_equals: [Internal Revenue Service (taxes withheld from pay), ADP (payroll taxes and garnishments),
+                   Texas Municipal Retirement System, Child support (state disbursement units),
+                   Texas Workforce Commission (unemployment insurance), WEX Health (employee health accounts),
+                   Benefit payments to individuals (names withheld), Payments to former employees and estates (names withheld)]
+    description: >-
+      The city's and employees' contributions to the Texas Municipal Retirement System,
+      deferred compensation and health savings accounts, income and Medicare taxes withheld
+      from paychecks, child support and other garnishments, unemployment insurance, and the
+      employee health, dental, vision, life and disability plans' premiums and fees.
+  - name: Debt service
+    pass_through: true
+    account_equals: [SC4005, SC4001, SC4006]
+    payee_equals: [Bond payments (bank transfers)]
+    description: >-
+      Bond principal and interest wired to paying agents (mostly the Bank of New York
+      Mellon) and the Texas Water Development Board, equipment lease-purchase payments, and
+      bond fees.
+  - name: Water, wastewater & energy
+    pass_through: true
+    account_equals: [SC0541, SC0538, SC0578, SC0579, SC0741, SC0825]
+    description: >-
+      Wastewater treatment by the Trinity River Authority and raw water from the Tarrant
+      Regional Water District, both paid from residents' water bills; electricity and gas
+      for city buildings, streetlights and plants; and water bills the city collects for
+      Kennedale customers.
+  - name: Grants & economic development
+    account_equals: [SC0401, SC0402, SC0403, SC0404, SC0411, SC0415, SC0416, SC0417, SC0418, SC0419,
+                     SC0420, SC0852, SC0542, SC0845, SC0832, SC0555, SC0544, SC0562, SC0835, SC0860]
+    payee_starts_with: [ARLINGTON CONVENTION & VISITORS, VIRIDIAN MMD, ARLINGTON BALLPARK DISTRICT,
+                        ARLINGTON STADIUM HOTEL, ARLINGTON CONVENTION CENTER, LOEWS HOTELS, GFT PARKING OWNER,
+                        SPARK ARLINGTON, ARLINGTON CENTER SQUARE, DOWNTOWN ARLINGTON MGMT, ARLINGTON HOUSING AUTHORITY,
+                        CITY OF ARLINGTON HOUSING AUTHORITY, ARLINGTON TOURISM PUBLIC IMPROVEMENT,
+                        THE NATIONAL MEDAL OF HONOR MUSEUM, ARLINGTON LIVE, ARLINGTON COMMONS LAND]
+    description: >-
+      Sales, hotel and mixed-beverage tax rebated to developers under incentive agreements
+      (Texas Live!, the Loews hotels, the ballpark district, D.R. Horton's materials
+      company), hotel tax passed to the convention and visitors bureau and the tourism
+      improvement district, the state events trust fund, arts grants, the Viridian
+      tax-increment zone, federal housing assistance and the Arlington Tomorrow Foundation's
+      grants.
+  - name: Construction, land & equipment
+    account_starts_with: [SC20]
+    account_equals: [SC0824]
+    category_published_starts_with: [Construction Services]
+    category_published_contains: [Project Related Expense]
+    description_contains: [RETAINAGE]
+    payee_starts_with: [ALAMO TITLE, STEWART TITLE, LAWYERS TITLE]
+    description: >-
+      Construction of water mains, streets, buildings, treatment plants and drainage, land
+      bought through title companies, contractors' retained payments released at the end of
+      a job, and vehicles, equipment and software the city expects to use for years.
+# Spending chart: categories bottom to top, each with its palette slot (1-7). Slots mean
+# the same thing in every city where they can (1 construction, 2 debt service, 3 pensions
+# and benefits, 4 grants and incentives, 5 other public bodies, 6 utilities or equipment,
+# 7 land, payroll or tourism), so a category keeps its color as cities and years change.
+# The default category goes on top in gray. Neighbors must not be a pair that fails the
+# palette check (tests/test_publish.py lists them).
+chart_stack:
+  Water, wastewater & energy: 6
+  Construction, land & equipment: 1
+  Debt service: 2
+  Pensions, health & payroll deductions: 3
+  Grants & economic development: 4
+  Payroll: 7
+
+default_category: Everything else
+default_category_description: >-
+  All other payments: street and building maintenance, professional services and software,
+  garbage and recycling collection (Duncan Disposal), the Via on-demand transit service,
+  fuel, supplies, insurance, the monthly purchasing-card bills, and more.
+
+# The monthly payroll entries are one payee.
+payee_aliases:
+  "PAYROLL (monthly)": *payroll
+
+# City-specific notes shown in the site's gaps panel.
+caveats:
+  - >-
+    These registers list payments to vendors and others, plus payroll (one amount a month,
+    without names), pension contributions, taxes withheld from paychecks and bond payments.
+  - >-
+    The register lists every amount as a positive number, including bank entries that brought
+    money in or corrected the books. Bank entries are counted only when they are recognizably
+    payments, such as bond payments, tax and pension remittances and the monthly
+    purchasing-card bill; the rest are left out and totaled below.
+  - >-
+    The city's posted FY2025 register stops on March 31, 2025, so that year is shown but
+    not compared with full years. The FY2026 register runs through June 30, 2026.
+  - >-
+    Registers before FY2022 come from the city's previous accounting system, without spend
+    categories or payroll, and are not included here.
+  - >-
+    The employee health plan appears through its administrators' fees and premiums; payments
+    for employees' medical claims themselves are not listed as such.
+
+# Investigator's toolkit (site copy); see sources/cities/round_rock/rules.yaml.
+records_request:
+  name: City of Arlington, Open Records Requests
+  url: https://www.arlingtontx.gov/Government/Budget-Finance/Financial-Transparency/Open-Records-Requests
+records_asks:
+  - title: The rest of fiscal year 2025
+    why: >-
+      The posted FY2025 check register stops on March 31, 2025, though later years have been
+      posted since.
+    ask: >-
+      The City of Arlington check/payment register for April 1, 2025 through September 30,
+      2025, in the same format as the posted fiscal year registers (payment source,
+      transaction type, payment date, transaction number, payee, amount and purpose).
+  - title: Incentive and tax-rebate agreements
+    why: >-
+      The city rebates sales, hotel and mixed-beverage tax to developers around the stadiums
+      (Texas Live!, the Loews hotels, the ballpark district), but the register shows only
+      amounts.
+    ask: >-
+      A list of the city's active economic development, Chapter 380 and tax-rebate
+      agreements, with the council resolution approving each one and the amounts paid under
+      each in fiscal years 2022 through 2026.
+  - title: What the monthly payroll amount includes
+    why: >-
+      Payroll appears as one amount a month, and taxes, pension contributions and other
+      deductions appear separately, so it isn't clear whether the monthly amount is gross
+      or net pay.
+    ask: >-
+      For each monthly payroll entry in the check register for fiscal year 2024, the total
+      gross pay, the employee taxes and deductions withheld, and the net pay, and whether
+      the register's amount is gross or net. This request does not seek information about
+      any individual employee.
+
+# How these records are updated (automatic: the monthly refresh workflow; script: run the
+# adapter's fetch command; download: save the files by hand, then seed) and, unless
+# automatic, the day they were last retrieved. Steps: docs/DATA_UPDATES.md.
+updates:
+  method: download
+  retrieved: 2026-12-15

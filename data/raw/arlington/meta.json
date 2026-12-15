@@ -1,0 +1,50 @@
+{
+ "rules": "cd088f06c201d4dc",
+ "files": [
+  {
+   "fiscal_year": 2022,
+   "file": "fiscal-year-2022-check-register.xlsx",
+   "rows": 15617,
+   "total": 886831221.73,
+   "summary_total": 886831221.73,
+   "first_date": "2021-10-01",
+   "last_date": "2022-09-30"
+  },
+  {
+   "fiscal_year": 2023,
+   "file": "fiscal-year-2023-check-register.xlsx",
+   "rows": 16544,
+   "total": 917100601.7,
+   "summary_total": 917385422.82,
+   "first_date": "2022-10-01",
+   "last_date": "2023-09-30"
+  },
+  {
+   "fiscal_year": 2024,
+   "file": "fiscal-year-2024-check-register.xlsx",
+   "rows": 15688,
+   "total": 966833243.99,
+   "summary_total": 966833243.99,
+   "first_date": "2023-10-02",
+   "last_date": "2024-09-30"
+  },
+  {
+   "fiscal_year": 2025,
+   "file": "fiscal-year-2025-check-register.xlsx",
+   "rows": 7644,
+   "total": 489870576.79,
+   "summary_total": 489870576.79,
+   "first_date": "2024-10-01",
+   "last_date": "2025-03-31"
+  },
+  {
+   "fiscal_year": 2026,
+   "file": "fiscal-year-2026-check-register.xlsx",
+   "rows": 11310,
+   "total": 868458900.83,
+   "summary_total": 868458900.83,
+   "first_date": "2025-10-01",
+   "last_date": "2026-06-30"
+  }
+ ]
+}

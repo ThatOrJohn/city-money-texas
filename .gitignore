@@ -25,3 +25,5 @@ data/raw/fredericksburg/*.pdf
 # Abilene's downloads name residents; only the seeded cache (names withheld) is committed.
 data/raw/abilene/*.csv
 data/raw/abilene/*.xlsx
+# Arlington's check-register workbooks name residents; only the seeded cache is committed.
+data/raw/arlington/*.xlsx
