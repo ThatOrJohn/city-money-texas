@@ -94,3 +94,10 @@ records_asks:
   - title: Request the records behind the monthly totals
     why: The checkbook groups payments by month, payee and service and leaves out the department and individual payment dates.
     ask: Please provide the existing payment records underlying the Check Disbursements report for fiscal year 2026, including payment dates, amounts, service labels, departments and payee names where releasable.
+
+# How these records are updated (automatic: the monthly refresh workflow; script: run the
+# adapter's fetch command; download: save the files by hand, then seed) and, unless
+# automatic, the day they were last retrieved. Steps: docs/DATA_UPDATES.md.
+updates:
+  method: script
+  retrieved: 2026-12-11

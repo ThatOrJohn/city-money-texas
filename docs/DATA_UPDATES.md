@@ -1,0 +1,84 @@
+# Keeping the data current
+
+The one place to look when a city needs new records. It covers what updates itself, what needs
+a person, where to get each file and what to run afterwards.
+
+## Start here: what's due
+
+```sh
+uv run python -m core.updates
+```
+
+This prints, for every city, how its records are updated, when they were last retrieved, the
+last payment date in them, and `<- check for new files` for any city updated by hand whose last
+retrieval is 35 days old or more. The same dates are shown on the site: each city page's header
+("Records through … · Checked every month, last on …" or "Updated by hand when the city posts
+new files, last on …"), the page footer, and the Sources page (`Records through` and
+`Kept current` columns).
+
+Each city's `rules.yaml` has an `updates` block that drives this:
+
+| `method` | Meaning | Where the "last retrieved" date comes from |
+|---|---|---|
+| `automatic` | The monthly refresh workflow re-downloads it | `data/raw/refreshed.json`, written by `core.build --refresh` (committed by the workflow) |
+| `script` | Someone runs the adapter's `fetch` (usually after listing a new file) | `updates.retrieved` in `rules.yaml`: **set it by hand** |
+| `download` | The city's site blocks scripts or needs a login, so files are saved by hand and seeded | `updates.retrieved` in `rules.yaml`: **set it by hand** |
+
+`core.updates.check_updates` fails the build if a city's block is missing or malformed.
+
+## Automatic (no action unless the workflow fails)
+
+`.github/workflows/refresh.yml` runs on the 15th of each month: `core.build --refresh`, then every
+test. If the tests pass it commits `data/raw/state`, `data/raw/austin`, `data/raw/houston`,
+`data/raw/dallas` and `data/raw/refreshed.json`, and starts the deploy. A failed run means a
+source changed or was revised: look at the failing reconciliation test before changing targets.
+
+| Source | What's fetched | Run it locally |
+|---|---|---|
+| Comptroller sales tax (`vfba-b57j`) and BRB debt (`3qmf-seku`), every city | Monthly allocations; yearly debt | `uv run python -m core.build --refresh` |
+| Austin eCheckbook (`8c6z-qnmj`) | Three grouped queries | `uv run python -m core.build --city austin --refresh` |
+| Houston checkbook (CKAN) | Four SQL queries per fiscal-year resource | `uv run python -m sources.cities.houston fetch` |
+| Dallas vendor payments (`x5ih-idh7`) | Three grouped queries | `uv run python -m sources.cities.dallas fetch` |
+
+New fiscal year for Houston: nothing to do (resources are listed with `package_show`). For all
+three, add the new year's reconciliation target to the city's test when the year closes.
+
+## Script: run the fetch by hand
+
+These sites allow scripts, but each new file has to be listed first.
+
+| City | Where new files appear | Steps |
+|---|---|---|
+| Amarillo | [Financial Transparency](https://www.amarillo.gov/finance/financial-transparency/), monthly pool-fund workbooks | Add `"YYYY-MM": "<file path>"` to `sources/cities/amarillo/registers.json`, then `uv run python -m sources.cities.amarillo fetch` |
+| Midland | [Check Register Archive](https://www.midlandtexas.gov/Archive/71), calendar-year workbooks | Add the archive item ID and the printed report period to `registers:` in `sources/cities/midland/rules.yaml`, then `uv run python -m sources.cities.midland fetch` |
+| San Antonio | [Open Checkbook](https://sanantoniotx.opengov.com/data/#/42542), Check Disbursements report | `uv run python -m sources.cities.san_antonio fetch` |
+| Fredericksburg | [Check Registers](https://www.fbgtx.org/768/Check-Registers), annual PDFs | Install Poppler (`pdftotext`); add the year's DocumentCenter path to `registers:` in `sources/cities/fredericksburg/rules.yaml`, then `uv run python -m sources.cities.fredericksburg fetch` |
+
+## Download: save the files by hand, then seed
+
+These cities' sites refuse scripts or need a login. **Don't work around the block.** Download
+in a browser, save into the folder shown (gitignored: the raw files name residents), then seed.
+The seed checks the files and writes the committed cache with private names already withheld.
+Round Rock is the exception: its workbooks are committed and read directly by the build.
+
+| City | Where | What to download and how to name it | Then |
+|---|---|---|---|
+| Round Rock | [Financial reports](https://www.roundrocktexas.gov/city-departments/finance/financial-reports/) | The annual FY check register (`.xlsx`) into `data/raw/round_rock/`. The page doesn't always link the newest annual file, and monthly files duplicate it: use annual files only | Add it under `files:` in `rules.yaml` and commit the workbook (no seed step); check date typos, redactions and totals (see CLAUDE.md, Round Rock known issues) |
+| Fort Worth | [Check register](https://www.fortworthtexas.gov/departments/finance/check-register) | The annual payment register per fiscal year into `data/raw/fort_worth/` | Add it under `files:`; `uv run python -m sources.cities.fort_worth seed` |
+| Waco | [Open Expenditures](https://wacotexas.spending.socrata.com/) | Select one fiscal year, click Download, rename `checkbook_data_<date>.csv` to `checkbook_data_FY<year>.csv`, into `data/raw/waco/` | `files:` in `rules.yaml`; `uv run python -m sources.cities.waco seed` |
+| Abilene | [Open Expenditures](https://abilenetx-oe.spending.socrata.com/) (the city's "Monthly Check Register") | Same as Waco: one fiscal year at a time, renamed `checkbook_data_FY<year>.csv`, into `data/raw/abilene/`. The current year grows every month: download it again | `files:` in `rules.yaml`; `uv run python -m sources.cities.abilene seed` |
+| Corpus Christi | [Archived check registers](https://www.corpuschristitx.gov/department-directory/finance-procurement/financial-transparency-reports/archived-check-registers/) | The new monthly workbook into a local folder | Add the file, sheet and months to `sources/cities/corpus_christi/registers.json`; `uv run python -m sources.cities.corpus_christi seed <folder>` |
+
+Login-only sources (ask the city to make them public, and the city could move to `automatic`):
+Waco `whz3-7hph`/`v88a-f7ua` on wacotexas.data.socrata.com; Abilene `92yh-b2cp`/`5qdq-v4ad` on
+cityofabilenetx.data.socrata.com.
+
+Not used yet: Abilene's [check registers before October 2023](https://www.abilenetx.gov/Archive.aspx?AMID=42)
+(one workbook for Oct 2018 – Sep 2023, checks only, with no fund, expense type or description).
+
+## After any update
+
+1. Set `updates.retrieved` in the city's `rules.yaml` to the day you downloaded or fetched (skip for `automatic`).
+2. When a fiscal year closes, add its reconciliation target (rows and total) to `tests/test_<city>.py`.
+3. `uv run python -m core.build --city <city>`, then `uv run pytest` and `npm --prefix site test`.
+4. Commit the cache files (`data/raw/<city>/…`; the raw downloads are gitignored, except Round Rock's workbooks) and `rules.yaml`. Pushing to main deploys.

@@ -95,3 +95,10 @@ records_asks:
   - title: Request accounting detail for payments
     why: The pooled-account check registers give limited detail about which city funds and programs paid vendors.
     ask: Please provide a machine-readable register of outgoing payments with fund, department, account code and description, along with a data dictionary explaining payment types, voids, reversals and fields withheld from the public registers.
+
+# How these records are updated (automatic: the monthly refresh workflow; script: run the
+# adapter's fetch command; download: save the files by hand, then seed) and, unless
+# automatic, the day they were last retrieved. Steps: docs/DATA_UPDATES.md.
+updates:
+  method: script
+  retrieved: 2026-12-11

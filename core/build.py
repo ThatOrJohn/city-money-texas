@@ -20,6 +20,7 @@ from core.availability import write_availability
 from core.categorize import load_rules
 from core.publish import write_city_index, write_compare, write_site_json, write_walkthroughs
 from core.schema import DEBT_COLUMNS, REVENUE_COLUMNS, conform
+from core.updates import record_refresh, state_info, update_info
 from sources.cities import CITIES
 from sources.state.brb_local_debt import debt
 from sources.state.comptroller_sales_tax import sales_tax
@@ -55,6 +56,10 @@ def build_city(jurisdiction: str, refresh: bool = False, out_dir: Path = OUT) ->
     city = adapter.load_city(RAW / jurisdiction, rules, refresh=refresh)
     revenue, revenue_status = load_state("revenue", city_name, jurisdiction, refresh)
     debt_df, debt_status = load_state("debt", city_name, jurisdiction, refresh)
+    if refresh:
+        # Date what this run re-downloaded (statewide data, and the city if automatic), before
+        # the dates are published below.
+        record_refresh([jurisdiction] if rules["updates"]["method"] == "automatic" else [])
     tables = {"category_totals": city.category_totals, "payee_totals": city.payee_totals,
               "revenue": revenue, "debt": debt_df}
     if city.payments is not None:
@@ -75,13 +80,16 @@ def build_city(jurisdiction: str, refresh: bool = False, out_dir: Path = OUT) ->
         "payments": {"name": rules["source"]["name"], "url": rules["source"]["url"],
                      "records": rules["source"]["records"],
                      "as_of": city.as_of.isoformat(),
+                     "updates": update_info(rules),
                      **({"files": list(rules["files"])} if "files" in rules else {}),
                      # How to find one payee in the source (column name, filtered download).
                      **{k: rules["source"][k] for k in ("payee_field", "payee_csv", "monthly_aggregates")
                         if k in rules["source"]}},
         "sales_tax": {"name": sales_tax.SOURCE_NAME, "url": sales_tax.SOURCE_URL, "status": revenue_status,
+                      "updates": state_info(),
                       "as_of": revenue["period"].max() if len(revenue) else None},
         "debt": {"name": debt.SOURCE_NAME, "url": debt.SOURCE_URL, "status": debt_status,
+                 "updates": state_info(),
                  "as_of": debt_df["as_of"].max().date().isoformat() if len(debt_df) else None},
     }
     for path in write_site_json(dest, rules=rules, city=city, revenue=revenue,

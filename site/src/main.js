@@ -1578,8 +1578,10 @@ function renderSources(s) {
     [s.sources.sales_tax, s.sources.sales_tax.as_of ? `monthly payments through ${f.month(s.sources.sales_tax.as_of)}` : "none reported for this city"],
     [s.sources.debt, s.sources.debt.as_of ? `as of ${f.date(s.sources.debt.as_of)}` : "none reported for this city"],
   ];
-  $("sources-list").replaceChildren(...items.map(([src, detail]) =>
-    h("li", {}, h("a", { href: src.url, rel: "noopener" }, src.name), `: ${detail}.`)));
+  $("sources-list").replaceChildren(...items.map(([src, detail]) => {
+    const updates = f.updated(src.updates);
+    return h("li", {}, h("a", { href: src.url, rel: "noopener" }, src.name), `: ${detail}${updates ? `; ${updates}` : ""}.`);
+  }));
   $("generated-at").textContent = `Page data built ${f.date(s.generated_at)}.`;
 }
 
@@ -1643,8 +1645,10 @@ async function main() {
     $("page-title").textContent = summary.name;
     const fys = summary.payments.fiscal_years;
     $("kicker").textContent = `City overview  /  FY${fys[0]}–${fys.at(-1)}`;
+    const updates = f.updated(summary.sources.payments.updates);
     $("record-dates").replaceChildren(h("a", { href: summary.sources.payments.url }, summary.sources.payments.name),
-      ` · Records through ${f.date(summary.payments.as_of)}`);
+      ` · Records through ${f.date(summary.payments.as_of)}`,
+      updates ? ` · ${updates[0].toUpperCase()}${updates.slice(1)}` : "");
     for (const id of ["overview", "spending", "sales-tax", "debt", "gaps", "search"]) $(id).hidden = false;
 
     const cats = stackedCategories(summary.payments);

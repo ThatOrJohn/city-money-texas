@@ -24,7 +24,7 @@ def availability_row(summary: dict) -> dict:
         "monthly_report": bool(source.get("monthly_aggregates")),
         "coverage": payments["coverage"],
         "category_basis": payments["category_basis"],
-        "sources": {key: {k: v for k, v in item.items() if k in ("name", "url", "as_of", "status")}
+        "sources": {key: {k: v for k, v in item.items() if k in ("name", "url", "as_of", "status", "updates")}
                     for key, item in summary["sources"].items()},
     }
 

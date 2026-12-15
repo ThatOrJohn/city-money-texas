@@ -1,6 +1,6 @@
 # city-money-texas
 
-Plain-language views of how Texas cities' money moves: where it comes from (sales tax), what the city has borrowed (bond debt), and where it actually goes (payments). Covers Round Rock, Austin, Houston, Dallas, Fort Worth, Waco, Corpus Christi, Amarillo, Midland, San Antonio and Fredericksburg.
+Plain-language views of how Texas cities' money moves: where it comes from (sales tax), what the city has borrowed (bond debt), and where it actually goes (payments). Covers Round Rock, Austin, Houston, Dallas, Fort Worth, Waco, Corpus Christi, Amarillo, Midland, San Antonio, Fredericksburg and Abilene.
 
 Live site: https://thatorjohn.github.io/city-money-texas/
 
@@ -21,6 +21,7 @@ Payments are cash going out, not the budget. Some payments are pass-throughs (he
 | Payments, Midland | [Check Register Archive](https://www.midlandtexas.gov/Archive/71) (Excel, summarized by fiscal year and payee) | Jan 2022–Jun 2026 (Oct–Sep fiscal year) |
 | Payments, San Antonio | [Open Checkbook](https://www.sa.gov/Directory/Departments/Finance/Transparency/Payments) (monthly totals by payee and service) | Oct 2020–Oct 2026 (Oct–Sep fiscal year) |
 | Payments, Fredericksburg | [Check Registers](https://www.fbgtx.org/768/Check-Registers) (PDF, summarized by fiscal year and payee) | FY2014–FY2026 (Oct–Sep, with FY2019 and FY2021 through April) |
+| Payments, Abilene | [Open Expenditures](https://abilenetx-oe.spending.socrata.com/) (yearly CSV downloads; transfers to the city's own accounts left out) | Oct 2023 to date (Oct–Sep fiscal year) |
 | Sales-tax revenue | Texas Comptroller, data.texas.gov [`vfba-b57j`](https://data.texas.gov/d/vfba-b57j) | Monthly, 2013 on, every Texas city |
 | Debt outstanding, population, tax rate | Texas Bond Review Board, data.texas.gov [`3qmf-seku`](https://data.texas.gov/d/3qmf-seku) | Yearly (as of Aug 31), FY2016 on, every Texas city |
 
@@ -63,44 +64,10 @@ uv run python -m sources.cities.houston fetch   # data/raw/houston/
 uv run python -m sources.cities.dallas fetch    # data/raw/dallas/
 ```
 
-To update Corpus Christi, add the new monthly workbook and report tab to
-`sources/cities/corpus_christi/registers.json`, then rebuild the cache from the listed
-downloads. The seed checks the workbooks against their printed subtotals and withholds
-payee names for personal matters before writing the cache.
-
-```sh
-uv run python -m sources.cities.corpus_christi seed /path/to/workbooks
-```
-
-To update Amarillo, add new months and workbook links to
-`sources/cities/amarillo/registers.json`, then rebuild the cache.
-
-```sh
-uv run python -m sources.cities.amarillo fetch
-```
-
-The import uses the monthly pooled-account files. Older files use signed ledger
-amounts and posted reversals. Newer files include customer receipts and voided
-payments, which the import excludes. The cache stores aggregate amounts and
-withholds names for personal payments and for payees whose register labels do
-not identify an organization.
-
-To update Midland, add the archive item ID and printed report dates to
-`sources/cities/midland/rules.yaml`, then run `uv run python -m sources.cities.midland fetch`.
-The import reconciles each workbook to its printed total, removes red-marked voids,
-and caches aggregate amounts with names withheld for payees whose labels do not identify
-an organization.
-
-To update San Antonio, run `uv run python -m sources.cities.san_antonio fetch`.
-The import reconciles its row count and signed amounts to the published Check
-Disbursements report. The cache withholds names when the report's payee label
-does not clearly identify an organization.
-
-To update Fredericksburg, install Poppler for `pdftotext`, add the new report to
-`sources/cities/fredericksburg/rules.yaml`, then run `uv run python -m sources.cities.fredericksburg fetch`.
-The import reconciles each PDF to its printed check count and total before writing
-the aggregate cache. To use local PDFs named by fiscal year, run
-`uv run python -m sources.cities.fredericksburg seed /path/to/pdfs`.
+**Keeping the data current:** [docs/DATA_UPDATES.md](docs/DATA_UPDATES.md) lists, for every
+city, whether its records update automatically or need a manual download, where to get each
+file and what to run. `uv run python -m core.updates` shows what each city's records cover and
+which ones are due a check.
 
 ## Layout
 

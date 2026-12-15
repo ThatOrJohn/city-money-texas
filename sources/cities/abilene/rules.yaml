@@ -1,0 +1,295 @@
+# Abilene: city-specific knowledge used by the adapter and core/categorize.py.
+jurisdiction: abilene
+display_name: Abilene
+search_example: Teinert Construction
+# Where the city sits on the site's Texas map (city hall, longitude/latitude), and
+# which side of the dot its name goes on.
+map: {lon: -99.7331, lat: 32.4487, label: below}
+fiscal_year_start_month: 10   # FY26 = Oct 2025 - Sep 2026
+
+source:
+  name: City of Abilene, Open Expenditures (Monthly Check Register)
+  url: https://abilenetx-oe.spending.socrata.com/
+  records: check register   # what the site calls these records ("as listed in its ...")
+  # The payee column as the source labels it, for "search the files for ..." on the page.
+  payee_field: Vendor
+
+# Site copy for the comparison page: what these payment records include.
+coverage: >-
+  Includes net payroll (as one amount per pay period), taxes withheld from paychecks,
+  pension contributions and bond payments, plus the city's share of sales tax passed to
+  its economic development corporation. Leaves out transfers between the city's own bank
+  and investment accounts.
+
+# Site copy: how payments are sorted into the categories below.
+category_basis: >-
+  Payments are sorted into categories using the expense type, fund and division the city
+  records for each payment line.
+
+# One CSV per fiscal year from the Open Expenditures site (Download, with that year
+# selected; the site names every file checkbook_data_<download date>.csv, so rename each by
+# its fiscal year). Its data starts on Sep 29, 2023: the FY2023 download holds only the last
+# two days of that year, so it isn't used. Saved by hand into data/raw/abilene/ (gitignored)
+# and turned into the committed cache with `uv run python -m sources.cities.abilene seed`.
+# Its ledger datasets on cityofabilenetx.data.socrata.com (92yh-b2cp, 5qdq-v4ad) need a login.
+files:
+  2024: checkbook_data_FY2024.csv
+  2025: checkbook_data_FY2025.csv
+  2026: checkbook_data_FY2026.csv
+  2027: checkbook_data_FY2027.csv
+
+# Money the city moves between its own accounts: transfers from the pooled cash into its
+# savings account and the TexPool and TexStar investment pools, and Treasury and agency
+# securities bought through its safekeeping bank (with the accrued interest paid on them).
+# They aren't payments to anyone, so they are left out of every total and counted in the
+# gaps panel. Same conditions as categories.
+own_transfers:
+  - name: Transfers to the city's savings and investment pools
+    match: all
+    payee_starts_with: [CITY OF ABILENE]
+    category_published_equals: [Cash & Cash Equiv]
+    description_contains: [SAVING, TEXPOOL, TEXSTAR, W/D ERROR]
+  - name: Investment purchases
+    match: all
+    fund_equals: [Pooled Investment Fund]
+    category_published_equals: [Investments, Receivables]
+    payee_equals: [FFB SAFEKEEPING]
+
+# Payees who are private people in personal matters: their names and descriptions are
+# replaced by these labels when the cache is written (the repository is public), and the
+# lines are still counted. category_published is the published Category; department is
+# the published Division.
+withhold_payees:
+  - name: Utility refunds (names withheld)
+    payee_equals: [ONE TIME WATER REFUNDS]
+    # Refunds to named customers list the utility account number and service address.
+    description_starts_with: ["UB "]
+  - name: Court refunds (names withheld)
+    payee_equals: [ONE TIME COURT REFUNDS]
+  - name: Parks and recreation deposit refunds (names withheld)
+    payee_equals: [ONE TIME PARKS & RECREATION REFUNDS]
+  - name: Injury and liability claims and settlements (names withheld)
+    match: all
+    department_equals: [Self-Insurance]
+    description_contains: [SETTLEMENT, CLAIM, REFUND HEALTH]
+  - name: Lawsuit settlements and disability payments to individuals (names withheld)
+    description_contains: [SETTLEMENT-WAGES, DISABILIT, " VS CITY OF ABILENE"]
+
+# City employees paid back directly for travel (per diem advances described as the
+# destination and dates), mileage, boots and tool allowances, exam and certification fees,
+# dues and the like, under their own names. Their names are withheld (decided with the user
+# on 2026-12-15); how a payee and a line are recognized is in core/people.py. Regexes on the
+# description, uppercase. Council members (payees paid an "ANNUAL SALARY CITY COUNCIL",
+$1 a year) are elected officials: their expenses stay public.
+withhold_employee_expenses:
+  name: Employee travel and work expenses (names withheld)
+  expense_patterns:
+    - 'REIMB'
+    - 'MILEAGE'
+    - 'PER ?DIEM'
+    - 'ALLOWANCE'
+    - '\bBOOTS?\b'
+    - '\bEXAMS?\b'
+    - 'CERTI'
+    - 'TCFP'
+    - '^TR\b|\bTR ?\d{4,}'
+    - 'TRAVEL'
+    - '\bDUES\b'
+    - 'LICENSE'
+    - 'LODGING'
+    - '\bMEALS?\b'
+    - 'PARKING'
+    - 'CONFERENCE'
+    - 'SEMINAR'
+    - 'REGISTRATION'
+    # Trip dates: "10/08-10/10/24", "0208-02/09/2026", "12/27/24 TO 01/08/25".
+    - '\d{1,4}/?\d{0,2}(/\d{2,4})?\s*(-{1,2}|–|\bTO\b)\s*/?\d{1,2}/?\d{1,2}'
+  # Individuals under contract are paid by period too ("LAB TECH 12/27/24 TO 01/08/25").
+  pay_period_patterns:
+    - 'CONTRACT|SERVICE|CONSULT|HEALTH AUTHORITY'
+    - '\bLAB\b|TECH|ASSISTANT|EDUCATOR|SPECIALIST|\bSPEC\b|PHLEB|WORKER'
+    - 'MOWING|\bMOW\b|ABATEMENT'
+  travel_destinations: true
+  max_other_payments: 10000
+  public_official_patterns: ['ANNUAL SALARY CITY COUNCIL']
+
+# Line items for the payee details on the page.
+transactions:
+  # Their descriptions name the employee or resident paid (travel advances, mileage,
+  # liability claims, refunds).
+  hide_descriptions_for:
+    - ONE TIME EMPLOYEE PAYMENTS
+    - ONE TIME VENDOR MISCELLANEOUS
+    - CITY OF ABILENE
+    - CITY OF ABILENE LIBRARY
+  # Housing grant funds: descriptions are the address of the home repaired or bought.
+  hide_descriptions_where:
+    - fund_equals: [Community Development Fund, Home Fund]
+  hidden_description_note: >-
+    Descriptions aren't shown for one-time payments to employees and residents, petty cash
+    and mileage paid through the city itself, or housing grant payments: they name the
+    person paid or the address of their home.
+  payment_ids: false   # no payment or check number is published
+
+# One-time payees: the name isn't the organization paid, so they stay out of the
+# "who got paid" lists.
+unnamed_payee_pattern: '^ONE TIME '
+# Organizations whose names carry no INC/LLC-style word, so the "who got paid" lists
+# would otherwise skip them as possible private people. (Net payroll is left out: it
+# isn't paid to one organization.)
+named_organizations:
+  - DCOA
+  - UNITED STATES
+  - TEINERT CONSTRUCTION
+  - TMRS
+  - FIREMEN'S RELIEF & RETIREMENT
+  - RELIANT
+  - TEXAS MUNICIPAL LEAGUE
+  - SCHNEIDER ELECTRIC
+  - ALL KIND ANIMAL INITIATIVE
+  - ABILENE CHAMBER OF COMMERCE
+  - ABILENE TRANSIT MANAGEMENT
+  - FM FUEL & RESOURCES
+  - PARKHILL
+  - ABILENE REGIONAL LANDFILL
+  - CITIBANK ONE CARD
+  - BOKF, NA
+  - NATIONWIDE
+  - AT&T
+  - CDW GOVERNMENT
+  - VERIZON WIRELESS
+  - THE STANDARD
+
+# Fields: category_published (Category, e.g. Capital Outlay), department (Division),
+# fund (Fund), payee_raw (Vendor). First match wins, so order matters. 7 colors: 6
+# categories plus the default.
+categories:
+  - name: Payroll
+    payee_equals: [PAYROLL (NET PAYROLL)]
+    description: >-
+      Employees' take-home pay, sent as one amount per pay period. The names and salaries
+      behind it are not in these records.
+  - name: Pensions, health & payroll deductions
+    fund_equals: [Payroll Fund, Self-Insurance Fund]
+    payee_equals: [TMRS, FIREMEN'S RELIEF & RETIREMENT]
+    pass_through: true
+    description: >-
+      Income and Social Security taxes withheld from paychecks and sent to the IRS, the
+      city's and employees' contributions to the Texas Municipal Retirement System and the
+      Abilene Firemen's Relief & Retirement Fund, deferred compensation, wage garnishments
+      and union dues, and the self-insurance fund: health stop-loss coverage, life and
+      disability insurance, and the Texas Municipal League risk pool.
+  - name: Debt service
+    category_published_equals: [Debt Service]
+    pass_through: true
+    description: >-
+      Bond principal and interest sent to paying agents (mostly U.S. Bank), equipment
+      lease-purchase payments, and the appraisal district's tax-collection fees charged to
+      the debt-service funds, as the city records them.
+  - name: Utilities & water
+    payee_equals: [RELIANT, ATMOS ENERGY, AEP TEXAS INC, WEST CENTRAL TEXAS MUNICIPAL WATER DISTRICT,
+                   COLORADO RIVER MUNICIPAL WATER DISTRICT, BRAZOS RIVER AUTHORITY, FORT STOCKTON HOLDINGS LP,
+                   CITY OF ABILENE WATER DEPT]
+    pass_through: true
+    description: >-
+      Electricity (Reliant) and gas (Atmos) for city buildings, streetlights and plants;
+      raw water and pipeline charges from the West Central Texas and Colorado River
+      municipal water districts, the Brazos River Authority and a water-rights agreement;
+      and city departments' own water bills.
+  - name: Grants & economic development
+    payee_equals: [DCOA]
+    fund_equals: [380 Agreement Fund, "TIRZ #2", Community Development Fund, Home Fund, Infill Development Fund]
+    department_equals: [Economic Development]
+    description: >-
+      The share of sales tax passed to the Development Corporation of Abilene (DCOA),
+      Chapter 380 agreements, the downtown tax-increment zone, hotel and venue tax paid to
+      the convention and visitors bureau and attractions, the airline subsidy, federal
+      housing and community development grants, and the infill housing program.
+  - name: Construction & design
+    category_published_equals: [Capital Outlay]
+    description: >-
+      Capital spending: construction of streets, water and sewer lines, buildings and parks,
+      their design and testing, and vehicles, furniture and equipment the city expects to
+      use for years.
+# Spending chart: categories bottom to top, each with its palette slot (1-7). Slots mean
+# the same thing in every city where they can (1 construction, 2 debt service, 3 pensions
+# and benefits, 4 grants and incentives, 5 other public bodies, 6 utilities or equipment,
+# 7 land, payroll or tourism), so a category keeps its color as cities and years change.
+# The default category goes on top in gray. Neighbors must not be a pair that fails the
+# palette check (tests/test_publish.py lists them).
+chart_stack:
+  Utilities & water: 6
+  Construction & design: 1
+  Debt service: 2
+  Pensions, health & payroll deductions: 3
+  Grants & economic development: 4
+  Payroll: 7
+
+default_category: Everything else
+default_category_description: >-
+  All other payments: contractors and professional services, supplies, fuel and chemicals,
+  repairs and maintenance, the transit operator, the animal shelter operator, the city's
+  purchasing cards, sales tax the city collected and sent to the state, and more.
+
+payee_aliases: {}
+
+# City-specific notes shown in the site's gaps panel.
+caveats:
+  - >-
+    These records list payments to vendors and others, including net payroll (one amount
+    per pay period, without names), taxes and deductions withheld from paychecks, pension
+    contributions and bond payments.
+  - >-
+    No check or payment number is published, and some lines repeat another line exactly.
+    Every line is counted.
+  - >-
+    Purchases made with city purchasing cards appear two ways: as itemized lines under
+    "ONE TIME PCARD VENDORS" (about $4 million a year), and as payments to the card banks
+    (US Bank and Citibank). The records don't say how the two relate.
+  - >-
+    The city's health plan appears through its stop-loss insurance, administrators and
+    premiums; payments for employees' medical claims themselves are not listed as such.
+  - >-
+    The Open Expenditures site starts on September 29, 2023. Earlier years are in a
+    separate check-number register on the city's website, without expense types, and are
+    not included here.
+  - >-
+    Some lines are negative: refunds, credits and voided checks. They're netted into the
+    totals.
+
+# Investigator's toolkit (site copy); see sources/cities/round_rock/rules.yaml.
+records_request:
+  name: City of Abilene, public information requests (NextRequest portal)
+  url: https://www.abilenetx.gov/348/Public-Information-Request
+records_asks:
+  - title: What the city's credit cards bought
+    why: >-
+      Purchasing-card spending appears both as itemized "one-time pcard vendor" lines and as
+      monthly payments to US Bank and Citibank, and the records don't say how they relate.
+    ask: >-
+      The purchasing-card transaction detail for fiscal year 2026: for each transaction, the
+      date, merchant, amount, department and cardholder's department, and the statements the
+      city paid to US Bank and Citibank for the same period.
+  - title: Employee health plan claims
+    why: >-
+      The self-funded health plan's stop-loss coverage and fees appear, but the medical claims
+      it paid don't.
+    ask: >-
+      The total claims paid by the city's employee health plan in fiscal years 2024 through 2026,
+      by month, and the name of the claims administrator. This request does not seek
+      information about any individual's claims.
+  - title: Sales tax passed to the Development Corporation of Abilene
+    why: >-
+      The city passes about $20 million a year in sales tax to DCOA; its own spending isn't in
+      the city's records.
+    ask: >-
+      The Development Corporation of Abilene's check register or general ledger detail of
+      payments for fiscal year 2026, and its list of active incentive agreements with amounts
+      paid to date.
+
+# How these records are updated (automatic: the monthly refresh workflow; script: run the
+# adapter's fetch command; download: save the files by hand, then seed) and, unless
+# automatic, the day they were last retrieved. Steps: docs/DATA_UPDATES.md.
+updates:
+  method: download
+  retrieved: 2026-12-15
