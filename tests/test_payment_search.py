@@ -53,3 +53,25 @@ def test_no_withheld_content_or_stand_in_ids_in_any_search_field(tmp_path):
     assert json.loads(contents)[0][2][0][-1] is None
     assert write_year_partitions(dest, []) == {"available": False}
     assert not dest.exists()
+
+
+def test_invoice_matching_exposes_only_payee_local_equality(tmp_path):
+    records = pd.DataFrame([dict(
+        payee=name, payee_raw=name, date=pd.Timestamp("2026-01-01"), amount_status="ok",
+        amount=14, description_raw="Service", payment_id=str(i), resolution_ref=None,
+        correction_note=None, fiscal_year=2026, category="Service", department=None,
+        document_ref=invoice, line_no=1,
+    ) for i, (name, invoice) in enumerate([
+        ("A", "secret1"), ("A", "secret2"), ("A", "secret1"),
+        ("B", "secret2"), ("Unnamed", "secret2")])])
+    city = CityPayments(pd.DataFrame(), pd.DataFrame(), records.date.max().date(), records)
+    rules = {"transactions": {"invoice_matches": True}, "unnamed_payee_pattern": "Unnamed"}
+    dest = tmp_path / "search"
+    manifest = write_year_partitions(dest, list(public_lines(city, rules)))
+    text = (dest / "2026.json").read_text()
+    assert "secret" not in text
+    assert manifest["anonymous"] == ["Unnamed"]
+    data = {name: lines for name, _, lines in json.loads(text)}
+    assert [r[11] for r in data["A"]] == [1, 2, 1]
+    assert data["B"][0][11] == 1
+    assert len(data["Unnamed"][0]) == 11

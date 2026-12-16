@@ -338,7 +338,7 @@ function groupNote(group) {
 
 function referenceLinks(reference) {
   return h("span", {}, reference.split(/;\s*/).map((ref, i) =>
-    h("span", {}, i ? ", " : "", h("a", { href: "./payment-search.html?" + new URLSearchParams({ city, ref, fy: "all" }) }, ref))));
+    h("span", {}, i ? ", " : "", h("a", { href: "./projects.html?" + new URLSearchParams({ city, ref }) }, ref))));
 }
 
 function lineCells(r) {

@@ -104,6 +104,10 @@ function setup(s){
     return;
   }
   const p=Object.fromEntries(new FormData(form));
+  if((p.from && p.to && p.from>p.to) || (p.max && p.min && +p.min>+p.max)){
+    message.textContent="The start must come before the end of each range.";
+    return;
+  }
   const partial=calendar.fiscal_years.filter((y,i)=>!calendar.complete[i]&&(!p.fy||p.fy===String(y)));
   tools.append(h("p",{class:"note"},p.basis==="Payments"?"Whole payments by payee, date and number. All lines must match. ":"Counting lines. One payment may have several lines. ",
     "Unnamed groups and unpublished amounts excluded. ",partial.length?"Partial coverage in FY"+partial.join(", FY")+". ":"",
@@ -120,7 +124,11 @@ function setup(s){
       setTimeout(()=>URL.revokeObjectURL(a.href),5000);
       return;
     }
-    if(data.records) return waiting.get(data.index)(data.records);
+    if(data.records) {
+      waiting.get(data.index)?.(data.records);
+      waiting.delete(data.index);
+      return;
+    }
     const {page,size,rows}=data;
     message.textContent=size?size.toLocaleString()+(size===1?" group · ":" groups · ")+(page*30+1)+"–"+(page*30+rows.length):"No matching groups. Widen the range or reset the filters.";
     results.replaceChildren();
@@ -130,10 +138,19 @@ function setup(s){
       pinButton({kind:"Search",city,title:modes[mode][0]+" · "+s.name}),
       button("Export all matching lines",()=>worker.postMessage({source:source.url})),
       page>0&&button("Previous",()=>go(page-1)),(page+1)*30<size&&button("Next",()=>go(page+1))));
-    const measure=g=>p.measure==="Net dollars"?Math.abs(g.total):g.count;
+    const measure=g=>p.measure==="Net dollars"?Math.abs(g.total)/100:g.count;
     const scale=n=>p.scale==="Log"?Math.log1p(n):n;
-    const peak=Math.max(1,...rows.map(g=>scale(measure(g))));
-    if(dist) results.append(h("p",{},p.scale+" bars show "+(p.measure==="Net dollars"?"absolute net cents":"counts")+" relative to this page’s peak. Select a range to see entries."));
+    const peak=Math.max(.00001,...rows.map(g=>scale(measure(g))));
+    waiting.clear();
+    const bins=h("div",{class:"bins",role:"group","aria-label":"Amount ranges"});
+    const readout=h("p",{class:"note",role:"status"});
+    if(dist) {
+      const top=rows.reduce((a,b)=>measure(a)>measure(b)?a:b);
+      const describe=g=>g.name+" · "+g.count+" "+(p.basis||"lines").toLowerCase()+" · "+money(g.total);
+      readout.textContent="Peak on this page · "+describe(top);
+      results.append(h("p",{},p.scale+" bars show "+(p.measure==="Net dollars"?"absolute net dollars":"counts")+
+        " relative to this page’s peak. Empty ranges are omitted. Select a bar to inspect its entries."),bins,readout);
+    }
     rows.forEach((g,i)=>{
       const index=page*30+i;
       const summary=h("summary",{},h("b",{},money(g.total)),h("strong",{},g.name),
@@ -150,6 +167,16 @@ function setup(s){
         waiting.set(index,records=>showRecords(body,g,records));
         worker.postMessage({index});
       };
+      if(dist){
+        const label=g.name+" · "+g.count+" "+(p.basis||"lines").toLowerCase()+" · "+money(g.total);
+        const mark=button(label,()=>{details.open=true;summary.focus();summary.scrollIntoView({block:"center"});});
+        mark.className="bin";
+        mark.setAttribute("aria-label",label);
+        mark.title=label;
+        mark.replaceChildren(h("span",{class:g.note?"selected":"",style:"height:"+100*scale(measure(g))/peak+"%"}));
+        mark.onfocus=mark.onmouseenter=()=>readout.textContent=label;
+        bins.append(mark);
+      }
       results.append(details);
     });
   };
@@ -159,7 +186,7 @@ function setup(s){
 function showRecords(body,g,records){
   body.replaceChildren(pinButton({kind:"Pattern",city,title:g.name+" · "+g.first+" – "+g.last,records}));
   if(g.trend){
-    const peak=Math.max(1,...g.trend.map(([,v])=>Math.abs(v)));
+    const peak=Math.max(.00001,...g.trend.map(([,v])=>Math.abs(v)));
     body.append(h("h3",{},"Observed months · "+(mode==="close"?"whole fiscal period":"matching entries")),
       h("div",{class:"months","aria-hidden":"true"},g.trend.map(([m,v])=>h("span",{title:m+" "+money(v),style:"height:"+60*Math.abs(v)/peak+"px"}))),
       h("details",{},h("summary",{},"Monthly net amounts (bars show magnitude)"),g.trend.map(([m,v])=>h("p",{},m+" · "+money(v)))));
@@ -171,7 +198,7 @@ function showRecords(body,g,records){
     const page=records.slice(offset,offset+50);
     list.append(table({caption:"Supporting lines "+(offset+1)+"–"+(offset+page.length),
       columns:["Date","Payee","Payment / line","Description","Reference","Amount","Save"].map(label=>({label,num:label==="Amount"})),
-      rows:page.map(r=>[r.date,link(vendor(r.payee),r.payee),r.paymentId?r.paymentId+" / "+r.lineNo:"Unavailable",r.description||"Unavailable",r.reference||"—",money(Math.round(r.amount*100)),pinButton({kind:"Line",city,title:r.payee+" · "+r.date,records:[r]})])}));
+      rows:page.map(r=>[r.date,link(vendor(r.payee),r.payee),r.paymentId?r.paymentId+" / "+r.lineNo:"Unavailable",r.description||"Unavailable",r.reference?r.reference.split(/;\s*/).map(ref=>link("./projects.html?"+new URLSearchParams({city,ref}),ref+" ")):"—",money(Math.round(r.amount*100)),pinButton({kind:"Line",city,title:r.payee+" · "+r.date,records:[r]})])}));
     offset+=page.length;
     if(offset>=records.length) next.remove();
   }

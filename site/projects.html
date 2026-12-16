@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Follow a project · City Money Texas</title>
+  <meta name="description" content="Trace payments citing council resolutions, explore related vendors and request supporting records.">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/projects.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="masthead" data-page="projects"></header>
+  <main id="main" class="wrap workbench">
+    <header class="work-heading">
+      <p class="kicker" id="jurisdiction">Council resolutions</p>
+      <h1>Follow a project</h1>
+      <p class="lede">Find a resolution in the payment register. Follow the references back to the council record.</p>
+    </header>
+    <div id="projects" aria-busy="true"><p role="status">Loading payment references…</p></div>
+    <footer id="provenance"></footer>
+  </main>
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+</body>
+</html>

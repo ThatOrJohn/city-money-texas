@@ -45,3 +45,16 @@ test("invoice equality scoped to payee and independent of amount",()=>{
   list[0].payee="Other";
   assert.equal(analyze(list,{...repeat,match:"Invoice"}).length,0);
 });
+test("URL parameters restore the inclusive bounds and histogram boundary",()=>{
+  const p=Object.fromEntries(new URLSearchParams("mode=distribution&bin=10&ref=100&min=90&max=100"));
+  const groups=analyze([89,90,99.99,100,101].map(v=>row("2026-01-01",v)),p);
+  assert.deepEqual(groups.map(g=>[g.start,g.total]),[[9000,18999],[10000,10000]]);
+});
+test("a same-check window cannot consume a later separate-payment match",()=>{
+  const list=[row("2026-01-01"),row("2026-01-01"),row("2026-01-03"),row("2026-01-05"),row("2026-01-06")];
+  const results=analyze(list,{...repeat,count:3,days:3,separate:true});
+  assert.equal(results[0].payments,3);
+  const [g]=analyze([row("2026-09-30"),row("2026-01-01",null)],{mode:"close",days:7},
+    {fiscal_years:[2026],complete:[true],fiscal_year_start_month:10});
+  assert.match(g.note,/comparison withheld/);
+});

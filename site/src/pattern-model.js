@@ -19,16 +19,31 @@ function group(list,key){
 }
 
 // Emit disjoint qualifying windows. Each unit enters and leaves the sum once.
-export function windows(items,span,count,total){
+export function windows(items,span,count,total,separate=false){
+  const payments=new Map();
+  function adjust(item,delta){
+    if(!separate || !item.rows[0].paymentId) return;
+    const key=paymentKey(item.rows[0]);
+    const next=(payments.get(key)||0)+delta;
+    if(next) payments.set(key,next);
+    else payments.delete(key);
+  }
   const out=[];
   let right=0, running=0;
   for(let i=0;i<items.length;){
-    while(right<items.length && items[right].day-items[i].day<=span) running+=items[right++].value;
-    if(right-i>=count && running>=total){
+    while(right<items.length && items[right].day-items[i].day<=span){
+      adjust(items[right],1);
+      running+=items[right++].value;
+    }
+    if((separate?payments.size:right-i)>=count && running>=total){
+      payments.clear();
       out.push(items.slice(i,right));
       i=right;
       running=0;
-    } else running-=items[i++].value;
+    } else {
+      adjust(items[i],-1);
+      running-=items[i++].value;
+    }
   }
   return out;
 }
@@ -53,7 +68,8 @@ function summarize(name,items,note,extra={}){
     payments:rows.every(r=>r.paymentId)?new Set(rows.map(paymentKey)).size:null,...extra};
 }
 
-function yearEnd(items,p,calendar){
+function yearEnd(items,p,calendar,missing){
+  const incomplete=new Set(missing.map(r=>JSON.stringify([r.fy,r[p.by||"payee"]])));
   const out=[];
   const by=group(items,x=>x.rows[0][p.by || "payee"]);
   for(const [key,list] of by){
@@ -62,12 +78,13 @@ function yearEnd(items,p,calendar){
       const m=calendar.fiscal_year_start_month;
       const end=Date.UTC(+fy+(m===1?1:0),m-1,1)/86400000;
       const last=annual.filter(x=>end-x.day>0 && end-x.day<=+p.days);
-      const full=calendar.complete[calendar.fiscal_years.indexOf(fy)] && !p.from && !p.to;
+      const full=calendar.complete[calendar.fiscal_years.indexOf(fy)] && !p.from && !p.to
+        && !incomplete.has(JSON.stringify([fy,key]));
       const total=sum(last);
       const comparable=full && prior?.fy===fy-1 && prior.full && prior.total!=null;
       const change=comparable ? money(total-prior.total)+(prior.total>0?" ("+percent(100*(total-prior.total)/prior.total)+")":"") : "unavailable";
       const note=full ? (sum(annual)>0?percent(100*total/sum(annual))+" of annual net":"Share unavailable")+" · Change from prior close "+change :
-        "Partial or date-filtered year · comparison withheld";
+        "Partial, redacted or date-filtered year · comparison withheld";
       if(last.length) out.push(summarize((key||"Unpublished")+" · FY"+fy,last,note,{
         trend:Array.from(group(annual,x=>x.rows[0].date.slice(0,7)),([month,x])=>[month,sum(x)])}));
       prior={fy,full,total:last.length?total:null};
@@ -102,12 +119,11 @@ function repeats(name,list,p){
     for(const band of (p.match==="Invoice"?[set]:matchBands(set,p))){
       if(band.length<+p.count) continue;
       const series=p.mode==="recurring";
-      const candidates=series?[band]:windows(band,+p.days,+p.count,-Infinity);
+      const candidates=series?[band]:windows(band,+p.days,+p.count,-Infinity,p.separate);
       for(const batch of candidates){
         const rows=batch.flatMap(x=>x.rows);
         if(series && new Set(rows.map(r=>r.date)).size<3) continue;
         const g=summarize(name,batch,"");
-        if(p.separate && !(g.payments>=+p.count)) continue;
         if(series){
           g.note=rhythm(batch)+" · Typical "+money(g.typical)+" · First to last "+money(batch[0].value)+" → "+money(batch.at(-1).value);
           g.trend=Array.from(group(batch,x=>x.rows[0].date.slice(0,7)),([month,x])=>[month,sum(x)]);
@@ -146,7 +162,7 @@ export function analyze(records,p,calendar,anonymous=[]){
     return value>=low && value<=high;
   }).sort(chronological);
   let groups=[];
-  if(p.mode==="close") groups=yearEnd(items,p,calendar);
+  if(p.mode==="close") groups=yearEnd(items,p,calendar,scope.filter(r=>r.amount==null && matches(r)));
   else if(p.mode==="distribution"){
     const width=Math.max(1,cents(p.bin));
     const anchor=ref||0;
@@ -160,7 +176,7 @@ export function analyze(records,p,calendar,anonymous=[]){
         for(const batch of windows(list,+p.days-1,+p.count,cents(p.total||0))){
           const below=batch.filter(x=>x.value<ref).length;
           const equal=batch.filter(x=>x.value===ref).length;
-          groups.push(summarize(name,batch,"Largest "+money(Math.max(...batch.map(x=>x.value)))+" · Average "+money(sum(batch)/batch.length),
+          groups.push(summarize(name,batch,"Largest "+money(batch.reduce((peak,x)=>Math.max(peak,x.value),-Infinity))+" · Average "+money(sum(batch)/batch.length),
             {distribution:[below,equal,batch.length-below-equal]}));
         }
       }else groups.push(...repeats(name,list,p));

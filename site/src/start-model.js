@@ -18,6 +18,9 @@ export function questions(city, entry, name = "the city") {
         `./payment-search.html?city=${city}`)
       : q(`What kinds of things does ${name} pay for?`, "Start with spending categories and open the payees inside them.",
         `./?city=${city}#spending`),
+    ...(lines ? [q("Which payments repeat or arrive close together?",
+      "Compare dates and amounts, then inspect the underlying lines.",
+      `./patterns.html?city=${city}`)] : []),
     q("Who is being paid more than last year, and who is new?", "Big jumps, new names and big drops, each a place to start asking.",
       `./investigate.html?city=${city}`),
     q(`Where does ${name}’s money come from, and what does it owe?`, "Payments next to the sales tax the city received and the bonds it still owes.",

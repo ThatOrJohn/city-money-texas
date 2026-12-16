@@ -133,6 +133,9 @@ function render(summary, index, focus) {
     if (year) query.set("year", year);
     return h("a", {href: `?${query}`, "aria-current": lens === value ? "page" : null}, label);
   });
+  if (summary.payment_search?.available) links.push(h("a", {href: "./patterns.html?city="+city}, "Payment patterns"));
+  if (summary.payment_search?.fields?.reference) links.push(h("a", {href: "./projects.html?city="+city}, "Follow a resolution"));
+  links.push(h("a", {href: "./vendors.html"}, "Vendors across cities"));
   $("lenses").replaceChildren(...links);
   $("city-kicker").textContent = summary.name + " · Public payment records";
   document.title = `${lenses[lens]} · ${summary.name} | City Money Texas`;

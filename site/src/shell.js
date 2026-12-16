@@ -7,13 +7,14 @@ const masthead = document.querySelector(".masthead");
 const page = masthead.dataset.page;
 // The site root without a city is the front door: no city is chosen yet.
 const frontDoor = page === "overview" && !new URLSearchParams(location.search).has("city");
-const cityPages = ["overview", "investigate", "payments", "patterns", "sources"];
+const cityPages = ["overview", "investigate", "payments", "patterns", "projects", "sources"];
 const pages = [
   ["overview", "Overview", "./"],
   ["investigate", "Investigate", "./investigate.html"],
   ["payees", "Payees", "./#search"],
   ["payments", "Payment search", "./payment-search.html"],
   ["patterns", "Patterns", "./patterns.html"],
+  ["projects", "Projects", "./projects.html"],
   ["vendors", "Statewide vendors", "./vendors.html"],
   ["compare", "Compare cities", "./compare.html"],
   ["sources", "Sources", "./sources.html"],

@@ -12,3 +12,7 @@
 #tools summary { cursor:pointer; font-weight:600; margin-bottom:.6rem }
 #tools .filter-grid label { min-width:0 }
 #tools input,#tools select { max-width:100% }
+#matches .bins { display:flex; height:9rem; gap:2px; border-bottom:1px solid var(--ink); overflow-x:auto }
+#matches .bins button.bin { flex:1 0 1.5rem; padding:0; border:none; background:transparent; align-items:end; outline-offset:-2px }
+#matches .bin span { display:block; width:100%; background:var(--ink-2) }
+#matches .bin :is(span.selected),#matches .bin:is(:hover,:focus) span { background:var(--accent) }

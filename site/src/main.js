@@ -1301,7 +1301,7 @@ function payeeDetail({ city, summary, payees, labels }) {
           ...(ids ? [paymentId ?? ""] : []),
           resolution ? h("span", {}, resolution.split(/;\s*/).flatMap((ref, i) => [
             i ? ", " : "",
-            h("a", { href: "./payment-search.html?" + new URLSearchParams({ city, ref, fy: "all" }) }, ref),
+            h("a", { href: "./projects.html?" + new URLSearchParams({ city, ref }) }, ref),
           ])) : "",
         ]),
       }));
