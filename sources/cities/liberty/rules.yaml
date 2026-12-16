@@ -324,11 +324,11 @@ caveats:
     prints.
 
 # Investigator's toolkit (site copy); see sources/cities/round_rock/rules.yaml.
-# The city's site answers scripts with 403, so its request page couldn't be checked: the link
-# is the city's home page (ask the City Secretary).
+# The request page was given by the user on 2026-12-16 (the city's site answers scripts with
+# 403, so it can't be checked from here).
 records_request:
-  name: the City of Liberty (City Secretary)
-  url: https://www.cityofliberty.org/
+  name: City of Liberty, Public Information Request
+  url: https://www.cityofliberty.org/city-secretary/page/public-information-request
 records_asks:
   - title: What each payment was for
     why: >-
