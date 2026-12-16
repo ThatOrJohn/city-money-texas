@@ -1,0 +1,95 @@
+.lesson {
+  max-inline-size: var(--measure);
+  margin: 1.5rem 0;
+  padding-block: 1rem;
+  border-block: 1px solid var(--border);
+  color: var(--ink-2);
+  font-size: .9375rem;
+}
+.lesson strong { color: var(--ink); }
+.lesson figcaption { font-size: 1rem; }
+.schedule, .flow { display: grid; margin-block: 1.25rem; }
+.schedule { grid-template-columns: repeat(3, 1fr); gap: 1rem; font-variant-numeric: tabular-nums; }
+.schedule small, .excerpt { font: .8rem/1.5 var(--mono); color: var(--accent); }
+.flow strong, .schedule strong { display: block; }
+.track, .track i { display: block; height: .65rem; background: var(--grid); }
+.track { margin-block: .6rem; }
+.track i { width: var(--share); background: var(--link); transform-origin: left; }
+.schedule div:nth-child(2) { --delay: .25s; }
+.schedule div:nth-child(3) { --delay: .95s; }
+
+.flow {
+  grid-template-columns: 1fr .55fr 1fr .55fr 1fr;
+  text-align: center;
+  font-size: .875rem;
+}
+.flow svg {
+  display: block; margin: 0 auto .5rem; width: 3rem;
+  fill: none; stroke: var(--link); stroke-width: 2; stroke-linejoin: round;
+}
+.transfer {
+  position: relative; margin: 1.5rem .4rem 0;
+  height: 2px; background: var(--link);
+}
+.transfer::after {
+  content: ""; position: absolute; right: 0; top: -4px;
+  width: 8px; height: 8px; border: solid var(--link); border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+.transfer:nth-child(4) { --delay: .95s; }
+@media (max-width: 32rem) {
+  .masthead .shell-controls { flex-wrap: wrap; }
+  .schedule { grid-template-columns: 1fr; gap: .7rem; }
+  .schedule strong { display: inline; margin-left: .5rem; }
+  .schedule .track { margin-block: .3rem; }
+  .flow { grid-template-columns: 1fr; text-align: left; }
+  .flow svg { float: left; margin: 0 1rem 0 0; }
+  .transfer { width: 2rem; margin: 1.25rem .5rem; transform: rotate(90deg); }
+}
+
+.guide .trail { list-style: none; padding: 0; counter-reset: step; }
+.trail li { position: relative; padding: 0 0 1rem 2.75rem; counter-increment: step; }
+.trail li + li { margin: 0; }
+.trail li::before {
+  content: counter(step); position: absolute; left: 0; top: .4rem;
+  width: 2rem; line-height: 2rem; text-align: center; border-radius: 50%;
+  background: var(--link); color: var(--plane); font-family: var(--mono);
+}
+.trail li:not(:last-child)::after {
+  content: ""; position: absolute; left: 1rem; top: 2.4rem; bottom: -.4rem;
+  width: 1px; background: var(--link); transform-origin: top;
+}
+.trail summary {
+  display: flex; align-items: center; justify-content: space-between; min-height: 2.8rem;
+  cursor: pointer; font-weight: 600; color: var(--link);
+}
+.trail summary::-webkit-details-marker { display: none; }
+.trail summary::after { content: "+" / ""; font-size: 1.25rem; }
+.trail details[open] summary::after { content: "−" / ""; }
+.excerpt { background: var(--callout); padding: .8rem; margin-top: .75rem; }
+.excerpt samp { display: block; margin-top: .4rem; font: .9rem/1.5 var(--mono); color: var(--ink); }
+.trail mark {
+  color: inherit; background: linear-gradient(var(--s4), var(--s4)) left bottom / 100% 3px no-repeat;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .playing .track i { animation: fill-track .8s ease-out var(--delay, 0s) backwards; }
+  .playing .transfer::before {
+    content: ""; position: absolute; top: -5px; width: 12px; height: 12px;
+    border-radius: 50%; background: var(--s4); box-shadow: 0 0 0 2px var(--plane);
+    animation: send-payment 1s ease-in-out var(--delay, 0s) both;
+  }
+  .trail li.playing::after { animation: connect .7s ease-out; }
+  .playing mark, .playing [data-walkthrough="change"] { animation: highlight 1s ease-out; }
+}
+@keyframes fill-track { from { transform: scaleX(0); } }
+@keyframes send-payment {
+  from { left: -6px; opacity: 0; }
+  15%, 85% { opacity: 1; }
+  to { left: calc(100% - 6px); opacity: 0; }
+}
+@keyframes connect { from { transform: scaleY(0); } }
+@keyframes highlight {
+  from { background-size: 0 3px; }
+  50% { background-color: color-mix(in srgb, var(--s4) 30%, transparent); }
+}

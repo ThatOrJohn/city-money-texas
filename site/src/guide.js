@@ -16,3 +16,15 @@ if (block) {
     })
     .catch(() => { /* The steps read correctly without figures. */ });
 }
+
+// The complete diagrams and all record links work without scripting.
+if ("IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add("playing");
+      observer.unobserve(entry.target);
+    }
+  }, { rootMargin: "0px 0px -12% 0px" });
+  document.querySelectorAll("[data-motion]").forEach((element) => observer.observe(element));
+}

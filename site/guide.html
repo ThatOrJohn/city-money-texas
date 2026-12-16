@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <title>How to read a city's checkbook · City Money Texas</title>
-    <meta name="description" content="A plain-language guide to Texas city payment records: what they show, what they leave out, and how to follow a payment back to the decision behind it." />
+    <meta name="description" content="A plain-language guide to Texas city payment records: what they show, what they leave out, and how to follow a payment back to a council resolution cited in its records." />
     <!-- Link previews. Crawlers need absolute URLs: these point at the GitHub Pages site. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="City Money Texas" />
     <meta property="og:title" content="How to read a city's checkbook · City Money Texas" />
-    <meta property="og:description" content="What a Texas city's payment records show, what they leave out, and how to follow a payment back to the decision behind it." />
+    <meta property="og:description" content="What a Texas city's payment records show, what they leave out, and how to follow a payment back to a council resolution cited in its records." />
     <meta property="og:url" content="https://thatorjohn.github.io/city-money-texas/guide.html" />
     <meta property="og:image" content="https://thatorjohn.github.io/city-money-texas/og.png" />
     <meta property="og:image:width" content="1200" />
@@ -19,6 +19,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="./src/style.css" />
     <script type="module" src="./src/shell.js"></script>
+    <link rel="stylesheet" href="./src/guide.css" />
     <script type="module" src="./src/guide.js"></script>
   </head>
   <body>
@@ -31,7 +32,7 @@
         <h1>How to read a city's checkbook</h1>
         <p class="lede">
           What a city's payment records can tell you, what they leave out, and how to follow a
-          payment back to the decision behind it.
+          payment back to a council resolution cited in its records.
         </p>
       </div>
     </div>
@@ -51,6 +52,18 @@
           repaid over decades. So a big jump in payments usually means projects decided earlier
           are now being paid for, not that the city suddenly decided to spend more.
         </p>
+        <figure class="lesson" data-motion>
+          <figcaption><strong>One road contract, three fiscal years</strong> · Example</figcaption>
+          <div class="schedule">
+            <div><small>Year 1</small><strong>Approval</strong>
+              <span class="track"><i style="--share: 0%"></i></span> $0 paid</div>
+            <div><small>Year 2</small><strong>Construction</strong>
+              <span class="track"><i style="--share: 30%"></i></span> $300,000 paid</div>
+            <div><small>Year 3</small><strong>Completion</strong>
+              <span class="track"><i style="--share: 70%"></i></span> $700,000 paid</div>
+          </div>
+          The council approved $1 million in year 1. The city paid the most two years later.
+        </figure>
       </section>
 
       <section id="pass" aria-labelledby="pass-title">
@@ -59,6 +72,33 @@
           Some payments are money the city collects or owes and sends on to someone else. This
           site calls them <strong>pass-throughs</strong>. Common ones:
         </p>
+        <figure class="lesson" data-motion>
+          <figcaption><strong>Where a bond payment goes</strong></figcaption>
+          <div class="flow">
+            <div>
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <path d="M5 42h38M9 42V20h30v22M6 20l18-11 18 11zM24 9V2h9v4h-9M20 42V31h8v11M14 26v4m20-4v4"/>
+              </svg>
+              <strong>City</strong> Sends the payment
+            </div>
+            <span class="transfer" aria-hidden="true"></span>
+            <div>
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <path d="M4 42h40M7 38h34M6 18h36L24 6zM10 22v12m9-12v12m10-12v12m9-12v12"/>
+              </svg>
+              <strong>Bank</strong> Passes it on
+            </div>
+            <span class="transfer" aria-hidden="true"></span>
+            <div>
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <circle cx="24" cy="14" r="7"/><circle cx="9" cy="19" r="5"/><circle cx="39" cy="19" r="5"/>
+                <path d="M12 42v-5a12 12 0 0 1 24 0v5zM12 29Q2 26 2 39h6m28-10q10-3 10 10h-6"/>
+              </svg>
+              <strong>Bondholders</strong> Receive the money
+            </div>
+          </div>
+          The checkbook may list the bank even though the money goes to bondholders.
+        </figure>
         <ul class="notes">
           <li><strong>Bond payments</strong>: principal and interest sent to a bank that pays the city's bondholders.</li>
           <li><strong>Pension and health payments</strong>: the city's and employees' contributions to retirement systems, and employees' health claims.</li>
@@ -157,36 +197,56 @@
 
         <div class="walkthrough" id="walkthrough" data-city="round_rock"
              data-payee="SPAWGLASS CONTRACTORS, INC." role="group" aria-labelledby="walkthrough-title">
-          <h3 class="subhead" id="walkthrough-title">Walk through a real one</h3>
+          <h3 class="subhead" id="walkthrough-title">Follow a Round Rock payment</h3>
           <p>
             Round Rock publishes every payment line, so you can follow one contractor from a jump in
-            its total to the decision behind it. Each step opens the page that answers it.
+            its total to a council resolution cited in its records. Each step opens the page that answers it.
           </p>
-          <ol class="notes steps">
-            <li>
-              <strong>Who's being paid more?</strong>
-              <a href="./investigate.html?city=round_rock&amp;lens=increase&amp;year=2026&amp;base=2025">Open
-              Round Rock's “Paid more” list for FY2026 compared with FY2025</a>. SpawGlass Contractors, a
-              construction company, is on it<span data-walkthrough="change"></span>.
+          <ol class="notes trail" role="list">
+            <li data-motion>
+              <details open>
+                <summary>Who's being paid more?</summary>
+                <div>
+                  <a href="./investigate.html?city=round_rock&amp;lens=increase&amp;year=2026&amp;base=2025">Open
+                  Round Rock's “Paid more” list for FY2026 compared with FY2025</a>. SpawGlass Contractors, a
+                  construction company, is on it<span data-walkthrough="change"></span>.
+                </div>
+              </details>
             </li>
-            <li>
-              <strong>Open the payee.</strong>
-              <a href="./?city=round_rock&amp;payee=SPAWGLASS+CONTRACTORS%2C+INC.#search">Open SpawGlass
-              Contractors' payee details</a>. They list every payment line with its date and
-              description. Most descriptions name the project, though many are cut short.
+            <li data-motion>
+              <details open>
+                <summary>Open the payee.</summary>
+                <div>
+                  <a href="./?city=round_rock&amp;payee=SPAWGLASS+CONTRACTORS%2C+INC.#search">Open SpawGlass
+                  Contractors' payee details</a>. They list every payment line with its date and
+                  description. Most descriptions name the project, though many are cut short.
+                  <aside class="excerpt">Payment description · Sept. 25, 2026
+                    <samp><mark>R2024-199</mark>, HARRELL PARKWAY</samp>
+                  </aside>
+                </div>
+              </details>
             </li>
-            <li>
-              <strong>Find the approval.</strong> Many of its lines cite council resolution
-              R2024-199<span data-walkthrough="lines"></span>. Search for that number in the city's
-              <a href="https://documents.roundrocktexas.gov/WebLink/Browse.aspx?id=1658899&amp;dbid=0&amp;repo=CORR">Ordinances
-              and Resolutions archive</a> to read what the council approved, and for how much. Other
-              lines cite other resolutions: a contractor's yearly total can combine several jobs.
+            <li data-motion>
+              <details open>
+                <summary>Find the approval.</summary>
+                <div>
+                  Many SpawGlass payment lines cite council resolution
+                  <mark>R2024-199</mark><span data-walkthrough="lines"></span>. Search for that number in the city's
+                  <a href="https://documents.roundrocktexas.gov/WebLink/Browse.aspx?id=1658899&amp;dbid=0&amp;repo=CORR">Ordinances
+                  and Resolutions archive</a> to read what the council approved, and for how much. Other
+                  lines cite other resolutions. A contractor's yearly total can combine several jobs.
+                </div>
+              </details>
             </li>
-            <li>
-              <strong>Ask for the rest.</strong>
-              <a href="./?city=round_rock#ask">Open Round Rock's draft records requests</a>. The payee
-              details also have a draft asking for SpawGlass's contracts, invoices and approving
-              resolutions, with the resolution numbers filled in.
+            <li data-motion>
+              <details open>
+                <summary>Ask for the rest.</summary>
+                <div>
+                  <a href="./?city=round_rock#ask">Open Round Rock's draft records requests</a>. The payee
+                  details also have a draft asking for SpawGlass's contracts, invoices and approving
+                  resolutions, with the resolution numbers filled in.
+                </div>
+              </details>
             </li>
           </ol>
           <p>
