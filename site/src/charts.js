@@ -309,7 +309,7 @@ function render(container, opts) {
 // ---------- Line chart ----------
 
 /** Round ticks covering [min, max], always including zero. */
-function niceRange(min, max, count = 4) {
+export function niceRange(min, max, count = 4) {
   min = Math.min(0, min);
   max = Math.max(0, max);
   const raw = (max - min) / count || 1;
