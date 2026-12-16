@@ -135,7 +135,7 @@ select, input, textarea, button { font-family: inherit; }
 .shell-control select, .year-control select { border-radius: 0; font: 600 .88rem/1.3 var(--sans); cursor: pointer; }
 .masthead :focus-visible { outline: 2px solid #e8c88c; outline-offset: 3px; }
 .primary-strip { border-block: 1px solid var(--border); color: var(--ink); background: var(--surface); }
-.page-nav { display: flex; align-items: stretch; gap: clamp(1rem, 3.7vw, 3.4rem); }
+.page-nav { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0 clamp(.8rem, 2vw, 1.8rem); }
 .page-nav a { display: inline-flex; align-items: center; padding: .67rem 0 .57rem; border-block-end: 3px solid transparent; color: inherit; text-decoration: none; white-space: nowrap; font: 600 .92rem/1.35 var(--sans); }
 .page-nav a[aria-current] { color: var(--link); border-color: currentColor; }
 .page-nav a:hover { color: var(--link); text-decoration: underline; }

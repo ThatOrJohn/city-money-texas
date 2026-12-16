@@ -1,0 +1,14 @@
+#matches details { border-bottom:1px solid var(--border); padding:.8rem 0; overflow-wrap:anywhere }
+#matches summary { cursor:pointer }
+#matches summary strong { font-size:1.1rem }
+#matches summary b { float:right; font:600 1rem var(--mono); margin-left:1em }
+#matches summary small { display:block; clear:both; margin:.3rem 0; color:var(--ink-2); font-size:.92rem }
+#matches .measure { display:block; height:.6rem; background:var(--ink-2); margin-top:.45rem }
+#matches .selected { background:var(--accent) }
+#matches summary:hover strong { text-decoration:underline }
+#matches .months { display:flex; align-items:end; gap:2px; overflow:auto; padding:.75rem 0 }
+#matches .months span { display:block; min-width:8px; width:1.5rem; background:var(--ink-2) }
+#tools details { margin-top:1rem }
+#tools summary { cursor:pointer; font-weight:600; margin-bottom:.6rem }
+#tools .filter-grid label { min-width:0 }
+#tools input,#tools select { max-width:100% }

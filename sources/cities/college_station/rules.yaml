@@ -115,6 +115,7 @@ payee_aliases: {}
 
 # Line items for the payee details on the page.
 transactions:
+  invoice_matches: true
   # Each line's description is the city's expense object and org unit; no names. One-time
   # vendors (utility deposit refunds, unclaimed money, liability claims) are published
   # without a name at all, as "Oneti...#0777" and the like.

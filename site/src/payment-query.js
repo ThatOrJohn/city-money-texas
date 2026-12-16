@@ -9,8 +9,12 @@ export function decodeYear(fy, entries) {
   const records = [];
   for (const [payee, aliases, lines] of entries) {
     const nameText = normalize([payee, ...aliases].join(" "));
-    for (const [date, amount, status, description, paymentId, reference, note, listedAs, category, department, lineNo] of lines) {
-      records.push({ fy, payee, nameText, date, amount, status, description, paymentId, reference,
+    let previousDate, dayIndex;
+    for (const [date, amount, status, description, paymentId, reference, note, listedAs, category, department, lineNo, invoiceMatch] of lines) {
+      // Both public projections preserve the same order within a payee and date.
+      dayIndex = previousDate === date ? dayIndex + 1 : 0;
+      previousDate = date;
+      records.push({ invoiceMatch, dayIndex, fy, payee, nameText, date, amount, status, description, paymentId, reference,
         note, listedAs, category, department, lineNo,
         lineText: normalize([description, paymentId, reference].join(" ")) });
     }

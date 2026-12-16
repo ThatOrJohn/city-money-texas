@@ -8,6 +8,7 @@ export default defineConfig({
     target: "es2022",
     rollupOptions: { input: {
       main: "index.html", compare: "compare.html", guide: "guide.html",
+      patterns: "patterns.html",
       investigate: "investigate.html", payments: "payment-search.html", sources: "sources.html",
     } },
   },

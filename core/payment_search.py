@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import re
 from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -29,6 +30,8 @@ class PublicLine:
     line_no: int | None
     # Stable columns shared with the pre-existing transaction files.
     values: list
+    invoice: str | None = None
+    unnamed: bool = False
 
 
 def public_lines(city: CityPayments, rules: dict[str, Any]) -> Iterator[PublicLine]:
@@ -36,6 +39,7 @@ def public_lines(city: CityPayments, rules: dict[str, Any]) -> Iterator[PublicLi
     withheld = {r["name"].casefold() for r in rules.get("withhold_payees", [])}
     hidden = {s.casefold() for s in config.get("hide_descriptions_for", [])} | withheld
     ids = config.get("payment_ids", True)
+    unnamed = re.compile(rules.get("unnamed_payee_pattern") or "(?!)", re.I)
     ordered = city.payments.sort_values(["date", "payment_id", "line_no"], ascending=[False, True, True])
     for row in ordered.itertuples(index=False):
         private = row.payee.casefold() in hidden or row.payee_raw.casefold() in hidden
@@ -50,8 +54,10 @@ def public_lines(city: CityPayments, rules: dict[str, Any]) -> Iterator[PublicLi
             clean_text(row.correction_note) if status == "corrected" else None,
             None if row.payee_raw == row.payee or private else row.payee_raw,
         ]
+        anonymous = bool(private or unnamed.search(row.payee) or "names withheld" in row.payee.lower())
+        invoice = clean_text(row.document_ref) if config.get("invoice_matches") and not anonymous else None
         yield PublicLine(row.payee, int(row.fiscal_year), row.category, clean_text(row.department),
-                         int(row.line_no) if ids else None, values)
+                         int(row.line_no) if ids else None, values, invoice, anonymous)
 
 
 def write_year_partitions(dest: Path, lines: list[PublicLine]) -> dict:
@@ -64,7 +70,16 @@ def write_year_partitions(dest: Path, lines: list[PublicLine]) -> dict:
     years = defaultdict(lambda: defaultdict(list))
     fields = dict.fromkeys(["description", "payment_id", "reference", "department"], False)
     departments = set()
+    # Equality only, scoped to the same public payee. Never publish free-form invoice text.
+    invoice_keys = defaultdict(dict)
+    anonymous = set()
     for line in lines:
+        if line.unnamed:
+            anonymous.add(line.payee)
+        invoice = []
+        if line.invoice:
+            keys = invoice_keys[line.payee]
+            invoice = [keys.setdefault(line.invoice, len(keys) + 1)]
         date, amount, status, description, payment_id, ref, note, raw = line.values
         if raw:
             aliases[line.payee].add(raw)
@@ -73,8 +88,10 @@ def write_year_partitions(dest: Path, lines: list[PublicLine]) -> dict:
         for key, value in zip(fields, (description, payment_id, ref, line.department), strict=True):
             if value:
                 fields[key] = True
-        years[line.fy][line.payee].append([*line.values, line.category, line.department, line.line_no])
+        years[line.fy][line.payee].append([*line.values, line.category, line.department, line.line_no, *invoice])
 
+    if invoice_keys:
+        fields["invoice_match"] = True
     manifest = []
     for fy, payees in sorted(years.items()):
         entries = [[payee, sorted(aliases[payee]), rows] for payee, rows in payees.items()]
@@ -84,4 +101,4 @@ def write_year_partitions(dest: Path, lines: list[PublicLine]) -> dict:
         manifest.append({"fy": fy, "lines": sum(map(len, payees.values())),
                          "first_date": min(rows[-1][0] for rows in payees.values()),
                          "last_date": max(rows[0][0] for rows in payees.values())})
-    return {"available": True, "fields": fields, "departments": sorted(departments), "years": manifest}
+    return {"available": True, "anonymous": sorted(anonymous), "fields": fields, "departments": sorted(departments), "years": manifest}
