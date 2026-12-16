@@ -1,0 +1,57 @@
+{
+  "Lower Colorado River Authority": {
+    "members": {
+      "abilene": "LOWER COLORADO RIVER AUTHORITY",
+      "amarillo": "LOWER COLORADO RIVER AUTHORITY",
+      "arlington": "LOWER COLORADO RIVER AUTHORITY",
+      "austin": "LOWER COLORADO RIVER AUTHORITY",
+      "corpus_christi": "LOWER COLORADO RIVER AUTHORITY",
+      "fort_worth": "LOWER COLORADO RIVER AUTHORITY",
+      "fredericksburg": "Lower Colorado River Authority",
+      "houston": "LOWER COLORADO RIVER AUTHORITY",
+      "midland": "LOWER COLORADO RIVER AUTHORITY",
+      "new_braunfels": "LOWER COLORADO RIVER AUTHORITY",
+      "round_rock": "LOWER COLORADO RIVER AUTHORITY"
+    },
+    "reason": "Full public agency name in city payee fields, reviewed December 2026. Short forms are search aids only.",
+    "source": "https://www.lcra.org/about/overview/",
+    "aliases": [
+      "LCRA"
+    ]
+  },
+  "Texas Department of Transportation": {
+    "members": {
+      "abilene": "TEXAS DEPARTMENT OF TRANSPORTATION",
+      "amarillo": "TEXAS DEPARTMENT OF TRANSPORTATION",
+      "austin": "TEXAS DEPARTMENT OF TRANSPORTATION",
+      "corpus_christi": "TEXAS DEPARTMENT OF TRANSPORTATION",
+      "dallas": "TEXAS DEPARTMENT OF TRANSPORTATION",
+      "fort_worth": "TEXAS DEPARTMENT OF TRANSPORTATION",
+      "midland": "TEXAS DEPARTMENT OF TRANSPORTATION",
+      "round_rock": "TEXAS DEPARTMENT OF TRANSPORTATION",
+      "waco": "TEXAS DEPARTMENT OF TRANSPORTATION"
+    },
+    "reason": "Full public agency name in city payee fields, reviewed December 2026. Short forms are search aids only.",
+    "source": "https://www.txdot.gov/content/dam/docs/division/fin/pafr/2025-popular-annual-financial-report.pdf#page=4",
+    "aliases": [
+      "TxDOT"
+    ]
+  },
+  "Texas Department of Motor Vehicles": {
+    "members": {
+      "amarillo": "TEXAS DEPARTMENT OF MOTOR VEHICLES",
+      "arlington": "TEXAS DEPARTMENT OF MOTOR VEHICLES",
+      "austin": "TEXAS DEPARTMENT OF MOTOR VEHICLES",
+      "dallas": "Texas Department of Motor Vehicles",
+      "fort_worth": "TEXAS DEPARTMENT OF MOTOR VEHICLES",
+      "houston": "TEXAS DEPARTMENT OF MOTOR VEHICLES",
+      "midland": "TEXAS DEPARTMENT OF MOTOR VEHICLES",
+      "waco": "TEXAS DEPARTMENT OF MOTOR VEHICLES"
+    },
+    "reason": "Full public agency name in city payee fields, reviewed December 2026. Short forms are search aids only.",
+    "source": "https://www.txdmv.gov/about-us",
+    "aliases": [
+      "TxDMV"
+    ]
+  }
+}

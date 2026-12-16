@@ -13,6 +13,7 @@ const pages = [
   ["payees", "Payees", "./#search"],
   ["payments", "Payment search", "./payment-search.html"],
   ["patterns", "Patterns", "./patterns.html"],
+  ["vendors", "Statewide vendors", "./vendors.html"],
   ["compare", "Compare cities", "./compare.html"],
   ["sources", "Sources", "./sources.html"],
 ];

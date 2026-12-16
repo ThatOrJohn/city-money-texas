@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Vendors across cities | City Money Texas</title>
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/shell.js"></script>
+  <script type="module" src="./src/vendors.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="masthead" data-page="vendors"></header>
+  <main id="main" class="wrap workbench">
+    <div class="work-heading">
+      <p class="kicker">Statewide directory</p>
+      <h1>Vendors across cities</h1>
+      <p class="lede">See where a payee name shows up. Different businesses can share a name. We combine city totals only for reviewed identities.</p>
+    </div>
+    <form class="filter-panel" hidden>
+      <div class="filter-grid">
+        <label>Organization or alias<input name="q" type="search" placeholder="Try Lower Colorado"></label>
+        <label>Rank by<select name="order">
+          <option value="cities">Most cities</option>
+          <option value="amount">Largest city total</option>
+          <option value="starts">First seen in multiple cities in one FY</option>
+          <option value="growth">Growth across cities · reviewed only</option>
+          <option value="share">Largest city share · reviewed only</option>
+        </select></label>
+        <label>Fiscal year<select name="year"><option value="">All years</option></select></label>
+      </div>
+      <details class="payment-filters">
+        <summary>More filters</summary>
+        <div class="filter-grid">
+          <label>Minimum cities<input type="number" min="1" name="cities"></label>
+          <label>Minimum in one city ($)<input type="number" step=".01" name="minimum"></label>
+          <label>Complete years per city at least<input type="number" min="1" name="history"></label>
+          <label>Seen elsewhere before<select name="local"><option value="">Any city</option></select></label>
+        </div>
+      </details>
+      <div class="actions"><button class="primary-button">Search</button><a href="./vendors.html">Reset</a></div>
+    </form>
+    <p id="status" role="status">Loading the organization directory…</p>
+    <div id="results"></div>
+    <p class="source" id="coverage"></p>
+    <p class="note">Only identifiable organizations with published amounts are included. Payroll and pass-through coverage vary. First observed can reflect when records begin. Fiscal years may cover different months. Check city sources before comparing.</p>
+  </main>
+</body>
+</html>

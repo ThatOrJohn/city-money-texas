@@ -20,6 +20,7 @@ from core.availability import write_availability
 from core.categorize import load_rules
 from core.publish import write_city_index, write_compare, write_site_json, write_walkthroughs
 from core.schema import DEBT_COLUMNS, REVENUE_COLUMNS, conform
+from core.vendors import write_vendors
 from core.updates import record_refresh, state_info, update_info
 from sources.cities import CITIES
 from sources.state.brb_local_debt import debt
@@ -111,6 +112,7 @@ def main() -> None:
     write_compare(OUT, summaries)
     write_availability(OUT, summaries)
     write_walkthroughs(OUT, summaries)
+    write_vendors(OUT, city_index())
 
 
 def city_index() -> list[dict]:

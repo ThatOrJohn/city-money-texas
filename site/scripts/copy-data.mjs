@@ -43,3 +43,4 @@ for (const optional of ["compare.json", "walkthrough.json"]) {
   if (existsSync(join(src, optional))) cpSync(join(src, optional), join(dest, optional));
 }
 console.log(`Copied site data for: ${cities.join(", ")}`);
+if (existsSync(join(src, "vendors"))) cpSync(join(src, "vendors"), join(dest, "vendors"), { recursive: true });
