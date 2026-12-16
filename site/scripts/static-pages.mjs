@@ -55,7 +55,9 @@ export function cityFacts(summary) {
   return { year, firstYear, paid, firstPaid, salesTax: tax.get(year), firstSalesTax: tax.get(firstYear), debt, passShare, leads: summary.leads };
 }
 
-function page({ title, description, canonical, css, body, jsonld, root = "../../" }) {
+function page({ title, description, canonical, css, body, jsonld, root = "../../", image = null }) {
+  // A city's own card (scripts/og_image.py) when there is one, else the site-wide image.
+  const og = image ?? { url: `${SITE}og.png`, alt: "City Money Texas: where Texas cities’ money goes, with a map of the covered cities." };
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -69,7 +71,10 @@ function page({ title, description, canonical, css, body, jsonld, root = "../../
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(description)}" />
 <meta property="og:url" content="${esc(canonical)}" />
-<meta property="og:image" content="${SITE}og.png" />
+<meta property="og:image" content="${esc(og.url)}" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="${esc(og.alt)}" />
 <meta name="twitter:card" content="summary_large_image" />
 ${css.map((href) => `<link rel="stylesheet" href="${root}${href}" />`).join("\n")}
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>` : ""}
@@ -167,7 +172,13 @@ ${sourceItem(src.debt, "Debt")}
     temporalCoverage: `${summary.payments.fiscal_years[0]}/${summary.payments.fiscal_years.at(-1)}`,
     isBasedOn: [src.payments?.url, src.sales_tax?.url, src.debt?.url].filter(Boolean),
   };
-  return page({ title, description, canonical, css, body, jsonld });
+  const card = existsSync(join(dist, "og", `${id}.png`)) ? {
+    url: `${SITE}og/${id}.png`,
+    alt: `${name} paid out ${money(f.paid)} in ${fy(f.year)}` +
+      (f.firstYear !== f.year ? `, ${pctChangeWords(f.firstPaid, f.paid)} from ${fy(f.firstYear)}` : "") +
+      ", with a chart of payments by category and fiscal year.",
+  } : null;
+  return page({ title, description, canonical, css, body, jsonld, image: card });
 }
 
 export function build() {

@@ -4,6 +4,7 @@ import { h, sourceLine, table, loadError } from "./dom.js";
 import { cityDirectory } from "./shell.js";
 import { texasMap } from "./texasmap.js";
 import { citeText } from "./cite.js";
+import { renderStory } from "./story.js";
 import { csvButton, requestBox, requestLetter, slug } from "./toolkit.js";
 import * as f from "./format.js";
 
@@ -1714,6 +1715,11 @@ async function main() {
     $("leads").hidden = !renderLeads(summary, cats, city, openPayee);
     $("nav-leads").hidden = $("leads").hidden;
     renderSources(summary);
+    // After the other sections, so the story's closing links skip hidden ones.
+    // Shown before drawing, so the chart is measured at its real width.
+    $("story").hidden = false;
+    $("story").hidden = !renderStory(summary);
+    $("nav-story").hidden = $("story").hidden;
     status.remove();
     renderPayeeShortcut(city, summary.search_example);
     // Sections start hidden, so a link to one (#ask, #leads) can't scroll there by itself.

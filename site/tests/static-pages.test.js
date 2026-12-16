@@ -20,3 +20,18 @@ test("Round Rock's page states the reconciled FY2026 total", {skip: !existsSync(
   assert.ok(Math.abs(facts.paid - 636218097.52) < 0.01);
   assert.equal(facts.firstYear, 2023);
 });
+
+const cityPagePath = new URL("../dist/city/round_rock/index.html", import.meta.url);
+test("city pages preview with their own card when one was drawn", {skip: !existsSync(cityPagePath)}, () => {
+  const html = readFileSync(cityPagePath, "utf8");
+  assert.match(html, /og:image" content="[^"]*\/og\/round_rock\.png"/);
+  assert.match(html, /og:image:alt" content="Round Rock paid out \$636\.2M in FY2026/);
+  assert.ok(existsSync(new URL("../public/og/round_rock.png", import.meta.url)));
+});
+
+test("every city with comparable years has a card", {skip: !existsSync(cityPagePath)}, () => {
+  const cities = JSON.parse(readFileSync(new URL("../public/data/cities.json", import.meta.url), "utf8"));
+  for (const {jurisdiction} of cities) {
+    assert.ok(existsSync(new URL(`../public/og/${jurisdiction}.png`, import.meta.url)), `${jurisdiction}: run scripts/og_image.py --cities-only`);
+  }
+});

@@ -64,6 +64,7 @@
         <label class="section-picker" hidden>In this report <select id="section-picker"></select></label>
         <ul>
           <li><a href="#overview" aria-current="true">Key figures</a></li>
+          <li id="nav-story" hidden><a href="#story">The story</a></li>
           <li id="nav-leads" hidden><a href="#leads">Who got paid</a></li>
           <li><a href="#spending">Spending</a></li>
           <li id="nav-monthly" hidden><a href="#monthly">Month by month</a></li>
@@ -102,6 +103,20 @@
           </p>
         </aside>
         </div>
+      </section>
+
+      <section id="story" aria-labelledby="story-title" hidden>
+        <h2 id="story-title">The story behind the numbers</h2>
+        <p class="section-intro" id="story-intro"></p>
+        <p class="story-skip"><a href="#spending">Skip the story</a></p>
+        <div class="story">
+          <figure class="story-figure" aria-hidden="true">
+            <div class="story-chart" id="story-chart"></div>
+            <div class="story-key" id="story-key"></div>
+          </figure>
+          <ol class="story-steps" id="story-steps"></ol>
+        </div>
+        <p class="source" id="story-source"></p>
       </section>
 
       <section id="leads" aria-labelledby="leads-title" hidden>

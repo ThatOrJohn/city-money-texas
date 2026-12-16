@@ -735,3 +735,60 @@ html:not(.city-view) body:has(#start) .site-footer :is(.footer-title, #sources-l
 /* City pages opened without ?city=: the saved city is named, or a city is asked for. */
 .city-notice p { margin: .75rem 0 0; color: var(--ink-2); }
 .city-prompt { border-block-start: 0; padding-block-start: 0; margin-block-start: 1.5rem; }
+
+/* ---------- The story behind the numbers (story.js) ----------
+   A sticky chart beside (wide) or above (narrow) steps that scroll past it. Editorial: no
+   cards; each step is text under a hairline rule. Motion only with no-preference. */
+.story-skip { margin: 0 0 1rem; font-size: 0.875rem; }
+#story { container-type: inline-size; }
+.story { display: grid; position: relative; }
+.story > * { min-inline-size: 0; }
+.story-svg { display: block; max-inline-size: 100%; block-size: auto; overflow: visible; }
+.story-figure { margin: 0; align-self: start; position: sticky; inset-block-start: 0; z-index: 2; background: var(--plane); padding-block: 0.5rem 0.25rem; border-block-end: 1px solid var(--grid); }
+.story-chart { min-block-size: 12rem; }
+.story-key { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.8125rem; color: var(--ink-2); min-block-size: 2.5em; align-content: flex-start; }
+.story-key-item { display: inline-flex; align-items: center; gap: 0.4rem; }
+.story-key-line { inline-size: 1rem; block-size: 0; border-block-start: 2px solid var(--ink-2); background: none !important; }
+.story-key-line.s1 { border-color: var(--s1); }
+.story-key-line.dashed { border-block-start-style: dashed; }
+.story-steps { list-style: none; margin: 0; padding: 0 0 35vh; }
+.story-step { min-block-size: 70vh; padding-block: 1.25rem; max-inline-size: var(--measure); color: var(--ink-2); transition: color 200ms; }
+.story-step + .story-step { border-block-start: 1px solid var(--grid); }
+.story-step.is-active { color: var(--ink); }
+.story-step-title { margin: 0 0 0.5rem; font-family: var(--serif); font-weight: 510; font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.01em; color: inherit; }
+.story-step p { margin: 0 0 0.5rem; }
+.story-actions a { font-weight: 600; }
+@media (min-width: 64rem) { .story-figure { inset-block-start: 3.5rem; } }
+@container (min-width: 46rem) {
+  .story { grid-template-columns: minmax(14rem, 19rem) minmax(0, 1fr); column-gap: 2rem; align-items: start; }
+  .story-figure { grid-column: 2; grid-row: 1; inset-block-start: max(4rem, calc(50vh - 14rem)); border: 0; }
+  .story-steps { grid-column: 1; grid-row: 1; padding-block-start: 10vh; }
+}
+
+.story-seg.story-muted { fill: var(--context); }
+.story-seg.story-total, .story-seg.story-group { fill: var(--ink-2); }
+.story-key .swatch.story-muted { background: var(--context); }
+.story-key .swatch.story-total, .story-key .swatch.story-group { background: var(--ink-2); }
+.story-value { paint-order: stroke; stroke: var(--plane); stroke-width: 3px; stroke-linejoin: round; }
+.story-axis.pct, .story-chart.is-lines .story-axis.money { opacity: 0; }
+.story-chart.is-lines .story-axis.pct { opacity: 1; }
+.story-chart.is-lines .story-bars { opacity: 0.1; }
+.line.dashed { stroke: var(--ink-2); stroke-dasharray: 5 4; }
+.dot.dashed { fill: var(--ink-2); }
+.dot.neutral { fill: var(--ink-2); }
+.dot.s1 { fill: var(--s1); }
+@media (prefers-reduced-motion: no-preference) {
+  .story-chart:not(.no-motion) .story-seg { transition: y 650ms cubic-bezier(.3,.7,.2,1), height 650ms cubic-bezier(.3,.7,.2,1), fill 400ms; }
+  .story-chart:not(.no-motion) .story-value { transition: transform 650ms cubic-bezier(.3,.7,.2,1); }
+  .story-chart:not(.no-motion) :is(.story-axis, .story-bars) { transition: opacity 400ms; }
+  .story-line:not(.dashed) { stroke-dasharray: 1; stroke-dashoffset: 1; animation: story-draw 900ms 150ms cubic-bezier(.3,.7,.2,1) forwards; }
+  .story-line.dashed, .story-dot, .story-lines .end-label { opacity: 0; animation: story-fade 400ms 700ms forwards; }
+}
+@keyframes story-draw { to { stroke-dashoffset: 0; } }
+@keyframes story-fade { to { opacity: 1; } }
+@media print {
+  .story-figure { position: static; }
+  .story-step { min-block-size: 0; color: var(--ink); }
+  .story-steps { padding: 0; }
+  .story-skip { display: none; }
+}
