@@ -1,0 +1,209 @@
+# College Station: city-specific knowledge used by the adapter and core/categorize.py.
+jurisdiction: college_station
+display_name: College Station
+search_example: Garne
+# Where the city sits on the site's Texas map (city hall, longitude/latitude), and
+# which side of the dot to try first for its name (the site moves it if that side is taken).
+map: {lon: -96.3344, lat: 30.6280, label: right}
+fiscal_year_start_month: 10   # FY26 = Oct 2025 - Sep 2026
+
+source:
+  name: City of College Station, Open Checkbook (data.cstx.gov)
+  url: https://data.cstx.gov/d/y2v6-fvti
+  records: open checkbook   # what the site calls these records ("as listed in its ...")
+  # The payee column as the portal labels it, and a filtered CSV of one payee's lines
+  # straight from the portal's API (the page fills in the payee's published names). The
+  # portal's rows repeat (see payments.py), so its CSV can list a line more than once.
+  payee_field: Vendor Name (cut to five characters, then the vendor number)
+  payee_csv: {url: "https://data.cstx.gov/resource/y2v6-fvti.csv", field: vendor_name, order: payment_date DESC}
+
+socrata:
+  domain: data.cstx.gov
+  dataset_id: y2v6-fvti
+# The dataset starts in FY2016. Six complete years keep the published line files near the
+# size of the other line-item cities'.
+first_fiscal_year: 2021
+
+# The label for lines on an invoice number that several vendors' checks share, which the
+# dataset copies onto each check (see payments.py). Counted once, not attributed to anyone.
+shared_invoice_payee: Several payees (shared invoice number)
+
+# Site copy for the comparison page: what these payment records include.
+coverage: >-
+  Checks and purchasing-card purchases, including taxes withheld from paychecks and
+  employee health claims. No payroll, no pension contributions, no wholesale electricity
+  and almost no bond payments, which the city doesn't pay by check.
+
+# Site copy: how payments are sorted into the categories below.
+category_basis: >-
+  Payments are sorted into categories using the expense group, expense object and fund the
+  city records for each payment line.
+
+# Fields: category_group_published (expense_category, e.g. Capital Outlay-CIP),
+# category_published (object_description, e.g. Cap Outlay Impr Construction), fund
+# (fund_name), department (org_description), account (the fund-department-account part of
+# the city's ID, e.g. 1001-410-80300-00000), payee_raw (vendor_name). First match wins, so
+# state taxes come before the payroll-deduction group they partly share. 7 colors: 6
+# categories plus the default.
+categories:
+  - name: State sales tax & court fees
+    category_published_starts_with: [Sales Tax Payable, Court Fees Pay, Unclaimed Checks Payable]
+    pass_through: true
+    description: >-
+      Sales tax the city collected (on electricity, garbage service and parking) and court
+      costs and fees it collected for the state, sent on to the Texas Comptroller, and
+      uncashed checks turned over to the state as unclaimed property.
+  - name: Pensions, health & payroll deductions
+    category_group_published_equals: [Payroll & relate pay, ND Post Employment]
+    fund_equals: [Employee Benefits Fund, Workers' Compensation Ins Fund, Unemployment Insurance Fund]
+    pass_through: true
+    description: >-
+      Income and Social Security taxes withheld from paychecks and sent to the IRS, the
+      self-funded employee health plan (medical, pharmacy and dental claims, stop-loss
+      insurance and the plan's administrator, net of refunds), health savings accounts,
+      employee-paid insurance, retiree health obligations, workers' compensation and
+      unemployment claims.
+  - name: Debt service
+    category_group_published_equals: [Refunded Bond Escrow, Debt Exp - Cost]
+    fund_contains: [Debt Service Fund, Bond I&S]
+    pass_through: true
+    description: >-
+      Bond payments and fees the city made by check: escrow payments to refund older bonds
+      and paying-agent fees. Most bond principal and interest isn't in these records.
+  - name: Grants & economic development
+    category_group_published_equals: [Public Agency]
+    fund_equals: [Community Development Fund, Economic Development Fund, Hotel Tax Fund]
+    description: >-
+      Contributions to local agencies and nonprofits, federal housing and community
+      development grants (HOME, CDBG), economic development agreements, and spending from
+      the hotel-tax fund on tourism, sports events and the arts.
+  - name: Construction, land & equipment
+    category_group_published_starts_with: [Capital Outlay, Direct Capital]
+    category_group_published_equals: [Retainage payable]
+    description: >-
+      Capital spending: construction and design of streets, water, wastewater and electric
+      systems, buildings and parks; vehicles and equipment the city expects to use for years;
+      and retainage, the part of contractors' pay held back until a job is finished.
+  - name: Utility parts & fuel stock
+    category_group_published_equals: [Inventories]
+    description: >-
+      Parts and materials bought into the city's warehouses for its own electric, water
+      and wastewater systems (transformers, wire, poles, pipe and meters), and fuel and
+      parts for the city's fleet.
+# Spending chart: categories bottom to top, each with its palette slot (1-7). Slots mean
+# the same thing in every city where they can (1 construction, 2 debt service, 3 pensions
+# and benefits, 4 grants and incentives, 5 other public bodies, 6 utilities or equipment,
+# 7 land, payroll or tourism), so a category keeps its color as cities and years change.
+# The default category goes on top in gray. Neighbors must not be a pair that fails the
+# palette check (tests/test_publish.py lists them).
+chart_stack:
+  Utility parts & fuel stock: 6
+  Construction, land & equipment: 1
+  Debt service: 2
+  Pensions, health & payroll deductions: 3
+  Grants & economic development: 4
+  State sales tax & court fees: 5
+
+default_category: Everything else
+default_category_description: >-
+  All other payments: professional services and contract labor, supplies, repairs and
+  maintenance, phones and utilities for city buildings, property and liability insurance
+  and claims, the monthly purchasing-card bill to JPMorgan Chase, utility deposit refunds,
+  card-processing fees, and more.
+
+payee_aliases: {}
+
+# Line items for the payee details on the page.
+transactions:
+  # Each line's description is the city's expense object and org unit; no names. One-time
+  # vendors (utility deposit refunds, unclaimed money, liability claims) are published
+  # without a name at all, as "Oneti...#0777" and the like.
+  hide_descriptions_for: []
+
+# One-time vendors and the shared-invoice label: neither names who was paid, so they stay
+# out of the "who got paid" lists.
+unnamed_payee_pattern: '^Oneti\.\.\.#|^Several payees'
+# The "who got paid" lists rank only payees that read as organizations. Here every name is
+# five characters and a vendor number, so organizations can't be told from people by name;
+# all numbered vendors are ranked. Nobody can be identified from five characters, and the
+# one-time vendors (refunds, claims) are excluded above.
+organization_payee_pattern: '\.\.\.#\d+$'
+
+# City-specific notes shown in the site's gaps panel.
+caveats:
+  - >-
+    The city cuts every vendor's name to its first five characters and adds its vendor
+    number ("Larry...#1809"), in the checkbook and in its published vendor list. Payees are
+    shown exactly that way: two vendors with the same first five letters stay apart by
+    number, but the full names aren't published.
+  - >-
+    These records are checks and purchasing-card purchases. Payroll, the city's pension
+    contributions, wholesale electricity for College Station Utilities and most bond
+    payments aren't in them; taxes withheld from paychecks and the employee health plan's
+    claims are.
+  - >-
+    Purchasing-card purchases appear two ways: as itemized card lines (about $4 million a
+    year), and as the monthly bill paid to JPMorgan Chase (about $8–10 million a year). The
+    records don't say how the two relate, so some card spending may be counted twice.
+  - >-
+    On October 10, 2024 the Electric Fund paid $24.9 million to 24 Texas electric
+    utilities (the largest to Oncor, about $9.7 million), recorded as a "nonoperating"
+    expense. The records don't say what it was for; it's in "Everything else" and makes
+    FY2025 look higher.
+  - >-
+    The city's own download files for FY2023 and FY2024 repeat each invoice line's total
+    on every account it was split across, which overstates spending by about 70%. This
+    page uses the portal's line amounts instead, which add up to each payment.
+  - >-
+    The year is the city's fiscal year as published. For 7 lines it disagrees with the
+    payment date (for example, a FY2023 line dated April 2020).
+  - >-
+    Some lines are negative: refunds, credits and reimbursements, such as stop-loss
+    insurance repaying the health plan. They're netted into the totals.
+
+# Investigator's toolkit (site copy); see sources/cities/round_rock/rules.yaml.
+records_request:
+  name: City of College Station, records requests (City Secretary)
+  url: https://www.cstx.gov/your-government/records-requests/
+records_asks:
+  - title: Vendors' full names
+    why: >-
+      The Open Checkbook and the city's vendor list cut every vendor's name to five
+      characters, so most payees can't be identified.
+    ask: >-
+      The city's vendor list as used in the Open Checkbook (data.cstx.gov dataset y2v6-fvti):
+      each vendor number with the vendor's full name, for vendors paid in fiscal years 2021
+      through 2026. This request does not seek the names of individuals paid as one-time
+      vendors (refunds, claims and unclaimed money).
+  - title: Payments made by wire
+    why: >-
+      Payroll, pension contributions to TMRS, wholesale electricity and bond principal and
+      interest don't appear in the checkbook.
+    ask: >-
+      A list of payments made by wire transfer or ACH outside the Open Checkbook in fiscal
+      year 2026: date, payee, amount and purpose, including payments to TMRS, the city's
+      wholesale electricity suppliers and bond paying agents. This request does not seek
+      individual employees' pay.
+  - title: The Electric Fund's October 2024 payments to other utilities
+    why: >-
+      On October 10, 2024 the Electric Fund paid $24.9 million to 24 Texas electric
+      utilities, recorded as a nonoperating expense, with no other description.
+    ask: >-
+      The council action, invoices or settlement documents behind the Electric Fund's
+      payments dated October 10, 2024 to Oncor, CenterPoint, LCRA, Austin Energy and other
+      electric utilities (Open Checkbook object "Nonoper Exp Miscellaneous"), and what the
+      payments were for.
+  - title: Invoice numbers shared by several vendors
+    why: >-
+      When two vendors' payments carry the same invoice number, the checkbook shows all of
+      the invoice's lines on each vendor's check, so it can't say who was paid what.
+    ask: >-
+      For each payment in fiscal year 2026 on an invoice number that more than one vendor's
+      check carries in the Open Checkbook, the check number, vendor, payment amount, and the
+      accounts and amounts it was charged to.
+
+# How these records are updated (automatic: the monthly refresh workflow; script: run the
+# adapter's fetch command; download: save the files by hand, then seed) and, unless
+# automatic, the day they were last retrieved. Steps: docs/DATA_UPDATES.md.
+updates:
+  method: automatic

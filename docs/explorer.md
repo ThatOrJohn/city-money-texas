@@ -24,8 +24,9 @@ Local build with the repository's cached source records. Gzip figures are estima
 | Austin annual investigation | 7,433 ranked organizations across all years | 663 KB | 213 KB |
 | Round Rock search partitions | 83,651 lines across four files | 9.20 MB | 1.19 MB |
 | Waco search partitions | 123,277 lines across five files | 13.26 MB | 1.30 MB |
+| College Station search partitions | 234,901 lines across seven files | 37.6 MB | 3.05 MB |
 
-The largest single-year search partition in this build is about 3.52 MB raw and 355 KB gzipped. A local Node 24 run read, parsed and decoded an entire city in about 200 ms. A cached text filter, sort and count took 12–21 ms. Those timings exclude network latency and browser rendering.
+The largest single-year search partition in this build is College Station's FY2026, about 6.57 MB raw and 530 KB gzipped (before College Station: 3.52 MB and 355 KB). A local Node 24 run read, parsed and decoded an entire city in about 200 ms. A cached text filter, sort and count took 12–21 ms. Those timings exclude network latency and browser rendering.
 
 A second orientation of the public data keeps payee lookup and line search independent, at the cost of roughly 22.5 MB in static build output. Fiscal-year partitions cut request count and scope for date-bound queries. A term index could improve broad searches on larger future datasets, but would add a publication schema, additional privacy tests and more work for non-text filters. Measure real all-year transfer as line coverage grows before adding another index.
 
