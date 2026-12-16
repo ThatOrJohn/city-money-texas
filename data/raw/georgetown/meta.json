@@ -1,0 +1,292 @@
+{
+ "file": "Checkbook - Georgetown.xlsx",
+ "rows": 55836,
+ "total": 2524797662.64,
+ "first_date": "2022-10-01",
+ "last_date": "2026-08-18",
+ "rules": "882ba12aa195c91d",
+ "sections": [
+  {
+   "section": "August 2026",
+   "printed_total": 30353030.11,
+   "lines": 613,
+   "total": 30353030.11
+  },
+  {
+   "section": "July 2026",
+   "printed_total": 58221163.29,
+   "lines": 1530,
+   "total": 58221163.29
+  },
+  {
+   "section": "June 2026",
+   "printed_total": 75292005.59,
+   "lines": 1358,
+   "total": 75292005.59
+  },
+  {
+   "section": "May 2026",
+   "printed_total": 49652778.81,
+   "lines": 1428,
+   "total": 49652778.81
+  },
+  {
+   "section": "April 2026",
+   "printed_total": 65489513.72,
+   "lines": 1282,
+   "total": 65489513.72
+  },
+  {
+   "section": "March 2026",
+   "printed_total": 56115769.49,
+   "lines": 1391,
+   "total": 56115769.49
+  },
+  {
+   "section": "February 2026",
+   "printed_total": 59879412.52,
+   "lines": 1051,
+   "total": 59879412.52
+  },
+  {
+   "section": "January 2026",
+   "printed_total": 64997678.1,
+   "lines": 1211,
+   "total": 64997678.1
+  },
+  {
+   "section": "December 2025",
+   "printed_total": 48146710.42,
+   "lines": 966,
+   "total": 48146710.42
+  },
+  {
+   "section": "November 2025",
+   "printed_total": 49266296.9,
+   "lines": 1166,
+   "total": 49266296.9
+  },
+  {
+   "section": "October 2025",
+   "printed_total": 61539872.09,
+   "lines": 1509,
+   "total": 61539872.09
+  },
+  {
+   "section": "September 2025",
+   "printed_total": 70224079.02,
+   "lines": 1345,
+   "total": 70224079.02
+  },
+  {
+   "section": "August 2025",
+   "printed_total": 125688893.9,
+   "lines": 1235,
+   "total": 125688893.9
+  },
+  {
+   "section": "July 2025",
+   "printed_total": 49949010.7,
+   "lines": 1349,
+   "total": 49949010.7
+  },
+  {
+   "section": "June 2025",
+   "printed_total": 53098294.4,
+   "lines": 1204,
+   "total": 53098294.4
+  },
+  {
+   "section": "May 2025",
+   "printed_total": 79733815.35,
+   "lines": 1323,
+   "total": 79733815.35
+  },
+  {
+   "section": "April 2025",
+   "printed_total": 58920474.21,
+   "lines": 1232,
+   "total": 58920474.21
+  },
+  {
+   "section": "March 2025",
+   "printed_total": 50992535.46,
+   "lines": 1213,
+   "total": 50992535.46
+  },
+  {
+   "section": "February 2025",
+   "printed_total": 79783213.48,
+   "lines": 1138,
+   "total": 79783213.48
+  },
+  {
+   "section": "January 2025",
+   "printed_total": 65205105.59,
+   "lines": 1173,
+   "total": 65205105.59
+  },
+  {
+   "section": "December 2024",
+   "printed_total": 47105651.31,
+   "lines": 1355,
+   "total": 47105651.31
+  },
+  {
+   "section": "November 2024",
+   "printed_total": 58384089.1,
+   "lines": 1216,
+   "total": 58384089.1
+  },
+  {
+   "section": "October 2024",
+   "printed_total": 43409002.31,
+   "lines": 1274,
+   "total": 43409002.31
+  },
+  {
+   "section": "September 2024",
+   "printed_total": 45071429.92,
+   "lines": 1101,
+   "total": 45071429.92
+  },
+  {
+   "section": "August 2024",
+   "printed_total": 124737985.85,
+   "lines": 1260,
+   "total": 124737985.85
+  },
+  {
+   "section": "July 2024",
+   "printed_total": 38812496.63,
+   "lines": 1284,
+   "total": 38812496.63
+  },
+  {
+   "section": "June 2024",
+   "printed_total": 51079076.61,
+   "lines": 1303,
+   "total": 51079076.61
+  },
+  {
+   "section": "May 2024",
+   "printed_total": 59462762.28,
+   "lines": 1332,
+   "total": 59462762.28
+  },
+  {
+   "section": "April 2024",
+   "printed_total": 42381480.9,
+   "lines": 1266,
+   "total": 42381480.9
+  },
+  {
+   "section": "March 2024",
+   "printed_total": 51411542.35,
+   "lines": 1295,
+   "total": 51411542.35
+  },
+  {
+   "section": "February 2024",
+   "printed_total": 62104882.26,
+   "lines": 1189,
+   "total": 62104882.26
+  },
+  {
+   "section": "January 2024",
+   "printed_total": 27201643.85,
+   "lines": 1034,
+   "total": 27201643.85
+  },
+  {
+   "section": "December 2023",
+   "printed_total": 43136745.22,
+   "lines": 1115,
+   "total": 43136745.22
+  },
+  {
+   "section": "November 2023",
+   "printed_total": 30508711.46,
+   "lines": 966,
+   "total": 30508711.46
+  },
+  {
+   "section": "October 2023",
+   "printed_total": 46327602.74,
+   "lines": 1500,
+   "total": 46327602.74
+  },
+  {
+   "section": "September 2023",
+   "printed_total": 49090823.94,
+   "lines": 1334,
+   "total": 49090823.94
+  },
+  {
+   "section": "August 2023",
+   "printed_total": 91051591.61,
+   "lines": 1081,
+   "total": 91051591.61
+  },
+  {
+   "section": "July 2023",
+   "printed_total": 39093344.54,
+   "lines": 1270,
+   "total": 39093344.54
+  },
+  {
+   "section": "June 2023",
+   "printed_total": 43060349.93,
+   "lines": 1374,
+   "total": 43060349.93
+  },
+  {
+   "section": "May 2023",
+   "printed_total": 41726178.42,
+   "lines": 1271,
+   "total": 41726178.42
+  },
+  {
+   "section": "April 2023",
+   "printed_total": 29398300.43,
+   "lines": 880,
+   "total": 29398300.43
+  },
+  {
+   "section": "March 2023",
+   "printed_total": 41582506.0,
+   "lines": 1127,
+   "total": 41582506.0
+  },
+  {
+   "section": "February 2023",
+   "printed_total": 47787168.04,
+   "lines": 773,
+   "total": 47787168.04
+  },
+  {
+   "section": "January 2023",
+   "printed_total": 25932335.92,
+   "lines": 824,
+   "total": 25932335.92
+  },
+  {
+   "section": "December 2022",
+   "printed_total": 35378771.61,
+   "lines": 896,
+   "total": 35378771.61
+  },
+  {
+   "section": "November 2022",
+   "printed_total": 24500017.9,
+   "lines": 864,
+   "total": 24500017.9
+  },
+  {
+   "section": "October 2022",
+   "printed_total": 32511518.36,
+   "lines": 935,
+   "total": 32511518.36
+  }
+ ]
+}

@@ -1,0 +1,350 @@
+# Georgetown: city-specific knowledge used by the adapter and core/categorize.py.
+jurisdiction: georgetown
+display_name: Georgetown
+search_example: Texas Disposal
+# Where the city sits on the site's Texas map (city hall, longitude/latitude), and
+# which side of the dot to try first for its name (the site moves it if that side is taken).
+map: {lon: -97.6772, lat: 30.6372, label: above}
+fiscal_year_start_month: 10   # FY26 = Oct 2025 - Sep 2026
+
+source:
+  name: City of Georgetown, Open Checkbook (ClearGov)
+  url: https://georgetown-tx.cleargov.com/checkbook
+  records: open checkbook   # what the site calls these records ("as listed in its ...")
+  # The payee column as the source labels it, for "search the files for ..." on the page.
+  payee_field: Vendor
+
+# Site copy for the comparison page: what these payment records include.
+coverage: >-
+  Includes net payroll (one amount per fund each pay period), taxes and deductions withheld
+  from paychecks, pension contributions, bond payments, electricity bought for the city's
+  electric utility (most of it without the supplier's name) and payments to vendors.
+# What these records include, for the reading guide's table (site/guide.html#coverage):
+# true, false or partial, optionally with a note (partial needs one). Keep in line with
+# `coverage`; tests/test_records_include.py checks both against the published payees.
+records_include:
+  payroll: {value: true, note: "Net pay, per fund each pay period"}
+  pensions: true
+  bonds: {value: partial, note: "No February 2026 payment listed"}
+  purpose: {value: partial, note: "None in FY2024; often blank since"}
+
+# Site copy: how payments are sorted into the categories below.
+category_basis: >-
+  The checkbook gives a short description, the fund and the department for most payments
+  from fiscal year 2025 on and in fiscal year 2023, and none of these for fiscal year 2024, so
+  payments are sorted by those where they are given and otherwise by payee (contractors and
+  engineering firms, title companies, the bond paying agent, the retirement system). The
+  categories are approximate, more so for fiscal year 2024.
+
+# The checkbook as downloaded by hand from ClearGov ("Download Checkbook", every month in one
+# workbook; ClearGov's terms forbid fetching it with a script) into data/raw/georgetown/
+# (gitignored: it names residents), then turned into the committed cache with
+# `uv run python -m sources.cities.georgetown seed`. The seed checks each month's lines against
+# the month's printed total, that every line falls in its month, and that no month is missing
+# or repeated. Records start in October 2022.
+file: Checkbook - Georgetown.xlsx
+
+# Money the city received, listed among its payments: the payee is a customer account number
+# and a name ("CUS-0000432 ZT Systems", "1A-000950 Williamson County Esd No. 8", "6H-000500
+# Georgetown Isd"), and the description cites the customer's own check or incoming transfer
+# ("Williamson County ESD #8 Ck #4026 3/24/26", "Bank Ref: IA009964870780"). The emergency
+# services district paying quarterly for fire service, the school district, developers and
+# utility customers. Left out of every total and counted in the gaps panel (checked by hand
+# on 2026-12-16). Lines described as refunds are payments and stay.
+customer_receipts:
+  payee_pattern: '^(CUS|[0-9A-Z]{2})-\d{6,7} '
+  except_description_contains: [REFUND]
+
+# Payees who are private people in personal matters: their names and descriptions are
+# replaced by these labels when the cache is written (the repository is public), and the
+# lines are still counted. First match wins.
+withhold_payees:
+  - name: Refunds and deposits returned (names withheld)
+    # Utility (UMAX, the billing system), parks, library, permit and court refunds and
+    # deposits returned to anyone name-shaped. Builders and apartment owners getting
+    # deposits back keep their names. A description that is a street address is a utility
+    # deposit refund.
+    # Also reissued refund checks, overpayments, cancelled permits and applications, unused
+    # parks programs, lost and returned library books, cash bonds, damages paid back.
+    payee_may_be_person: true
+    description_contains: [REFUND, PERFECT MIND, OVER/SHORT, BOND REIMB, DEPOSIT, LOST ITEM,
+                           " TX 76", " TX 78", REISSUE, OVERPAYMENT, OVER PAYMENT, PATRON,
+                           LOST BOOK, BOOK FEE, CASH BOND, PERMIT, APPLICATION, METER SIZE, CANCEL,
+                           "PARD -", DAMAGE, UNUSED, WITHDRAWN, CASH CONVERSION, NEW ADDRESS]
+  - name: Refunds and deposits returned (names withheld)
+    # Court citation refunds name the person in the description, whoever the payee.
+    description_contains: [CITATION, CITATTION]
+  - name: Payments to employees (names withheld)
+    payee_may_be_person: true
+    description_contains: [PAYROLL]
+  - name: Insurance claims and settlements (names withheld)
+    # Paid from the self-insurance fund to individuals.
+    payee_may_be_person: true
+    fund_contains: [SELF INSURANCE]
+    department_contains: [SELF INSURANCE]
+  - name: Employee travel and work expenses (names withheld)
+    payee_is_person: true
+    description_contains: [PER DIEM, REIMB, TRAVEL, MILEAGE, BOOT, CDL, LICENSE, CERTIF, TUITION]
+  - name: Payments to employees through Human Resources (names withheld)
+    # Charged to Citywide Human Resources: tuition, wellness and recognition paid to people.
+    payee_is_person: true
+    department_contains: [CITYWIDE HUMAN RESOURCES]
+
+# Employees paid back for work costs (core/people.py): a person with an expense line and less
+# than max_other_payments in other lines is taken to be an employee, all their lines are
+# withheld, and their names are replaced by "[employee]" in other lines' descriptions.
+withhold_employee_expenses:
+  name: Employee travel and work expenses (names withheld)
+  expense_patterns: ['REIMB', 'MILEAGE', 'PER ?DIEM', 'TRAVEL', '\bMEALS?\b', 'CONFERENCE',
+                     'LODGING', 'HOTEL', 'REGISTRATION', 'CERTIFICATION', 'LICENSE', '\bBOOTS?\b',
+                     '\bCDL\b', 'TUITION']
+  pay_period_patterns: ['CONTRACT', 'ARTIST', 'ENTERTAINMENT', 'INSTRUCT']
+  max_other_payments: 10000
+
+# Payees published with a Workday worker id ("Wayne Nero (7501)") are city employees: travel
+# and per diem, licenses, boots, uniforms, reissued paychecks. Every line to them is withheld
+# (adapter, after the rules above; 803 people, ~$0.7M over four years). None is a council
+# member's (checked 2026-12-16).
+employee_payees:
+  name: Payments to employees (names withheld)
+  pattern: '\(\d{3,6}\)\s*$'
+
+# After the rules above (adapter: withhold_undescribed): a name-shaped payee on a line with no
+# description (every FY2024 line, and many since) could be a resident, so the name is
+# withheld, unless the payee was paid on at least min_department_lines other lines charged to
+# a city department, which refunds never are: individual contractors (instructors, artists,
+# consultants) keep their names.
+undescribed_individuals:
+  name: Other payments to individuals (names withheld)
+  min_department_lines: 2
+
+# Organizations whose names carry no INC/LLC-style word, so the rules above (and the "who got
+# paid" lists) would otherwise take them for people. Checked by hand on 2026-12-16 among the
+# payees the rules withheld.
+named_organizations: [A TO Z DATABASES, AFFION PUBLIC, ALLORA GEORGETOWN APARTME, ALLSPORTS TIMING,
+                      ARCHIVE SOCIAL, AUSTIN FUEL INJECTION, BARTLETT COCKE GENERAL CONTR,
+                      BIG TEX-TRUCKFITTERS, CARING PLACE, CASTLEROCK COMMUNITIES,
+                      COMMUNITY IMPACT NEWSPAPER, CVT EXCAVATION, FABRIC BIN,
+                      FAITH IN ACTION CAREGIVERS, FEDERAL AVIATION ADMINISTRATION,
+                      GEORGETOWN CHAMBER OF COMMERCE, GEORGETOWN PAFF,
+                      GEORGETOWN PROFESSIONAL FIREFIGHTERS ASSOC, GFO HOME, GTX CONNECT,
+                      HARTWELL ENVIRONMENTAL, HORIZON DISTRIBUTORS, INDIAN CREEK APARTMENTS,
+                      INDIAN CREEK APTS, JONES MONET PRODUCTIONS, LANDART AMERICA, LIVE OAK APARTMENTS,
+                      MAPLE MULTI-FAMILY CONTRACTORS, MIRA SAFETY, OPPORTUNITIES FOR WBC,
+                      PLAYGROUND GUARDIAN, PREMIERE EVENTS, READY REFRESH BY NESTLE, RELENTLESS WRAPS,
+                      RESIDENCES AT WOLF LAKES, ROUND ROCK RESIDENTIAL PA, SAN GABRIEL CHORALE,
+                      SCHELDE SPORTS NORTH AMERICA, SIREN OPERATED SENSORS, SOUTH CENTRAL PLANNING,
+                      TOLL BROTHERS, UNION MERCHANT, "VITALSMARTS, LC", WALBURG BOY'S, "YESTERDAY'S GONE",
+                      ANNUNCIATION MATERNITY HOME,
+                      # Refunds and deposits to businesses and associations ($3,000 or more).
+                      ADAY AND ASSOCIATES, APEX LANDSCAPE IRRIGATION, BAILEY HDD, BARTLETT COCKE,
+                      BROKEN OAK HOA, CATAMOUNT CONSTRUCTORS I, CHASCO CONSTRUCTORS, CIMARRON HILLS,
+                      COOLEY CAPITAL, COSTCO WHOLESALE, FOREST SURVEYING AND MAPPING, FUSION AE,
+                      HALFF ASSOCIATES, HARDROCK INFRASTRUCTURE, HOA RIVERVIEW, LIBERTY CIVIL CONSTRUCTIO,
+                      MOCY HOLDING, ONYX CREATIVE, PERFECT CUTS OF AUSTIN, PV-V SRR RESIDENTIAL HOLD,
+                      RANGER EXCAVATING, RIVERY TOWN CROSSING, RSI COMMUNITIES, TAYLOR MORRISON,
+                      TERAVISTA HOA, THE OAKS AT GEORGETOWN, THE RETAIL CONNECTION,
+                      WOLF LAKES MUILTFAMILY LL]
+
+# Withheld labels and the purchased-power line (the city lists its power suppliers under a
+# description): the name isn't the organization paid, so they stay out of the "who got paid"
+# lists.
+unnamed_payee_pattern: 'names withheld|supplier not named'
+
+transactions:
+  payment_ids: false   # no check or payment number is published
+
+# Fields: payee_raw, description_raw, fund, department. First match wins, so order matters.
+# FY2024 lines have no description, fund or department, so every category also lists its
+# payees by name. 7 colors: 6 categories plus the default.
+categories:
+  - name: Payroll
+    payee_equals: [PAYROLL]
+    description: >-
+      Net pay to city employees, one amount per fund each pay period ("Payroll Payment").
+      Taxes, pension contributions and other deductions withheld from paychecks are paid
+      separately and counted under pensions, health and payroll deductions.
+  - name: Pensions, health & payroll deductions
+    pass_through: true
+    payee_starts_with: [IRS/FED, TEXAS MUNICIPAL RETIREMENT, ICMA RETIREMENT, MISSIONSQUARE, OPTUM BANK,
+                        UNITED HEALTHCARE, TX CHILD SUPPORT, TEXAS CHILD SUPPORT, FAMILY SUPPORT PAYMENT,
+                        A PLUS FEDERAL CREDIT UNION, COMBINED LAW ENFORCEMENT, DEARBORN LIFE,
+                        METROPOLITAN LIFE, PRE-PAID LEGAL, GUARDIAN LIFE, UNITED WAY, AFLAC,
+                        TML WORKER'S COMPENSATION, SECURIAN LIFE, TEXAS WORKFORCE COMMISSION, UNITED STATES TREASURY,
+                        GEORGETOWN PROFESSIONAL FIREFIGHTERS, GEORGETOWN PAFF]
+    description_starts_with: [PAYROLL, 457 DEFERRED, HEALTH INSURANCE, LONG TERM DISABILITY,
+                              LIFE INSURANCE]
+    fund_contains: [SELF INSURANCE]
+    description: >-
+      Federal income tax, Social Security and Medicare withheld from paychecks and the city's
+      share (IRS), the city's and employees' contributions to the Texas Municipal Retirement
+      System, deferred compensation (ICMA-RC/MissionSquare), health savings accounts (Optum),
+      the self-insured health plan's administrator and stop-loss coverage (UnitedHealthcare),
+      life and disability insurance, child support and union dues withheld from pay, and
+      workers' compensation coverage from the Texas Municipal League pool.
+  - name: Debt service
+    pass_through: true
+    payee_starts_with: [BANK OF NEW YORK, FIRST NATIONAL BANK, TIB - THE INDEPENDENT BANKERS, TRUIST BANK,
+                        SEI PRIVATE TR]
+    description_contains: [DEBT INTEREST, DEBT PRINCIPAL, BOND HANDLING, PID ASSESSMENTS, ARBITRAGE]
+    fund_equals: [159 GENERAL DEBT SERVICE]
+    description: >-
+      Principal and interest on the city's bonds, paid twice a year (February and August)
+      through the Bank of New York Mellon as paying agent, loan payments to First National
+      Bank, TIB and Truist, and assessments passed to the trustee for the Cimarron Hills public
+      improvement district's bonds.
+  - name: Water, wastewater & energy
+    pass_through: true
+    payee_starts_with: ["PURCHASED POWER (SUPPLIER NOT NAMED)", ENERGY / PURCHASED POWER, ENERGY/PURCHASE POWER,
+                        ERCOT, SPINNING SPUR WIND, EDF, MORGAN STANLEY CAPITAL GROUP, LOWER COLORADO RIVER,
+                        BRAZOS RIVER AUTHORITY, CITY OF ROUND ROCK, CITY OF LIBERTY HILL, EPCOR,
+                        PARKSIDE AT MAYFIELD RANCH MUD, HIGHLANDS MUNICIPAL UTILITY, PEDERNALES ELECTRIC,
+                        BRUSHY CREEK REGIONAL, CHISHOLM TRAIL SPECIAL UTILITY, ONCOR, ATMOS ENERGY]
+    description_contains: [PURCHASED POWER, PURCHASE POWER, WATER - RAW, WHOLESALE WATER,
+                           LIBERTY HILL WASTEWATER, SEWER SERVICE]
+    description: >-
+      Electricity bought for Georgetown Utility Systems to resell to its customers (most of it
+      listed under a description, "Energy / Purchased Power / Electric Services Related",
+      instead of the supplier's name; in fiscal year 2024 the suppliers are named: wind farms,
+      EDF, Morgan Stanley, ERCOT), transmission and lab services from the Lower Colorado River
+      Authority, raw water from the Brazos River Authority, treated water from Round Rock,
+      wastewater collected for Liberty Hill and two municipal utility districts and passed on to
+      them, and electricity and gas for city buildings.
+  - name: Grants & economic development
+    payee_starts_with: [TITAN NORTHPARK35, CELLINK, WILLIAMSON COUNTY MUD, CONTINENTAL HOMES OF TEXAS,
+                        HWY 29 VENTURES, THE GEORGETOWN PROJECT, CARING PLACE, FAITH IN ACTION,
+                        GEORGETOWN BACKPACK BUDDIES, GEORGETOWN HEALTH FOUNDATION, ANNUNCIATION MATERNITY,
+                        BOYS & GIRLS CLUB, BOYS AND GIRLS CLUB, OPPORTUNITIES FOR WBC]
+    description_contains: [ECONOMIC DEVELOPMENT, IMPACT FEE REIMB, IMPACT FEES, DEVELOPER AGREE,
+                           DEVELOPER REIMB, SOCIAL SERVICES, FACADE, CONTRIBUTIONS, CHAPTER 380]
+    fund_equals: [420 GEDCO]
+    description: >-
+      Payments under economic development agreements (through the Georgetown Economic
+      Development Corporation, funded by sales tax), wastewater impact fees paid back to
+      developers who built the lines, developer-agreement payments to municipal utility
+      districts, grants to local social-service nonprofits, and Main Street facade grants.
+  - name: Construction, land & equipment
+    fund_contains: [" - PROJECTS", CAPITAL PROJECTS, GAREY PARK IMPROVEMENT, PARKLAND DEDICATION,
+                    AMERICAN RESCUE PLAN]
+    payee_contains: [CONSTRUCT, ENGINEER, WATERWORKS, TITLE, BUILDERS, CONTRACTOR, PAVING, REPAVING,
+                     TUNNELING, EXCAVAT, UNDERGROUND, STRUCTURES, ARCHITECT, SITE PREP, SITEWORK,
+                     CONCRETE, " FORD", CHEVROLET, FREIGHTLINER, SIDDONS-MARTIN]
+    payee_starts_with: [PLW WATERWORKS, WEBBER, CDM SMITH, C.C. CARLTON, SWINERTON, T MORALES CO,
+                        KASBERG, PEDRO S S SERVICE, AUSTIN UNDERGROUND, LANDMARK STRUCTURES, FREESE AND NICHOLS,
+                        KIMLEY-HORN, PRIMORIS, CEKRA, PAPE-DAWSON, AGUIRRE & FIELDS, CP&Y, LJA ENGINEERING,
+                        COBB FENDLEY, HALFF ASSOCIATES, HDR ENGINEERING, TAKNEK, ARGUIJO, ANDALE,
+                        TEXAS PRIDE UTILITIES, THIRKETTLE, CUTLER, PROTA, WALKER PARTNERS, TERRACON,
+                        RPS INFRASTRUCTURE, MARMON MOK, BINKLEY & BARFIELD, BGE INC, STEGER & BIZZELL,
+                        GUPTA AND ASSOCIATES, LONE STAR SITEWORK, CHAMPION SITE PREP, E-Z BEL, TRANSCEND,
+                        CLI C7 RANCH, LERA B HUGHES TRUST, COMANCHE CANYON RANCH, SANTA RITA RANCH,
+                        STR CONSTRUCTORS, WARD & BURKE, MATOUS, BELL CONTRACTORS, JORDAN FOSTER,
+                        INLAND GEODETICS, TEXAS DEPARTMENT OF TRANSPORTATION, MOTOROLA, TYMCO, HOLT TEXAS,
+                        ALTEC INDUSTRIES, RENEGADE GROUP, STERLING GLOBAL, UTILITY SERVICE COMPANY,
+                        MOBOTREX, PYRAMID CONSTRUCTION, SANTA CLARA CONSTRUCTION, DOUBLE BARREL TITLE,
+                        SYNERGY COMMERCIAL, NOVAK COMMERCIAL, FINELINE, M&C FONSECA, LIBERTY CIVIL,
+                        CHOICE BUILDERS, CASH CONSTRUCTION, CUNNINGHAM CONSTRUCTORS, JOE BLAND,
+                        TEXAS ELECTRIC COOPERATIVES, TECHLINE]
+    description_contains: [CONSTRUCTION, ENGINEERING SERVICES, "REAL ESTATE:", ARCHITECTURAL,
+                           "CARS, TRUCKS", FIRE TRUCKS, HEAVY DUTY TRUCKS, HEAVY MACHINERY, "SYSTEMS - NEW",
+                           "EQUIPMENT - RADIO", RETAINAGE]
+    description: >-
+      Water and wastewater plants and lines (the South Lake water treatment plant built by PLW
+      and Webber Waterworks, tunnels by Ward & Burke), electric lines and substations, roads
+      (including the city's share of state highway projects paid to TxDOT), parks and city
+      buildings, the engineers and architects who design them, land and easements bought
+      through title companies, poles, transformers and wire for the electric system (Texas
+      Electric Cooperatives, Techline), and vehicles and heavy equipment.
+
+# Spending chart: categories bottom to top, each with its palette slot (1-7). Slots mean
+# the same thing in every city where they can (1 construction, 2 debt service, 3 pensions
+# and benefits, 4 grants and incentives, 5 other public bodies, 6 utilities or equipment,
+# 7 land, payroll or tourism), so a category keeps its color as cities and years change.
+# The default category goes on top in gray. Neighbors must not be a pair that fails the
+# palette check (tests/test_publish.py lists them).
+chart_stack:
+  Water, wastewater & energy: 6
+  Construction, land & equipment: 1
+  Debt service: 2
+  Pensions, health & payroll deductions: 3
+  Grants & economic development: 4
+  Payroll: 7
+
+default_category: Everything else
+default_category_description: >-
+  All other payments: garbage and recycling collection under the city's contract (Texas
+  Disposal Systems), aviation
+  fuel for the airport, fuel, vehicle parts and repairs, software and computer support, the
+  monthly purchasing-card bill (JPMorgan Chase), chemicals, tree trimming, mowing, janitorial
+  services, legal services, supplies, refunds and payments listed without names, and payments
+  too briefly described to sort.
+
+payee_aliases:
+  Purchased power (supplier not named): [Energy / Purchased Power / Electric Services Related,
+                                         Energy/Purchase Power/Electric Services]
+
+# City-specific notes shown in the site's gaps panel.
+caveats:
+  - >-
+    Lines for fiscal year 2024 (October 2023 to September 2024) have no description, fund or
+    department in the checkbook; the other years have them for most lines. Categories for
+    fiscal year 2024 are sorted by payee only.
+  - >-
+    Most electricity bought for the city's electric utility is listed under a description,
+    "Energy / Purchased Power / Electric Services Related", instead of the supplier's name
+    ($40–90 million a year). In fiscal year 2024 some suppliers are named instead (wind
+    farms, EDF, Morgan Stanley, ERCOT).
+  - >-
+    Bond payments go to the paying agent (Bank of New York Mellon) each February and August.
+    No February 2026 payment is listed, so fiscal year 2026's debt service looks far lower
+    than earlier years'.
+  - >-
+    The checkbook starts in October 2022 and the newest download (December 2026) ends on
+    August 18, 2026, so fiscal year 2026 is partial.
+  - >-
+    The monthly purchasing-card bill (JPMorgan Chase) is one payment each month; what was
+    bought with the cards isn't listed.
+
+# Investigator's toolkit (site copy); see sources/cities/round_rock/rules.yaml.
+# The city's GovQA portal (given by the user on 2026-12-16), without the session id the
+# link was copied with.
+records_request:
+  name: City of Georgetown, Public Information Center
+  url: https://georgetowntx.mycusthelp.com/webapp/_rs/supporthome.aspx
+records_asks:
+  - title: Who supplied the electricity
+    why: >-
+      Most power bought for Georgetown Utility Systems is listed as "Energy / Purchased Power /
+      Electric Services Related" instead of the supplier's name.
+    ask: >-
+      For fiscal years 2023 through 2026, each payment listed in the city's checkbook as
+      "Energy / Purchased Power / Electric Services Related" or "Energy/Purchase Power/Electric
+      Services", with the date, amount and the supplier or counterparty paid, and the power
+      purchase agreements under which they were made. If the city withholds any of this as
+      competitive electric information, please say which payments and under what provision.
+  - title: Descriptions and accounts for fiscal year 2024
+    why: >-
+      Every fiscal year 2024 line in the checkbook lacks the description, fund and department
+      that other years carry.
+    ask: >-
+      The City of Georgetown accounts payable payment detail for October 2023 through September
+      2024, with, for each payment, the payee, date, amount, fund, department, general ledger
+      account and description. This request does not seek the names of private individuals paid
+      refunds or reimbursements.
+  - title: Bond payments in 2026 and money received listed as payments
+    why: >-
+      No February 2026 payment to the bonds' paying agent appears, and some lines under customer
+      account numbers (ZT Systems, Williamson County ESD No. 8, Georgetown ISD) look like money
+      the city received rather than paid.
+    ask: >-
+      Every payment of bond or certificate of obligation principal and interest from October
+      2025 through September 2026, with date, amount, paying agent and issue; and, for the
+      checkbook lines whose payee begins with a customer account number (such as
+      "CUS-0000432 ZT Systems"), whether each was a payment by the city or a receipt, and what
+      it was for.
+
+# How these records are updated (automatic: the monthly refresh workflow; script: run the
+# adapter's fetch command; download: save the files by hand, then seed) and, unless
+# automatic, the day they were last retrieved. Steps: docs/DATA_UPDATES.md.
+updates:
+  method: download
+  retrieved: 2026-12-16
