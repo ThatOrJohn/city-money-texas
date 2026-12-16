@@ -23,6 +23,14 @@ coverage: >-
   Includes payments to vendors, pension contributions, employee health premiums, equipment
   loans and the sales tax passed to the city's development corporation. Leaves out payroll and
   bond payments.
+# What these records include, for the reading guide's table (site/guide.html#coverage):
+# true, false or partial, optionally with a note (partial needs one). Keep in line with
+# `coverage`; tests/test_records_include.py checks both against the published payees.
+records_include:
+  payroll: {value: false, note: "Only a few hand-written paychecks"}
+  pensions: {value: partial, note: "FY2020–21 and from FY2024"}
+  bonds: {value: false, note: "Equipment loans and agent fees only"}
+  purpose: true
 
 # Site copy: how payments are sorted into the categories below.
 category_basis: >-

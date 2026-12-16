@@ -66,6 +66,14 @@ named_organizations:
   - WESCO Receivables Corp
 
 coverage: Accounts payable checks and electronic payments listed in Fredericksburg's annual registers. The reports give no purpose for each payment, so the figures include any pass-throughs.
+# What these records include, for the reading guide's table (site/guide.html#coverage):
+# true, false or partial, optionally with a note (partial needs one). Keep in line with
+# `coverage`; tests/test_records_include.py checks both against the published payees.
+records_include:
+  payroll: false
+  pensions: true
+  bonds: false
+  purpose: false
 category_basis: The registers list payees, dates and amounts. The published rows are shown as one group because they give no payment purpose, fund or department.
 caveats:
   - The FY2019 and FY2021 registers cover October through April. Payments from May through September are missing for those years.

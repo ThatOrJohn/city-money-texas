@@ -20,6 +20,14 @@ coverage: >-
   pension contributions and bond payments, plus the city's share of sales tax passed to
   its economic development corporation. Leaves out transfers between the city's own bank
   and investment accounts.
+# What these records include, for the reading guide's table (site/guide.html#coverage):
+# true, false or partial, optionally with a note (partial needs one). Keep in line with
+# `coverage`; tests/test_records_include.py checks both against the published payees.
+records_include:
+  payroll: {value: true, note: "Net pay, one amount per pay period"}
+  pensions: true
+  bonds: true
+  purpose: true
 
 # Site copy: how payments are sorted into the categories below.
 category_basis: >-

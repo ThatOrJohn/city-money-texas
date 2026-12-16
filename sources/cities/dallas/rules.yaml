@@ -20,6 +20,14 @@ source:
 coverage: >-
   Vendor payments only: no payroll, no pension contributions and no bond payments, which
   Dallas sends by wire. Includes Dallas Water Utilities and Love Field.
+# What these records include, for the reading guide's table (site/guide.html#coverage):
+# true, false or partial, optionally with a note (partial needs one). Keep in line with
+# `coverage`; tests/test_records_include.py checks both against the published payees.
+records_include:
+  payroll: false
+  pensions: false
+  bonds: {value: false, note: "Sent by wire, outside these records"}
+  purpose: true
 
 # Site copy: how payments are sorted into the categories below.
 category_basis: >-

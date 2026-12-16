@@ -52,17 +52,28 @@
           repaid over decades. So a big jump in payments usually means projects decided earlier
           are now being paid for, not that the city suddenly decided to spend more.
         </p>
-        <figure class="lesson" data-motion>
-          <figcaption><strong>One road contract, three fiscal years</strong> · Example</figcaption>
-          <div class="schedule">
-            <div><small>Year 1</small><strong>Approval</strong>
-              <span class="track"><i style="--share: 0%"></i></span> $0 paid</div>
-            <div><small>Year 2</small><strong>Construction</strong>
-              <span class="track"><i style="--share: 30%"></i></span> $300,000 paid</div>
-            <div><small>Year 3</small><strong>Completion</strong>
-              <span class="track"><i style="--share: 70%"></i></span> $700,000 paid</div>
-          </div>
-          The council approved $1 million in year 1. The city paid the most two years later.
+        <p>
+          Here is a real one. Round Rock's payment lines to SpawGlass Contractors that cite council
+          resolution <a href="./projects.html?city=round_rock&amp;ref=R2024-199">R2024-199</a>, a
+          2024 resolution, name Harrell Parkway. The city has paid them month by month as the
+          work was billed, not in one sum when the council acted.
+        </p>
+        <figure class="chart-card" id="paid-over-time" aria-labelledby="paid-title">
+          <h3 class="chart-title" id="paid-title">One council resolution, paid month by month</h3>
+          <p class="chart-subtitle" id="paid-subtitle">
+            Payment lines to SpawGlass Contractors citing resolution R2024-199, by the month the
+            check was written. Gaps are months with no such payment.
+          </p>
+          <div class="chart" id="paid-chart"></div>
+          <details class="table-view" id="paid-table-view" hidden>
+            <summary>Show the numbers</summary>
+            <div id="paid-table"></div>
+          </details>
+          <figcaption class="source">
+            Source: <a href="https://www.roundrocktexas.gov/city-departments/finance/financial-reports/">City
+            of Round Rock check registers</a>. Payments only: the council's approved amount isn't in
+            these records.
+          </figcaption>
         </figure>
       </section>
 
@@ -122,6 +133,23 @@
           each city's records include, so you can tell a real difference from a difference in
           bookkeeping.
         </p>
+        <figure class="records-matrix" id="coverage" aria-labelledby="coverage-title" hidden>
+          <h3 class="chart-title" id="coverage-title">What each city's payment records include</h3>
+          <p class="chart-subtitle" id="coverage-summary"></p>
+          <ul class="coverage-key" aria-label="Key">
+            <li><span class="has yes" aria-hidden="true"></span> Included</li>
+            <li><span class="has partial" aria-hidden="true"></span> Partly</li>
+            <li><span class="has no" aria-hidden="true"></span> Not in the records</li>
+          </ul>
+          <div id="coverage-table"></div>
+          <ol class="coverage-notes" id="coverage-notes"></ol>
+          <figcaption class="source">
+            Largest city first. “Single payments” means you can search each payment on this
+            site, not just totals. From each city's records as this site reads them; see the
+            <a href="./sources.html">Sources page</a> for the files. No city here publishes
+            individual salaries.
+          </figcaption>
+        </figure>
         <p>
           This site also holds some names back. When a payment goes to a private person in a
           personal matter, such as a utility refund, a court bond or child support, the name is
@@ -152,6 +180,55 @@
             when the 2020 Census figures arrived.
           </li>
         </ul>
+      </section>
+
+      <section id="anatomy" aria-labelledby="anatomy-title">
+        <h2 id="anatomy-title">Reading one payment line</h2>
+        <p>
+          A check register is a long list of lines like this one, from Round Rock's FY2026 register.
+          Each part tells you something, and each has limits.
+        </p>
+        <figure class="anatomy" data-payment-id="140656" data-line-no="4" data-date="2026-06-18"
+                data-amount="1139293" data-payee="SPAWGLASS CONTRACTORS, INC."
+                data-description="R2024-199, HARRELL PARKWAY PHA">
+          <div class="register" role="table" aria-label="One line of Round Rock's FY2026 check register">
+            <div role="row" class="register-head">
+              <span role="columnheader">Check #</span>
+              <span role="columnheader">Check Date</span>
+              <span role="columnheader" class="num">Line Amount</span>
+              <span role="columnheader">Vendor</span>
+              <span role="columnheader">Description</span>
+            </div>
+            <div role="row" class="register-line">
+              <span role="cell" data-label="Check #"><a class="pin" href="#part-check" aria-label="Note 1">1</a>140656</span>
+              <span role="cell" data-label="Check Date"><a class="pin" href="#part-date" aria-label="Note 2">2</a>06/18/2026</span>
+              <span role="cell" data-label="Line Amount" class="num"><a class="pin" href="#part-amount" aria-label="Note 3">3</a>1,139,293.00</span>
+              <span role="cell" data-label="Vendor"><a class="pin" href="#part-vendor" aria-label="Note 4">4</a>SPAWGLASS CONTRACTORS, INC.</span>
+              <span role="cell" data-label="Description"><a class="pin" href="#part-description" aria-label="Note 5">5</a><span>R2024-199, HARRELL PARKWAY PHA<span class="cut" aria-label="cut off here">…</span></span></span>
+            </div>
+          </div>
+          <figcaption>Column names as the city prints them. The register lists check 140656 on five
+            lines, all citing R2024-199; this is the fourth.</figcaption>
+          <ol class="anatomy-notes" data-motion>
+            <li id="part-check"><strong>The check number</strong> ties lines together: one check can
+              pay several lines. In Round Rock's registers six-digit numbers look like paper checks,
+              eight-digit ones like electronic payments, and “ACH” is payroll. The city doesn't
+              say so; it's a pattern in the records.</li>
+            <li id="part-date"><strong>The date</strong> is when the city paid, not when the work was
+              done or approved. Round Rock's fiscal year runs October through September, so June 2026
+              falls in FY2026.</li>
+            <li id="part-amount"><strong>The amount</strong> is cash paid on this line: not the
+              contract's value, and not the whole check, which came to $1,156,315.</li>
+            <li id="part-vendor"><strong>The vendor</strong> is spelled the way the city typed it. The
+              same company can appear under several spellings; this site merges them where it can
+              tell they match.</li>
+            <li id="part-description"><strong>The description</strong> often says why.
+              <a href="./projects.html?city=round_rock&amp;ref=R2024-199">R2024-199</a> is a council
+              resolution; Harrell Parkway is the project. Descriptions stop at about 30 characters, so
+              “PHA” is the start of “Phase”, and a resolution number can be cut off too. Look for the
+              number first.</li>
+          </ol>
+        </figure>
       </section>
 
       <section id="follow" aria-labelledby="follow-title">
@@ -257,6 +334,8 @@
         </div>
       </section>
     </main>
+
+    <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
 
     <footer class="site-footer">
       <div class="wrap">

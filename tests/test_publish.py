@@ -397,3 +397,14 @@ def test_guide_links_match_the_checked_walkthrough(rr_rules):
     assert cfg["reference"] in section
     assert f"year={cfg['year']}&amp;base={cfg['base']}" in section
     assert "$" not in section[:section.index("</section>")], "dollar figures come from walkthrough.json"
+
+
+def test_round_rock_walkthrough_chart_and_line(site_json):
+    summary, _ = site_json
+    w = summary["walkthrough"]
+    assert sum(w["month_lines"]) == w["lines_citing"] == 97
+    assert sum(w["month_amounts"]) == pytest.approx(w["cited_total"]) == 36_474_827.00
+    assert w["months"][0] == "2024-11" and len(w["months"]) == len(w["month_fiscal_years"])
+    assert w["line"] == {"payment_id": "140656", "line_no": 4, "date": "2026-06-18", "amount": 1_139_293.00,
+                         "payee_raw": "SPAWGLASS CONTRACTORS, INC.", "description_raw": "R2024-199, HARRELL PARKWAY PHA",
+                         "fiscal_year": 2026, "lines_on_payment": 5, "payment_total": 1_156_315.00}

@@ -22,6 +22,14 @@ coverage: >-
   Includes pension contributions, employee health claims and other paycheck deductions sent
   on, but not salaries or bond payments. Includes the city's share of the regional
   wastewater system and payments from its tax-increment zones.
+# What these records include, for the reading guide's table (site/guide.html#coverage):
+# true, false or partial, optionally with a note (partial needs one). Keep in line with
+# `coverage`; tests/test_records_include.py checks both against the published payees.
+records_include:
+  payroll: false
+  pensions: true
+  bonds: false
+  purpose: true
 
 # Site copy: how payments are sorted into the categories below.
 category_basis: >-

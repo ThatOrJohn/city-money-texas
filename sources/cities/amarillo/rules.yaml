@@ -13,6 +13,14 @@ source:
   payee_field: Explanation (through 2024) or Payee / Payor (2025 onward)
 
 coverage: Monthly check registers for the city's pooled bank account starting July 2022. Separate bank accounts, component-unit registers and quarterly account ledgers are outside this report.
+# What these records include, for the reading guide's table (site/guide.html#coverage):
+# true, false or partial, optionally with a note (partial needs one). Keep in line with
+# `coverage`; tests/test_records_include.py checks both against the published payees.
+records_include:
+  payroll: false
+  pensions: {value: false, note: "Not found in the pooled-account registers"}
+  bonds: false
+  purpose: {value: partial, note: "Spending categories from January 2025"}
 category_basis: Categories use payment types and labels in the registers. Files through December 2024 lack spending categories.
 caveats:
   - FY2022 covers July through September only. The city's fiscal year runs October through September.

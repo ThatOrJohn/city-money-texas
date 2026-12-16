@@ -28,6 +28,14 @@ transactions:
 # Site copy for the comparison page: what these payment records include.
 coverage: >-
   Includes payroll (one monthly total), pension and health payments, and the city's share of regional water systems. Round Rock buys its electricity; it doesn't run an electric utility.
+# What these records include, for the reading guide's table (site/guide.html#coverage):
+# true, false or partial, optionally with a note (partial needs one). Keep in line with
+# `coverage`; tests/test_records_include.py checks both against the published payees.
+records_include:
+  payroll: {value: true, note: "One total a month"}
+  pensions: true
+  bonds: true
+  purpose: {value: true, note: "Descriptions are often cut short"}
 
 # Site copy: how payments are sorted into the categories below.
 category_basis: >-
@@ -171,6 +179,8 @@ walkthrough:
   year: 2026
   base: 2025
   reference: R2024-199
+  # The payment line the guide labels part by part (site/guide.html#anatomy).
+  line: {payment: "140656", line_no: 4}
 records_asks:
   - title: The redacted payment amounts
     why: >-

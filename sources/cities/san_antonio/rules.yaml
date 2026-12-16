@@ -12,6 +12,14 @@ source:
   monthly_aggregates: true
 
 coverage: Monthly totals from San Antonio's published Check Disbursements report.
+# What these records include, for the reading guide's table (site/guide.html#coverage):
+# true, false or partial, optionally with a note (partial needs one). Keep in line with
+# `coverage`; tests/test_records_include.py checks both against the published payees.
+records_include:
+  payroll: false
+  pensions: {value: false, note: "The city leaves out retirement accounts"}
+  bonds: true
+  purpose: {value: true, note: "Service labels, as monthly totals"}
 category_basis: The city's service labels are grouped into broader spending categories.
 caveats:
   - Each report row is a monthly total for a payee and a service. The city's report provides no individual check numbers or department names.

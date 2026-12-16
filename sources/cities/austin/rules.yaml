@@ -19,6 +19,14 @@ source:
 # Site copy for the comparison page: what these payment records include.
 coverage: >-
   No payroll and no pension contributions. Includes Austin Energy, the city-owned electric utility, which most Texas cities don't run.
+# What these records include, for the reading guide's table (site/guide.html#coverage):
+# true, false or partial, optionally with a note (partial needs one). Keep in line with
+# `coverage`; tests/test_records_include.py checks both against the published payees.
+records_include:
+  payroll: false
+  pensions: false
+  bonds: true
+  purpose: true
 
 # Site copy: how payments are sorted into the categories below.
 category_basis: >-

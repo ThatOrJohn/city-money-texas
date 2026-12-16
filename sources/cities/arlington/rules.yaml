@@ -20,6 +20,14 @@ coverage: >-
   paychecks, bond payments, regional water and wastewater charges, and the city's tax rebates
   to stadium-area developers. Leaves out deposits, transfers between the city's own accounts
   and investments.
+# What these records include, for the reading guide's table (site/guide.html#coverage):
+# true, false or partial, optionally with a note (partial needs one). Keep in line with
+# `coverage`; tests/test_records_include.py checks both against the published payees.
+records_include:
+  payroll: {value: true, note: "One amount a month"}
+  pensions: true
+  bonds: true
+  purpose: {value: true, note: "A spending category on most lines"}
 
 # Site copy: how payments are sorted into the categories below.
 category_basis: >-

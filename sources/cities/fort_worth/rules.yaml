@@ -23,6 +23,14 @@ coverage: >-
   Includes pension contributions, payroll taxes and other paycheck withholdings, employee
   health payments and bond payments, but not salaries. Includes the water utility and the
   regional water and wastewater authorities Fort Worth buys from.
+# What these records include, for the reading guide's table (site/guide.html#coverage):
+# true, false or partial, optionally with a note (partial needs one). Keep in line with
+# `coverage`; tests/test_records_include.py checks both against the published payees.
+records_include:
+  payroll: {value: false, note: "Paycheck withholdings sent on, not pay itself"}
+  pensions: true
+  bonds: true
+  purpose: true
 
 # Site copy: how payments are sorted into the categories below.
 category_basis: >-

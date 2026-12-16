@@ -101,6 +101,7 @@ def payments_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any
         # Plain-language note on how payments were sorted into categories.
         "category_basis": _clean(rules.get("category_basis")),
         "coverage": _clean(rules.get("coverage")),
+        "records_include": records_include(rules),
         "categories": categories,
         "totals": {
             "amount": [_money(by_fy["amount"].sum()[fy]) for fy in fys],
@@ -109,6 +110,34 @@ def payments_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any
         },
         "as_of": _date(city.as_of),
     }
+
+
+RECORDS_INCLUDE = ("payroll", "pensions", "bonds", "purpose")
+
+
+def records_include(rules: dict[str, Any]) -> dict[str, dict[str, Any]] | None:
+    """What a city's records hold, for the reading guide's table (rules.yaml `records_include`).
+
+    Each of RECORDS_INCLUDE is true, false or "partial", alone or as {value, note}; a partial
+    value needs a note saying what part. Fails the build on anything else, so the table never
+    shows a city with a blank or unexplained cell.
+    """
+    cfg = rules.get("records_include")
+    if cfg is None:
+        return None
+    where = f"records_include in {rules['jurisdiction']} rules.yaml"
+    if set(cfg) != set(RECORDS_INCLUDE):
+        raise ValueError(f"{where}: needs exactly {', '.join(RECORDS_INCLUDE)}")
+    out = {}
+    for key in RECORDS_INCLUDE:
+        item = cfg[key] if isinstance(cfg[key], dict) else {"value": cfg[key]}
+        value, note = item.get("value"), _clean(item.get("note"))
+        if value not in (True, False, "partial") or set(item) - {"value", "note"}:
+            raise ValueError(f"{where}: {key} must be true, false or partial, optionally with a note")
+        if value == "partial" and not note:
+            raise ValueError(f"{where}: {key} is partial, so it needs a note saying what part")
+        out[key] = {"value": value, **({"note": note} if note else {})}
+    return out
 
 
 def departments_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any]:
@@ -556,6 +585,8 @@ def compare_summary(summaries: list[dict[str, Any]]) -> dict[str, Any]:
             "pass_through_share": round(passed / paid, 3) if paid else None,
             "records": s["sources"]["payments"].get("records"),
             "coverage": p.get("coverage"),
+            "records_include": p.get("records_include"),
+            "payment_lines": bool(s.get("payment_search", {}).get("available")),
             "debt_history": [
                 {"fiscal_year": y["fiscal_year"], "as_of": y["as_of"], "principal": y["principal"],
                  "population": y.get("population"),
@@ -672,14 +703,54 @@ def walkthrough_summary(city: CityPayments, rules: dict[str, Any],
     lines = city.payments
     if lines is None:
         raise ValueError(f"{where}: the city has no payment lines to cite {ref}")
-    refs = lines.loc[lines["payee"] == payee, "resolution_ref"].dropna().str.split("; ")
-    citing = int(refs.map(lambda r: ref in r).sum())
-    if not citing:
+    mine = lines[lines["payee"] == payee]
+    cites = mine["resolution_ref"].fillna("").str.split("; ").map(lambda r: ref in r).astype(bool)
+    citing = mine[cites]
+    if citing.empty:
         raise ValueError(f"{where}: no payment line for {payee!r} cites {ref}; "
                          "update site/guide.html#walkthrough")
-    return {"jurisdiction": rules["jurisdiction"], "city": rules["display_name"], "payee": payee,
-            "year": year, "base": base, "amount": round(amount, 2), "base_amount": round(base_amount, 2),
-            "reference": ref, "lines_citing": citing}
+    out = {"jurisdiction": rules["jurisdiction"], "city": rules["display_name"], "payee": payee,
+           "year": year, "base": base, "amount": round(amount, 2), "base_amount": round(base_amount, 2),
+           "reference": ref, "lines_citing": len(citing)}
+    if "date" not in citing:
+        return out
+    # The guide's chart: what the lines citing the resolution paid, month by month. A line that
+    # also cites another resolution can't be split between them, and a redacted line has no
+    # amount, so either would make the chart's totals untrue.
+    if citing["resolution_ref"].str.contains(";").any():
+        raise ValueError(f"{where}: some lines citing {ref} also cite another resolution; "
+                         "the guide's chart can't split them")
+    if (citing.get("amount_status") == "redacted").any():
+        raise ValueError(f"{where}: some lines citing {ref} have no published amount")
+    start = rules["fiscal_year_start_month"]
+    dates = pd.to_datetime(citing["date"])
+    by_month = citing["amount"].groupby(dates.dt.to_period("M")).agg(["sum", "count"])
+    periods = pd.period_range(by_month.index.min(), by_month.index.max(), freq="M")
+    by_month = by_month.reindex(periods, fill_value=0)
+    out["months"] = [str(p) for p in periods]
+    out["month_fiscal_years"] = [p.year + (1 if start > 1 and p.month >= start else 0) for p in periods]
+    out["month_amounts"] = [round(float(v), 2) for v in by_month["sum"]]
+    out["month_lines"] = [int(v) for v in by_month["count"]]
+    out["cited_total"] = round(float(citing["amount"].sum()), 2)
+    out["cited_in_year"] = round(float(citing.loc[citing["fiscal_year"] == year, "amount"].sum()), 2)
+    out["other_references_in_year"] = sorted(
+        {r for refs in mine.loc[mine["fiscal_year"] == year, "resolution_ref"].dropna().str.split("; ")
+         for r in refs if r != ref})
+    # The guide's labeled payment line: it must still be in the records exactly as printed.
+    if cfg.get("line"):
+        pid, line_no = str(cfg["line"]["payment"]), int(cfg["line"]["line_no"])
+        check = lines[lines["payment_id"].astype(str) == pid]
+        line = check[(check["line_no"] == line_no) & (check["payee"] == payee) & check.index.isin(citing.index)]
+        if len(line) != 1:
+            raise ValueError(f"{where}: line {line_no} of payment {pid} isn't one {payee!r} line citing {ref}; "
+                             "update site/guide.html#anatomy")
+        row = line.iloc[0]
+        out["line"] = {"payment_id": pid, "line_no": line_no, "date": str(pd.Timestamp(row["date"]).date()),
+                       "amount": round(float(row["amount"]), 2), "payee_raw": str(row["payee_raw"]).strip(),
+                       "description_raw": str(row["description_raw"]).strip(),
+                       "fiscal_year": int(row["fiscal_year"]), "lines_on_payment": len(check),
+                       "payment_total": round(float(check["amount"].sum()), 2)}
+    return out
 
 
 def write_walkthroughs(out_dir: Path, summaries: list[dict[str, Any]]) -> Path:

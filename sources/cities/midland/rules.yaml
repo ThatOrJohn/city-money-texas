@@ -19,6 +19,14 @@ registers:
   316: [2026-01-01, 2026-06-30]
 
 coverage: Payments dated January 2022 through June 2026 in the published check registers.
+# What these records include, for the reading guide's table (site/guide.html#coverage):
+# true, false or partial, optionally with a note (partial needs one). Keep in line with
+# `coverage`; tests/test_records_include.py checks both against the published payees.
+records_include:
+  payroll: false
+  pensions: {value: false, note: "Not found in the registers"}
+  bonds: false
+  purpose: {value: partial, note: "Account codes, with no published key"}
 category_basis: The workbooks list account codes. Payments are shown as a single group pending a published account-code guide.
 caveats:
   - Midland's fiscal year runs October through September. The archive starts three months into FY2022 and ends three months before the close of FY2026.

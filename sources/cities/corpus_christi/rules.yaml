@@ -12,6 +12,14 @@ source:
   payee_field: Vendor Name
 
 coverage: Includes accounts payable and the gross payroll the city lists separately. The oldest workbook includes payroll within accounts payable as well as a separate payroll block.
+# What these records include, for the reading guide's table (site/guide.html#coverage):
+# true, false or partial, optionally with a note (partial needs one). Keep in line with
+# `coverage`; tests/test_records_include.py checks both against the published payees.
+records_include:
+  payroll: {value: true, note: "Gross payroll, listed separately"}
+  pensions: true
+  bonds: true
+  purpose: true
 category_basis: Categories use the city's account descriptions. Gross payroll is reported separately in the registers.
 caveats:
   - The earliest workbook also includes payments from before October 2013. Coverage starts in October 2013, the first month of FY2014.
