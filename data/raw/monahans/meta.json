@@ -1,0 +1,978 @@
+{
+ "rows": 7274,
+ "payments": 7150,
+ "total": 64682270.09,
+ "first_date": "2022-01-04",
+ "last_date": "2026-11-30",
+ "first_month": "2022-01",
+ "last_month": "2026-11",
+ "rules": "3bd016a4dc3ab2dc",
+ "files": [
+  {
+   "file": "Account Payable January 2022.xlsx",
+   "month": "2022-01",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 841846.05,
+     "lines": 103,
+     "total": 841846.05
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 10896.46,
+     "lines": 4,
+     "total": 10896.46
+    }
+   ]
+  },
+  {
+   "file": "Account Payable February 2022.xlsx",
+   "month": "2022-02",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 696227.29,
+     "lines": 102,
+     "total": 696227.29
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 10506.68,
+     "lines": 3,
+     "total": 10506.68
+    }
+   ]
+  },
+  {
+   "file": "Account Payable March 2022.xlsx",
+   "month": "2022-03",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 805577.16,
+     "lines": 113,
+     "total": 805577.16
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 442.24,
+     "lines": 1,
+     "total": 442.24
+    }
+   ]
+  },
+  {
+   "file": "Account Payable April 2022.xlsx",
+   "month": "2022-04",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 757844.33,
+     "lines": 123,
+     "total": 757844.33
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 529.18,
+     "lines": 2,
+     "total": 529.18
+    }
+   ]
+  },
+  {
+   "file": "Account Payable May 2022.xlsx",
+   "month": "2022-05",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 677349.24,
+     "lines": 122,
+     "total": 677349.24
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 503.42,
+     "lines": 1,
+     "total": 503.42
+    }
+   ]
+  },
+  {
+   "file": "Account Payable June 2022.xlsx",
+   "month": "2022-06",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 910923.47,
+     "lines": 129,
+     "total": 910923.47
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 9616.12,
+     "lines": 2,
+     "total": 9616.12
+    }
+   ]
+  },
+  {
+   "file": "Account Payable July 2022.xlsx",
+   "month": "2022-07",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 924039.03,
+     "lines": 110,
+     "total": 924039.03
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 641.88,
+     "lines": 1,
+     "total": 641.88
+    }
+   ]
+  },
+  {
+   "file": "Account Payable August 2022.xlsx",
+   "month": "2022-08",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 761949.5,
+     "lines": 124,
+     "total": 761949.5
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 2266.92,
+     "lines": 2,
+     "total": 2266.92
+    }
+   ]
+  },
+  {
+   "file": "Account Payable September 2022.xlsx",
+   "month": "2022-09",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 619171.94,
+     "lines": 104,
+     "total": 619171.94
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 1186.06,
+     "lines": 1,
+     "total": 1186.06
+    }
+   ]
+  },
+  {
+   "file": "Account Payable October 2022.xlsx",
+   "month": "2022-10",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 796842.74,
+     "lines": 101,
+     "total": 796842.74
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 627994.3,
+     "lines": 3,
+     "total": 627994.3
+    }
+   ]
+  },
+  {
+   "file": "Account Payable November 2022.xlsx",
+   "month": "2022-11",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 1012859.89,
+     "lines": 119,
+     "total": 1012859.89
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 823.8,
+     "lines": 1,
+     "total": 823.8
+    }
+   ]
+  },
+  {
+   "file": "Account Payable December 2022.xlsx",
+   "month": "2022-12",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 1277474.79,
+     "lines": 125,
+     "total": 1277474.79
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 1275.68,
+     "lines": 2,
+     "total": 1275.68
+    }
+   ]
+  },
+  {
+   "file": "Account Payable January 2023.xlsx",
+   "month": "2023-01",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 904122.84,
+     "lines": 122,
+     "total": 904122.84
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 1614.37,
+     "lines": 2,
+     "total": 1614.37
+    }
+   ]
+  },
+  {
+   "file": "Account Payable February 2023.xlsx",
+   "month": "2023-02",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 791013.33,
+     "lines": 91,
+     "total": 791013.33
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 321.48,
+     "lines": 1,
+     "total": 321.48
+    }
+   ]
+  },
+  {
+   "file": "Account Payable March 2023.xlsx",
+   "month": "2023-03",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 827026.5,
+     "lines": 136,
+     "total": 827026.5
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 41002.22,
+     "lines": 6,
+     "total": 41002.22
+    }
+   ]
+  },
+  {
+   "file": "Account Payable April 2023.xlsx",
+   "month": "2023-04",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 1077333.52,
+     "lines": 99,
+     "total": 1077333.52
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 814.86,
+     "lines": 2,
+     "total": 814.86
+    }
+   ]
+  },
+  {
+   "file": "Account Payable May 2023.xlsx",
+   "month": "2023-05",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 814017.81,
+     "lines": 132,
+     "total": 814017.81
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 1336.98,
+     "lines": 2,
+     "total": 1336.98
+    }
+   ]
+  },
+  {
+   "file": "Account Payable June 2023.xlsx",
+   "month": "2023-06",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 962785.81,
+     "lines": 121,
+     "total": 962785.81
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 25984.8,
+     "lines": 2,
+     "total": 25984.8
+    }
+   ]
+  },
+  {
+   "file": "Account Payable July 2023.xlsx",
+   "month": "2023-07",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 787534.47,
+     "lines": 112,
+     "total": 787534.47
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 6545.04,
+     "lines": 2,
+     "total": 6545.04
+    }
+   ]
+  },
+  {
+   "file": "Account Payable August 2023.xlsx",
+   "month": "2023-08",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 893948.1,
+     "lines": 143,
+     "total": 893948.1
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 10702.31,
+     "lines": 3,
+     "total": 10702.31
+    }
+   ]
+  },
+  {
+   "file": "Account Payable September 2023.xlsx",
+   "month": "2023-09",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 972292.07,
+     "lines": 112,
+     "total": 972292.07
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 2569.7,
+     "lines": 2,
+     "total": 2569.7
+    }
+   ]
+  },
+  {
+   "file": "Account Payable October 2023.xlsx",
+   "month": "2023-10",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 1210520.49,
+     "lines": 141,
+     "total": 1210520.49
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 767126.58,
+     "lines": 3,
+     "total": 767126.58
+    }
+   ]
+  },
+  {
+   "file": "Account Payable November 2023.xlsx",
+   "month": "2023-11",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 894958.02,
+     "lines": 109,
+     "total": 894958.02
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 2350.21,
+     "lines": 1,
+     "total": 2350.21
+    }
+   ]
+  },
+  {
+   "file": "Account Payable December 2023.xlsx",
+   "month": "2023-12",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 1164809.68,
+     "lines": 106,
+     "total": 1164809.68
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 1636.32,
+     "lines": 2,
+     "total": 1636.32
+    }
+   ]
+  },
+  {
+   "file": "Account Payable January 2024.xlsx",
+   "month": "2024-01",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 790736.2,
+     "lines": 106,
+     "total": 790736.2
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 4708.84,
+     "lines": 3,
+     "total": 4708.84
+    }
+   ]
+  },
+  {
+   "file": "Account Payable February 2024.xlsx",
+   "month": "2024-02",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 859440.64,
+     "lines": 117,
+     "total": 859440.64
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 21668.53,
+     "lines": 4,
+     "total": 21668.53
+    }
+   ]
+  },
+  {
+   "file": "Account Payable March 2024.xlsx",
+   "month": "2024-03",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 754616.95,
+     "lines": 120,
+     "total": 754616.95
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 600.44,
+     "lines": 2,
+     "total": 600.44
+    }
+   ]
+  },
+  {
+   "file": "Account Payable April 2024.xlsx",
+   "month": "2024-04",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 902098.4,
+     "lines": 118,
+     "total": 902098.4
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 39527.23,
+     "lines": 5,
+     "total": 39527.23
+    }
+   ]
+  },
+  {
+   "file": "Account Payable May 2024.xlsx",
+   "month": "2024-05",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 906048.93,
+     "lines": 123,
+     "total": 906048.93
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 1184.44,
+     "lines": 1,
+     "total": 1184.44
+    }
+   ]
+  },
+  {
+   "file": "Account Payable June 2024.xlsx",
+   "month": "2024-06",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 866655.43,
+     "lines": 113,
+     "total": 866655.43
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 1261.72,
+     "lines": 1,
+     "total": 1261.72
+    }
+   ]
+  },
+  {
+   "file": "Account Payable July 2024.xlsx",
+   "month": "2024-07",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 1119680.62,
+     "lines": 128,
+     "total": 1119680.62
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 14368.71,
+     "lines": 3,
+     "total": 14368.71
+    }
+   ]
+  },
+  {
+   "file": "Account Payable August 2024.xlsx",
+   "month": "2024-08",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 838613.84,
+     "lines": 121,
+     "total": 838613.84
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 3468.2,
+     "lines": 3,
+     "total": 3468.2
+    }
+   ]
+  },
+  {
+   "file": "Account Payable September 2024.xlsx",
+   "month": "2024-09",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 1313156.97,
+     "lines": 111,
+     "total": 1313156.97
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 41346.88,
+     "lines": 2,
+     "total": 41346.88
+    }
+   ]
+  },
+  {
+   "file": "Account Payable October 2024.xlsx",
+   "month": "2024-10",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 1129830.55,
+     "lines": 128,
+     "total": 1129830.55
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 821173.36,
+     "lines": 4,
+     "total": 821173.36
+    }
+   ]
+  },
+  {
+   "file": "Account Payable November 2024.xlsx",
+   "month": "2024-11",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 881623.6,
+     "lines": 109,
+     "total": 881623.6
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 11854.58,
+     "lines": 2,
+     "total": 11854.58
+    }
+   ]
+  },
+  {
+   "file": "Account Payable December 2024.xlsx",
+   "month": "2024-12",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 977914.87,
+     "lines": 111,
+     "total": 977914.87
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 1414.5,
+     "lines": 2,
+     "total": 1414.5
+    }
+   ]
+  },
+  {
+   "file": "Account_Payable_January_2025_2.xlsx",
+   "month": "2025-01",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 843149.21,
+     "lines": 106,
+     "total": 843149.21
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 1854.88,
+     "lines": 2,
+     "total": 1854.88
+    }
+   ]
+  },
+  {
+   "file": "Account_Payable_February_2025_2.xlsx",
+   "month": "2025-02",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 863950.4,
+     "lines": 133,
+     "total": 863950.4
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 1886.05,
+     "lines": 2,
+     "total": 1886.05
+    }
+   ]
+  },
+  {
+   "file": "Account_Payable_March_2025_2.xlsx",
+   "month": "2025-03",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 1185293.6,
+     "lines": 118,
+     "total": 1185293.6
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 1028.47,
+     "lines": 3,
+     "total": 1028.47
+    }
+   ]
+  },
+  {
+   "file": "Account_Payable_April_2025_2.xlsx",
+   "month": "2025-04",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 1039215.91,
+     "lines": 118,
+     "total": 1039215.91
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 833.46,
+     "lines": 1,
+     "total": 833.46
+    }
+   ]
+  },
+  {
+   "file": "Account_Payable_May_2025_2.xlsx",
+   "month": "2025-05",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 1039429.56,
+     "lines": 120,
+     "total": 1039429.56
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 9872.28,
+     "lines": 3,
+     "total": 9872.28
+    }
+   ]
+  },
+  {
+   "file": "Account_Payable_June_2025_2.xlsx",
+   "month": "2025-06",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 996472.44,
+     "lines": 119,
+     "total": 996472.44
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 904.3,
+     "lines": 1,
+     "total": 904.3
+    }
+   ]
+  },
+  {
+   "file": "Account_Payable_July_2025_2.xlsx",
+   "month": "2025-07",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 1004294.07,
+     "lines": 125,
+     "total": 1004294.07
+    },
+    {
+     "section": "Hotel occupancy tax fund",
+     "printed_total": 894.64,
+     "lines": 1,
+     "total": 894.64
+    }
+   ]
+  },
+  {
+   "file": "Account_Payable_August_2025_2.xlsx",
+   "month": "2025-08",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 1018718.63,
+     "lines": 145,
+     "total": 1018718.63
+    }
+   ]
+  },
+  {
+   "file": "Account Payable September 2025.pdf",
+   "month": "2025-09",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 1523886.95,
+     "lines": 137,
+     "total": 1523886.95
+    }
+   ]
+  },
+  {
+   "file": "Account Payable October 2025.pdf",
+   "month": "2025-10",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 1953562.36,
+     "lines": 140,
+     "total": 1953562.36
+    }
+   ]
+  },
+  {
+   "file": "Account Payable November 2025.xlsx",
+   "month": "2025-11",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 1163786.27,
+     "lines": 129,
+     "total": 1163786.27
+    }
+   ]
+  },
+  {
+   "file": "Account Payable December 2025.xlsx",
+   "month": "2025-12",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 1253285.71,
+     "lines": 141,
+     "total": 1253285.71
+    }
+   ]
+  },
+  {
+   "file": "Account Payable January 2026.xlsx",
+   "month": "2026-01",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 1354310.34,
+     "lines": 127,
+     "total": 1354310.34
+    }
+   ]
+  },
+  {
+   "file": "Account Payable February 2026.xlsx",
+   "month": "2026-02",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 912426.76,
+     "lines": 117,
+     "total": 912426.76
+    }
+   ]
+  },
+  {
+   "file": "Account Payable March 2026.xlsx",
+   "month": "2026-03",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 926729.01,
+     "lines": 133,
+     "total": 926729.01
+    }
+   ]
+  },
+  {
+   "file": "Account Payable April 2026.xlsx",
+   "month": "2026-04",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 1087877.51,
+     "lines": 137,
+     "total": 1087877.51
+    }
+   ]
+  },
+  {
+   "file": "Account Payable May 2026.xlsx",
+   "month": "2026-05",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 1133383.27,
+     "lines": 121,
+     "total": 1133383.27
+    }
+   ]
+  },
+  {
+   "file": "Account Payable June 2026.xlsx",
+   "month": "2026-06",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 799732.94,
+     "lines": 121,
+     "total": 799732.94
+    }
+   ]
+  },
+  {
+   "file": "Account Payable July 2026.xlsx",
+   "month": "2026-07",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 2238981.18,
+     "lines": 141,
+     "total": 2238981.18
+    }
+   ]
+  },
+  {
+   "file": "Account Payable August 2026.xlsx",
+   "month": "2026-08",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 2107649.98,
+     "lines": 139,
+     "total": 2107649.98
+    }
+   ]
+  },
+  {
+   "file": "Account Payable September 2026.xlsx",
+   "month": "2026-09",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 1590093.09,
+     "lines": 143,
+     "total": 1590093.09
+    }
+   ]
+  },
+  {
+   "file": "Account Payable October 2026.xlsx",
+   "month": "2026-10",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 2655957.16,
+     "lines": 132,
+     "total": 2655957.16
+    }
+   ]
+  },
+  {
+   "file": "Account Payable November 2026.xlsx",
+   "month": "2026-11",
+   "sections": [
+    {
+     "section": "Main register",
+     "printed_total": 1341442.1,
+     "lines": 132,
+     "total": 1341442.1
+    }
+   ]
+  }
+ ]
+}

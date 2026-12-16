@@ -1,0 +1,432 @@
+# Monahans: city-specific knowledge used by the adapter and core/categorize.py.
+jurisdiction: monahans
+display_name: Monahans
+search_example: Westward Metal
+# Where the city sits on the site's Texas map (city hall, longitude/latitude), and
+# which side of the dot to try first for its name (the site moves it if that side is taken).
+map: {lon: -102.8927, lat: 31.5943, label: left}
+fiscal_year_start_month: 10   # "fiscal year begins on October 1st" (City Finances page)
+
+source:
+  name: City of Monahans, Check Register
+  url: https://www.cityofmonahans.org/246/Check-Register
+  records: check registers   # what the site calls these records ("as listed in its ...")
+  # The payee column as the source labels it, for "search the files for ..." on the page.
+  # The registers' payee column has no heading.
+  payee_field: payee (third column)
+
+# Site copy for the comparison page: what these payment records include.
+coverage: >-
+  Includes payments to vendors, payroll (one amount per pay day), pension contributions,
+  employee health premiums, the sales tax passed to the Monahans Economic Development
+  Corporation and hotel tax paid to the chamber and Ward County. Federal payroll taxes are not
+  listed. The city reports no bonds; its one loan, for landfill equipment, is listed.
+# What these records include, for the reading guide's table (site/guide.html#coverage):
+# true, false or partial, optionally with a note (partial needs one). Keep in line with
+# `coverage`; tests/test_records_include.py checks both against the published payees.
+records_include:
+  payroll: {value: true, note: "One amount per pay day; payroll taxes not listed"}
+  pensions: true
+  bonds: {value: false, note: "No bonds reported; a landfill equipment loan only"}
+  purpose: true
+
+# Site copy: how payments are sorted into the categories below.
+category_basis: >-
+  The registers give no account or department, so payments are sorted into categories by payee
+  (for example, the retirement system, contractors and vehicle dealers, the electric company)
+  and the description the city wrote for each payment.
+
+# The monthly registers ("Account Payable <Month> <Year>", Excel; September and October 2025
+# are PDF), saved by hand into data/raw/monahans/ (gitignored: they name residents) with the
+# month each covers, then turned into the committed cache with
+# `uv run python -m sources.cities.monahans seed`. The seed checks that each file's title names
+# its listed month, that no month is missing or repeated, and every section against its
+# printed total.
+files:
+  "Account Payable January 2022.xlsx": 2022-01
+  "Account Payable February 2022.xlsx": 2022-02
+  "Account Payable March 2022.xlsx": 2022-03
+  "Account Payable April 2022.xlsx": 2022-04
+  "Account Payable May 2022.xlsx": 2022-05
+  "Account Payable June 2022.xlsx": 2022-06
+  "Account Payable July 2022.xlsx": 2022-07
+  "Account Payable August 2022.xlsx": 2022-08
+  "Account Payable September 2022.xlsx": 2022-09
+  "Account Payable October 2022.xlsx": 2022-10
+  "Account Payable November 2022.xlsx": 2022-11
+  "Account Payable December 2022.xlsx": 2022-12
+  "Account Payable January 2023.xlsx": 2023-01
+  "Account Payable February 2023.xlsx": 2023-02
+  "Account Payable March 2023.xlsx": 2023-03
+  "Account Payable April 2023.xlsx": 2023-04
+  "Account Payable May 2023.xlsx": 2023-05
+  "Account Payable June 2023.xlsx": 2023-06
+  "Account Payable July 2023.xlsx": 2023-07
+  "Account Payable August 2023.xlsx": 2023-08
+  "Account Payable September 2023.xlsx": 2023-09
+  "Account Payable October 2023.xlsx": 2023-10
+  "Account Payable November 2023.xlsx": 2023-11
+  "Account Payable December 2023.xlsx": 2023-12
+  "Account Payable January 2024.xlsx": 2024-01
+  "Account Payable February 2024.xlsx": 2024-02
+  "Account Payable March 2024.xlsx": 2024-03
+  "Account Payable April 2024.xlsx": 2024-04
+  "Account Payable May 2024.xlsx": 2024-05
+  "Account Payable June 2024.xlsx": 2024-06
+  "Account Payable July 2024.xlsx": 2024-07
+  "Account Payable August 2024.xlsx": 2024-08
+  "Account Payable September 2024.xlsx": 2024-09
+  "Account Payable October 2024.xlsx": 2024-10
+  "Account Payable November 2024.xlsx": 2024-11
+  "Account Payable December 2024.xlsx": 2024-12
+  "Account_Payable_January_2025_2.xlsx": 2025-01
+  "Account_Payable_February_2025_2.xlsx": 2025-02
+  "Account_Payable_March_2025_2.xlsx": 2025-03
+  "Account_Payable_April_2025_2.xlsx": 2025-04
+  "Account_Payable_May_2025_2.xlsx": 2025-05
+  "Account_Payable_June_2025_2.xlsx": 2025-06
+  "Account_Payable_July_2025_2.xlsx": 2025-07
+  "Account_Payable_August_2025_2.xlsx": 2025-08
+  "Account Payable September 2025.pdf": 2025-09
+  "Account Payable October 2025.pdf": 2025-10
+  "Account Payable November 2025.xlsx": 2025-11
+  "Account Payable December 2025.xlsx": 2025-12
+  "Account Payable January 2026.xlsx": 2026-01
+  "Account Payable February 2026.xlsx": 2026-02
+  "Account Payable March 2026.xlsx": 2026-03
+  "Account Payable April 2026.xlsx": 2026-04
+  "Account Payable May 2026.xlsx": 2026-05
+  "Account Payable June 2026.xlsx": 2026-06
+  "Account Payable July 2026.xlsx": 2026-07
+  "Account Payable August 2026.xlsx": 2026-08
+  "Account Payable September 2026.xlsx": 2026-09
+  "Account Payable October 2026.xlsx": 2026-10
+  "Account Payable November 2026.xlsx": 2026-11
+
+# Lines whose date can't be right (or is missing), named by file and row, with the date
+# they are counted on. Dates whose year alone is wrong (all of December 2023 dated 2024,
+# December 2024 dated 2025, December 2025 dated 2026, "7/1/2000" in July 2024) are put in the
+# register's year by the adapter, and lines repeated from the previous month's register
+# (April 2025, June 2026) are left out; see _date_fixes.
+date_corrections:
+  - file: Account Payable March 2024.xlsx
+    row: 28
+    published: 2024-02-13
+    corrected: 2024-03-13
+    note: Check 43601 (TX Health Benefits Pool) sits between checks written on March 8 and March 13, 2024.
+  - file: Account Payable May 2024.xlsx
+    row: 109
+    published: 5//31
+    corrected: 2024-05-31
+    note: Check 43934 (TXU Energy) sits among checks written on May 31, 2024.
+  - file: Account Payable August 2024.xlsx
+    row: 123
+    published: 1902-04-08
+    corrected: 2024-08-29
+    note: Check 44341 sits between checks 44340 and 44342, both written on August 29, 2024.
+  - file: Account Payable November 2024.xlsx
+    row: 6
+    published: 2024-01-01
+    corrected: 2024-11-01
+    note: The child-support payment follows the November 1, 2024 payroll, as every pay day's does.
+  - file: Account_Payable_May_2025_2.xlsx
+    row: 125
+    published: None
+    corrected: 2025-05-30
+    note: The last line of May 2025's register, after lines dated May 30, 2025.
+  - file: Account Payable November 2026.xlsx
+    row: 41
+    published: None
+    corrected: 2026-11-13
+    note: The child-support payment follows the November 13, 2026 payroll, as every pay day's does.
+# Payees who are private people in personal matters: their names and descriptions are
+# replaced by these labels when the cache is written (the repository is public), and the
+# lines are still counted. First match wins.
+withhold_payees:
+  - name: Refunds and overpayments (names withheld)
+    # Utility overpayments, water and sewer tap fees, meter-test fees, cemetery lots and
+    # utility refund batches. Withheld whatever the payee: some residents' names don't read as
+    # names ("Tyavre Carnegary"), and a business getting a refund is counted here too.
+    description_contains: [REFUND, OVERPAY, OVERPAID, OVERPMT, OVERCHARGE, MISTAKENLY, METER TEST FEE,
+                           REIMBURSE METER TEST, TAP & PRO RATA, METER NEVER SET]
+    payee_starts_with: ["Utility refunds (batch"]
+    # A vendor's invoice credited for an earlier overpayment, not a refund.
+    except_payees: [Warren Cat]
+  - name: Paychecks to individual employees (names withheld)
+    # A payroll check reissued (a negative line naming the employee) and a paycheck written to
+    # one employee.
+    payee_starts_with: [Payroll Reissue]
+    description_equals: [Payroll]
+    payee_may_be_person: true
+  - name: Election workers (names withheld)
+    payee_may_be_person: true
+    description_contains: [ELECTION]
+  - name: Employee travel and work expenses (names withheld)
+    # Per diem, meals, mileage, hotels, training and small purchases paid back to employees.
+    # Name-shaped payees without a common given name ("Stormey Laws") are employees too.
+    payee_may_be_person: true
+    description_contains: [TRAVEL, TRAINING, PER DIEM, PER DIAM, MEAL, MILEAGE, VEHICLE ALLOWANCE,
+                           HOTEL, REIMB, REMIBURSE, LUNCH, COOKIES, SNICKERDOODLES, RETIREMENT,
+                           ACADEMY, TLETS, TCIC, TCIS, CONFERENCE, CLOTHING, PERSONAL CARD, PAID CASH]
+    # Individual contractors whose expenses are billed with their fees, and payees whose
+    # names read like a person's but are organizations or contractors (checked by hand on
+    # 2026-12-16).
+    except_payees: ["Steven L. Hightower, CPA", Steven L. Hightower, "Paul Reynolds, P.G., CCA",
+                    Juan Aaron Rodriguez, Hugo A. Amaya, Juan Esparza]
+
+# Employees paid back for work costs (core/people.py): names of the people withheld above
+# who read as names are also replaced by "[employee]" in other lines' descriptions.
+withhold_employee_expenses:
+  name: Employee travel and work expenses (names withheld)
+  expense_patterns: ['TRAVEL', 'TRAINING', 'PER DI[EA]M', '\bMEALS?\b', 'MILEAGE', 'VEHICLE ALLOWANCE',
+                     'HOTEL', 'REIMB', 'CONFERENCE']
+  pay_period_patterns: ['MANAGERIAL', 'CLEANING', 'CONSULTING', 'FINANCIAL SERVICE', 'FINANCE SERV']
+  max_other_payments: 10000
+
+# Organizations whose names carry no INC/LLC-style word, so the rules above (and the "who got
+# paid" lists) would otherwise take them for people. Checked by hand on 2026-12-16.
+named_organizations: [MONAHANS CHAMBER, MONAHANS NEWS, MONAHANS ECONOMIC DEV., MONAHANS  ECONOMIC DEV.,
+                      TX CHILD SUPPORT, TX CHILD SUPPORT SDU, CHILD SUPPORT SDU, CHILD SUPPORT,
+                      SYMBOL ARTS, LOWE'S PAY AND SAVE, GRIGRY DEVELOPMENT, WASTE CONTROL SPECIALISTS, HARMONY HOME CAC,
+                      FAITH TEMPLE-MONAHANS, MONAHANS DONUTS, ODESSA PHYSICAL THERAPY,
+                      ODESSA PHYSCIAL THERAPY, ODESSA PHSICAL THERAPY, MONAHANS KID ZONE,
+                      LOWER COLORADO RIVER AUTH, TOWN OF PECOS, LOBO CLEANERS, CAROLINA SOFTWARE,
+                      CAROLINE SOFTWARE, CAROLINA SOFTWARE SUPPORT, DELTA OVERHEAD DOORS,
+                      MITCHELL WATER WORKS, JOHN DEERE FINANCIAL, JOHN DEER FINANCIAL,
+                      JOHN DEERE FINANICAL, ODESSA PUMPS, DON WISE TRANSPORTATION, ODESSA AMERICAN,
+                      JORDAN WIRE ROPE, AUSTIN HOSE, TRINITY MONUMENTS, WARREN CAT, NORMA MORALES,
+                      TONY TRUJILLO LAND SURVEYING, SUPER POLLO MOBILE, AGUAS EL GRILLO CHINO,
+                      STREET COP TRAINING, COMMAND GOBAG, HANDCUFF WAREHOUSE, MONAHANS NIPPLE UP,
+                      MONAHANS MUFFLER SHOP, OSCAR'S DETAIL, HAPPY WINDSHIELD, LUSH LAWNS,
+                      NIGHT OWL DIESEL PERFORMANCE, PLUMBERS CONTINUING ED, TRI-STAR COMMUNICATIONS,
+                      MHS CHOIR, MHS BAND BOOSTERS, FERMIN'S RESTAURANT, MIDLAND SMALL ENGINE,
+                      ESTATE OF MARK STEPHEN HOGG, HOGG MARITAL TRUST]
+
+# Withheld labels and batches: the name isn't the organization paid, so they stay out of the
+# "who got paid" lists.
+unnamed_payee_pattern: 'names withheld|\(direct deposit|batch of checks'
+
+transactions:
+  payment_ids: true   # the published check number; drafts and payroll get the register row
+  # Descriptions that name job applicants and residents on a business's line: pre-employment
+  # psychological exams, physicals and drug tests, and disinterments.
+  hide_descriptions_where:
+    - description_contains: [PSYCH, PRE-EMPLOY, PREEMPLOY, WORKSTEPS, WORK STEPS, PHYSICAL AND DRUG,
+                             DISINTERMENT, MONUMENT FOR]
+
+# Fields: payee_raw, description_raw. First match wins, so order matters. 7 colors: 6
+# categories plus the default.
+categories:
+  - name: Payroll
+    payee_starts_with: ["Payroll (direct deposit", Vacation Buy Back, Vacation By Back, Longevity]
+    description: >-
+      Pay for city employees, one amount per pay day, plus council members', the volunteer fire
+      department's and the city attorney's pay, the December supplemental pay and awards, and
+      vacation buy-backs. The registers name the paper checks written each pay day but not
+      whether the amount is gross or net pay, and payroll taxes aren't listed.
+  - name: Pensions, health & payroll deductions
+    pass_through: true
+    payee_starts_with: [TMRS, TX Health Benefits Pool, TML Multistate, AFLAC, Globe Life, Global Life,
+                        New York Life, TX Child Support, Child Support, Firemen's Relief]
+    description: >-
+      The city's and employees' contributions to the Texas Municipal Retirement System, health
+      insurance premiums (the TML Multistate employee benefits pool, then the Texas Health
+      Benefits Pool), supplemental policies (Aflac, Globe Life, New York Life), child support
+      withheld from paychecks, and the yearly deposit to the volunteer firefighters' relief
+      and retirement fund.
+  - name: Grants & economic development
+    payee_starts_with: [Monahans Economic Dev, Monahans  Economic Dev, Monahans Chamber, Ward County,
+                        Monahans Vol, MHS Band Boosters, Monahans Kid Zone, Monahans Lions Club]
+    description: >-
+      The share of sales tax passed each month to the Monahans Economic Development
+      Corporation, hotel tax paid under publicity and tourism agreements to the chamber of
+      commerce and to Ward County (for its event center, museum and golf course), and payments to
+      the volunteer fire department for drills, calls and fires.
+  - name: Other governments & agencies
+    pass_through: true
+    payee_starts_with: [State Comptroller, Ward County Appraisal, Winkler CAD, TCEQ, Texas Commission,
+                        Tx Commission, City of Odessa, Lower Colorado River, Texas Dept, Texas Department,
+                        DSHS, Railroad Commission, Texas Workforce, Texas Social Security, Town of Pecos,
+                        Texas Parks]
+    description: >-
+      State sales tax and court costs and fees collected by the city and sent to the
+      Comptroller, the city's share of the appraisal district's budget, state permit and
+      waste fees, and laboratory tests by Odessa, the LCRA and the state health department.
+  - name: Utilities & garbage
+    payee_starts_with: [TXU, Texas Gas Service, Charter Waste, Diamondback Landfill, Oncor]
+    description: >-
+      Electricity for city buildings, water wells, street lights and the golf course (TXU
+      Energy, the largest payee after payroll and the development corporation), gas, Oncor's
+      line work, and gate fees for municipal solid waste taken to other landfills.
+  - name: Construction, land & equipment
+    payee_contains: [CONSTRUCTION, PAVING, CHEVROLET, " FORD", FREIGHTLINER, METAL BUILDING, ROOFING,
+                     WATER WELL, FENCE, PLAYGROUND, IRRIGATION]
+    payee_starts_with: [Holiday Chevrolet, Caldwell Country, Silsbee Ford, Hydro Resources, Enprotec,
+                        CLK Newberry, Rubio's Paving, Kinloch Equipment, Doggett Freightliner,
+                        Pumps, Motors & Controls, I & V Construction, I&V Construction, PB Materials,
+                        Southwest Bank Factoring, National Fitness Campaign, DBT Transportation,
+                        Westward Metal, WestWard Metal, Tony's Remodeling, Grapevine DCJ, Holiday Ford,
+                        The Charles Machine Works, Deere & Company, Family Powersports, Boler Equipment,
+                        Dalkia Energy, Kelly Evans, Mid-West Glass, Alldredge Gardens, Dynamic Resources,
+                        ECS-Electrical, Innovative Fueling, Iconic Custom Carts, RCS Renovations,
+                        Hugo A. Amaya, Juan Esparza, JJ's Flooring, Flock Group, Motorola Solutions,
+                        Tough Rugged Laptops, CDW Government, Midessa Telephone, Evoqua Water]
+    description_contains: ["Engine #5"]
+    description: >-
+      New water wells and well repairs, the seal-coat street program, paving, metal buildings
+      and roofs, the new municipal court building, fitness courts and playgrounds, the airport's
+      weather system, and vehicles and equipment: a fire engine ($1.15 million from Metro Fire
+      Apparatus in July 2026), police Tahoes, pickups, a garbage truck, a street sweeper, a
+      vacuum excavator, radios, cameras and laptops.
+
+# Spending chart: categories bottom to top, each with its palette slot (1-7). Slots mean
+# the same thing in every city where they can (1 construction, 2 debt service, 3 pensions
+# and benefits, 4 grants and incentives, 5 other public bodies, 6 utilities or equipment,
+# 7 land, payroll or tourism), so a category keeps its color as cities and years change.
+# The default category goes on top in gray. Neighbors must not be a pair that fails the
+# palette check (tests/test_publish.py lists them).
+chart_stack:
+  Payroll: 7
+  Pensions, health & payroll deductions: 3
+  Grants & economic development: 4
+  Other governments & agencies: 5
+  Construction, land & equipment: 1
+  Utilities & garbage: 6
+
+default_category: Everything else
+default_category_description: >-
+  All other payments: fuel, parts and repairs, property, liability and workers' compensation
+  coverage (the Texas Municipal League pool), the landfill compactor loan (Tejas Bank, Maverick
+  Bank), software and computer support, legal and audit fees, chemicals, uniforms, supplies,
+  phones, the monthly credit-card bill (Visa), refunds and reimbursements listed without names,
+  and payments described too briefly to sort.
+
+# Spellings of one payee over time.
+payee_aliases:
+  Monahans Economic Development Corporation: [Monahans Economic Dev., Monahans  Economic Dev.]
+  Monahans Volunteer Fire Department: [Monahans Vol. Fire Dept., Monahans Vol. Fire Department,
+                                       Monahans Vol. Fire Depart., Monahans Vol Fire Department,
+                                       Monahans Vol. Fore Dept.]
+  TX Child Support: [TX Child Support SDU, Child Support SDU, Child Support]
+  Westward Metal Buildings: [Westward Metal Buildings, LLC, Westward Metal Building, WestWard Metal Building]
+  GreatAmerica Financial Services: [GreatAmerica Financial, GreatAmerica Financial Svcs., GreatAmerica Financial SVCS.,
+                                    GreatAmerica Financial Service, GreatAmerican Financial, GREATAMERICA Financial]
+  Friendly Computer Center: ["Friendly Computer Center, LLC"]
+  Total Office Solutions: [Total Office Solution]
+  Lyda Law Firm: [Lyda Law Firm LLP, Lyda Law Firm PC, Lyda Law Firm LLC]
+  Helena Agri-Enterprises: [Helena Agri-Enterprises, LLC, Helena Agri-Enterprise, LLC, "Helena Afri-Enterprises, LLC"]
+  Ergon Asphalt & Emulsions: [Ergon Asphalt and Emulsions, Erogon Asphalt and Emulsions]
+  Enprotec/Hibbs & Todd: [Enprotec/Hibbs & Todd. Inc., Enprotec/Hibbs & Todd Inc.]
+  John Deere Financial: [John Deer Financial, John Deere Finanical]
+  Kaig Kubota: [Kaige Kubota]
+  Granite Telecommunications: [Granite Telecommunicatons, Grainte Telecommunications]
+  Metro Fire Apparatus Specialists: [Metro Fire Apparatus Specialist, Metro Fire Apparatus Spec,
+                                     Metro Fire Apparatus Spec.]
+  West Texas Water Well Service: [West Texas Water Well Serv.]
+  Southwestern Equipment: [Southwestern Equipment Co., Southwestern Equiptment]
+  I & V Construction: [I&V Construction]
+  Odessa Physical Therapy: [Odessa Physcial Therapy, Odessa Phsical Therapy]
+  Lobo Cleaners: [Lobo Clearners]
+  "David A. Koch, Ph.D.": ["David A. Koch, PH.D", "David A. Koch, PH.D.", "Davi A. Koch, PH.D."]
+  Robert W. Grant: ["Robert W. Grant, ED.D."]
+  Monahans News: [Monahan News]
+  Sports Turf Irrigation: [Sprots Turf Irrigation]
+  Playgrounds ETC: [Playground ETC., Playground ECT.]
+  Walsh Gallegos: [Walsh Gallegoes]
+  "Cotton, Bledsoe, Tighe & Dawson": ["Cotton, Bledsoe, Tighe", "Cotton, Bledsoe, Tighe, Dawson"]
+  TXU Energy: [TXU]
+  Carolina Software: [Carolina Software Support, Caroline Software]
+  Lower Colorado River Authority: [Lower Colorado River Auth., Lower Colorado River Auth]
+  John B. Cutbirth: [John B Cutbirth]
+  Paramount Hardware: [Parmount Hardware]
+  WestStar Autoplex: [Weststar Autoplex, WestStar AutoPlex]
+  Safety International-DXP: [Safety International-DXP ENT, Safety International-DXP Ent, Safety International-DXP Ent.,
+                             Safety International-DPX Ent, Safety International DXP-ENT]
+  Southern Tire Mart: [Southern Trie Mart]
+  Globe Life: [Global Life]
+  Vacation Buy Back: [Vacation By Back]
+  Ace Hardware: [Ace Hardwaare]
+  Axon Enterprise: [Axon Enterprise, Inc., "Axon Enterprise, Inc"]
+  Casco Industries: [Casco Industries, Inc., "Casco Industries, Inc"]
+  Southwest Marketers: [Southwest Marketers, Inc., "Southwest Marketers, Inc", Southwest Marketers]
+  Premier Waterworks: [Premier Waterworks, Inc., "Premier Wasteworks, Inc."]
+  Prestige Worldwide Tech: [Prestige Worldwide Tech.]
+  Security Business Capital: ["Security Business Capital , LLC"]
+  Lowe's Pay and Save: [Lowe's Pay and Save, Inc., Lowe's Pay and Save. Inc., Lowe's Pay And Save]
+
+# City-specific notes shown in the site's gaps panel.
+caveats:
+  - >-
+    The registers list payments to vendors plus payroll, pension contributions, health
+    premiums and the sales tax passed to the development corporation. Payroll taxes (federal
+    withholding, Social Security and Medicare) are not listed. The Texas Bond Review Board
+    reports no bonds for the city; the only loan in the registers is for a landfill compactor
+    (Tejas Bank, then Maverick Bank).
+  - >-
+    Payroll is one amount per pay day, named by the range of paper checks written that day
+    ("Checks 40246-40251"). The registers don't say whether it is gross or net pay.
+  - >-
+    The registers give no account, fund or department, only a short description written for
+    each payment, so categories here are approximate. Until July 2025 payments from the hotel
+    occupancy tax fund were listed in a section of their own (shown as that fund here); from
+    August 2025 they are mixed into the main register.
+  - >-
+    The registers start in January 2022, so fiscal year 2022 is partial; the newest month is
+    November 2026, so fiscal year 2027 is too.
+  - >-
+    $427,839.50 for the 2026 seal-coat project (project 9455) is listed twice: to the
+    engineers, Enprotec/Hibbs & Todd, on September 30, 2026, and to the contractor, CLK
+    Newberry, on October 13, 2026. The registers don't say whether one replaced the other; both
+    are counted.
+  - >-
+    The monthly credit-card bill (Visa) is one payment each; what was bought with the cards
+    isn't listed.
+
+# Investigator's toolkit (site copy); see sources/cities/round_rock/rules.yaml.
+records_request:
+  name: City of Monahans, public records requests (NextRequest)
+  url: https://cityofmonahans.nextrequest.com/
+records_asks:
+  - title: What each payment was charged to
+    why: >-
+      The registers list check number, date, payee, amount and a short description, but no
+      fund, department or account, so what each payment was charged to can't be seen.
+    ask: >-
+      The City of Monahans accounts payable payment detail for fiscal years 2022 through 2026,
+      with, for each payment, the check or draft number, payee, date, amount, fund, department
+      and general ledger account. This request does not seek the names of private individuals
+      paid refunds or reimbursements.
+  - title: Payroll and payroll taxes
+    why: >-
+      Payroll appears as one amount per pay day without saying whether it is gross or net pay,
+      and federal payroll taxes don't appear at all.
+    ask: >-
+      For each pay date from January 2022 through November 2026, the city's total gross
+      payroll, taxes and deductions withheld, and net pay, and every federal tax deposit with
+      its date and amount. This request does not seek information about any individual
+      employee.
+  - title: The 2026 seal-coat payments
+    why: >-
+      The same amount, $427,839.50, was paid for seal-coat project 9455 to Enprotec/Hibbs & Todd
+      on September 30, 2026 and to CLK Newberry on October 13, 2026.
+    ask: >-
+      For seal-coat project 9455, the contract and pay applications, the invoices behind the
+      payments of $427,839.50 to Enprotec/Hibbs & Todd (September 30, 2026) and to CLK Newberry,
+      LLC (October 13, 2026), and records of any check voided, returned or reissued.
+  - title: Hotel tax and development corporation agreements
+    why: >-
+      Each year the city pays about $1 million of hotel tax to the chamber of commerce and Ward
+      County under publicity and tourism agreements, and passes sales tax to the Monahans
+      Economic Development Corporation each month, but the registers show only amounts.
+    ask: >-
+      The publicity and tourism agreements with the Monahans Chamber of Commerce and Ward
+      County in effect in fiscal years 2022 through 2026, with the council action approving
+      each and the reports of hotel tax spending each party gave the city, and the Monahans
+      Economic Development Corporation's annual financial statements for the same years.
+
+# How these records are updated (automatic: the monthly refresh workflow; script: run the
+# adapter's fetch command; download: save the files by hand, then seed) and, unless
+# automatic, the day they were last retrieved. Steps: docs/DATA_UPDATES.md.
+updates:
+  method: download
+  retrieved: 2026-12-16
