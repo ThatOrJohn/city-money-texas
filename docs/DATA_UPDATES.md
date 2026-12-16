@@ -30,7 +30,8 @@ Each city's `rules.yaml` has an `updates` block that drives this:
 
 `.github/workflows/refresh.yml` runs on the 15th of each month: `core.build --refresh`, then every
 test. If the tests pass it commits `data/raw/state`, `data/raw/austin`, `data/raw/houston`,
-`data/raw/dallas` and `data/raw/refreshed.json`, and starts the deploy. A failed run means a
+`data/raw/dallas`, College Station's `lines.parquet` and `meta.json` and `data/raw/refreshed.json`,
+and starts the deploy. A failed run means a
 source changed or was revised: look at the failing reconciliation test before changing targets.
 
 | Source | What's fetched | Run it locally |
@@ -39,9 +40,16 @@ source changed or was revised: look at the failing reconciliation test before ch
 | Austin eCheckbook (`8c6z-qnmj`) | Three grouped queries | `uv run python -m core.build --city austin --refresh` |
 | Houston checkbook (CKAN) | Four SQL queries per fiscal-year resource | `uv run python -m sources.cities.houston fetch` |
 | Dallas vendor payments (`x5ih-idh7`) | Three grouped queries | `uv run python -m sources.cities.dallas fetch` |
+| College Station Open Checkbook (`y2v6-fvti` on data.cstx.gov) | Every line from FY2021 on (~650k rows, ~1 minute), cleaned into `lines.parquet` (P-card repeats and shared-invoice copies removed; see the adapter) | `uv run python -m sources.cities.college_station fetch` |
 
 New fiscal year for Houston: nothing to do (resources are listed with `package_show`). For all
-three, add the new year's reconciliation target to the city's test when the year closes.
+four, add the new year's reconciliation target to the city's test when the year closes.
+
+College Station's fetch stops with an error if two vendors' checks sharing an invoice number
+ever carry different lines: the cleanup assumes identical copies, so look before changing it.
+Its own "Download Raw Data" CSVs (FY2023, FY2024 on the city's contracts and procurement page;
+the FY2025 link points into the city's internal SharePoint) repeat invoice-line totals and
+aren't used; they're gitignored in `data/raw/college_station/` as a cross-check.
 
 ## Script: run the fetch by hand
 

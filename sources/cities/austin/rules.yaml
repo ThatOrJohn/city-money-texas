@@ -3,7 +3,7 @@ jurisdiction: austin
 display_name: Austin
 search_example: Austin Transit Partnership
 # Where the city sits on the site's Texas map (city hall, longitude/latitude), and
-# which side of the dot its name goes on.
+# which side of the dot to try first for its name (the site moves it if that side is taken).
 map: {lon: -97.7431, lat: 30.2672, label: below}
 fiscal_year_start_month: 10   # FY26 = Oct 2025 - Sep 2026
 

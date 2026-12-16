@@ -397,9 +397,13 @@ def investigative_payees(pt: pd.DataFrame, rules: dict[str, Any]) -> set[str]:
     unnamed = re.compile(rules["unnamed_payee_pattern"], re.I) if rules.get("unnamed_payee_pattern") else None
     named = {str(name).upper() for key in ("named_organizations", "organization_payees")
              for name in rules.get(key, [])}
+    # For sources whose names can't show an organization word (College Station publishes
+    # five characters and a vendor number), a pattern for payees to rank anyway.
+    org_pattern = re.compile(rules["organization_payee_pattern"]) if rules.get("organization_payee_pattern") else None
     return {name for name in pt["payee"].unique() if name not in hidden
             and not (unnamed and unnamed.search(name))
-            and (_ORG_WORDS.search(name) or name.upper() in named)}
+            and (_ORG_WORDS.search(name) or name.upper() in named
+                 or (org_pattern and org_pattern.search(name)))}
 
 
 def investigation_table(city: CityPayments, eligible: set[str]) -> dict[str, Any]:

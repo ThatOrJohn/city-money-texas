@@ -1,0 +1,138 @@
+{
+ "years": [
+  {
+   "fiscal_year": 2021,
+   "published_rows": 96121,
+   "published_total": 182203203.94,
+   "card_repeats": {
+    "rows": 53780,
+    "amount": 10170912.42
+   },
+   "shared_invoices": {
+    "invoices": 38,
+    "payments": 84,
+    "rows_dropped": 474,
+    "amount_dropped": 898664.61,
+    "amount_kept": 873486.16
+   },
+   "lines": 32759,
+   "total": 171133626.91,
+   "last_date": "2021-09-30"
+  },
+  {
+   "fiscal_year": 2022,
+   "published_rows": 99951,
+   "published_total": 162866913.56,
+   "card_repeats": {
+    "rows": 51145,
+    "amount": 10660717.92
+   },
+   "shared_invoices": {
+    "invoices": 77,
+    "payments": 170,
+    "rows_dropped": 552,
+    "amount_dropped": 1308366.81,
+    "amount_kept": 916718.27
+   },
+   "lines": 37484,
+   "total": 150897828.83,
+   "last_date": "2022-09-30"
+  },
+  {
+   "fiscal_year": 2023,
+   "published_rows": 108550,
+   "published_total": 179848789.56,
+   "card_repeats": {
+    "rows": 55792,
+    "amount": 10138790.48
+   },
+   "shared_invoices": {
+    "invoices": 145,
+    "payments": 303,
+    "rows_dropped": 1365,
+    "amount_dropped": 4516850.87,
+    "amount_kept": 3759688.09
+   },
+   "lines": 38728,
+   "total": 165193148.21,
+   "last_date": "2023-09-30"
+  },
+  {
+   "fiscal_year": 2024,
+   "published_rows": 100432,
+   "published_total": 179751711.75,
+   "card_repeats": {
+    "rows": 47973,
+    "amount": 11958574.11
+   },
+   "shared_invoices": {
+    "invoices": 136,
+    "payments": 277,
+    "rows_dropped": 863,
+    "amount_dropped": 2886509.83,
+    "amount_kept": 2864347.79
+   },
+   "lines": 37296,
+   "total": 164906627.81,
+   "last_date": "2024-09-30"
+  },
+  {
+   "fiscal_year": 2025,
+   "published_rows": 95151,
+   "published_total": 237013413.63,
+   "card_repeats": {
+    "rows": 39104,
+    "amount": 10421707.08
+   },
+   "shared_invoices": {
+    "invoices": 105,
+    "payments": 212,
+    "rows_dropped": 1147,
+    "amount_dropped": 4299802.43,
+    "amount_kept": 4265747.02
+   },
+   "lines": 40342,
+   "total": 222291904.12,
+   "last_date": "2025-09-30"
+  },
+  {
+   "fiscal_year": 2026,
+   "published_rows": 99912,
+   "published_total": 239758377.79,
+   "card_repeats": {
+    "rows": 43442,
+    "amount": 11372479.56
+   },
+   "shared_invoices": {
+    "invoices": 108,
+    "payments": 229,
+    "rows_dropped": 731,
+    "amount_dropped": 6269480.12,
+    "amount_kept": 5791429.94
+   },
+   "lines": 41100,
+   "total": 222116418.11,
+   "last_date": "2026-09-30"
+  },
+  {
+   "fiscal_year": 2027,
+   "published_rows": 17291,
+   "published_total": 57608104.12,
+   "card_repeats": {
+    "rows": 7028,
+    "amount": 2130990.97
+   },
+   "shared_invoices": {
+    "invoices": 1,
+    "payments": 2,
+    "rows_dropped": 3,
+    "amount_dropped": 7129.35,
+    "amount_kept": 7129.35
+   },
+   "lines": 7192,
+   "total": 55469983.8,
+   "last_date": "2026-12-14"
+  }
+ ],
+ "retrieved": "2026-12-16"
+}

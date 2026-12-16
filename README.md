@@ -1,6 +1,6 @@
 # city-money-texas
 
-Plain-language views of how Texas cities' money moves: where it comes from (sales tax), what the city has borrowed (bond debt), and where it actually goes (payments). Covers Round Rock, Austin, Houston, Dallas, Fort Worth, Waco, Corpus Christi, Amarillo, Midland, San Antonio, Fredericksburg, Abilene and Arlington.
+Plain-language views of how Texas cities' money moves: where it comes from (sales tax), what the city has borrowed (bond debt), and where it actually goes (payments). Covers Round Rock, Austin, Houston, Dallas, Fort Worth, Waco, Corpus Christi, Amarillo, Midland, San Antonio, Fredericksburg, Abilene, Arlington and College Station.
 
 Live site: https://thatorjohn.github.io/city-money-texas/
 
@@ -23,6 +23,7 @@ Payments are cash going out, not the budget. Some payments are pass-throughs (he
 | Payments, Fredericksburg | [Check Registers](https://www.fbgtx.org/768/Check-Registers) (PDF, summarized by fiscal year and payee) | FY2014–FY2026 (Oct–Sep, with FY2019 and FY2021 through April) |
 | Payments, Abilene | [Open Expenditures](https://abilenetx-oe.spending.socrata.com/) (yearly CSV downloads; transfers to the city's own accounts left out) | Oct 2023 to date (Oct–Sep fiscal year) |
 | Payments, Arlington | [Check Registers](https://www.arlingtontx.gov/Government/Budget-Finance/Financial-Transparency/Traditional-Finances/Check-Registers) (yearly Excel files, saved by hand; bank entries that aren't payments left out) | Oct 2021 to Jun 2026, with Apr–Sep 2025 not posted (Oct–Sep fiscal year) |
+| Payments, College Station | [Open Checkbook](https://data.cstx.gov/d/y2v6-fvti) (portal API, refreshed monthly; repeated card lines and invoice numbers shared by several vendors counted once; vendor names cut to five characters by the city) | Oct 2020 to date (Oct–Sep fiscal year) |
 | Sales-tax revenue | Texas Comptroller, data.texas.gov [`vfba-b57j`](https://data.texas.gov/d/vfba-b57j) | Monthly, 2013 on, every Texas city |
 | Debt outstanding, population, tax rate | Texas Bond Review Board, data.texas.gov [`3qmf-seku`](https://data.texas.gov/d/3qmf-seku) | Yearly (as of Aug 31), FY2016 on, every Texas city |
 
