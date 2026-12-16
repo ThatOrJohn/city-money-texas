@@ -90,7 +90,7 @@ Adding a city means writing one adapter (`load_city`, returning `core.totals.Cit
 
 Open **Investigate** to compare payments to identifiable organizations, find a payee’s first appearance in the available records, or track the share received by the largest recipients. Start with the latest comparable complete fiscal year. Change the comparison, payment thresholds or category, open the payee’s history, or export the filtered results. The address bar holds the selected filters.
 
-**Payment search** searches individual lines in the Round Rock and Waco records. Combine a text query with dates, dollars, fiscal year and the fields available for that city. A check can contain multiple lines. The source and records-request links help readers verify what a line represents. Austin, Dallas and Houston support searching grouped totals by published expense or account labels. **Sources** lists reporting periods, available fields and the original records for each city. The city overviews still provide sales tax, debt, pass-through and department context.
+**Payment search** searches individual lines for Abilene, Arlington, College Station, New Braunfels, Round Rock and Waco. Combine a text query with dates, dollars, fiscal year and the fields available for that city. A check can contain multiple lines. The source and records-request links help readers verify what a line represents. Austin, Dallas and Houston support searching grouped totals by published expense or account labels. **Sources** lists reporting periods, available fields and the original records for each city. The city overviews still provide sales tax, debt, pass-through and department context.
 
 The site reads static files and can be served from a subdirectory. To preview the production build from the repository root:
 
@@ -103,3 +103,12 @@ npm --prefix site run preview
 ```
 
 See [the explorer architecture and measured asset sizes](docs/explorer.md) and [the investigative roadmap](docs/ROADMAP.md).
+
+### Follow a lead
+
+- [Patterns](docs/METHODOLOGY.md) groups published lines or identifiable payments. Try `patterns.html?city=round_rock&mode=repeat&vendor=Chevrolet&from=2026-06-26&to=2026-06-26`.
+- [Statewide vendors](docs/vendors.md) searches participating cities. Try `vendors.html?q=LCRA`. Only reviewed identities support pooled totals.
+- [Workspace](docs/workspace.md) keeps selections in this browser. Export a JSON backup before clearing site data. It includes private notes.
+- [Projects](docs/projects.md) follows payment references. Try `projects.html?city=round_rock&ref=R2024-199`. A reference alone cannot establish contract scope.
+
+Run the data build before `npm --prefix site test` and `npm --prefix site run build`. Browser features require HTTP serving. No account or request submission service is involved.

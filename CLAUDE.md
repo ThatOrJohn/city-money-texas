@@ -324,3 +324,9 @@ Out of scope for M1: council agenda scraping, budget PDFs, individual salaries, 
 ## Investigative explorer
 
 The shared masthead links Overview, Investigate, Payees, Payment search, Compare cities and Sources. The city overview keeps its source and financial context, and its complete fiscal year selector updates the key figures and investigative entry link. The Sources directory is generated from city summaries and search capabilities. See [docs/explorer.md](docs/explorer.md) for the public data contracts, privacy rules and measured sizes, and [docs/ROADMAP.md](docs/ROADMAP.md) for later phases. Run `npm --prefix site test` after building the data to check the frontend calculations and their agreement with published overview leads.
+
+## Investigative extensions
+
+Read docs/METHODOLOGY.md, vendors.md, workspace.md and projects.md in docs before changing these tools. Keep decoded dayIndex assigned before filtering in both public layouts. Invoice equality is opt-in and payee-local. Never serialize free-form document references as invoices. The worker groups priced public records in cents. Preserve anonymous exclusions and the distinction between a line and a whole payment.
+
+core.vendors reads the public investigation allowlist. Review core/vendor-links.json against primary records before expanding it. Registry joins require city and exact name, with reason and source. Keep optional council documents separate from payment partitions and verify action dates before adding events. Changes to saved data require version validation and a migration path. Exercise navigation and print as well as pytest, site tests and the production build.

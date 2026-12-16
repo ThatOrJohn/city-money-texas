@@ -12,7 +12,7 @@ The overview and Investigate use the same build-time eligibility rules. Tests co
 
 The shared public-line projection in `core/payment_search.py` feeds the existing payee shards and the new fiscal-year search partitions. Each partition includes compact payee and alias entries, signed line amounts, dates, and source-supported fields. The partition directory in the city summary declares which fields exist and which dates each file covers. Withholding remains upstream of public assets. The shared projection also clears descriptions and derived references for hidden labels. Redacted amounts remain null, including in CSV. Check numbers and line identifiers are shown only for sources that publish payment identifiers.
 
-The search landing loads the city summary and directory. On submit or when opening a saved query, a Web Worker requests only the fiscal years overlapping the selected filters, caches decoded records for the tab, and returns one page at a time. The worker builds complete exports from the filtered records. Reference grouping keeps multi-reference lines together to avoid double counting. Reference links search across available years. Round Rock and Waco currently support line search. Austin, Dallas and Houston also support spending-purpose search using a separate `purposes.json` asset. It groups reported amounts by payee, fiscal year and published expense or account labels, with commodity or project detail where available. These groups describe published totals. San Antonio's source report provides monthly totals. The other adapters publish annual aggregate data on this site.
+The search landing loads the city summary and directory. On submit or when opening a saved query, a Web Worker requests only the fiscal years overlapping the selected filters, caches decoded records for the tab, and returns one page at a time. The worker builds complete exports from the filtered records. Reference grouping keeps multi-reference lines together to avoid double counting. Reference links search across available years. Abilene, Arlington, College Station, New Braunfels, Round Rock and Waco support line search. Austin, Dallas and Houston also support spending-purpose search using a separate `purposes.json` asset. It groups reported amounts by payee, fiscal year and published expense or account labels, with commodity or project detail where available. These groups describe published totals. San Antonio's source report provides monthly totals. The other adapters publish annual aggregate data on this site.
 
 ## Measurements
 
@@ -31,3 +31,31 @@ The largest single-year search partition in this build is College Station's FY20
 A second orientation of the public data keeps payee lookup and line search independent, at the cost of roughly 22.5 MB in static build output. Fiscal-year partitions cut request count and scope for date-bound queries. A term index could improve broad searches on larger future datasets, but would add a publication schema, additional privacy tests and more work for non-text filters. Measure real all-year transfer as line coverage grows before adding another index.
 
 See [the roadmap](ROADMAP.md) for payment identity, cross-city aliases, local workspaces and project attribution.
+
+## Investigative capabilities (December 2026 snapshot)
+
+| Cities | Patterns | Payment numbers | Departments on lines | Council references |
+|---|---|---|---|---|
+| Round Rock | Yes | Yes | No | Yes |
+| College Station | Yes, including invoice equality | Yes | Yes | No |
+| Waco | Lines | No | No | Yes |
+| Abilene | Lines | No | Yes | No |
+| Arlington and New Braunfels | Lines | No | No | No |
+| Remaining cities | Annual investigation | No | No | No |
+
+Use summary.payment_search at runtime. Its anonymous array excludes anonymous labels from pattern analysis. An optional twelfth search tuple value encodes invoice equality within one payee for that build. Existing payee shards are unchanged. The city worker returns pages of 30 group summaries, sending lines only on expansion. CSV includes all matched groups. Projects reads all line years for one city to connect references. Only the statewide vendor route loads the [directory and detail shards](vendors.md). Local [workspace](workspace.md) records never enter the publisher.
+
+### Production measurements
+
+Local builds on the same cached records, cdfb7e1 compared with the investigative branch. Sizes are decimal KB or MB. Gzip estimates use separate files at level 5.
+
+| Measure | Base | Investigative branch |
+|---|---:|---:|
+| All compiled JS including workers | 217 KB | 269 KB |
+| All JS gzip estimate | 75 KB | 98 KB |
+| Homepage HTML, linked JS and CSS, city directory and availability | 167 KB | 182 KB |
+| Same homepage files gzip estimate | 51 KB | 57 KB |
+| Generated public financial JSON | 166.35 MB | 175.29 MB |
+| Full pipeline, one run each | 61.2 s | 56.5 s |
+
+Homepage estimates exclude fonts and images. Variations in filesystem cache and load exceed the apparent pipeline improvement. Budget roughly two seconds for the vendor step. In local Chrome, navigation to a first expandable Round Rock result took about 190 ms for a single day, 215–230 ms for all-year clusters, distribution and fiscal close, and 820 ms for recurrence. These timings include local network and rendering and do not predict GitHub Pages latency.
