@@ -34,3 +34,5 @@ data/raw/college_station/*.csv
 data/raw/new_braunfels/*.xlsx
 # El Campo's checkbook download names residents; only the seeded cache is committed.
 data/raw/el_campo/*.xlsx
+# Lubbock's check-register workbooks name residents (city on hold; nothing is seeded yet).
+data/raw/lubbock/*.xlsx
