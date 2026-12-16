@@ -36,3 +36,6 @@ data/raw/new_braunfels/*.xlsx
 data/raw/el_campo/*.xlsx
 # Lubbock's check-register workbooks name residents (city on hold; nothing is seeded yet).
 data/raw/lubbock/*.xlsx
+# Liberty's check registers name residents; only the seeded cache is committed.
+data/raw/liberty/*.xlsx
+data/raw/liberty/*.pdf

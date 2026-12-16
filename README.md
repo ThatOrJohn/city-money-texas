@@ -1,6 +1,6 @@
 # city-money-texas
 
-Plain-language views of how Texas cities' money moves: where it comes from (sales tax), what the city has borrowed (bond debt), and where it actually goes (payments). Covers Round Rock, Austin, Houston, Dallas, Fort Worth, Waco, Corpus Christi, Amarillo, Midland, San Antonio, Fredericksburg, Abilene, Arlington, College Station, New Braunfels and El Campo.
+Plain-language views of how Texas cities' money moves: where it comes from (sales tax), what the city has borrowed (bond debt), and where it actually goes (payments). Covers Round Rock, Austin, Houston, Dallas, Fort Worth, Waco, Corpus Christi, Amarillo, Midland, San Antonio, Fredericksburg, Abilene, Arlington, College Station, New Braunfels, El Campo and Liberty.
 
 Live site: https://thatorjohn.github.io/city-money-texas/
 
@@ -25,6 +25,7 @@ Payments are cash going out, not the budget. Some payments are pass-throughs (he
 | Payments, Arlington | [Check Registers](https://www.arlingtontx.gov/Government/Budget-Finance/Financial-Transparency/Traditional-Finances/Check-Registers) (yearly Excel files, saved by hand; bank entries that aren't payments left out) | Oct 2021 to Jun 2026, with Apr–Sep 2025 not posted (Oct–Sep fiscal year) |
 | Payments, New Braunfels | [Financial Records and Documents](https://www.newbraunfels.gov/2468/Financial-Records-and-Documents) (check registers, saved by hand; reversed and void checks left out; names of people paid before July 2025 withheld) | Oct 2022 to Oct 2026 (Oct–Sep fiscal year) |
 | Payments, El Campo | [Open Checkbook on ClearGov](https://cleargov.com/texas/wharton/city/el-campo/checkbook) (downloaded by hand; refunds, deposits, jurors, election workers and employee reimbursements withheld; one misdated month moved to November 2024) | May 2020 to Dec 2026 (Oct–Sep fiscal year) |
+| Payments, Liberty | [Traditional Finances](https://www.cityofliberty.org/finance-department/page/traditional-finances) (check registers, saved by hand; Excel to March 2025, PDF since; voided and reversed checks and checks to the city itself left out; names that read like a person's withheld) | Apr 2022 to Mar 2026 (Oct–Sep fiscal year) |
 | Payments, College Station | [Open Checkbook](https://data.cstx.gov/d/y2v6-fvti) (portal API, refreshed monthly; repeated card lines and invoice numbers shared by several vendors counted once; vendor names cut to five characters by the city) | Oct 2020 to date (Oct–Sep fiscal year) |
 | Sales-tax revenue | Texas Comptroller, data.texas.gov [`vfba-b57j`](https://data.texas.gov/d/vfba-b57j) | Monthly, 2013 on, every Texas city |
 | Debt outstanding, population, tax rate | Texas Bond Review Board, data.texas.gov [`3qmf-seku`](https://data.texas.gov/d/3qmf-seku) | Yearly (as of Aug 31), FY2016 on, every Texas city |
@@ -91,7 +92,7 @@ Adding a city means writing one adapter (`load_city`, returning `core.totals.Cit
 
 Open **Investigate** to compare payments to identifiable organizations, find a payee’s first appearance in the available records, or track the share received by the largest recipients. Start with the latest comparable complete fiscal year. Change the comparison, payment thresholds or category, open the payee’s history, or export the filtered results. The address bar holds the selected filters.
 
-**Payment search** searches individual lines for Abilene, Arlington, College Station, El Campo, New Braunfels, Round Rock and Waco. Combine a text query with dates, dollars, fiscal year and the fields available for that city. A check can contain multiple lines. The source and records-request links help readers verify what a line represents. Austin, Dallas and Houston support searching grouped totals by published expense or account labels. **Sources** lists reporting periods, available fields and the original records for each city. The city overviews still provide sales tax, debt, pass-through and department context.
+**Payment search** searches individual lines for Abilene, Arlington, College Station, El Campo, Liberty, New Braunfels, Round Rock and Waco. Combine a text query with dates, dollars, fiscal year and the fields available for that city. A check can contain multiple lines. The source and records-request links help readers verify what a line represents. Austin, Dallas and Houston support searching grouped totals by published expense or account labels. **Sources** lists reporting periods, available fields and the original records for each city. The city overviews still provide sales tax, debt, pass-through and department context.
 
 The site reads static files and can be served from a subdirectory. To preview the production build from the repository root:
 

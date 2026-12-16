@@ -1,0 +1,143 @@
+{
+ "rules": "e2108443fbc534b0",
+ "rows": 9128,
+ "first_date": "2022-04-01",
+ "last_date": "2026-03-25",
+ "files": [
+  {
+   "file": "check_register_4_1_2022_-_9_30_2022.xlsx",
+   "first_month": "2022-04",
+   "last_month": "2022-09",
+   "rows": 1195,
+   "total": 7899765.68,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 6,
+     "total": 10908.42
+    },
+    "CHECK": {
+     "lines": 1189,
+     "total": 7888857.26
+    }
+   },
+   "printed_totals": {}
+  },
+  {
+   "file": "check_register_10_1_2022_-_9_30_2023.xlsx",
+   "first_month": "2022-10",
+   "last_month": "2023-09",
+   "rows": 2136,
+   "total": 15342301.27,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 15,
+     "total": 26772.21
+    },
+    "CHECK": {
+     "lines": 1583,
+     "total": 7872282.15
+    },
+    "EFT": {
+     "lines": 538,
+     "total": 7443246.91
+    }
+   },
+   "printed_totals": {}
+  },
+  {
+   "file": "check_register_10_1_2023_-_9_30_2024.xlsx",
+   "first_month": "2023-10",
+   "last_month": "2024-09",
+   "rows": 2266,
+   "total": 21964008.22,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 18,
+     "total": 891392.76
+    },
+    "CHECK": {
+     "lines": 959,
+     "total": 3118445.69
+    },
+    "EFT": {
+     "lines": 1289,
+     "total": 17954169.77
+    }
+   },
+   "printed_totals": {}
+  },
+  {
+   "file": "check_register_10_1_2024_-_03_31_2025.xlsx",
+   "first_month": "2024-10",
+   "last_month": "2025-03",
+   "rows": 1083,
+   "total": 9310015.89,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 12,
+     "total": 431560.48
+    },
+    "CHECK": {
+     "lines": 391,
+     "total": 1249974.33
+    },
+    "EFT": {
+     "lines": 680,
+     "total": 7628481.08
+    }
+   },
+   "printed_totals": {}
+  },
+  {
+   "file": "check_register_4_01_2025_-_9_30_2025.pdf",
+   "first_month": "2025-04",
+   "last_month": "2025-09",
+   "rows": 1241,
+   "total": 9885233.08,
+   "types": {
+    "CHECK": {
+     "lines": 450,
+     "total": 1447015.05
+    },
+    "EFT": {
+     "lines": 789,
+     "total": 8438988.93
+    },
+    "MISC.": {
+     "lines": 2,
+     "total": -770.9
+    }
+   },
+   "printed_totals": {
+    "CHECK": 1447015.05,
+    "EFT": 8438988.93
+   }
+  },
+  {
+   "file": "check_register_10_1_2025_-_3_31_2026.pdf",
+   "first_month": "2025-10",
+   "last_month": "2026-03",
+   "rows": 1207,
+   "total": 9523834.83,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 12,
+     "total": 606260.93
+    },
+    "CHECK": {
+     "lines": 380,
+     "total": 989873.31
+    },
+    "EFT": {
+     "lines": 815,
+     "total": 7927700.59
+    }
+   },
+   "printed_totals": {
+    "CHECK": 989873.31,
+    "EFT": 7928924.91,
+    "BANK-DRAFT": 606260.93
+   }
+  }
+ ]
+}

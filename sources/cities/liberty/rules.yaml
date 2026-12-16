@@ -1,0 +1,379 @@
+# Liberty: city-specific knowledge used by the adapter and core/categorize.py.
+jurisdiction: liberty
+display_name: Liberty
+search_example: Frontier Waste
+# Where the city sits on the site's Texas map (city hall, longitude/latitude), and
+# which side of the dot to try first for its name (the site moves it if that side is taken).
+map: {lon: -94.7955, lat: 30.0580, label: right}
+fiscal_year_start_month: 10   # FY26 = Oct 2025 - Sep 2026
+# Changes are measured from FY2024: employee health premiums are in the registers from FY2024
+# on (by bank draft), and not in FY2023, so changes from FY2023 would mostly show that gap.
+compare_from: 2024
+
+source:
+  name: City of Liberty, Traditional Finances
+  url: https://www.cityofliberty.org/finance-department/page/traditional-finances
+  records: check registers   # what the site calls these records ("as listed in its ...")
+  # The payee column as the source labels it, for "search the files for ..." on the page.
+  payee_field: DESCRIPTION (the payee's name)
+
+# Site copy for the comparison page: what these payment records include.
+coverage: >-
+  Includes payments to vendors and contractors, and employee health and life insurance
+  premiums from fiscal year 2024. Leaves out payroll, pension contributions, bond payments and
+  the electricity the city buys for its electric utility. The registers give only the payee's
+  name, cut to 30 characters: no purpose, fund or department.
+# What these records include, for the reading guide's table (site/guide.html#coverage):
+# true, false or partial, optionally with a note (partial needs one). Keep in line with
+# `coverage`; tests/test_records_include.py checks both against the published payees.
+records_include:
+  payroll: false
+  pensions: false
+  bonds: {value: false, note: "Paying-agent fees only"}
+  purpose: false
+
+# Site copy: how payments are sorted into the categories below.
+category_basis: >-
+  The registers give only the payee's name, so payments are sorted into categories by payee
+  (for example, contractors and engineering firms, insurers, the county and state agencies,
+  the garbage contractor).
+
+# Check registers from the Traditional Finances page, saved by hand into data/raw/liberty/
+# (gitignored: they name residents; the site answers scripts with 403) and turned into the
+# committed cache with `uv run python -m sources.cities.liberty seed`. Each file is listed with
+# the first and last month it covers, under the city's own file name; the seed checks every
+# line's date against them, that the files cover consecutive months with none twice, that no
+# check, transfer or draft number appears twice, and each PDF section against its printed
+# total. Excel through March 2025, PDF (printed from Excel) since.
+files:
+  check_register_4_1_2022_-_9_30_2022.xlsx: [2022-04, 2022-09]
+  check_register_10_1_2022_-_9_30_2023.xlsx: [2022-10, 2023-09]
+  check_register_10_1_2023_-_9_30_2024.xlsx: [2023-10, 2024-09]
+  check_register_10_1_2024_-_03_31_2025.xlsx: [2024-10, 2025-03]
+  check_register_4_01_2025_-_9_30_2025.pdf: [2025-04, 2025-09]
+  check_register_10_1_2025_-_3_31_2026.pdf: [2025-10, 2026-03]
+
+# Where a printed total disagrees with its lines (printed minus lines, checked at seed). The
+# Oct 2025 - Mar 2026 register prints $7,928,924.91 for electronic payments; its 815 lines
+# (one voided) add up to $7,927,700.59. Every page was read and paired; the last line (P3WORKS,
+# $0) may be the one missing its amount. The lines are used.
+summary_differences:
+  "check_register_10_1_2025_-_3_31_2026.pdf [EFT]": 1224.32
+
+# Payment types a file has none of (checked at seed). Electronic payments start in October
+# 2022; the Apr - Sep 2025 register was printed without bank drafts (health premiums).
+missing_types:
+  check_register_4_1_2022_-_9_30_2022.xlsx: [EFT]
+  check_register_4_01_2025_-_9_30_2025.pdf: [BANK-DRAFT]
+
+# Checks the city writes to itself, about two a month ($2.1M over four years): left out of
+# every total and counted in the gaps panel (what they pay for is a records ask).
+own_payments: [CITY OF LIBERTY]
+
+# Payees who may be private people: the registers give no purpose, so a resident's refund, an
+# employee's reimbursement and an individual contractor's pay look alike. Every name-shaped
+# payee is withheld unless listed under named_organizations below. First match wins.
+withhold_payees:
+  - name: Payments to individuals (names withheld)
+    payee_contains: ["ESTATE OF"]
+    # People whose surname is also a business word.
+    payee_equals: [BARBARA FLOWERS]
+  - name: Payments to individuals (names withheld)
+    payee_may_be_person: true
+    payee_contains: [" "]   # every payee of two words or more; could_be_person decides
+
+# Organizations whose names carry no INC/LLC-style word, so the rule above (and the "who got
+# paid" lists) would otherwise take them for people. Checked by hand on 2026-12-16 for
+# name-shaped payees paid $2,000 or more in all, and some smaller ones; the rest stay withheld.
+# Names as printed (cut to 30 characters), without commas: the check ignores them.
+named_organizations:
+  - FRONTIER WASTE-DAYTON
+  - TML INTERGOVERNMENTAL RISK POO
+  - HYDRO RESOURCES MID-CONTINENT
+  - ARCHITECTURAL ALLIANCE
+  - LLOYD GOSSELINK ATTORNEYS AT
+  - KBS ELECTRICAL DISTRIBUTORS I
+  - AQUA METRIC
+  - MUSTANG CAT
+  - HOUSTON-GALVESTON AREA COUNCIL
+  - DOGGETT FREIGHTLINER OF SOUTH
+  - AMERICAN PARKING CONTROL
+  - WELLS FARGO FINANCIAL LEASING
+  - WELLS FARGO FINANCIAL LE
+  - DELL MARKETING L.P.
+  - DELL NATIONAL COOPERATIVE
+  - COMPTROLLER OF PUBLIC ACCOUNTS
+  - TECHLAND HOUSTON
+  - MUTUAL OF OMAHA
+  - VERIZON WIRELESS
+  - LIBERTY VINDICATOR
+  - CLEAR CAREER PROFESSIONALS LL
+  - PERDUE BRANDON FIELDER COLL
+  - PERDUE BRANDON FIELDER COLLINS
+  - CAPITAL ONE
+  - CAPITAL ONE TRADE CREDIT
+  - CLEVELAND GOLF
+  - EASTEX ENVIRONMENTAL LABORATOR
+  - QUICK MED CLAIMS
+  - FARRWEST SPECIALTY VEHICLES L
+  - VISTA COM
+  - BAYTOWN SAND AND CLAY
+  - UTB TRANSFORMERS
+  - LIBERTY DAYTON REGIONAL MEDICA
+  - SMS PETROLEUM DISTRIBUTING LL
+  - THE HARTFORD
+  - HARTFORD RETIREE PRODUCT
+  - JOHNSON TRUCKING
+  - MYFLEETCENTER SOUND BILLING
+  - STREAMLINE MECHANICAL
+  - SMART MECHANICAL
+  - WILSON SPORTING GOODS
+  - BLESSED BAYOU
+  - PRECISION LAWNS
+  - PRECISION DELTA
+  - DUE NORTH MEDIA
+  - BIG FISH AUTOMATION
+  - DAVIS OVERHEAD DOORS
+  - AMERICAN MATTRESS
+  - JOHN DEERE FINANCIAL
+  - TURF MATERIALS
+  - A SILVER LINING
+  - LIBERTY PEST CONTROL
+  - LIBERTY READY MIX
+  - THE QUIKRETE COMPANIES
+  - THE QUIKCRETE COMPANIES
+  - SOUTHEAST FIRE PROTECTION
+  - TAKE LOGISTICS
+  - TREVIPAY- WALMART
+  - LOWE'S HOME IMPROVEMENT
+  - YAMAHA GOLF-CAR
+  - YATTA GOLF
+  - GATOR COUNTRY
+  - RTS TACTICAL
+  - PITNEY BOWES GLOBAL FINANCIAL
+  - CYPRESS ENVIRONMENTAL CONSULTI
+  - HYDREX ENVIRONMENTAL
+  - BEAR PLUMBLING
+  - HARTMANN BUILDING SPECIALTIES
+  - THEATER SEAT STORE
+  - ALAMO COLLISION
+  - GT DISTRIBUTORS
+  - HOUSTON CHRONICLE
+  - COOL RESULTS
+  - DIAMOND C DESIGNS
+  - LONE STAR LEADERSHIP
+  - STALKER RADAR
+  - TEXT MY GOV
+  - KSA ENGINEERS
+  - JM RESCUE
+  - RICHARD GODFREY DOOR SPECIALIS
+  - DOOR SPECIALIST
+  - DAYTON CHAMBER OF COMMERCE
+  - WILLIAM MORRIS ENDEAVOR ENTERT
+  - OLD DOMINION BRUSH
+  - MOBILE GRAPHICS
+  - DENTON NAVARRO RODRIGUEZ BERNA
+  - ADVANCED OVERHEAD CRANE
+  - KENDIG KEAST COLLABORATIVE
+  - ELITE FLAGS
+  - TRACE ANALYTICS
+  - MUNICIPAL EMERGENCY SVCS
+  - THE HUB
+  - TDCJ CASHIER
+  - MAGAZINE SUBSCR. PTP AUST
+  - TRANSUNION RISK AND ALTERNATIV
+  - TRINITY VALLEY EXPOSITION
+  - PERDUE BRANDON FIELDER
+  - UNITED STATES TREASURY
+  - SHERWIN WILLIAMS
+  - FRONTIER COMMUNICATIONS
+  - BRUSHMASTERS VEGETATION MANAGE
+  - EWALD KUBOTA
+  - BOBCAT OF HOUSTON
+  - BEAUMONT TRACTOR
+  - BIG TIME EVENTS
+  - PINS AND ACES
+  - TOWN SQUARE PUBLICATIONS
+  - BOOT BARN
+  - INTERNATIONAL CODE COUNCIL IN
+  - MOBILE COMMUNICATIONS AMERICA
+  - PRECISION PRO GOLF
+  - FOREMOST PROMOTIONS
+  - SOLID BORDER
+  - TRANSUNION RISK AND ALTERNAIVE
+  - HORIZONS HOSPICE
+  - POSITIVE PROMOTIONS
+  - TROPHY GALLERY
+  - BETA TECHNOLOGY
+  - PROGRESSIVE COMMERCIAL AQUATIC
+  - LOWER TRINITY VALLEY BIRDCLUB
+  - FRIENDS OF TRINITY RIVER
+  - PRANCER PSO
+  - LHS PRANCER PSO
+  - PSO LHS PRANCERS
+  - SETX OUTLAWS
+# Withheld labels: the name isn't the organization paid, so they stay out of the "who got
+# paid" lists.
+unnamed_payee_pattern: 'names withheld'
+
+transactions:
+  payment_ids: true   # the published check, transfer or draft number
+
+# Fields: payee_raw. First match wins, so order matters. 7 colors: 6 categories plus the
+# default.
+categories:
+  - name: Employee health & life insurance
+    pass_through: true
+    payee_starts_with: [UNITED HEALTHCARE, BLUE CROSS, MUTUAL OF OMAHA, CIGNA, PRINCIPAL LIFE,
+                        METROPOLITAN LIFE, THE HARTFORD, HARTFORD RETIREE, KEMPER HEALTH]
+    description: >-
+      Employee health insurance premiums (Blue Cross Blue Shield in fiscal year 2024, then
+      UnitedHealthcare), paid each month by bank draft, and dental, life and disability
+      policies (Mutual of Omaha, Principal, MetLife, The Hartford). FY2023 has no health
+      premiums, and April to September 2025 has none because that register leaves out bank
+      drafts.
+  - name: Other governments & agencies
+    payee_starts_with: [LIBERTY COUNTY, CHAMBERS COUNTY, HARRIS COUNTY, HOUSTON-GALVESTON AREA COUNCIL,
+                        COMPTROLLER OF PUBLIC ACCOUNTS, STATE COMPTROLLER, TEXAS COMPTROLLER,
+                        TEXAS COMMISSION ON ENVIRONMEN, TEXAS DEPT, TEXAS DEPARTMENT, TEXAS DIVISION,
+                        BRAZOS TRANSIT DISTRICT, LIBERTY INDEPENDENT SCHOOL, HARDIN ISD,
+                        UNITED STATES TREASURY, SECRETARY OF STATE, TEXAS STATE LIBRARY, TDCJ]
+    description: >-
+      The city's share of the Liberty County appraisal district's budget, payments to the
+      county treasurer, clerk and sheriff, Chambers and Harris counties (Harris County's
+      regional radio system), the regional council of governments, court costs and fees sent
+      to the state, state water and wastewater permit fees, the local share of state airport
+      grants (TxDOT Aviation) and the regional transit district.
+  - name: Construction, land & equipment
+    payee_contains: [CONSTRUCTION, CONSTRUCTORS, ENGINEER, ROOFING, PAVING, ASPHALT, " FORD",
+                     CHEVROLET, DODGE, FREIGHTLINER, TITLE CO]
+    payee_starts_with: [VULCAN, MUSCO, BULL-G, TANKSCO, HYDRO RESOURCES, HR GREEN, STRAND ASSOCIATES,
+                        ARCHITECTURAL ALLIANCE, DUININCK, KRAFTSMAN, MUSTANG CAT, SOUTHWEST AMBULANCE SALES,
+                        FARRWEST SPECIALTY, SIDDONS-MARTIN, TMS UTILITY, FAITH UTILITIES, TEXAS HOT TAPS,
+                        WJE ASSOCIATES, MEAD AND HUNT, BURDITT CONSULTANTS, CHASTANG, DEERE & COMPANY,
+                        BROOKSIDE EQUIPMENT, KING RANCH AG, TEXAS MATERIALS GROUP, GULF STATES MATERIALS,
+                        SMARTS MATERIALS, BAYTOWN SAND AND CLAY]
+    description: >-
+      Contractors, engineers and architects for city projects (water wells and storage tanks,
+      sewer lines, streets, roofs, park and sports lighting, playgrounds), street materials
+      (asphalt, rock and base from Vulcan and others), and vehicles and heavy equipment
+      (fire and ambulance vehicles, trucks, tractors, mowers).
+  - name: Utilities & garbage
+    payee_starts_with: [FRONTIER WASTE, LT'S GARBAGE, ENTERGY, CENTERPOINT ENERGY, RAYWOOD WATER SUPPLY]
+    description: >-
+      Garbage collection under the city's contract (Frontier Waste, earlier LT's Garbage
+      Services), which the city bills residents for, and electricity and gas bought from
+      Entergy and CenterPoint for city buildings outside its own electric system.
+
+# Spending chart: categories bottom to top, each with its palette slot (1-7). Slots mean
+# the same thing in every city where they can (1 construction, 2 debt service, 3 pensions
+# and benefits, 4 grants and incentives, 5 other public bodies, 6 utilities or equipment,
+# 7 land, payroll or tourism), so a category keeps its color as cities and years change.
+# The default category goes on top in gray. Neighbors must not be a pair that fails the
+# palette check (tests/test_publish.py lists them).
+chart_stack:
+  Employee health & life insurance: 3
+  Construction, land & equipment: 1
+  Other governments & agencies: 5
+  Utilities & garbage: 6
+
+default_category: Everything else
+default_category_description: >-
+  All other payments: Texas Elite Utility Services (the largest payee, paid twice a month; the
+  register doesn't say for what), parts and transformers for the city's electric system, fuel
+  and the fuel card, property and liability insurance (the Texas Municipal League pool), legal,
+  audit and consulting services, software, equipment leases (Wells Fargo), water meters, golf
+  course supplies, the monthly credit-card bills, payments to individuals listed without names,
+  and everything else the registers can't sort.
+
+# Spellings of one payee over time (names cut to 30 characters).
+payee_aliases:
+  TML INTERGOVERNMENTAL RISK POOL: [TML INTERGOVERNMENTAL RISK POO, TEXAS MUNICIPAL LEAGUE INTERGO]
+  U.S. BANK VOYAGER FLEET SYSTEM: [U.S. BANK VOYAGER]
+  VULCAN MATERIALS COMPANY: ["VULCAN CONSTRUCTION MATERIALS,"]
+  "PERDUE, BRANDON, FIELDER, COLLINS & MOTT": ["PERDUE, BRANDON, FIELDER, COLL", PERDUE BRANDON FIELDER COLLINS]
+  THE QUIKRETE COMPANIES: [THE QUIKCRETE COMPANIES]
+  BEAR PLUMBING: [BEAR PLUMBLING]
+  UNITED HEALTHCARE: [UNITED HEALTHCARE INSURANCE CO]
+  TEXAS DEPT OF TRANS AVIATION: [TEXAS DEPT OF TRANS AVAITION]
+  WELLS FARGO FINANCIAL LEASING: ["WELLS FARGO FINANCIAL LEASING,", WELLS FARGO FINANCIAL LE]
+  MIKE BARNETT CONSTRUCTION: [MIKE BARNETT CONSTRUCTION (DBA]
+  USA BLUEBOOK: ["USA BLUEBOOK * #554146"]
+
+# City-specific notes shown in the site's gaps panel.
+caveats:
+  - >-
+    The registers list payments to vendors and contractors, and employee health and life
+    insurance premiums. Payroll, pension contributions, bond principal and interest and the
+    electricity the city buys for its electric utility are not listed (they are paid some
+    other way), though the city has bonds outstanding (see the debt chart).
+  - >-
+    The registers give only the payee's name, cut to 30 characters: no purpose, fund or
+    department. Categories here are sorted by payee and are approximate, and payees whose
+    names read like a person's are listed without a name.
+  - >-
+    Employee health premiums appear from fiscal year 2024 (none in 2023), and the register for
+    April to September 2025 leaves out bank drafts, which is how they are paid. Changes are
+    measured from fiscal year 2024, and fiscal year 2025 is low by about six months of premiums.
+  - >-
+    The registers start in April 2022 and run through March 2026, so fiscal years 2022 and 2026
+    are partial.
+  - >-
+    Registers since April 2025 are PDFs. Their lines were read from the PDF text, and each
+    page of amounts was matched to its page of payees, and each section to the total the PDF
+    prints.
+
+# Investigator's toolkit (site copy); see sources/cities/round_rock/rules.yaml.
+# The city's site answers scripts with 403, so its request page couldn't be checked: the link
+# is the city's home page (ask the City Secretary).
+records_request:
+  name: the City of Liberty (City Secretary)
+  url: https://www.cityofliberty.org/
+records_asks:
+  - title: What each payment was for
+    why: >-
+      The check registers list only the payee's name (cut to 30 characters), date and amount,
+      so neither the purpose of a payment nor the fund, department or account it was charged
+      to can be seen.
+    ask: >-
+      The City of Liberty accounts payable payment detail for fiscal years 2023 through 2026,
+      with, for each check, electronic payment and bank draft, the number, payee, date, amount,
+      invoice description, fund, department and general ledger account. This request does not
+      seek the names of private individuals paid refunds or reimbursements.
+  - title: Payroll, pensions, bonds and wholesale power
+    why: >-
+      Payroll, pension contributions to TMRS, bond principal and interest, and the electricity
+      the city buys for its electric utility don't appear in the registers, so the largest
+      parts of what the city pays out can't be followed from them.
+    ask: >-
+      For each month from October 2022 through September 2026, the city's total gross payroll,
+      taxes and deductions withheld, and net pay; its contributions to the Texas Municipal
+      Retirement System; every payment of bond or certificate of obligation principal and
+      interest, with date, amount, paying agent and issue; and every payment for wholesale
+      electric power, with date, amount and supplier. This request does not seek information
+      about any individual employee.
+  - title: Checks to the City of Liberty and Texas Elite Utility Services
+    why: >-
+      About two checks a month are made out to the City of Liberty itself, and the city's
+      largest payee, Texas Elite Utility Services, is paid twice a month; the registers say
+      what neither is for.
+    ask: >-
+      For fiscal years 2023 through 2026, the purpose, fund and account of each check payable
+      to the City of Liberty; and the city's contract or contracts with Texas Elite Utility
+      Services, LLC, with the council action approving each and the invoices paid under them.
+  - title: Missing bank drafts, April to September 2025
+    why: >-
+      The posted register for April to September 2025 lists no bank drafts, which the city
+      uses to pay employee health insurance premiums, and the register for October 2025 to
+      March 2026 prints a total for electronic payments $1,224.32 higher than its lines.
+    ask: >-
+      The check reconciliation register for April 1 through September 30, 2025 including bank
+      drafts, and the same register for October 1, 2025 through March 31, 2026 (and any later
+      period) in Excel format.
+
+# How these records are updated (automatic: the monthly refresh workflow; script: run the
+# adapter's fetch command; download: save the files by hand, then seed) and, unless
+# automatic, the day they were last retrieved. Steps: docs/DATA_UPDATES.md.
+updates:
+  method: download
+  retrieved: 2026-12-16
