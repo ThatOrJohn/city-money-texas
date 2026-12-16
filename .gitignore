@@ -30,3 +30,5 @@ data/raw/arlington/*.xlsx
 # College Station's own download files (FY2023, FY2024) repeat invoice-line totals on every
 # account line; they're kept only as a cross-check. The adapter reads the portal API.
 data/raw/college_station/*.csv
+# New Braunfels's check-register workbooks name residents; only the seeded cache is committed.
+data/raw/new_braunfels/*.xlsx

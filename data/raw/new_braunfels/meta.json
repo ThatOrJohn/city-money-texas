@@ -1,0 +1,512 @@
+{
+ "rules": "bd784d14fb9f7eff",
+ "sheets": [
+  {
+   "file": "FY 23 Consolidated Check Register.xlsx",
+   "sheet": "Page1_1",
+   "first_month": "2022-10",
+   "last_month": "2023-09",
+   "rows": 6868,
+   "total": 153260620.65,
+   "printed_total": 267906945.44,
+   "subtotals": [
+    112754561.69,
+    155152383.75,
+    267906945.44
+   ],
+   "gross_payroll": null,
+   "debt_service": null
+  },
+  {
+   "file": "FY 24 Consolidated Check Register.xlsx",
+   "sheet": "Oct 2023",
+   "first_month": "2023-10",
+   "last_month": "2023-10",
+   "rows": 608,
+   "total": 13489902.62,
+   "printed_total": 13489902.62,
+   "subtotals": [
+    10211448.05,
+    3278454.57
+   ],
+   "gross_payroll": 6143398.54,
+   "debt_service": 354642.1
+  },
+  {
+   "file": "FY 24 Consolidated Check Register.xlsx",
+   "sheet": "Nov 2023",
+   "first_month": "2023-11",
+   "last_month": "2023-11",
+   "rows": 652,
+   "total": 14713137.04,
+   "printed_total": 14713137.04,
+   "subtotals": [
+    11098942.71,
+    3614194.33
+   ],
+   "gross_payroll": 9368209.2,
+   "debt_service": 0
+  },
+  {
+   "file": "FY 24 Consolidated Check Register.xlsx",
+   "sheet": "Dec 2023",
+   "first_month": "2023-12",
+   "last_month": "2023-12",
+   "rows": 427,
+   "total": 9844460.56,
+   "printed_total": 9844460.56,
+   "subtotals": [
+    6705944.91,
+    3138515.65,
+    0
+   ],
+   "gross_payroll": 6390582.48,
+   "debt_service": 0
+  },
+  {
+   "file": "FY 24 Consolidated Check Register.xlsx",
+   "sheet": "Jan 2024",
+   "first_month": "2024-01",
+   "last_month": "2024-01",
+   "rows": 677,
+   "total": 38079185.39,
+   "printed_total": 38079185.39,
+   "subtotals": [
+    34251121.3,
+    3828064.09,
+    0
+   ],
+   "gross_payroll": 6873086.7,
+   "debt_service": 23788041.65
+  },
+  {
+   "file": "FY 24 Consolidated Check Register.xlsx",
+   "sheet": "Feb 2024",
+   "first_month": "2024-02",
+   "last_month": "2024-02",
+   "rows": 713,
+   "total": 11337609.33,
+   "printed_total": 11337609.33,
+   "subtotals": [
+    7999468.22,
+    3338141.11
+   ],
+   "gross_payroll": 6484601.37,
+   "debt_service": 1003256.75
+  },
+  {
+   "file": "FY 24 Consolidated Check Register.xlsx",
+   "sheet": "Mar 2024",
+   "first_month": "2024-03",
+   "last_month": "2024-03",
+   "rows": 586,
+   "total": 10977207.56,
+   "printed_total": 10977207.56,
+   "subtotals": [
+    7855699.66,
+    3121507.9
+   ],
+   "gross_payroll": 6728664.38,
+   "debt_service": 0
+  },
+  {
+   "file": "FY 24 Consolidated Check Register.xlsx",
+   "sheet": "Apr 2024",
+   "first_month": "2024-04",
+   "last_month": "2024-04",
+   "rows": 558,
+   "total": 19916770.68,
+   "printed_total": 19916770.68,
+   "subtotals": [
+    17507166.25,
+    2409604.43
+   ],
+   "gross_payroll": 7351652.88,
+   "debt_service": 10050.4
+  },
+  {
+   "file": "FY 24 Consolidated Check Register.xlsx",
+   "sheet": "May 2024",
+   "first_month": "2024-05",
+   "last_month": "2024-05",
+   "rows": 756,
+   "total": 11958612.12,
+   "printed_total": 11958612.12,
+   "subtotals": [
+    8582737.17,
+    3375874.95
+   ],
+   "gross_payroll": 6884711.05,
+   "debt_service": 5200
+  },
+  {
+   "file": "FY 24 Consolidated Check Register.xlsx",
+   "sheet": "Jun 2024",
+   "first_month": "2024-06",
+   "last_month": "2024-06",
+   "rows": 578,
+   "total": 15706782.83,
+   "printed_total": 15706782.83,
+   "subtotals": [
+    13162097.37,
+    2544685.46
+   ],
+   "gross_payroll": 7273567.58,
+   "debt_service": 0
+  },
+  {
+   "file": "FY 24 Consolidated Check Register.xlsx",
+   "sheet": "Jul 2024",
+   "first_month": "2024-07",
+   "last_month": "2024-07",
+   "rows": 605,
+   "total": 12846389.18,
+   "printed_total": 12846389.18,
+   "subtotals": [
+    10336115.4,
+    2510273.78
+   ],
+   "gross_payroll": 7159848.17,
+   "debt_service": 5694647.42
+  },
+  {
+   "file": "FY 24 Consolidated Check Register.xlsx",
+   "sheet": "Aug 2024",
+   "first_month": "2024-08",
+   "last_month": "2024-08",
+   "rows": 689,
+   "total": 11318226.52,
+   "printed_total": 11318226.52,
+   "subtotals": [
+    7965360.85,
+    3352865.67
+   ],
+   "gross_payroll": 6930815.09,
+   "debt_service": 25737.25
+  },
+  {
+   "file": "FY 24 Consolidated Check Register.xlsx",
+   "sheet": "Sep 2024",
+   "first_month": "2024-09",
+   "last_month": "2024-09",
+   "rows": 545,
+   "total": 8169686.67,
+   "printed_total": 8169686.67,
+   "subtotals": [
+    5852721.14,
+    2316965.53
+   ],
+   "gross_payroll": 11061992.01,
+   "debt_service": 0
+  },
+  {
+   "file": "October 2024.xlsx",
+   "sheet": "Page1_1",
+   "first_month": "2024-10",
+   "last_month": "2024-10",
+   "rows": 690,
+   "total": 16559446.17,
+   "printed_total": 16559446.17,
+   "subtotals": [
+    13636971.62,
+    2922474.55
+   ],
+   "gross_payroll": 6052901.79,
+   "debt_service": 1110050.4
+  },
+  {
+   "file": "November 2024.xlsx",
+   "sheet": "Page1_1",
+   "first_month": "2024-11",
+   "last_month": "2024-11",
+   "rows": 414,
+   "total": 10747475.71,
+   "printed_total": 10747475.71,
+   "subtotals": [
+    9224784.71,
+    1522691.0
+   ],
+   "gross_payroll": 7292130.62,
+   "debt_service": 304094.57
+  },
+  {
+   "file": "December 2024.xlsx",
+   "sheet": "Page1_1",
+   "first_month": "2024-12",
+   "last_month": "2024-12",
+   "rows": 506,
+   "total": 13716373.73,
+   "printed_total": 13716373.73,
+   "subtotals": [
+    11150138.27,
+    2566235.46
+   ],
+   "gross_payroll": 6949610.24,
+   "debt_service": 0
+  },
+  {
+   "file": "Jan 2025 Check Register.xlsx",
+   "sheet": "Page1_1",
+   "first_month": "2025-01",
+   "last_month": "2025-01",
+   "rows": 717,
+   "total": 40919148.51,
+   "printed_total": 40919148.51,
+   "subtotals": [],
+   "gross_payroll": 7506088.84,
+   "debt_service": 25786175.05
+  },
+  {
+   "file": "2-Feb Check Register.xlsx",
+   "sheet": "Page1_1",
+   "first_month": "2025-02",
+   "last_month": "2025-02",
+   "rows": 548,
+   "total": 11242873.95,
+   "printed_total": 11242873.95,
+   "subtotals": [],
+   "gross_payroll": 129556264.44,
+   "debt_service": 975000
+  },
+  {
+   "file": "3-March Check Register.xlsx",
+   "sheet": "Page1_1",
+   "first_month": "2025-03",
+   "last_month": "2025-03",
+   "rows": 625,
+   "total": 11859955.13,
+   "printed_total": 11859955.13,
+   "subtotals": [],
+   "gross_payroll": 102224511.26,
+   "debt_service": 0
+  },
+  {
+   "file": "4-April Check Register.xlsx",
+   "sheet": "Page1_1",
+   "first_month": "2025-04",
+   "last_month": "2025-04",
+   "rows": 576,
+   "total": 12415207.36,
+   "printed_total": 12415207.36,
+   "subtotals": [],
+   "gross_payroll": 119994771.4,
+   "debt_service": 5171.4
+  },
+  {
+   "file": "5-May Check Register.xlsx",
+   "sheet": "Page1_1",
+   "first_month": "2025-05",
+   "last_month": "2025-05",
+   "rows": 731,
+   "total": 16320035.39,
+   "printed_total": 16320035.39,
+   "subtotals": [],
+   "gross_payroll": 114523772.68,
+   "debt_service": 0
+  },
+  {
+   "file": "June 2025.xlsx",
+   "sheet": "Page1_1",
+   "first_month": "2025-06",
+   "last_month": "2025-06",
+   "rows": 504,
+   "total": 16635586.1,
+   "printed_total": 16635586.1,
+   "subtotals": [],
+   "gross_payroll": 169610359.76,
+   "debt_service": 0
+  },
+  {
+   "file": "July 2025.xlsx",
+   "sheet": "Sheet1",
+   "first_month": "2025-07",
+   "last_month": "2025-07",
+   "rows": 599,
+   "total": 21270680.84,
+   "printed_total": 21270680.84,
+   "subtotals": [],
+   "gross_payroll": null,
+   "debt_service": null
+  },
+  {
+   "file": "August 2025.xlsx",
+   "sheet": "Sheet1",
+   "first_month": "2025-08",
+   "last_month": "2025-08",
+   "rows": 611,
+   "total": 15998659.19,
+   "printed_total": 15998659.19,
+   "subtotals": [],
+   "gross_payroll": null,
+   "debt_service": null
+  },
+  {
+   "file": "September 2025.xlsx",
+   "sheet": "Sheet1",
+   "first_month": "2025-09",
+   "last_month": "2025-09",
+   "rows": 558,
+   "total": 11116981.41,
+   "printed_total": 11116981.41,
+   "subtotals": [],
+   "gross_payroll": null,
+   "debt_service": null
+  },
+  {
+   "file": "October 2025.xlsx",
+   "sheet": "Find Payments",
+   "first_month": "2025-10",
+   "last_month": "2025-10",
+   "rows": 622,
+   "total": 17336401.69,
+   "printed_total": 17336401.69,
+   "subtotals": [],
+   "gross_payroll": null,
+   "debt_service": null
+  },
+  {
+   "file": "November 2025.xlsx",
+   "sheet": "Find Payments",
+   "first_month": "2025-11",
+   "last_month": "2025-11",
+   "rows": 439,
+   "total": 9919861.38,
+   "printed_total": 9919861.38,
+   "subtotals": [],
+   "gross_payroll": null,
+   "debt_service": null
+  },
+  {
+   "file": "December 2025.xlsx",
+   "sheet": "Find Payments",
+   "first_month": "2025-12",
+   "last_month": "2025-12",
+   "rows": 420,
+   "total": 14288286.77,
+   "printed_total": 14288286.77,
+   "subtotals": [],
+   "gross_payroll": null,
+   "debt_service": null
+  },
+  {
+   "file": "January 2026.xlsx",
+   "sheet": "Find Payments",
+   "first_month": "2026-01",
+   "last_month": "2026-01",
+   "rows": 636,
+   "total": 35245633.12,
+   "printed_total": 35245633.12,
+   "subtotals": [],
+   "gross_payroll": null,
+   "debt_service": null
+  },
+  {
+   "file": "February 2026.xlsx",
+   "sheet": "Find Payments",
+   "first_month": "2026-02",
+   "last_month": "2026-02",
+   "rows": 548,
+   "total": 14236464.16,
+   "printed_total": 14236464.16,
+   "subtotals": [],
+   "gross_payroll": null,
+   "debt_service": null
+  },
+  {
+   "file": "March 2026.xlsx",
+   "sheet": "Find Payments",
+   "first_month": "2026-03",
+   "last_month": "2026-03",
+   "rows": 538,
+   "total": 9159049.25,
+   "printed_total": 9159049.25,
+   "subtotals": [],
+   "gross_payroll": null,
+   "debt_service": null
+  },
+  {
+   "file": "April 2026.xlsx",
+   "sheet": "Sheet1",
+   "first_month": "2026-04",
+   "last_month": "2026-04",
+   "rows": 695,
+   "total": 16888426.76,
+   "printed_total": null,
+   "subtotals": [],
+   "gross_payroll": null,
+   "debt_service": null
+  },
+  {
+   "file": "May 2026.xlsx",
+   "sheet": "Find Payments",
+   "first_month": "2026-05",
+   "last_month": "2026-05",
+   "rows": 536,
+   "total": 12621519.09,
+   "printed_total": null,
+   "subtotals": [],
+   "gross_payroll": null,
+   "debt_service": null
+  },
+  {
+   "file": "June 2026.xlsx",
+   "sheet": "Find Payments",
+   "first_month": "2026-06",
+   "last_month": "2026-06",
+   "rows": 500,
+   "total": 15610865.34,
+   "printed_total": null,
+   "subtotals": [],
+   "gross_payroll": null,
+   "debt_service": null
+  },
+  {
+   "file": "July 2026_202608261543107154.xlsx",
+   "sheet": "Sheet1",
+   "first_month": "2026-07",
+   "last_month": "2026-07",
+   "rows": 645,
+   "total": 18362989.98,
+   "printed_total": null,
+   "subtotals": [],
+   "gross_payroll": null,
+   "debt_service": null
+  },
+  {
+   "file": "August 2026.xlsx",
+   "sheet": "Find Payments",
+   "first_month": "2026-08",
+   "last_month": "2026-08",
+   "rows": 480,
+   "total": 10508520.3,
+   "printed_total": null,
+   "subtotals": [],
+   "gross_payroll": null,
+   "debt_service": null
+  },
+  {
+   "file": "September 2026.xlsx",
+   "sheet": "Find Payments",
+   "first_month": "2026-09",
+   "last_month": "2026-09",
+   "rows": 532,
+   "total": 11566325.43,
+   "printed_total": null,
+   "subtotals": [],
+   "gross_payroll": null,
+   "debt_service": null
+  },
+  {
+   "file": "October 2026.xlsx",
+   "sheet": "Sheet1",
+   "first_month": "2026-10",
+   "last_month": "2026-10",
+   "rows": 608,
+   "total": 18890926.19,
+   "printed_total": null,
+   "subtotals": [],
+   "gross_payroll": null,
+   "debt_service": null
+  }
+ ]
+}

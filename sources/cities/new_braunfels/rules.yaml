@@ -1,0 +1,427 @@
+# New Braunfels: city-specific knowledge used by the adapter and core/categorize.py.
+jurisdiction: new_braunfels
+display_name: New Braunfels
+search_example: Capital Excavation
+# Where the city sits on the site's Texas map (city hall, longitude/latitude), and
+# which side of the dot to try first for its name (the site moves it if that side is taken).
+map: {lon: -98.1245, lat: 29.7030, label: right}
+fiscal_year_start_month: 10   # FY26 = Oct 2025 - Sep 2026
+
+source:
+  name: City of New Braunfels, Financial Records and Documents
+  url: https://www.newbraunfels.gov/2468/Financial-Records-and-Documents
+  records: check registers   # what the site calls these records ("as listed in its ...")
+  # The payee column as the source labels it, for "search the files for ..." on the page.
+  payee_field: Payee Name (Payee / Payor in registers from July 2025)
+
+# Site copy for the comparison page: what these payment records include.
+coverage: >-
+  Includes pension contributions, taxes withheld from paychecks, employee health plan
+  payments, bond payments and the monthly purchasing-card bill. Leaves out payroll itself.
+  The registers give no purpose, fund or department for most payments.
+
+# Site copy: how payments are sorted into the categories below.
+category_basis: >-
+  The registers give no account, fund or department, so payments are sorted into categories
+  by payee (for example, bond paying agents, contractors and engineering firms, the chamber of
+  commerce) and, where the city wrote one, the payment's memo.
+
+# Check registers from the Financial Records and Documents page, saved by hand into
+# data/raw/new_braunfels/ (gitignored: they name residents) and turned into the committed cache
+# with `uv run python -m sources.cities.new_braunfels seed`. Each file is listed with the first
+# and last month it covers; the seed checks every line's date against them, that the files
+# cover consecutive months with none twice, and every sheet against its own printed total.
+# The file names are the city's. FY2023 and FY2024 are one workbook each (FY2024 has a sheet
+# per month); from October 2024 the city posts a workbook per month. Registers from July 2025
+# come from Workday, the city's new accounting system.
+files:
+  FY 23 Consolidated Check Register.xlsx: [2022-10, 2023-09]
+  FY 24 Consolidated Check Register.xlsx: [2023-10, 2024-09]
+  October 2024.xlsx: [2024-10]
+  November 2024.xlsx: [2024-11]
+  December 2024.xlsx: [2024-12]
+  Jan 2025 Check Register.xlsx: [2025-01]
+  2-Feb Check Register.xlsx: [2025-02]
+  3-March Check Register.xlsx: [2025-03]
+  4-April Check Register.xlsx: [2025-04]
+  5-May Check Register.xlsx: [2025-05]
+  June 2025.xlsx: [2025-06]
+  July 2025.xlsx: [2025-07]
+  August 2025.xlsx: [2025-08]
+  September 2025.xlsx: [2025-09]
+  October 2025.xlsx: [2025-10]
+  November 2025.xlsx: [2025-11]
+  December 2025.xlsx: [2025-12]
+  January 2026.xlsx: [2026-01]
+  February 2026.xlsx: [2026-02]
+  March 2026.xlsx: [2026-03]
+  April 2026.xlsx: [2026-04]
+  May 2026.xlsx: [2026-05]
+  June 2026.xlsx: [2026-06]
+  July 2026_202608261543107154.xlsx: [2026-07]
+  August 2026.xlsx: [2026-08]
+  September 2026.xlsx: [2026-09]
+  October 2026.xlsx: [2026-10]
+
+# Where a sheet's printed total disagrees with its lines (printed minus lines, checked at
+# seed). FY2023: the workbook's sum formula for checks (=SUM(G589:G6871)) starts inside the
+# electronic payments and takes in their subtotal row, so its grand total counts most
+# electronic payments twice. The lines are used.
+summary_differences:
+  "FY 23 Consolidated Check Register.xlsx [Page1_1]": 114646324.79
+
+# Payees who are private people in personal matters: their names and descriptions are
+# replaced by these labels when the cache is written (the repository is public), and the
+# lines are still counted. category_group_published is Workday's Payment Category; lines from
+# before Workday carry "Before Workday (no payment category)".
+withhold_payees:
+  - name: Employee travel and work expenses (names withheld)
+    category_group_published_equals: [Expense Payment]
+  - name: Refunds and other one-time payments to individuals (names withheld)
+    # Ad hoc payments: parks, recreation, permit and bond refunds, petty cash, settlements.
+    payee_may_be_person: true
+    category_group_published_equals: [Ad Hoc Payment]
+  - name: Payments to individuals before July 2025 (names withheld)
+    # The old registers give no purpose, so a resident's refund, an employee's reimbursement
+    # and an individual contractor's pay look alike. Every name-shaped payee is withheld
+    # unless listed under named_organizations below.
+    payee_may_be_person: true
+    category_group_published_equals: [Before Workday (no payment category)]
+
+# Organizations whose names carry no INC/LLC-style word, so the rules above (and the "who got
+# paid" lists) would otherwise take them for people. Checked by hand on 2026-12-16 for
+# name-shaped payees paid $3,000 or more in all; smaller ones stay withheld.
+named_organizations:
+  - T M R S
+  - TMRS
+  - NEW BRAUNFELS UTILITIES
+  - CHASTANG AUTOCAR
+  - NEW BRAUNFELS YOUTH COLLABORATIVE
+  - TML INTERGOVERNMENTAL RISK POOL
+  - MISSIONSQUARE RETIREMENT
+  - HEADWATERS AT THE COMAL
+  - TCG ADMINISTRATORS
+  - SOUTHWEST PUBLIC SAFETY
+  - CGT US LIMITED
+  - ROADWAY STRIPING INCORPORATED
+  - HOLT CAT
+  - RVK ARCHITECTURE
+  - SOPHIENBURG MUSEUM AND ARCHIVES
+  - NEW BRAUNFELS PROFESSIONAL FIREFIGHTERS
+  - ATLAS ENVIRONMENTAL
+  - RIOT CREATIVE IMAGING
+  - LIFE SCAN WELLNESS CENTERS
+  - FREIGHTLINER OF AUSTIN
+  - NEW BRAUNFELS HISTORIC RAILROAD
+  - BELT HARRIS PECHACEK LLLP
+  - CINTAS FIRE PROTECTION
+  - NEW BRAUNFELS HERALD ZEITUNG
+  - NATIONAL DEVELOPMENT COUNCIL
+  - COMMUNITY IMPACT NEWSPAPER
+  - KUSTOM FENCE
+  - WARREN POWER ATTACHMENTS
+  - KFW ENGINEERS
+  - HUB INTERNATIONAL
+  - KOMATSU ARCHITECTURE
+  - BORDERLAN CYBERSECURITY
+  - BIG LEAGUE CAR WASH
+  - CLASSIC COLLISION
+  - FEDERAL AVIATION ADMINISTRATION
+  - TRUSTMARK VOLUNTARY ADMINISTRATORS
+  - HABITAT FOR HUMANITY
+  - PLAY AND PARK STRUCTURES
+  - CANTEEN VENDING
+  - NEXTGEN SECURITY
+  - WESTERN STATES FIRE PROTECTION
+  - NEW BRAUNFELS ART LEAGUE
+  - TX WORKFORCE COMMISSION
+  - GOLDS GYM
+  - MISSION GOLF CARS
+  - STAR BRITE CLEANERS
+  - SISTER BAY FURNITURE
+  - NEW BRAUNFELS RAILROAD MUSEUM
+  - U.S. GEOLOGICAL SURVEY
+  - SCS ENGINEERS
+  - HILL COUNTRY KARATE
+  - GROW AMERICA
+  - ALLIANCE BACKGROUND
+  - KOMET MARKETING COMMUNICATIONS
+  - KIEFER AQUATICS
+  - DESIGNS FOR EVERY OCCASION
+  - TEX AIR FILTERS
+  - BRINKKOETERS TRANSMISSION
+  - PING INCORPORATED
+  - BIG BROTHER BIG SISTERS
+  - CLEAR SPRINGS VETERINARY
+  - GRACE PFEIFFER PFOTOGRAPHY
+  - METRO FIRE APPARATUS
+  - BOUNCE IMAGING
+  - BIG ASS FANS
+  - FASTSIGNS OF NEW BRAUNFELS
+  - J.R. HYDRAULICS
+  - COPILOT CREATIVE
+  - HOPE HOSPICE
+  - CG ENVIRONMENTAL
+  - MARATHON FITNESS
+  - THE OTHER PLACE RESORT
+  - THE SALVATION ARMY
+  - STEAM MASTER CLEANING
+  - BENCHMARK PAINTING
+  - IMPACT EMS
+  - DILLON SEPTIC
+  - HILL PUBLICATIONS
+  - UNIVERSAL AERO ACCESSORIES
+  - LENCO ARMORED VEHICLES
+  - MOYA COMMUNICATIONS
+  - WRISTBAND RESOURCES
+  - THE SCENT EFFECT
+  - GREATER AUSTIN-SAN ANTONIO
+  - THE SLIDE EXPERTS
+  - DUTCH BOY CLEANERS
+  - GENNAROS TRATTORIA
+  - HOLIDAY OUTDOOR DECOR
+  - IMPACT DATASOURCE
+  - BEYOND COMPONENTS
+  - INNOVATIVE ACCORDION MUSIC PRODUCTIONS
+  - BEICKER INSEALATION
+  - RUTLEDGE DEVELOPMENT
+  - UBP BURGERS CATERING
+  - DYMAXION RESEARCH LIMITED
+  - A TO Z DATABASES
+  - LOUS GLOVES INCORPORATED
+  - STRAIGHT LINE FINISHES
+  - SOUTHERN ALUMINUM MANUFACTURING
+  - QHF SPORTS
+  - TX MEDCLINIC
+  - AWAY WITH GEESE.COM
+  - MUTT MITT
+  - DIVE SHOP SAN MARCOS
+  - TX HISTORICAL COMMISSION
+  - STEP IN COMMUNICATION
+  - LUX APPLIANCE
+  - BECKY'S ALTERATIONS
+  - AMERICAN RED CROSS
+  - ROCKIN R RIVER RIDES
+  - DNA SHEDS
+  - TACTICAL DISTRIBUTORS
+  - SKELTON FIRE ALARM
+  - ALIGN EXECUTIVE COACHING
+  - HORSESHOE BAY BEACON
+  - MOBILE BEACON
+  - NFPI TRAINING
+  - FRONTROW MULTIMEDIA
+  - THE DAMN TORPEDOES
+  - PURE PARTY ICE
+  - ANARCHY OUTDOORS
+  - ANDY'S REPAIRS
+  - DIVE RIGHT IN SCUBA
+  - TX AMATEUR ATHLETIC FEDERATION
+  - FREIHEIT COUNTRY STORE
+
+# One-time payees and withheld labels: the name isn't the organization paid, so they stay out
+# of the "who got paid" lists.
+unnamed_payee_pattern: 'names withheld'
+
+transactions:
+  payment_ids: false   # a stand-in id; the old system's document number is document_ref
+  # Memos on payroll-deduction payments can name the employee (child support orders,
+  # retirement-plan loans).
+  hide_descriptions_where:
+    - payee_contains: [CHILD SUPPORT, DISBURSEMENT UNIT, FAMILY SUPPORT, TCG ADMINISTRATORS,
+                       ATTORNEY GENERAL, MISSIONSQUARE, NATIONWIDE RETIREMENT, CENTRAL COLLECTION UNIT]
+    - category_group_published_equals: [Payroll Third-Party Payments]
+
+# Fields: payee_raw, description_raw (memo), category_group_published (Workday's Payment
+# Category). First match wins, so order matters. 7 colors: 6 categories plus the default.
+categories:
+  - name: Pensions, health & payroll deductions
+    pass_through: true
+    category_group_published_equals: [Payroll Third-Party Payments]
+    payee_starts_with: [T M R S, TMRS, JP MORGAN CHASE BANK - FICA, DEPARTMENT OF TREASURY - FICA,
+                        BLUE CROSS BLUE SHIELD, UNITED HEALTHCARE, CIGNA, OPTUM, MISSIONSQUARE,
+                        NATIONWIDE RETIREMENT, TCG ADMINISTRATORS, TEXAS CHILD SUPPORT,
+                        TEXAS STATE DISBURSEMENT UNIT, MISSOURI FAMILY SUPPORT, OKLAHOMA CHILD SUPPORT,
+                        INDIANA STATE CENTRAL COLLECTION, THE OFFICE OF THE ATTORNEY GENERAL,
+                        OFFICE OF ATTORNEY GENERAL, MUTUAL OF OMAHA, STANDARD INSURANCE, COMBINED INSURANCE,
+                        LEGALSHIELD, RELIASTAR, TRUSTMARK, SUPERIOR VISION, PROFICIENT BENEFIT, 4MYBENEFITS,
+                        NEW BRAUNFELS PROFESSIONAL FIREFIGHTERS, NEW BRAUNFELS POLICE ASSOCIATION,
+                        TX MUNICIPAL POLICE ASSOCIATION, TEXAS MUNICIPAL POLICE ASSOCIATION,
+                        UNITED WAY OF COMAL, TX WORKFORCE COMMISSION, CHANGE HEALTHCARE]
+    description: >-
+      The city's and employees' contributions to the Texas Municipal Retirement System and
+      deferred-compensation plans, income and Social Security taxes withheld from paychecks,
+      the employee health plan's claims and fees (Blue Cross Blue Shield, earlier
+      UnitedHealthcare), dental, vision, life and disability premiums, child support and
+      other paycheck deductions, union dues and unemployment insurance.
+  - name: Debt service
+    pass_through: true
+    payee_starts_with: [UMB BANK, BANK OF TEXAS (BOKF, "NA) BANK OF TEXAS", FROST BANK, BROADWAY NATIONAL BANK,
+                        FIRST NATIONAL BANK TEXAS, TRUIST BANK]
+    description_contains: [DEBT SERVICE, BOND PAY, TAX NOTE]
+    description: >-
+      Bond and tax-note principal and interest sent to paying agents (UMB Bank, Bank of
+      Texas, First National Bank Texas, Frost Bank), including the tax-increment zone's
+      bonds, plus a bank loan and a fire-equipment lease.
+  - name: Grants & economic development
+    payee_starts_with: [GREATER N B CHAMBER OF COMMERCE, NEW BRAUNFELS TOURISM PUBLIC IMPROVEMENT,
+                        CGT US LIMITED, DETEX CORPORATION, A-L 95 CREEKSIDE, VERAMENDI PE, MNOP GRUENE,
+                        HEADWATERS AT THE COMAL, NEW BRAUNFELS YOUTH COLLABORATIVE,
+                        CONNECTIONS INDIVIDUAL AND FAMILY, CRISIS CENTER OF COMAL, SAN ANTONIO FOOD BANK,
+                        NB HOUSING PARTNERS, NEW BRAUNFELS HOUSING AUTHORITY, HABITAT FOR HUMANITY,
+                        SPARK SMALL BUSINESS, THE INSTITUTE FOR PUBLIC HEALTH, MCKENNA FOUNDATION,
+                        SOPHIENBURG, BRAUNTEX PERFORMING ARTS, HERITAGE SOCIETY OF NEW BRAUNFELS,
+                        NEW BRAUNFELS CONSERVATION SOCIETY, NEW BRAUNFELS ART LEAGUE,
+                        NEW BRAUNFELS RAILROAD MUSEUM, NEW BRAUNFELS HISTORIC RAILROAD,
+                        HISTORIC RAILROAD & MODELERS, CIRCLE ARTS THEATRE, GREATER NEW BRAUNFELS ARTS COUNCIL,
+                        BIG BROTHER BIG SISTERS, COMAL COUNTY SENIOR CITIZENS, RIVER CITY ADVOCACY,
+                        FAMILY LIFE CENTER OF NEW BRAUNFELS, WURSTFEST ASSOCIATION,
+                        PERFORMING ARTS ACADEMY OF NEW BRAUNFELS]
+    description_contains: [HOT TAX, " 380 ", "- 380", CHAPTER 380, ECONOMIC DEVEL, SALES TAX REIMB, TIRZ, "FM-NB-"]
+    description: >-
+      Hotel tax passed to the Greater New Braunfels Chamber of Commerce's convention and
+      visitors bureau and the tourism improvement district, the chamber's economic
+      development contract, sales-tax rebates under incentive agreements (HD Supply, Detex,
+      CGT), tax-increment zone reimbursements to developers (Creekside, Veramendi),
+      hotel-tax grants to museums and arts groups, and grants to nonprofits for youth,
+      housing, crisis and food programs.
+  - name: Other governments & agencies
+    payee_starts_with: [COMAL COUNTY, COMAL APPRAISAL DISTRICT, GUADALUPE APPRAISAL DISTRICT, GUADALUPE COUNTY,
+                        TX STATE COMPTROLLER, TX DEPARTMENT OF TRANSPORTATION, ALAMO AREA COUNCIL OF GOVERNMENTS,
+                        NEW BRAUNFELS ISD, ALAMO COMMUNITY COLLEGE DISTRICT, LOWER COLORADO RIVER AUTHORITY,
+                        GUADALUPE-BLANCO RIVER AUTHORITY, FEDERAL AVIATION ADMINISTRATION, U.S. GEOLOGICAL SURVEY,
+                        TX COMMISSION ON ENVIRONMENTAL QUALITY, BEXAR COUNTY, TX STATE UNIVERSITY,
+                        TEXAS STATE TECHNICAL COLLEGE]
+    description: >-
+      The county and appraisal districts (property-tax appraisal and collection, addressing,
+      jail and other shared services), state sales tax and court costs sent to the
+      Comptroller, the Lower Colorado River Authority's regional radio system, the Alamo Area
+      Council of Governments, TxDOT's share of road projects, the school district, and
+      Alamo Colleges ($2.5 million in July 2026, purpose not stated).
+  - name: Utilities & water
+    payee_starts_with: [NEW BRAUNFELS UTILITIES, GREEN VALLEY SPECIAL UTILITY, GUADALUPE VALLEY ELECTRIC,
+                        CENTERPOINT ENERGY, PEDERNALES ELECTRIC, CRYSTAL CLEAR SPECIAL UTILITY]
+    description: >-
+      Electricity, water, wastewater and gas for city buildings, parks and streetlights,
+      mostly from New Braunfels Utilities, plus utility impact fees and NBU's annual
+      $500,000 payment. Includes a $2.78 million payment to Green Valley Special Utility
+      District in July 2026 whose purpose isn't stated.
+  - name: Construction, land & equipment
+    payee_contains: [CONSTRUCTION, CONTRACTOR, CONTRACTING, EXCAVATION, ENGINEER, ARCHITECT, SITEWORK, PAVING,
+                     TITLE CO, TITLE LLC, " TITLE COMPANY", FREIGHTLINER, CHEVROLET, " FORD", AUTOCAR,
+                     SIDDONS MARTIN]
+    payee_starts_with: [T F HARPER, TRIMBUILT, JERDON ENTERPRISE, ASPHALT INC, AMERICAN FENCE COMPANY,
+                        DEAN WORD, DALRYMPLE GRAVEL, RESTROOM FACILITIES, PESADO, AR6, LANDSCAPES UNLIMITED,
+                        POZNECKI-CAMARILLO, PAPE-DAWSON, K FRIESE, FREESE, KIMLEY-HORN, CP & Y, KCI TECHNOLOGIES,
+                        KSA ENGINEERS, FORD POWELL & CARSON, RVI PLANNING, RS&H, QUIDDITY, VICKREY, BAIN MEDINA BAIN,
+                        "COBB, FENDLEY", ESP ASSOCIATES, ARCADIS, TERRACON, RABA KISTNER, OUTDOOR CREATIONS,
+                        RVK ARCHITECTURE, KOMATSU, NORRIS DESIGN, CONCRETE ENTERPRI, BLUEBONNET MOTORS,
+                        RELIABLE CHEVROLET, RUSH TRUCK CENTERS, SCRANTON MANUFACTURING, DEERE & COMPANY,
+                        E-Z-GO, TEXAS TITOS, HCOP, LENNAR HOMES, ALLIANCE TRANSPORTATION GROUP,
+                        RODRIGUEZ TRANSPORTATION GROUP, CORRIDOR TITLE, NEW BRAUNFELS TITLE, LIBRARY INTERIORS,
+                        FARRWEST SPECIALTY VEHICLES, SOUTHWEST PUBLIC SAFETY, CONSOLIDATED TRAFFIC CONTROLS,
+                        DATA PROJECTIONS, GTS TECHNOLOGY]
+    description_contains: [RETAINAGE, RETAINER RELEASE]
+    description: >-
+      Street, drainage, park and building construction (Capital Excavation, SpawGlass, T F
+      Harper, E-Z Bel, D Wilson), the engineers and architects who design them, land bought
+      through title companies, and vehicles, fire trucks and equipment.
+
+# Spending chart: categories bottom to top, each with its palette slot (1-7). Slots mean
+# the same thing in every city where they can (1 construction, 2 debt service, 3 pensions
+# and benefits, 4 grants and incentives, 5 other public bodies, 6 utilities or equipment,
+# 7 land, payroll or tourism), so a category keeps its color as cities and years change.
+# The default category goes on top in gray. Neighbors must not be a pair that fails the
+# palette check (tests/test_publish.py lists them).
+chart_stack:
+  Construction, land & equipment: 1
+  Debt service: 2
+  Pensions, health & payroll deductions: 3
+  Grants & economic development: 4
+  Other governments & agencies: 5
+  Utilities & water: 6
+
+default_category: Everything else
+default_category_description: >-
+  All other payments: fuel (AV Fuel for the airport, Fuelman cards), garbage and recycling
+  collection (Waste Management), the city's liability insurance pool, software and technology,
+  street materials, uniforms, supplies, the animal shelter contract, the monthly
+  purchasing-card bill, and payments the registers list without enough detail to sort.
+
+# Spellings of one payee across the two systems and over time.
+payee_aliases:
+  "BANK OF TEXAS (BOKF N A)": ["BANK OF TEXAS (BOKF, NA)", "NA) BANK OF TEXAS (BOKF"]
+  "T M R S": [TMRS]
+  "PAPE-DAWSON ENGINEERS": ["PAPE-DAWSON CONSULTING ENGINEERS LLC"]
+  "KIMLEY-HORN & ASSOCIATES INC": ["Kimley-Horn and Associates, Inc."]
+  "FREESE & NICHOLS INC": ["Freese and Nichols, Inc."]
+  "CONCRETE ENTERPRISE": ["CONCRETE ENTERPRICE"]
+  "ARCADIS US INC": ["ARCADIS U.S. INC."]
+  # The same payments under the names Workday gives them: federal payroll-tax deposits
+  # (made through JPMorgan Chase before July 2025) and the monthly purchasing-card bill.
+  "DEPARTMENT OF TREASURY - FICA/FED TAX": ["JP MORGAN CHASE BANK - FICA/FED TAX"]
+  "CoNB Procurement Card Account": ["JPMORGAN CHASE BANK NA CREDIT CARD", "JP MORGAN CHASE BANK NA CREDIT CARD"]
+  "TML INTERGOVERNMENTAL RISK POOL": ["TX MUNICIPAL LEAGUE INTERGOVERNMENTAL RISK POOL"]
+  "NEW BRAUNFELS PROFESSIONAL FIREFIGHTERS ASSOCIATION": ["NEW BRAUNFELS PROFESSIONAL FIREFIGHTERS"]
+  "TEXAS MUNICIPAL POLICE ASSOCIATION": ["TX MUNICIPAL POLICE ASSOCIATION"]
+  "CATTO & CATTO A DIVISION OF HUB INTL TX INC.": ["INC. CATTO & CATTO A DIVISION OF HUB INTL TX"]
+
+# City-specific notes shown in the site's gaps panel.
+caveats:
+  - >-
+    These registers list payments to vendors, plus pension contributions, taxes withheld from
+    paychecks, health-plan payments and bond payments. Payroll itself (employees' net pay) is
+    not listed.
+  - >-
+    The city changed accounting systems in July 2025. Registers before then list each check
+    with its status but, except for FY2024, no description; registers from July 2025 list a
+    payment category and, on some lines, a memo. Neither gives an account, fund or department,
+    so categories here come from the payee and are approximate.
+  - >-
+    Before July 2025, the registers give no purpose for payments to individuals, so a
+    resident's refund, an employee's reimbursement and an individual contractor's pay can't be
+    told apart. All of them are listed without names.
+  - >-
+    The purchasing-card bill (JPMorgan Chase, later "CoNB Procurement Card Account") is one
+    payment a month; what was bought with the cards isn't listed.
+  - >-
+    The October 2026 register is the newest posted, so fiscal year 2027 is partial.
+
+# Investigator's toolkit (site copy); see sources/cities/round_rock/rules.yaml.
+records_request:
+  name: City of New Braunfels, Submit a Public Information Request
+  url: https://www.newbraunfels.gov/3317/Submit-a-Request
+records_asks:
+  - title: What each payment was for
+    why: >-
+      The posted check registers list payee, date and amount, but no account, fund, department
+      or (before July 2025, except for FY2024) description.
+    ask: >-
+      The City of New Braunfels accounts payable payment detail for fiscal years 2023 through
+      2026, with, for each payment, the payee, date, amount, invoice number, fund, department,
+      general ledger account and description. This request does not seek the names of private
+      individuals paid refunds or reimbursements.
+  - title: Monthly payroll totals
+    why: >-
+      Payroll isn't among the register lines. The old system's monthly registers print a
+      "Gross Payroll" figure, but several (February to June 2025) show $102 to $170 million,
+      far more than one month's pay.
+    ask: >-
+      For each month from October 2022 through September 2026, the city's total gross payroll,
+      employee taxes and deductions withheld, and net pay, and an explanation of the "Gross
+      Payroll" figures printed on the February through June 2025 check registers. This request
+      does not seek information about any individual employee.
+  - title: Incentive and tax-increment agreements
+    why: >-
+      The city pays sales-tax rebates (HD Supply, Detex, CGT) and tax-increment zone
+      reimbursements (Creekside, Veramendi), but the register shows only amounts.
+    ask: >-
+      A list of the city's active Chapter 380 economic development agreements and tax-increment
+      reinvestment zone development agreements, with the council action approving each and the
+      amounts paid under each in fiscal years 2023 through 2026.
+
+# How these records are updated (automatic: the monthly refresh workflow; script: run the
+# adapter's fetch command; download: save the files by hand, then seed) and, unless
+# automatic, the day they were last retrieved. Steps: docs/DATA_UPDATES.md.
+updates:
+  method: download
+  retrieved: 2026-12-16
