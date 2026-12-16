@@ -84,8 +84,10 @@ def test_misdated_month_moves_to_november_2024(cache, city):
     assert (c["payee"], c["lines"], c["amount"]) == ("119 payments", 119, 375_212.65)
 
 
-def test_correction_needs_matching_check_numbers(rules):
-    raw, _ = ec.read_workbook(RAW / rules["file"])
+def test_correction_needs_matching_check_numbers(rules, cache):
+    # The committed cache keeps what the check needs (the workbook itself is gitignored).
+    raw = cache[["section", "date_published", "document_ref"]]
+    assert len(ec.apply_date_corrections(raw, rules["date_corrections"])) == len(raw)
     wrong = [{**rules["date_corrections"][0], "corrected_month": "2023-11"}]
     with pytest.raises(ValueError, match="don't fall between"):
         ec.apply_date_corrections(raw, wrong)
