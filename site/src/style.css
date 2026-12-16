@@ -169,12 +169,17 @@ h1 { margin: 0; font: 510 clamp(2.85rem, 4.3vw + .7rem, 5rem)/.99 var(--serif); 
 .texas-map .dot { fill: var(--ink-2); stroke: none; }
 .texas-map .here .dot { fill: var(--link); }
 .texas-map .ring { fill: none; stroke: var(--link); stroke-width: 1px; }
-.texas-map text { font: 600 8px var(--sans); fill: var(--ink); paint-order: stroke; stroke: var(--plane); stroke-width: 2px; stroke-linejoin: round; }
+.texas-map text { font-weight: 600; font-family: var(--sans); fill: var(--ink); paint-order: stroke; stroke: var(--plane); stroke-width: 2px; stroke-linejoin: round; }
 .texas-map .here text { fill: var(--link); }
 .texas-map a:hover text { text-decoration: underline; }
+.texas-map .leaders line { stroke: var(--ink-2); stroke-width: .75px; vector-effect: non-scaling-stroke; }
+/* The map that labels every city (comparison page, front door) is drawn larger; its labels
+   are placed automatically (map-labels.js). */
+.texas-map.all-labels svg { height: auto; max-block-size: 30rem; }
 .texas-map figcaption { margin-block-start: .35rem; color: var(--ink-2); text-align: center; font: 400 .68rem/1.4 var(--mono); }
 @media (min-width: 44rem) {
   .hero:has(> .texas-map:not([hidden])) { grid-template-columns: minmax(0, 1fr) minmax(14rem, 25%); }
+  .hero:has(> .texas-map.all-labels:not([hidden])) { grid-template-columns: minmax(0, 1fr) minmax(20rem, 38%); }
   .texas-map { border-inline-start: 1px solid var(--border); padding-inline-start: 1.25rem; }
 }
 @media (max-width: 43.99rem) {
@@ -182,10 +187,10 @@ h1 { margin: 0; font: 510 clamp(2.85rem, 4.3vw + .7rem, 5rem)/.99 var(--serif); 
   .hero .texas-map svg { height: 4.5rem; }
   .hero .texas-map figcaption { text-align: start; }
   .hero .texas-map text { display: none; }
-  body:has(.masthead[data-page="compare"]) .texas-map { grid-template-columns: 1fr; }
-  body:has(.masthead[data-page="compare"]) .texas-map svg { height: 12rem; }
-  body:has(.masthead[data-page="compare"]) .texas-map text { display: block; }
-  body:has(.masthead[data-page="compare"]) .texas-map figcaption { text-align: center; }
+  .hero .texas-map.all-labels { grid-template-columns: 1fr; }
+  .hero .texas-map.all-labels svg { height: auto; }
+  .hero .texas-map.all-labels text { display: block; }
+  .hero .texas-map.all-labels figcaption { text-align: center; }
 }
 
 /* Local table of contents remains beside the report during longer research sessions. */
@@ -686,7 +691,7 @@ html:not(.city-view) body:has(#start) .site-footer :is(.footer-title, #sources-l
 .start { padding-block: clamp(1.6rem, 3vw, 2.55rem) 3rem; }
 .start-hero { display: grid; gap: clamp(1rem, 4vw, 3.25rem); align-items: center; margin-block-end: 1.5rem; }
 @media (min-width: 44rem) {
-  .start-hero { grid-template-columns: minmax(0, 1fr) minmax(16rem, 32%); }
+  .start-hero { grid-template-columns: minmax(0, 1fr) minmax(20rem, 38%); }
   .start-hero .texas-map { border-inline-start: 1px solid var(--border); padding-inline-start: 1.25rem; }
 }
 .start-step { border-block-start: 2px solid var(--ink); padding-block: 1.1rem 1.5rem; max-inline-size: 48rem; }

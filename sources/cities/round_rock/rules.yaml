@@ -5,7 +5,7 @@ display_name: Round Rock
 # organizations: plain "Dell" also finds two residents.
 search_example: Dell Computer
 # Where the city sits on the site's Texas map (city hall, longitude/latitude), and
-# which side of the dot its name goes on.
+# which side of the dot to try first for its name (the site moves it if that side is taken).
 map: {lon: -97.6789, lat: 30.5083, label: right}
 fiscal_year_start_month: 10   # FY26 = Oct 2025 - Sep 2026
 
