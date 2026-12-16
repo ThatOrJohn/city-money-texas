@@ -1,3 +1,4 @@
+import { pinButton } from "./workspace.js";
 import { flagSettings } from "./payment-flags.js";
 import "./payment-search.css";
 import "../vendor/rich-input/index.js";
@@ -304,7 +305,8 @@ const total = (amount) => amount === null ? "Unpublished" : f.moneyCents(amount)
 
 function paymentCells(r) {
   const lines = searchLink(r.paymentId, { q: r.paymentId, from: r.date, to: r.date, fy: "all" });
-  return [f.date(r.date), payeeLink(r.payee), lines, f.count(r.lines),
+  return [f.date(r.date), payeeLink(r.payee), h("span", {}, lines, " ",
+    pinButton({kind:"Payment", city, title:r.payee+" · "+r.paymentId+" · "+r.date, records:r.records})), f.count(r.lines),
     r.repeated > 1 ? f.count(r.repeated) : "—", total(r.amount)];
 }
 
@@ -334,14 +336,19 @@ function groupNote(group) {
   return group === "reference" ? "Lines citing multiple resolutions stay in one group so each amount counts once." : "";
 }
 
+function referenceLinks(reference) {
+  return h("span", {}, reference.split(/;\s*/).map((ref, i) =>
+    h("span", {}, i ? ", " : "", h("a", { href: "./payment-search.html?" + new URLSearchParams({ city, ref, fy: "all" }) }, ref))));
+}
+
 function lineCells(r) {
   const detail = h("a", { href: profile("search", r.payee) }, r.payee);
-  const named = { text: detail, note: [r.category, r.department].filter(Boolean).join(" · ") };
+  const named = { text: h("span", {}, detail, " ",
+    pinButton({kind:"Line",city,title:r.payee+" · "+r.date,records:[r]})), note: [r.category, r.department].filter(Boolean).join(" · ") };
   const cells = [ { text: f.date(r.date), note: r.status === "corrected" ? r.note : null }, named ];
   if (manifest.fields.description) cells.push(r.description || "Unavailable");
   if (manifest.fields.payment_id) cells.push({ text: r.paymentId || "Unavailable", note: r.lineNo ? `Line ${f.count(r.lineNo)}` : null });
-  if (manifest.fields.reference) cells.push(r.reference ? h("span", {}, r.reference.split(/;\s*/).map((ref, i) =>
-    h("span", {}, i ? ", " : "", searchLink(ref, { ref, fy: "all" })))) : "—");
+  if (manifest.fields.reference) cells.push(r.reference ? referenceLinks(r.reference) : "—");
   cells.push(r.amount === null ? "Withheld" : f.moneyCents(r.amount));
   return cells;
 }
@@ -378,6 +385,9 @@ function display({ rows, summary: counts, page, lastPage, rowCount }) {
   } else {
     results.append(h("p", { class: "payment-totals" }, meta),
       h("div", { class: "result-bar" }, h("label", {}, "Group results ", groupMenu), h("label", {class: "payment-order"}, "Sort ", order), exportButton,
+        pinButton({kind:"Search",city,title:"Payment search · "+params(),amount:counts.amount}),
+        ...["category","department"].filter(k=>currentState.filters[k]).map(k=>pinButton({
+          kind:k,city,title:currentState.filters[k]+" · matching lines",amount:counts.amount})),
         shareView({ city, ...currentState.filters, group, sort, dir, page })));
     if (!rowCount) {
       results.append(h("p", {}, group === "repeated" ? "No payee received the same exact amount on more than one of these lines."
@@ -392,7 +402,7 @@ function display({ rows, summary: counts, page, lastPage, rowCount }) {
       : group === "reversals" ? rows.map(reversalCells)
       : group ? rows.map(r => [
       group === "payee" ? h("a", { href: profile("search", r.key) }, r.key) :
-        group === "fy" ? f.fy(r.key) : r.key || "No reference listed",
+        group === "fy" ? f.fy(r.key) : r.key ? referenceLinks(r.key) : "No reference listed",
       f.count(r.lines), f.count(r.unpublished), r.amount === null ? "Unpublished" : f.moneyCents(r.amount),
     ]) : rows.map(lineCells);
     const caption = group ? `Matching lines grouped by ${groupMenu.selectedOptions[0].textContent.toLowerCase()}` : "Matching payment lines";
@@ -566,7 +576,7 @@ async function refreshPurposes() {
       actions.append(more);
     }
     actions.append(csvButton("Download CSV", `${city}-${slug(state.q || "payments")}-${state.fy}.csv`, header, csvRows));
-    actions.append(shareView({
+    actions.append(pinButton({kind:"Search",city,title:"Spending purposes · "+params()}),shareView({
       ...view,
       get column() { return grid.querySelector("[aria-sort]")?.cellIndex; },
       get dir() { return grid.querySelector("[aria-sort]")?.getAttribute("aria-sort"); },

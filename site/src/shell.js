@@ -1,3 +1,4 @@
+import "./workspace.js";
 // Shared city context, navigation and reading preferences on every static entry point.
 import { h } from "./dom.js";
 import { CITY_KEY, chooseCityText, navAddress, resolveCity } from "./city-model.js";

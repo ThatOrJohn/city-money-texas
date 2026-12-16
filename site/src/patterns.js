@@ -1,3 +1,4 @@
+import {pinButton} from "./workspace.js";
 import "./patterns.css";
 import {h,table,shareView} from "./dom.js";
 import {cityChoice,cityPrompt} from "./shell.js";
@@ -126,6 +127,7 @@ function setup(s){
     if(!size) return;
     const go=n=>{worker.postMessage({page:n});message.scrollIntoView();};
     results.append(h("div",{class:"result-bar"},
+      pinButton({kind:"Search",city,title:modes[mode][0]+" · "+s.name}),
       button("Export all matching lines",()=>worker.postMessage({source:source.url})),
       page>0&&button("Previous",()=>go(page-1)),(page+1)*30<size&&button("Next",()=>go(page+1))));
     const measure=g=>p.measure==="Net dollars"?Math.abs(g.total):g.count;
@@ -155,7 +157,7 @@ function setup(s){
 }
 
 function showRecords(body,g,records){
-  body.replaceChildren();
+  body.replaceChildren(pinButton({kind:"Pattern",city,title:g.name+" · "+g.first+" – "+g.last,records}));
   if(g.trend){
     const peak=Math.max(1,...g.trend.map(([,v])=>Math.abs(v)));
     body.append(h("h3",{},"Observed months · "+(mode==="close"?"whole fiscal period":"matching entries")),
@@ -168,8 +170,8 @@ function showRecords(body,g,records){
   function render(){
     const page=records.slice(offset,offset+50);
     list.append(table({caption:"Supporting lines "+(offset+1)+"–"+(offset+page.length),
-      columns:["Date","Payee","Payment / line","Description","Reference","Amount"].map(label=>({label,num:label==="Amount"})),
-      rows:page.map(r=>[r.date,link(vendor(r.payee),r.payee),r.paymentId?r.paymentId+" / "+r.lineNo:"Unavailable",r.description||"Unavailable",r.reference||"—",money(Math.round(r.amount*100))])}));
+      columns:["Date","Payee","Payment / line","Description","Reference","Amount","Save"].map(label=>({label,num:label==="Amount"})),
+      rows:page.map(r=>[r.date,link(vendor(r.payee),r.payee),r.paymentId?r.paymentId+" / "+r.lineNo:"Unavailable",r.description||"Unavailable",r.reference||"—",money(Math.round(r.amount*100)),pinButton({kind:"Line",city,title:r.payee+" · "+r.date,records:[r]})])}));
     offset+=page.length;
     if(offset>=records.length) next.remove();
   }

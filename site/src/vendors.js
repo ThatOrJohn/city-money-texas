@@ -3,6 +3,7 @@ import {moneyCents} from "./format.js";
 import {directory, search, summarize} from "./vendors-model.js";
 import {texasMap} from "./texasmap.js";
 import {csvButton} from "./toolkit.js";
+import {pinButton} from "./workspace.js";
 
 const form = document.querySelector("main form");
 const params = new URLSearchParams(location.search);
@@ -71,6 +72,10 @@ async function profile(group) {
   const map = h("figure",{class:"texas-map"});
   texasMap(map, records.map(r => r.info), "compare");
   const toolbar = actions([{group,records}]);
+  const pin = pinButton({kind:"Vendor",city:"Statewide",title:group.name+(year ? " · FY"+year : ""),
+    history:records.map(r => r.info.name+" · "+span(r)+" · "+cash(r.amount)+" · records through "+r.info.through).join("\n"),
+    ...(combined === null ? {} : {amount:combined/100})});
+  if (pin) toolbar.append(pin);
   const years = [...new Set(group.records.flatMap(r => r.years))].sort();
   const max = Math.max(1,records[0].amount);
   const rows = records.map(r => {

@@ -57,6 +57,10 @@ self.onmessage = async ({ data }) => {
     const page = Math.min(data.page, lastPage);
     const start = (page - 1) * data.pageSize;
     const shown = rows.slice(start, start + data.pageSize).map(({ nameText, lineText, ...row }) => row);
+    if (group === "payment") {
+      const visible = new Map(shown.map(r => [r.key, r.records = []]));
+      for (const r of latest) visible.get(JSON.stringify([r.payee,r.date,r.paymentId]))?.push(r);
+    }
     self.postMessage({ type: "result", id: data.id, summary, rows: shown, rowCount: rows.length, page, lastPage });
   } catch {
     if (generation === data.id) self.postMessage({ type: "error", id: data.id });

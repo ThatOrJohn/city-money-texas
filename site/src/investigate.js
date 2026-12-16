@@ -1,3 +1,4 @@
+import { pinButton } from "./workspace.js";
 import { h, sourceLine, table, loadError, shareView } from "./dom.js";
 import {moneyCents, money, count, date} from "./format.js";
 import {sparkline} from "./charts.js";
@@ -189,7 +190,8 @@ function render(summary, index, focus) {
     ])) : changeExport(sorted, years, filters).rows);
   const applied = Object.fromEntries(new FormData($("filters")));
   const share = shareView({ city, lens, ...applied, sort: sortKey, dir: descending ? "desc" : "asc", page });
-  $("result-bar").replaceChildren(h("strong", {}, summaryText), csv, share);
+  $("result-bar").replaceChildren(h("strong", {}, summaryText), csv, share,
+    pinButton({kind:"Search",city,title:lenses[lens]+" · "+fy(year)}));
   const display = sorted.slice(start, start + pageSize).map(r => concentrationLens
     ? [fy(r.year), r.recipients.length ? moneyCents(r.amount) : "No eligible recipients", r.denominator === null ? "No published amount" : moneyCents(r.denominator), {text: pct(r.share), note: r.redacted ? `${count(r.redacted)} redacted lines excluded from dollars` : null},
       r.recipients.length ? h("ol", {class: "recipient-list"}, r.recipients.map(v => h("li", {}, payeeLink(v.name), " · ", money(v.amount)))) : "No eligible recipients"]

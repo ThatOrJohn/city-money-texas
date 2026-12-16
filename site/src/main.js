@@ -1,3 +1,4 @@
+import { pinButton } from "./workspace.js";
 import { columnChart, legend, lineChart, monthGrid, sparkline } from "./charts.js";
 import { h, sourceLine, table, loadError } from "./dom.js";
 import { cityDirectory } from "./shell.js";
@@ -450,7 +451,9 @@ function renderCategoryDetail(s, cats, city, openPayee) {
         cls: cat.cls,
       })),
       footer: y.rest_count ? [[`${f.plural(y.rest_count, `other ${unit[0]}`, `other ${unit[1]}`)}`, f.money(y.rest_amount)]] : null,
-    }), h("p", {}, csvButton("Download this list (CSV)", `${city}-${slug(cat.name)}-${p.fiscal_years[i]}.csv`,
+    }), pinButton({kind:"Category",city,title:cat.name+" · "+names[i],amount:cat.amount[i],
+      url:"./?"+new URLSearchParams({city,category:cat.name,fy:p.fiscal_years[i]})+"#category-detail"}),
+    h("p", {}, csvButton("Download this list (CSV)", `${city}-${slug(cat.name)}-${p.fiscal_years[i]}.csv`,
       [unit[0], "category", "fiscal_year", "amount"],
       () => [...y.rows.map(([n, a]) => [n, cat.name, p.fiscal_years[i], a]),
         ...(y.rest_count ? [[`${y.rest_count} other ${unit[1]}`, cat.name, p.fiscal_years[i], y.rest_amount]] : [])])),
@@ -463,8 +466,10 @@ function renderCategoryDetail(s, cats, city, openPayee) {
 
   // Start on the category that grew the most between the compared years, in the last one.
   const grew = shown.reduce((a, c) => (c.amount[last] - c.amount[first] > a.amount[last] - a.amount[first] ? c : a));
-  catSelect.value = grew.name;
-  yearSelect.value = String(last);
+  const query = new URLSearchParams(location.search);
+  const requested = p.fiscal_years.indexOf(Number(query.get("fy")));
+  catSelect.value = shown.find(c=>c.name===query.get("category"))?.name ?? grew.name;
+  yearSelect.value = String(requested >= 0 ? requested : last);
   update();
   $("category-detail").hidden = false;
 
@@ -741,7 +746,9 @@ function renderDepartments(s) {
     columns: [{ label: "Department" }, ...shown.map((i) => ({ label: names[i], num: true })),
       { label: `Change ${names[first]}–${names[last]}`, num: true }],
     rows: top.map((r) => [
-      { text: r.name, value: r.name, note: catNote(r) },
+      { text: h("span",{},r.name," ",pinButton({kind:"Department",city:s.jurisdiction,title:r.name,
+        history:shown.filter(i=>r.amount[i]).map(i=>names[i]+" "+f.moneyCents(r.amount[i])).join(" · "),
+        url:"./?city="+s.jurisdiction+"#departments"})), value: r.name, note: catNote(r) },
       ...shown.map((i) => ({ text: r.amount[i] ? f.moneyFull(r.amount[i]) : "–", value: r.amount[i] })),
       { text: f.moneyDelta(r.amount[last] - r.amount[first]), value: r.amount[last] - r.amount[first] },
     ]),
@@ -1259,10 +1266,22 @@ function payeeDetail({ city, summary, payees, labels }) {
     return shardCache.get(n).then((shard) => shard[name] ?? []);
   };
 
+  function evidence(name,lines) {
+    let previousDate, dayIndex;
+    const start = summary.payments.fiscal_year_start_month;
+    return lines.map(([date,amount,status,description,paymentId,reference,note,listedAs])=>{
+      dayIndex = previousDate === date ? dayIndex+1 : 0;
+      previousDate = date;
+      const fy = Number(date.slice(0,4)) + Number(start !== 1 && Number(date.slice(5,7)) >= start);
+      return {date,amount,status,description,paymentId,reference,note,listedAs,fy,dayIndex,payee:name};
+    });
+  }
+
   function linesTable(name, lines, all) {
     const hidden = tx.hidden_descriptions_for.includes(name);
     const ids = tx.payment_ids !== false;
     const shown = all ? lines : lines.slice(0, LINES);
+    const records = evidence(name,shown);
     const wrap = h("div", {},
       table({
         caption: lines.length > shown.length
@@ -1273,8 +1292,8 @@ function payeeDetail({ city, summary, payees, labels }) {
         // Leave out the payment-number column for cities that don't publish one.
         columns: [{ label: "Date" }, { label: "Amount", num: true }, { label: "Description" },
           ...(ids ? [{ label: "Check or payment no." }] : []), { label: "Council resolution" }],
-        rows: shown.map(([date, amount, status, description, paymentId, resolution, note, raw]) => [
-          { text: f.date(date), value: date, note: status === "corrected" ? note : null },
+        rows: shown.map(([date, amount, status, description, paymentId, resolution, note, raw],i) => [
+          { text: h("span",{},f.date(date)," ",pinButton({kind:"Line",city,title:name+" · "+date,records:[records[i]]})), value: date, note: status === "corrected" ? note : null },
           status === "redacted"
             ? { text: "not published", note: "redacted by the city" }
             : { text: f.moneyCents(amount), value: amount },
@@ -1523,6 +1542,7 @@ function payeeDetail({ city, summary, payees, labels }) {
     // Through h() so the optional (null) parts are skipped, not written out as "null".
     panel.replaceChildren(...h("div", {},
       h("div", { class: "payee-detail-head" }, heading, closeButton),
+      pinButton({kind:"Vendor",city,title:r.name,history:years.join(" · "),url:"./?"+new URLSearchParams({city,payee:r.name})+"#search"}),
       h("p", {}, paidSentence(r, `${labels[0]}–${labels.at(-1)}`, src.monthly_aggregates)),
       years.length ? h("p", { class: "cell-note" }, years.join(" · ")) : null,
       r.category ? h("p", { class: "cell-note" }, `Category on this page: ${r.category}.`) : null,
@@ -1557,7 +1577,7 @@ function payeeDetail({ city, summary, payees, labels }) {
       const tableSlot = h("div", {});
       const months = monthView(r, lines, tableSlot);
       if (!months.length) tableSlot.replaceChildren(linesTable(r.name, lines, false));
-      linesSlot.replaceChildren(...months, tableSlot, ...linesExtras(r, lines));
+      linesSlot.replaceChildren(pinButton({kind:"History",city,title:r.name,records:evidence(r.name,lines)}), ...months, tableSlot, ...linesExtras(r, lines));
       const refs = [...new Set(lines.map((l) => l[5]).filter(Boolean).flatMap((x) => x.split(/;\s*/)))].sort();
       if (refs.length && ask) ask.setLetter(requestLetter(summary.name, askText(r, refs)));
     }).catch((err) => {

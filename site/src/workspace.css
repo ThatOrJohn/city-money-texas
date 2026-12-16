@@ -1,0 +1,33 @@
+.workspace-tray {
+  position:fixed; right:1rem; bottom:max(1rem, env(safe-area-inset-bottom)); z-index:10;
+  padding:.65rem .95rem; border:1px solid var(--plane); border-radius:2rem;
+  background:var(--ink); color:var(--plane); cursor:pointer; font:600 .88rem "IBM Plex Sans",sans-serif;
+}
+body:has(.workspace-tray) { padding-bottom:4rem }
+.workspace-panel {
+  color:var(--ink); background:var(--plane); padding:clamp(1rem,4vw,2rem);
+  width:min(52rem,96vw); max-height:92dvh; overflow-wrap:anywhere;
+  border:1px solid var(--border); margin:auto; font-size:.95rem;
+}
+.workspace-panel::backdrop { background:#0b1714a8 }
+.workspace-panel :is(select,input,textarea) { max-width:100%; font:inherit }
+.workspace-panel :is(input:not([type=checkbox],[hidden]),textarea) { display:block; width:100%; margin-bottom:.5rem }
+.workspace-panel input[type=checkbox] { accent-color:var(--link) }
+.ws-controls { display:flex; gap:.5rem 1rem; flex-wrap:wrap; align-items:center; margin:.5rem 0 }
+.ws-controls h2 { margin:0 auto 0 0 }
+.ws-item,.ws-report { border-top:1px solid var(--border); padding:1rem 0 }
+.ws-item > label { font-weight:600 }
+.ws-columns { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)) }
+.ws-columns article { background:var(--callout); padding:1rem }
+.workspace-panel p { margin:.6rem 0 }
+.workspace-panel summary { color:var(--link); cursor:pointer }
+@media print {
+  .workspace-tray,body:has(.workspace-panel[open]) > :not(.workspace-panel),
+  .ws-management,.ws-controls,.ws-share,.ws-report .request-box { display:none!important }
+  .workspace-panel[open] { display:block; position:static; width:100%; max-width:none; max-height:none;
+    height:auto; overflow:visible; padding:0; border:none; font-size:10pt; }
+  .workspace-panel::backdrop { display:none }
+  .ws-report { border-top:4pt solid currentColor }
+  .ws-report article { break-inside:avoid; border:1pt solid currentColor }
+  .ws-report a::after { content:" (" attr(href) ")"; font-size:9pt }
+}
