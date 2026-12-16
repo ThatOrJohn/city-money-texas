@@ -232,10 +232,15 @@ def gaps_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any]:
                 "example_description": g["description_raw"].dropna().iloc[0] if g["description_raw"].notna().any() else None,
             })
         redacted.sort(key=lambda r: -r["lines"])
-        corrections = [{
-            "payee": r.payee, "amount": _money(r.amount), "date": _date(r.date),
-            "date_published": _date(r.date_published), "note": r.correction_note,
-        } for r in payments[payments["amount_status"] == "corrected"].itertuples()]
+        # One entry per correction note: a correction that moved a whole month (El Campo) is
+        # listed once with its count and total, not line by line.
+        for note, g in payments[payments["amount_status"] == "corrected"].groupby("correction_note", sort=False):
+            r = g.iloc[0]
+            corrections.append({
+                "payee": r["payee"] if len(g) == 1 else f"{len(g):,} payments",
+                "lines": int(len(g)), "amount": _money(g["amount"].sum()), "date": _date(r["date"]),
+                "date_published": _date(r["date_published"]), "note": note,
+            })
         no_description = int(payments["description_raw"].isna().sum())
     return {
         "fiscal_years": fys,

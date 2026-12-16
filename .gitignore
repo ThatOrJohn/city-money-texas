@@ -32,3 +32,5 @@ data/raw/arlington/*.xlsx
 data/raw/college_station/*.csv
 # New Braunfels's check-register workbooks name residents; only the seeded cache is committed.
 data/raw/new_braunfels/*.xlsx
+# El Campo's checkbook download names residents; only the seeded cache is committed.
+data/raw/el_campo/*.xlsx

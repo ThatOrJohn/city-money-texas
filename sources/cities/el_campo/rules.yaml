@@ -1,0 +1,315 @@
+# El Campo: city-specific knowledge used by the adapter and core/categorize.py.
+jurisdiction: el_campo
+display_name: El Campo
+search_example: Texas Disposal
+# Where the city sits on the site's Texas map (city hall, longitude/latitude), and
+# which side of the dot to try first for its name (the site moves it if that side is taken).
+map: {lon: -96.2697, lat: 29.1966, label: left}
+fiscal_year_start_month: 10   # FY26 = Oct 2025 - Sep 2026 ("1st Quarter FY 26 Oct-Dec 2025")
+# Changes are measured from FY2024: pension contributions and health premiums are in the
+# checkbook from FY2024 on, and only in part before (see caveats), so changes from earlier
+# years would mostly show that gap.
+compare_from: 2024
+
+source:
+  name: City of El Campo, Open Checkbook (ClearGov)
+  url: https://cleargov.com/texas/wharton/city/el-campo/checkbook
+  records: open checkbook   # what the site calls these records ("as listed in its ...")
+  # The payee column as the source labels it, for "search the files for ..." on the page.
+  payee_field: Vendor
+
+# Site copy for the comparison page: what these payment records include.
+coverage: >-
+  Includes payments to vendors, pension contributions, employee health premiums, equipment
+  loans and the sales tax passed to the city's development corporation. Leaves out payroll and
+  bond payments.
+
+# Site copy: how payments are sorted into the categories below.
+category_basis: >-
+  The checkbook gives no account, fund or department, so payments are sorted into categories
+  by payee (for example, contractors and engineering firms, lenders, the retirement system) and
+  the description the city wrote for each payment.
+
+# The checkbook as downloaded by hand from ClearGov ("Download Checkbook", every month in one
+# workbook; ClearGov's terms forbid fetching it with a script) into data/raw/el_campo/
+# (gitignored: it names residents), then turned into the committed cache with
+# `uv run python -m sources.cities.el_campo seed`. The seed checks each month's lines against
+# the month's printed total, that every line falls in its month, and that no month is missing
+# or repeated. Records start in May 2020.
+file: Checkbook - El Campo.xlsx
+
+# A month section whose dates carry the wrong year, moved as a whole. The seed checks the line
+# count, that every line has the published month, and that the section's check numbers fall
+# between those of the months before and after the corrected month.
+date_corrections:
+  - section: November 2002
+    lines: 119
+    published_month: 2002-11
+    corrected_month: 2024-11
+    note: >-
+      Its checks (116723 to 116830) and drafts follow on from November 2024's own section (which
+      ends at check 116722) and come before December 2024's (from check 116831), and the
+      checkbook has no other month before May 2020.
+
+# Payees who are private people in personal matters: their names and descriptions are
+# replaced by these labels when the cache is written (the repository is public), and the
+# lines are still counted. First match wins.
+withhold_payees:
+  - name: Refunds, deposits and restitution (names withheld)
+    # Utility, civic center, park, aquatic center, court, permit and ambulance-bill refunds,
+    # deposits returned, reissued stale checks and court-ordered restitution. Withheld
+    # whatever the payee, as many residents' names don't read as names ("REFUND: ACUNA, ...",
+    # "Jack/Mary Lou ..."); businesses and insurers getting a refund are counted here too.
+    # Misspellings are the city's ("Reffund", "Refuns", "Resitution").
+    description_contains: [REFUND, REFFUND, REFUNS, REFUD, RESTITUTION, RESITUTION, STALE DATED,
+                           STALE CHECK, CASH BOND, CASE DISMISSED, PARK DEPOSIT, PARK RENTAL DEPOSIT,
+                           PARK REIMB, UTILITY DEPOSIT, RECREATIONAL DEPOSIT, PAYOFF REIMB,
+                           OVERPAYMENT, WRONG VENDOR]
+    payee_starts_with: ["REFUND:"]
+  - name: Paychecks to individual employees (names withheld)
+    # Payroll runs through ADP and isn't in the checkbook; a few paychecks, back pay ("ADP
+    # Wage Back"), longevity and service awards are written by hand.
+    payee_may_be_person: true
+    description_contains: [PAYROLL, PAYCHECK, WAGE BACK, WAGEBACK, WAGE BACL, ADP WAGE, LONGEVITY,
+                           GUARD PAY, SERVICE AWARD, ALLOWANCE, INTERIM CIV]
+    description_equals: [ADP]
+  - name: Election workers and jurors (names withheld)
+    payee_may_be_person: true
+    description_contains: [ELECTION, JURY, JUROR]
+  - name: Employee travel and work expenses (names withheld)
+    # Mileage, meals, hotels, conferences and training paid back to employees, in either word
+    # order ("BUBELA, GARRET"), with a common given name: the looser name shape would take in
+    # businesses paid hotel tax or Section 380 rebates. See also withhold_employee_expenses.
+    payee_is_person: true
+    description_contains: [REIMB, REIB, REIMU, MILEAGE, TRAVEL, MEAL, CONFERENCE, CONF , PER DIEM,
+                           LODGING, HOTEL, REGISTRATION, CERTIFICATION, LICENSE, EMTF, SETRAC,
+                           DUES AND SUB, WORKSHOP, CONTINUING EDUCATION]
+  - name: Other payments to individuals (names withheld)
+    # Checks to name-shaped payees with no description (most are $100-$200, the size of a
+    # civic center refund): with no purpose given, they are treated like refunds.
+    payee_may_be_person: true
+    description_equals: [""]
+    # Vendors and contractors also paid on described lines, whose occasional blank line isn't
+    # a refund (checked by hand on 2026-12-16).
+    except_payees: [ALLIED BREATHING AIR, BROOKE RADLEY DOROTIK, CALVIN SLAUGHTER INS, CHAMBER OF COMMERCE,
+                    CHARLES HARRIS, CNA SURETY, CRAMER MARKETING, CROSSROADS OIL FIELD SUPP,
+                    "DUCKETT,BOULIGNY,COLLINS", EL CAMPO ACE, EL CAMPO MUSEUM, EXECUTIVE STITCHES,
+                    FERGUSON FACILITY, GILLEN PEST CONTROL, HALLETTSVILLE COMM, HENRY SCHEIN,
+                    JACQUE POTH SCHUMACHER, MIDNIGHT TINTERZ, MULTI FAB METALS, MUSTANG CAT,
+                    MUTUAL OF OMAHA, PITNEY BOWES PURCHASE POWER, RAM ROD UTILITIES, RICE FARMERS COOP,
+                    SHANNON COURVILLE, SHERRY RODDY, SIRCHIE FINGER PRINT LABORATOR, STALKER RADAR,
+                    STANLEY'S LAWNMOWER SER, STRAND ASSOCIATES, TML INTERGOVERNMENTAL,
+                    TRANSUNION RISK AND ALTERNATIVE, UNITED AGRICULTURAL COOPERATIV, VERIZON WIRELESS]
+
+# Employees paid back for work costs (core/people.py): a person with an expense line and less
+# than max_other_payments in other lines is taken to be an employee, all their lines are
+# withheld (uniforms and boots bought themselves), and their names are replaced by "[employee]"
+# in other lines' descriptions.
+withhold_employee_expenses:
+  name: Employee travel and work expenses (names withheld)
+  expense_patterns: ['REIMB', 'MILEAGE', 'PER ?DIEM', 'TRAVEL', '\bMEALS?\b', 'CONFERENCE',
+                     '\bCONF\b', 'LODGING', 'HOTEL', 'REGISTRATION', 'CERTIFICATION', 'LICENSE',
+                     'EMTF', 'SETRAC', '\bBOOTS?\b']
+  pay_period_patterns: ['CONTRACT', 'SERVICE', 'DIRECTOR', 'INSTRUCT', 'AEROBICS']
+  max_other_payments: 10000
+
+# Organizations whose names carry no INC/LLC-style word, so the rules above (and the "who got
+# paid" lists) would otherwise take them for people. Checked by hand on 2026-12-16 among the
+# payees the rules withheld.
+named_organizations: [DUCKS UNLIMITED, E.A. GREER ALUMNI, MP G PIPELINE CONTRACTORS,
+                      PITNEY BOWES GLOBAL FINANCIAL, PALMS TAN N TONE, T W GLASS APPRAISAL,
+                      WALMART ELCAMPO, ZIP IN ZIP OUT]
+
+# Withheld labels: the name isn't the organization paid, so they stay out of the "who got
+# paid" lists.
+unnamed_payee_pattern: 'names withheld'
+
+transactions:
+  payment_ids: true   # the published check or draft number
+
+# Fields: payee_raw, description_raw. First match wins, so order matters. 7 colors: 6
+# categories plus the default.
+categories:
+  - name: Pensions, health & payroll deductions
+    pass_through: true
+    payee_starts_with: [TMRS, TEXAS MUNICIPAL RETIREMENT, BLUE CROSS, UNITED HEALTH CARE, UNITEDHEALTHCARE, AFLAC,
+                        NATIONAL BENEFIT SERVICES, DEARBORN, MUTUAL OF OMAHA, PLIC - SBD,
+                        DEEP EAST TEXAS SELF INSURANCE, EMPLOYEE RETIREMENT SYSTEM,
+                        EMPLOYEES RETIREMENT SYSTEM]
+    # TMRS contributions paid to "TEXAS MUNICIPAL" (FY2020-21) and once through the Texas
+    # Municipal League. Not "contribution": that is also what the TML risk pool calls premiums.
+    payee_equals: [TEXAS MUNICIPAL]
+    description_contains: [TMRS]
+    description: >-
+      The city's and employees' contributions to the Texas Municipal Retirement System, health
+      insurance premiums (Blue Cross Blue Shield, earlier UnitedHealthcare), dental, vision,
+      life, cancer and supplemental policies (Aflac, Dearborn, Mutual of Omaha, Principal), the
+      flexible-spending administrator, and workers' compensation coverage from the Deep East
+      Texas Self Insurance Fund.
+  - name: Debt service
+    pass_through: true
+    payee_starts_with: [FIRST FINANCIAL BANK, THE FIRST STATE BANK, FIRST STATE BANK, KS STATEBANK,
+                        CAT FINANCIAL, CATERPILLAR FINANCIAL, BANC OF AMERICA, BANK OF AMERICA LEASING,
+                        BABJ OF AMERICA, "STRYKER SALES , LLC (FLEX FINANCIAL", ZIONS, ZION BANK,
+                        PROSPERITY BANK, AMEGY BANK]
+    description_contains: [LOAN PAY, SIB , CAPITAL LEASE, PRINCIPAL AND INTEREST, PRINICIPAL AND INTEREST,
+                           AGENT FEE]
+    description: >-
+      Loan and lease payments for equipment (a wheeled excavator, street sweeper, chip
+      spreader, reclaimer, loaders, cardiac monitors, water meters), State Infrastructure Bank
+      loans repaid through TxDOT and the Comptroller, a Texas Department of Agriculture loan paid
+      off, and fees to the bonds' paying agent. The bonds' own principal and interest aren't in
+      the checkbook.
+  - name: Grants & economic development
+    payee_starts_with: [CITY DEVELOPMENT CORP, CHAMBER OF COMMERCE, AUM HOSPITALITY, LEEDO, 111 AVE D,
+                        BOYS AND GIRLS CLUB, NORTHSIDE CENTER, EL CAMPO MUSEUM, EL CAMPO VOL FIRE]
+    description_contains: [SECTION 380, SEC 380, " 380 ", HOTEL/MOTEL, HOTEL MOTEL, SALES TAX REIMB]
+    description: >-
+      The share of sales tax passed each month to the El Campo City Development Corporation,
+      hotel tax paid to the chamber of commerce and refunded to a hotel under a Section 380
+      agreement, sales-tax rebates to businesses under Section 380 agreements, and yearly
+      support for the Boys and Girls Club, Northside Center, the museum and the volunteer fire
+      department.
+  - name: Other governments & agencies
+    payee_starts_with: [WHARTON COUNTY, TEXAS COMMISSION ON, TEXAS COMPTROLLER, H-GAC,
+                        WEST WHARTON COUNTY HOSPITAL, HARRIS COUNTY RECEIVABLES, TXDOT,
+                        TEXAS DEPT OF, TEXAS DEPARTMENT OF, LCRA, LOWER COLORADO RIVER]
+    description: >-
+      The city's share of the Wharton County appraisal district's budget, state water and
+      wastewater permit fees, court fines sent to the state, Harris County's regional radio
+      system, the regional council of governments, the hospital district (employee physicals
+      and screening) and county vehicle registration.
+  - name: Utilities & garbage
+    payee_starts_with: [TEXAS DISPOSAL SYSTEMS, WC OF TEXAS, CAVALLO ENERGY, SHELL ENERGY, WCEC,
+                        CENTERPOINT ENERGY, COKINOS ENERGY, CONSTELLATION]
+    description: >-
+      Garbage collection and wastewater-plant sludge hauling under the city's contract (Texas
+      Disposal Systems, earlier WC of Texas), which the city bills residents for, and
+      electricity and gas for city buildings, water wells and the wastewater plant.
+  - name: Construction, land & equipment
+    payee_contains: [CONSTRUCTION, CONSTRUCION, CONTRUCTION, ENGINEER, EXCAVAT, TITLE CO, " FORD",
+                     CHEVROLET, DODGE, PAVING, ASPHALT, " IRON"]
+    payee_starts_with: [RESICOM, WW PAYTON, RAM ROD UTILI, BCI WATER, CONSTAR, KC LEASE, MAGUIR,
+                        VORTEX, J4 FENCING, SIDDONS-MARTIN, STRAND ASSOCIATES, QUIDDITY, PAPE-DAWSON,
+                        GOODWYN MILL, KING SOLUTION, MUSTANG CAT, TYMCO, R.B. EVERETT, ANDERSON MACHINER,
+                        FUN ABOUNDS, PROMEX, SOUTHWEST AMBULANCE SALES, SILSBEE FORD, MAC HAIK,
+                        CALDWELL COUNTRY, FREEDOM DODGE, HARDING-CONLEY, COASTAL PUMP, PREMIUM PUMPS,
+                        ODESSA PUMPS, LONE STAR BLOWER, CERES ENVIRO, PUBLIC MANAGEMENT, GRANT WORKS,
+                        SCHEIBE CONSULTING, SSCHIEBE, LANGFORD COMMUNITY, FRAZER, TMS UTILITY,
+                        PRESTIGE BUILDING]
+    description_contains: [PAY APP, RETAINAGE, CDBG, HMGP, ARPA, GLO-MIT, BRIC GRANT]
+    description: >-
+      Water, sewer, drainage and street projects (the Highway 71 water line, the wastewater
+      plant, Avenue F water plant, Town & Country drainage, sewer rehabilitation, water-tower
+      repairs), many paid with federal and state grants (ARPA, CDBG, hazard mitigation), the
+      engineers and grant administrators who run them, Hurricane Beryl debris removal, and
+      vehicles and heavy equipment (a ladder truck, ambulances, excavators, a street sweeper).
+      Frazer's ambulance purchases and repairs are both counted here.
+
+# Spending chart: categories bottom to top, each with its palette slot (1-7). Slots mean
+# the same thing in every city where they can (1 construction, 2 debt service, 3 pensions
+# and benefits, 4 grants and incentives, 5 other public bodies, 6 utilities or equipment,
+# 7 land, payroll or tourism), so a category keeps its color as cities and years change.
+# The default category goes on top in gray. Neighbors must not be a pair that fails the
+# palette check (tests/test_publish.py lists them).
+chart_stack:
+  Construction, land & equipment: 1
+  Debt service: 2
+  Pensions, health & payroll deductions: 3
+  Grants & economic development: 4
+  Other governments & agencies: 5
+  Utilities & garbage: 6
+
+default_category: Everything else
+default_category_description: >-
+  All other payments: fuel, vehicle leases (Enterprise), ambulance and medical supplies,
+  property and liability insurance (the Texas Municipal League pool), software and computer
+  support, legal services, street materials, janitorial services, uniforms, supplies, phones,
+  the monthly credit-card bills (Citi, US Bank), payroll processing (ADP), refunds and
+  reimbursements listed without names, and payments described too briefly to sort.
+
+# Spellings of one payee over time.
+payee_aliases:
+  TMRS: [TEXAS MUNICIPAL RETIREMENT SYSTEM, TEXAS MUNICIPAL RETIREMENT, TEXAS MUNICIPAL RETIREMENT SYSTE,
+         TEXAS MUNICIPAL]
+  RAM ROD UTILITIES LLC: [RAM ROD UTILITIES, "RAM ROD UTILITIES, LLC", "RAM ROD UTILITES, LLC"]
+  KC LEASE MATAGORDA CONSTRUCTION & MATERIALS: [KC LEASE MATAGORDA CONSTRUCTION & MATERIAL,
+         KC LEASE MATAGORDA CONSTRUCION & MATERIALS, KC LEASE MATAGORDA CONTRUCTION & MATERIAL,
+         MATAGORDA CONSTRUCTION KC LEASE, MATAGORDA CONSTRUCTION & MATERIALS KC LEASE]
+  MAGUIRE IRON INC: [MAGUIRIE IRON INC, MAGUIRE IRON INC.]
+  CERES ENVIRONMENTAL SERVICES: [CERES ENVIRONMENTAL, CERES ENVIROMENTAL SERVICES]
+  VORTEX SERVICES LLC: [VORTEX, VORTEX SERVICES, "VORTEX SERVICES, LLC"]
+  SIDDONS-MARTIN APPARATUS EMERGENCY GROUP: [SIDDONS-MARTIN APPARATUS EMERG]
+  BANC OF AMERICA PUBLIC CAPITAL: [BANC OF AMERICA PUBLIC CAPTIAL]
+  QUIDDITY ENGINEERING LLC: [QUIDDITY ENGINEERING, QUIDDITY]
+  "DUCKETT, BOULIGNY & COLLINS LLP": ["DUCKETT,BOULIGNY & COLLINS L.L.P.", "DUCKETT,BOULIGNY,COLLINS"]
+  THE FIRST STATE BANK: [THE FIRST STATE BANK LOUISE, FIRST STATE BANK, FIRST STATE BANK OF LOUISE]
+  CAT FINANCIAL: [CATERPILLAR FINANCIAL SERVICES CORPORATI]
+  ZIONS BANK: [ZIONS FIRST NATIONAL BANK, ZIONS CORPORATE TRUST, ZION BANK]
+  BLUE CROSS BLUE SHIELD: [BLUE CROSS AND BLUE SHIELD OF TEXAS, BLUE CROSS BLUE SHIEDL, BLUE CROSS BLUESHIELD]
+  TML INTERGOVERNMENTAL RISK POOL: [TML INTERGOVERNMENTAL, TEXAS MUNICIPAL LEAGUE INTERGOVERNMENTAL RISK POOL]
+  STRAND ASSOCIATES INC: ["STRAND ASSOCIATES, INC.", STRAND ASSOCIATES]
+  SCHEIBE CONSULTING LLC: ["SCHEIBE CONSULTING, LLC", SSCHIEBE CONSULTING LLC]
+  CITI CARD: [CITI BANK]
+
+# City-specific notes shown in the site's gaps panel.
+caveats:
+  - >-
+    The checkbook lists payments to vendors, plus pension contributions, health premiums,
+    equipment loans and the sales tax passed to the development corporation. Payroll (run
+    through ADP) and the bonds' principal and interest are not listed, though the city has
+    bonds outstanding (see the debt chart).
+  - >-
+    Pension contributions (TMRS) and employee health premiums appear in the checkbook only from
+    fiscal year 2024 (TMRS also in 2020 and 2021, UnitedHealthcare in 2022). In other years they
+    were paid some other way, so earlier years' totals are lower for that reason alone, and
+    changes are measured from fiscal year 2024.
+  - >-
+    The checkbook gives no account, fund or department, only a short description written for
+    each payment, so categories here are approximate.
+  - >-
+    The checkbook starts in May 2020, so fiscal year 2020 is partial; the newest posted month
+    is partial too.
+  - >-
+    The monthly credit-card bills (Citi, later US Bank) are one payment each; what was bought
+    with the cards isn't listed.
+
+# Investigator's toolkit (site copy); see sources/cities/round_rock/rules.yaml.
+records_request:
+  name: City of El Campo, Request Public Information
+  url: https://www.cityofelcampo.org/government/request_public_information.php
+records_asks:
+  - title: What each payment was charged to
+    why: >-
+      The checkbook lists vendor, date, description and amount, but its Category and Account
+      Number columns are empty, so the fund and department behind a payment can't be seen.
+    ask: >-
+      The City of El Campo accounts payable payment detail for fiscal years 2021 through 2026,
+      with, for each payment, the check or draft number, payee, date, amount, fund, department
+      and general ledger account. This request does not seek the names of private individuals
+      paid refunds or reimbursements.
+  - title: Payroll and bond payments
+    why: >-
+      Payroll and the bonds' principal and interest don't appear in the checkbook, so the
+      largest parts of what the city pays out can't be followed from it.
+    ask: >-
+      For each month from October 2020 through September 2026, the city's total gross payroll,
+      taxes and deductions withheld, and net pay; and every payment of bond or certificate of
+      obligation principal and interest, with date, amount, paying agent and issue. This request
+      does not seek information about any individual employee.
+  - title: Development corporation and Section 380 agreements
+    why: >-
+      Each month the city passes sales tax to the El Campo City Development Corporation and pays
+      rebates under Section 380 agreements (a hotel, Leedo, 111 Ave D), but the checkbook shows
+      only amounts.
+    ask: >-
+      The city's active Chapter 380 economic development agreements, with the council action
+      approving each and the amounts paid under each in fiscal years 2021 through 2026, and the
+      El Campo City Development Corporation's annual financial statements for the same years.
+
+# How these records are updated (automatic: the monthly refresh workflow; script: run the
+# adapter's fetch command; download: save the files by hand, then seed) and, unless
+# automatic, the day they were last retrieved. Steps: docs/DATA_UPDATES.md.
+updates:
+  method: download
+  retrieved: 2026-12-16
