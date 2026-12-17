@@ -40,6 +40,7 @@ PAYEES = {
                 r"FIREMEN'S RELIEF|POLICE OFFICERS' PENSION|MUNICIPAL EMPLOYEES' PENSION",
 }
 SIGNIFICANT = 5_000_000  # summed over every published year
+SIGNIFICANT_SHARE = 0.02  # for small cities: 2% of everything they paid, if that is less
 
 
 @pytest.mark.parametrize("city", sorted(CITIES))
@@ -73,18 +74,19 @@ def test_flags_agree_with_the_published_payees(city):
     summary = json.loads((OUT / city / "summary.json").read_text())
     category = lambda pattern: sum(sum(c["amount"]) for c in summary["payments"]["categories"]
                                    if re.search(pattern, c["name"], re.I))
+    significant = min(SIGNIFICANT, SIGNIFICANT_SHARE * category(r"."))
     for key, pattern in PAYEES.items():
         paid = payee_totals(city, pattern)
         if f[key] is True:
             # Houston pays its pension systems through custodian banks, so a pension category
             # (sorted by accounting code) is evidence too.
             shown = max(paid, category(r"pension") if key == "pensions" else 0)
-            assert shown >= SIGNIFICANT, f"{city}: says it includes {key}, but its records show ${shown:,.0f}"
+            assert shown >= significant, f"{city}: says it includes {key}, but its records show ${shown:,.0f}"
         if f[key] is False:
-            assert paid < SIGNIFICANT, f"{city}: says it leaves out {key}, but its payees show ${paid:,.0f}"
+            assert paid < significant, f"{city}: says it leaves out {key}, but its payees show ${paid:,.0f}"
     debt = category(r"debt|bond")
     if f["bonds"] is True:
-        assert debt >= SIGNIFICANT, f"{city}: says it includes bond payments, but has no debt category"
+        assert debt >= significant, f"{city}: says it includes bond payments, but has no debt category"
 
 
 def test_partial_needs_a_note():

@@ -1,0 +1,277 @@
+# Van: city-specific knowledge used by the adapter and core/categorize.py.
+jurisdiction: van
+display_name: Van
+search_example: Pape-Dawson
+# Where the city sits on the site's Texas map (city hall, longitude/latitude), and
+# which side of the dot to try first for its name (the site moves it if that side is taken).
+map: {lon: -95.6366, lat: 32.5235, label: right}
+fiscal_year_start_month: 10   # each report covers October 1 - September 30
+
+source:
+  name: City of Van, Financial Transparency (check registers)
+  url: https://tx-van.civicplus.com/2342/Financial-Transparency
+  records: check registers   # what the site calls these records ("as listed in its ...")
+  # The payee column as the source labels it, for "search the files for ..." on the page.
+  payee_field: Vendor Name
+
+# Site copy for the comparison page: what these payment records include.
+coverage: >-
+  Includes payments to vendors, the money moved to the payroll account each pay period (wages
+  plus payroll taxes, pension and health contributions), bond payments, and the sales tax
+  passed to the Van Economic Development Corporation. Leaves out the city's deposits into its
+  own investment pools, and the payroll account's payments of taxes, pension and health
+  premiums, which come out of the payroll money already counted.
+# What these records include, for the reading guide's table (site/guide.html#coverage):
+# true, false or partial, optionally with a note (partial needs one). Keep in line with
+# `coverage`; tests/test_records_include.py checks both against the published payees.
+records_include:
+  payroll: {value: true, note: "Money moved to the payroll account each pay period"}
+  pensions: {value: partial, note: "Inside the payroll transfers; listed in the gaps panel"}
+  bonds: true
+  purpose: true
+
+# Site copy: how payments are sorted into the categories below.
+category_basis: >-
+  Payments are sorted into categories using the account the city charged each line to (for
+  example "Sales Tax Due to EDC", "I&S Indebitness", "Replace Water Well # 4").
+
+# The yearly reports ("Expense Approval Report", by fund), saved by hand into data/raw/van/
+# (gitignored: they name residents) with the fiscal year each covers, then turned into the
+# committed cache with `uv run python -m sources.cities.van seed`. FY2023 is Excel, later
+# years are PDF printed from the same report. The seed checks every line against its fiscal
+# year, every fund against its printed total, every account against the report's account
+# summary, and the grand total.
+files:
+  "FY23 Check Register.xlsx": 2023
+  "FY24 Expense Approval Report.pdf": 2024
+  "FY25 Check Registers.pdf": 2025
+  "Expense Approval Report_Check Register FY26.pdf": 2026
+
+# Accounts whose lines don't add up to the report's own account summary, with the summary's
+# amount minus the lines' total. FY2026's electricity lines for administration and the court
+# (split by the cent between the two) differ from the summary by two cents each way; the
+# fund and grand totals match the lines.
+summary_differences:
+  2026:
+    100-10-56050: 0.02
+    100-20-56050: -0.02
+
+# Money the city moves into its own investment pools (TexPool and LOGIC, from the water and
+# wastewater fund and the hotel occupancy tax fund). Not payments to anyone: left out of every
+# total and counted in the gaps panel. Same conditions as categories.
+own_transfers:
+  - name: Deposits into the city's investment pools
+    # The bank's wire fee charged to the same account is a payment and stays.
+    match: all
+    account_contains: ["-60830", "-60845"]
+    payee_starts_with: [TexPool, Logic Investment]
+
+# The payroll fund (900) pays federal payroll taxes, the city's and employees' pension
+# contributions, health premiums and other deductions out of the money the city's funds moved
+# to the payroll account (the "REI PAYROLL" lines, counted as Payroll). Counting both would
+# count those amounts twice, so the payroll fund's lines are left out of totals and listed in
+# the gaps panel.
+payroll_fund: "900"
+
+# Payees who are private people in personal matters: their names and descriptions are
+# replaced by these labels when the cache is written (the repository is public), and the
+# lines are still counted. First match wins. Checked by hand on 2026-12-16 against every
+# name-shaped payee.
+withhold_payees:
+  - name: Refunds to residents (names withheld)
+    # Overpayments, a reissued check and an insurance refund.
+    payee_may_be_person: true
+    description_contains: [REFUND, OVERPAY, REISSUE CK]
+    # A contractor paid back for costs of his contract with the school district.
+    except_payees: [Ron Duke]
+  - name: Jurors and witnesses (names withheld)
+    account_contains: ["-51912"]
+    description_contains: [JURY PAY, WITNESS FEE]
+  - name: Election workers (names withheld)
+    payee_may_be_person: true
+    description_contains: [ELECTION STAFF, ELECTION WORKER, ELECTION JUDGE]
+  - name: Claims paid to individuals (names withheld)
+    # One-time payments to individuals for tires, charged to police vehicle repairs.
+    payee_may_be_person: true
+    description_contains: [TIRE REPLACEMENT]
+  - name: Employee allowances, travel and work expenses (names withheld)
+    # Volunteer firefighters' mileage, phone and vehicle allowances, travel and training,
+    # employees paid back for uniforms, boots and purchases, the police dog handler's costs
+    # (K-9 Officer Expenses) and an employee paid for processing checks.
+    payee_may_be_person: true
+    account_contains: ["-51160", "-51915", "-51920", "-56800", "-56010", "-53360"]
+    description_contains: ["REI FOR", REIMBURSE, FIRE SCHOOL, TRAVEL, MILEAGE, PROCESSING CKS]
+    # Council members (paid a monthly stipend on 100-12-51901), whose expenses stay public,
+    # and contractors billing costs with their fees.
+    except_payees: [Charles Ryan, Mark Heatwole, Ernest Burns, Laura Duncan, Tammy Huff,
+                    William L. Dwyer, Samantha Smith, Mark Thompson, Melissa Megan Rust,
+                    Linzy Neal, Ron Duke]
+
+# Employees paid back for work costs (core/people.py): names of the people withheld above
+# who read as names are also replaced by "[employee]" in other lines' descriptions.
+withhold_employee_expenses:
+  name: Employee allowances, travel and work expenses (names withheld)
+  expense_patterns: ['MILEAGE', 'TRAVEL', '\bREI FOR\b', 'REIMBURSE', 'FIRE SCHOOL', 'UNIFORM', 'K ?- ?9']
+  max_other_payments: 2500
+
+# Organizations whose names carry no INC/LLC-style word, so the rules above (and the "who got
+# paid" lists) would otherwise take them for people. Checked by hand on 2026-12-16.
+named_organizations: [TYLER BEVERAGES, VAN BASEBALL ASSOCITATION, VAN CHAMBER OF COMMERCE,
+                      VAN COMMUNITY CHRUCH, TYLER FIRE EXTINGUISHER COMPA…, CHRISTUS EMS,
+                      CIVIC PLUS, MPA FIREWORKS, CYNERGY TECHNOLOGY, ALSAY INCORPORATED]
+
+# Withheld labels and the payroll transfers: the name isn't the organization paid, so they
+# stay out of the "who got paid" lists.
+unnamed_payee_pattern: 'names withheld|payroll account'
+
+transactions:
+  payment_ids: false   # no check number is published; the stand-in is the report and row
+  # Child-support case numbers and employees' names in the payroll fund's descriptions,
+  # employees named on supplemental insurance premiums, and payroll transfers for one
+  # employee's hours or final pay.
+  hide_descriptions_for: [Texas Child Support SDU, Allianz]
+  hide_descriptions_where:
+    - description_contains: ["TMRS- ", "CASE ID", "CAMPBELL", " CLOSE O", "HOURS - "]
+
+# Fields: payee_raw, description_raw, account (account_code, e.g. 100-99-60100), fund,
+# category_published (the account's name). First match wins, so order matters. 7 colors: 6
+# categories plus the default.
+categories:
+  - name: Payroll
+    account_contains: ["-22900"]
+    description: >-
+      The money moved from the general fund and the water and wastewater fund to the payroll
+      account each pay period ("REI PAYROLL"). It pays employees' wages and, out of the same
+      money, federal payroll taxes, the city's and employees' contributions to the Texas
+      Municipal Retirement System and health premiums to the Texas Municipal League's benefits
+      pool (those payments are listed in the gaps panel, not counted again).
+  - name: Debt service
+    account_contains: ["-53700", "-53705"]
+    description: >-
+      Principal and interest on the city's certificates of obligation (2017, 2019 and 2022)
+      and general obligation bonds, paid through the paying agent (Amegy Bank and Zions'
+      corporate trust), plus loan and lease payments for equipment and vehicles (Citizens 1st
+      Bank and others).
+  - name: Construction, land & equipment
+    account_contains: ["-57128", "-57131", "-57133", "-57123", "-57125", "-57120", "-57150",
+                        "-57580", "-57138", "-57450", "-59305", "-59300", "-53812", "-53102"]
+    fund_starts_with: ["415", "417", "419"]
+    description: >-
+      Capital projects and equipment: replacing water wells 3 and 4, the wastewater plant, the
+      Bois D'Arc water line, street and road projects, water and sewer line extensions, land,
+      vehicles (Enterprise Fleet's leases and loans from Texas National Bank), radios and
+      patrol-car equipment.
+  - name: Utilities & garbage
+    account_contains: ["-56050", "-56420"]
+    description: >-
+      Electricity and gas for city buildings, water wells, lift stations and street lights
+      (TXU Energy, Wood County Electric, CenterPoint), and residential garbage collection by
+      Republic Services, which the city bills to utility customers.
+  - name: Other governments & agencies
+    pass_through: true
+    account_contains: ["-60250", "-20920", "-60150"]
+    description: >-
+      State court costs and fees collected by the municipal court, sales tax collected on
+      garbage service, both sent to the Comptroller, and the city's share of the Van Zandt
+      County Appraisal District's budget.
+  - name: Grants & economic development
+    account_contains: ["-60100", "-56425"]
+    payee_starts_with: [Victron Stores]
+    description: >-
+      The share of sales tax passed each month to the Van Economic Development Corporation,
+      costs the city pays for the corporation and is paid back for, and tax abatement
+      payments to Victron Stores (a convenience-store chain) under an agreement with the city.
+
+# Spending chart: categories bottom to top, each with its palette slot (1-7). Slots mean
+# the same thing in every city where they can (1 construction, 2 debt service, 3 pensions
+# and benefits, 4 grants and incentives, 5 other public bodies, 6 utilities or equipment,
+# 7 land, payroll or tourism), so a category keeps its color as cities and years change.
+# The default category goes on top in gray. Neighbors must not be a pair that fails the
+# palette check (tests/test_publish.py lists them).
+chart_stack:
+  Payroll: 7
+  Debt service: 2
+  Construction, land & equipment: 1
+  Utilities & garbage: 6
+  Other governments & agencies: 5
+  Grants & economic development: 4
+
+default_category: Everything else
+default_category_description: >-
+  All other payments: repairs and maintenance of buildings, water wells, sewers and the
+  wastewater plant, fuel, chemicals, insurance (the Texas Municipal League risk pool),
+  software and IT services, legal, engineering and inspection fees, the ambulance contract
+  (Christus EMS), park programs, umpires and events, phones and internet, card-processing
+  fees, the monthly city credit-card bill (Texas Bank and Trust), refunds and allowances
+  listed without names, and supplies.
+
+# Spellings of one payee over time.
+payee_aliases:
+  City of Van Economic Development Corporation: [City of Van Economic Development]
+  ZFNB - Amegy Bank Corporate Trust: [ZFNB -Amegy Bank Corporate Trust, ZFNB Corporate Trust Wire]
+  Enterprise Fleet Management: [Enterprise Fleet Managemnet Customer Billing]
+  Northwestern Mutual: [Northwestern Mutual Group Insuance Admin]
+  Citizens 1st Bank Tyler: [Citizens 1st Bank  Tyler]
+
+# City-specific notes shown in the site's gaps panel.
+caveats:
+  - >-
+    These are the city's "Expense Approval Reports": every bill posted for payment, by fund and
+    account, with its post date. No check numbers or payment dates are published, so a line
+    here is a bill approved for payment, not a check.
+  - >-
+    Payroll is the money moved to the payroll account each pay period. The payroll account
+    then pays employees and, from the same money, federal payroll taxes, pension contributions
+    and health premiums; those payments are listed in the gaps panel but not counted again.
+    Individual salaries are not published.
+  - >-
+    In the PDF reports (fiscal years 2024 to 2026) long payee names and descriptions are cut
+    off ("…"). Where the full name appears elsewhere in the reports it is used; otherwise the
+    name is shown as cut off.
+  - >-
+    The monthly city credit-card bill (Texas Bank and Trust) is split by cardholder and
+    account, so what was bought is visible only by account, not by store.
+
+# Investigator's toolkit (site copy); see sources/cities/round_rock/rules.yaml.
+records_request:
+  name: City of Van, Open Records Request
+  url: https://tx-van.civicplus.com/2327/Open-Records-Request
+records_asks:
+  - title: Checks and payment dates
+    why: >-
+      The reports list bills by the date they were posted, with an invoice number but no
+      check number or payment date.
+    ask: >-
+      The City of Van check register for fiscal years 2023 through 2026: for each check or
+      electronic payment, its number, date, payee, amount and the bills it paid. This request
+      does not seek the names of private individuals paid refunds or reimbursements.
+  - title: Payroll totals
+    why: >-
+      Payroll appears as the money moved to the payroll account each pay period, without the
+      split between wages, taxes and benefits.
+    ask: >-
+      For each pay date in fiscal years 2023 through 2026, the city's total gross payroll,
+      employer taxes and contributions, amounts withheld, and net pay, by fund. This request
+      does not seek information about any individual employee.
+  - title: The Victron Stores abatement
+    why: >-
+      The city paid Victron Stores about $283,000 over fiscal years 2023 to 2026, charged to
+      "Refund / Reimbursement" and described only as "ABATEMENT".
+    ask: >-
+      The agreement under which the City of Van makes abatement payments to Victron Stores,
+      LP, the council action approving it, and the calculation behind each payment made in
+      fiscal years 2023 through 2026.
+  - title: Economic development corporation
+    why: >-
+      Each month the city passes a share of sales tax to the Van Economic Development
+      Corporation, about $300,000 a year, but the reports show only the amounts.
+    ask: >-
+      The Van Economic Development Corporation's annual budgets and financial statements for
+      fiscal years 2023 through 2026, and the list of its payments over $5,000 in those years.
+
+# How these records are updated (automatic: the monthly refresh workflow; script: run the
+# adapter's fetch command; download: save the files by hand, then seed) and, unless
+# automatic, the day they were last retrieved. Steps: docs/DATA_UPDATES.md.
+updates:
+  method: download
+  retrieved: 2026-12-16
