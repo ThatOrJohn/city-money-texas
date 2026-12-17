@@ -289,6 +289,20 @@ def test_category_detail_adds_up(site_json):
             assert {n for n, _ in y["rows"]} <= names  # every name opens in the payee search
     payroll = next(c for c in d["categories"] if c["name"] == "Payroll")
     assert payroll["years"][3]["rows"][0][0] == "EMPLOYEES"
+    # Labels standing in for unnamed payees are flagged; published names, payroll included, aren't.
+    listed = {n for c in d["categories"] for y in c["years"] for n, _ in y["rows"]}
+    assert set(d["unnamed"]) <= listed and "EMPLOYEES" not in d["unnamed"]
+
+
+def test_unnamed_label():
+    from core.publish import unnamed_label
+    rules = {"withhold_payees": [{"name": "Court refund (name withheld)"}],
+             "transactions": {"hide_descriptions_for": ["ZZONE TIME VENDOR"]},
+             "unnamed_payee_pattern": "one[- ]time vendor"}
+    assert unnamed_label("Court refund (name withheld)", rules)
+    assert unnamed_label("ZZONE TIME VENDOR", rules)
+    assert unnamed_label("GENERAL ONE-TIME VENDOR", rules)
+    assert not unnamed_label("SPAWGLASS CONTRACTORS, INC.", rules)
 
 
 @pytest.mark.parametrize("city", list(CITIES))

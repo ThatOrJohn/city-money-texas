@@ -65,6 +65,7 @@
         <ul>
           <li><a href="#overview" aria-current="true">Key figures</a></li>
           <li id="nav-story" hidden><a href="#story">The story</a></li>
+          <li id="nav-flow" hidden><a href="#flow">The year as a flow</a></li>
           <li id="nav-leads" hidden><a href="#leads">Who got paid</a></li>
           <li><a href="#spending">Spending</a></li>
           <li id="nav-monthly" hidden><a href="#monthly">Month by month</a></li>
@@ -117,6 +118,26 @@
           <ol class="story-steps" id="story-steps"></ol>
         </div>
         <p class="source" id="story-source"></p>
+      </section>
+
+      <section id="flow" aria-labelledby="flow-heading" hidden>
+        <div class="report-heading">
+          <h2 id="flow-heading">One year, from the total to who got paid</h2>
+          <label class="year-control">Complete fiscal year <select id="flow-year"></select></label>
+        </div>
+        <p class="section-intro" id="flow-intro"></p>
+        <figure class="chart-card flow-figure" aria-labelledby="flow-title">
+          <h3 id="flow-title" class="chart-title"></h3>
+          <p class="chart-subtitle" id="flow-subtitle"></p>
+          <div class="flow-key" id="flow-key"></div>
+          <div class="flow-chart" id="flow-chart"></div>
+          <details class="table-view">
+            <summary>Show the numbers</summary>
+            <div id="flow-table"></div>
+          </details>
+          <figcaption class="source" id="flow-source"></figcaption>
+        </figure>
+        <p class="flow-share" id="flow-share" hidden></p>
       </section>
 
       <section id="leads" aria-labelledby="leads-title" hidden>

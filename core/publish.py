@@ -346,7 +346,22 @@ def category_detail(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any]
             years.append({"rows": [[r.name, _money(r.amount)] for r in top.itertuples()],
                           "rest_amount": _money(rest["amount"].sum()), "rest_count": int(len(rest))})
         categories.append({"name": name, "years": years})
-    return {"status": "ok", "by": by, "fiscal_years": fys, "categories": categories}
+    listed = {row[0] for c in categories for y in c["years"] for row in y["rows"]}
+    return {"status": "ok", "by": by, "fiscal_years": fys, "categories": categories,
+            # Listed labels that stand in for payees the records don't name (withheld people,
+            # one-time vendors): the flow chart shows them as gaps, not as names.
+            "unnamed": sorted(n for n in listed if by == "payee" and unnamed_label(n, rules))}
+
+
+def unnamed_label(name: str, rules: dict[str, Any]) -> bool:
+    """A payee label that hides who was paid: a withheld-name label, a payee whose descriptions
+    are hidden (one-time vendors), or a match for the city's unnamed_payee_pattern."""
+    if name in {r["name"] for r in rules.get("withhold_payees", [])}:
+        return True
+    if name in set(transactions_config(rules).get("hide_descriptions_for", [])):
+        return True
+    pattern = rules.get("unnamed_payee_pattern")
+    return bool(pattern and re.search(pattern, name, re.I))
 
 
 MONTHLY_TOP = 8  # largest payment lines listed for each month
