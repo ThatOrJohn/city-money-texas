@@ -5,6 +5,7 @@ import { cityDirectory } from "./shell.js";
 import { texasMap } from "./texasmap.js";
 import { citeText } from "./cite.js";
 import { renderStory } from "./story.js";
+import { renderFlow } from "./flow.js";
 import { csvButton, requestBox, requestLetter, slug } from "./toolkit.js";
 import * as f from "./format.js";
 
@@ -1677,7 +1678,11 @@ async function main() {
     const openPayee = lazySearch(city, summary);
     const year = $("report-year");
     const { comparable, last } = yearSpan(summary.payments);
-    year.replaceChildren(...fys.map((fy, i) => comparable[i] ? h("option", { value: fy }, f.fy(fy)) : null).filter(Boolean).reverse());
+    const yearOptions = () => fys.map((fy, i) => comparable[i] ? h("option", { value: fy }, f.fy(fy)) : null).filter(Boolean).reverse();
+    const flowYear = $("flow-year");
+    year.replaceChildren(...yearOptions());
+    flowYear.replaceChildren(...yearOptions());
+    const flowLink = (name) => payeeLink(city, name, openPayee);
     const updateReport = () => {
       const requested = fys.indexOf(Number(new URLSearchParams(location.search).get("year")));
       const index = comparable[requested] ? requested : last;
@@ -1688,17 +1693,24 @@ async function main() {
         return;
       }
       year.value = String(fys[index]);
+      flowYear.value = year.value;
       renderOverview(summary, cats, index);
+      // Shown before drawing, so the chart is measured at its real width.
+      $("flow").hidden = false;
+      $("flow").hidden = !renderFlow(summary, cats, index, { payeeLink: flowLink });
+      $("nav-flow").hidden = $("flow").hidden;
       $("hundred").hidden = !renderHundred(summary, cats, index);
       $("investigate-link").href = `./investigate.html?${new URLSearchParams({ city, year: year.value })}`;
     };
     updateReport();
-    year.addEventListener("change", () => {
+    const chooseYear = (value) => {
       const url = new URL(location.href);
-      url.searchParams.set("year", year.value);
+      url.searchParams.set("year", value);
       history.pushState(null, "", url);
       updateReport();
-    });
+    };
+    year.addEventListener("change", () => chooseYear(year.value));
+    flowYear.addEventListener("change", () => chooseYear(flowYear.value));
     window.addEventListener("popstate", updateReport);
     renderSpending(summary, cats, renderCategoryDetail(summary, cats, city, openPayee));
     $("monthly").hidden = !renderMonthly(summary, cats, city, openPayee);

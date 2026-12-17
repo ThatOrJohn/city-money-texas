@@ -47,7 +47,7 @@ How this project chooses and draws charts. Three references, each with its own j
 | Part to whole, one year | Of every $100 | Single 100% bar with whole dollars | Waffle chart (10×10) |
 | Distribution in time / pattern | When a payee is paid | Calendar heatmap (`monthGrid`) | Strip plot of line amounts |
 | Geolocation | Which cities are covered | Dot map on a state outline (`texasMap`) | — (no choropleth: values aren't area-based) |
-| Flow | Money from source to category | Not used yet | Sankey (Data Viz Project and the Catalogue both list it); only if we can show revenue → spending honestly, which current data can't |
+| Flow, one year | How a year's payments split into categories and then payees | Three-column Sankey starting from the year's payments (`site/src/flow.js`) | Revenue → spending is **not** drawn: the records don't say which money paid for which payment |
 
 ## Review of current charts (2026-12-09)
 
@@ -58,3 +58,13 @@ Checked against the principles above, then changed:
 - **Small multiples for the spending chart.** A "One chart per category" option under the spending title draws each category on one shared scale (largest first, the default category last), with its change between the compared years. It answers "did this category grow?", which the stacked columns' inner segments can't. Selecting a column opens the category drill-down, as on the stacked chart.
 
 Already in line: no dual axes, zero baselines on bars, recessive axes, sorted bar tables, dumbbell on the comparison page, gaps drawn rather than hidden, a table for every chart.
+
+## The year as a flow (2026-12-16)
+
+`#flow` on the city page (`site/src/flow-model.js` for selection and layout, `flow.js` for drawing): one complete fiscal year as a Sankey. Left, the year's payments; middle, categories (largest first, the gray default last); right, each category's largest payees from `category_detail` (departments for Austin, Houston and Dallas), then "N other payees" for the rest.
+
+- **The flow starts from payments, never from revenue.** Drawing sales tax into categories would say sales tax paid for particular things, which the records can't show. The intro and the source line say so.
+- **Pass-throughs are striped** (ribbons and payee nodes, in the category's own color), so pension, health-claim and bond payments read differently from contracts without new hues. The key names solid, striped and grouped.
+- **Selection:** at most 18 payees by name, 4 per category, each at least 0.75% of the year. Labels standing in for unnamed payees (`category_detail.unnamed`: withheld labels, one-time vendors, `unnamed_payee_pattern`) are shown in italics and not counted as names. Redacted lines and categories that net to a refund are listed in the source line.
+- **Labels** sit beside their own nodes: leaves spread apart where labels need more room than their dollars, and each category's block is at least as tall as its two-line label (`site/tests/flow.test.js` checks every city and year at 960 and 390 px). Under 640 px the total column is dropped (the title states it).
+- **Screenshots:** the title is the takeaway, every value is labeled on the drawing, and a source line ("City Money Texas · source, records through … · cash paid out, not the budget") is inside the SVG so a cropped image keeps its attribution. The table under "Show the numbers" has every node with its share of the year; pointing at a category mutes the rest.

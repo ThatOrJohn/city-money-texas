@@ -792,3 +792,42 @@ html:not(.city-view) body:has(#start) .site-footer :is(.footer-title, #sources-l
   .story-steps { padding: 0; }
   .story-skip { display: none; }
 }
+
+/* ---------- One year as a flow (flow.js) ---------- */
+.flow-chart { overflow-x: auto; margin-block: .75rem .5rem; }
+.flow-svg { display: block; font-family: var(--sans); }
+.flow-link { fill-opacity: .32; transition: fill-opacity .15s; }
+.flow-link.is-rest { fill-opacity: .14; }
+.flow-link.is-pass { fill-opacity: 1; }
+.flow-stripe-bg { fill-opacity: .14; }
+.flow-stripe { fill-opacity: .7; }
+.flow-cat-label text { stroke-width: 4px; }
+.flow-node.flow-total { fill: var(--ink); }
+.flow-node.flow-rest { fill: var(--axis); }
+.flow-node.is-pass { stroke-width: 1.5px; }
+.flow-node.is-pass.s1 { stroke: var(--s1); } .flow-node.is-pass.s2 { stroke: var(--s2); }
+.flow-node.is-pass.s3 { stroke: var(--s3); } .flow-node.is-pass.s4 { stroke: var(--s4); }
+.flow-node.is-pass.s5 { stroke: var(--s5); } .flow-node.is-pass.s6 { stroke: var(--s6); }
+.flow-node.is-pass.s7 { stroke: var(--s7); } .flow-node.is-pass.other { stroke: var(--other); }
+.flow-svg text { fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+.flow-label { font-size: 12px; }
+.flow-label-amount { font-weight: 600; font-variant-numeric: tabular-nums; }
+.flow-label-muted { font-size: 12px; fill: var(--ink-2) !important; }
+.flow-label-unnamed { font-style: italic; }
+.flow-label-strong { font-size: 13px; font-weight: 650; }
+.flow-label-small { font-size: 11.5px; fill: var(--ink-2) !important; font-variant-numeric: tabular-nums; }
+.flow-total-value { font: 520 24px/1 var(--serif); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.flow-leader { fill: none; stroke: var(--ink-2); stroke-width: 1px; stroke-opacity: .6; }
+.flow-foot { font-size: 11px; fill: var(--ink-2) !important; stroke: none !important; }
+/* Pointing at a category mutes the others. */
+.flow-svg.is-focused .flow-link:not(.is-on) { opacity: .25; }
+.flow-svg.is-focused .flow-node[data-category]:not(.is-on),
+.flow-svg.is-focused .flow-labels [data-category]:not(.is-on) { opacity: .4; }
+.flow-key ul { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; margin: .5rem 0 0; padding: 0; list-style: none; font-size: .85rem; color: var(--ink-2); }
+.flow-key li { display: inline-flex; align-items: center; gap: .45rem; }
+.flow-swatch { display: inline-block; inline-size: 1.4rem; block-size: .75rem; flex: none; }
+.flow-swatch.solid { background: color-mix(in srgb, var(--ink-2) 45%, transparent); }
+.flow-swatch.striped { background: repeating-linear-gradient(45deg, var(--ink-2) 0 2px, color-mix(in srgb, var(--ink-2) 15%, transparent) 2px 5px); }
+.flow-swatch.rest { background: color-mix(in srgb, var(--ink-2) 18%, transparent); border-inline-end: 3px solid var(--axis); }
+.flow-indent { padding-inline-start: 1.25rem; display: inline-block; }
+@media (prefers-reduced-motion: reduce) { .flow-link { transition: none; } }
