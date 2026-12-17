@@ -44,3 +44,6 @@ data/raw/georgetown/*.xlsx
 # Monahans' check registers name residents; only the seeded cache is committed.
 data/raw/monahans/*.xlsx
 data/raw/monahans/*.pdf
+# Van's check registers name residents; only the seeded cache is committed.
+data/raw/van/*.xlsx
+data/raw/van/*.pdf
