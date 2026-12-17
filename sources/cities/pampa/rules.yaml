@@ -1,0 +1,570 @@
+# Pampa: city-specific knowledge used by the adapter and core/categorize.py.
+jurisdiction: pampa
+display_name: Pampa
+search_example: Canadian River
+# Where the city sits on the site's Texas map (city hall, longitude/latitude), and
+# which side of the dot to try first for its name (the site moves it if that side is taken).
+map: {lon: -100.9599, lat: 35.5364, label: right}
+fiscal_year_start_month: 10   # FY26 = Oct 2025 - Sep 2026
+
+source:
+  name: City of Pampa, Check Registers
+  url: https://www.cityofpampa.org/departments/finance/financial_services/check_registers.php
+  records: check registers   # what the site calls these records ("as listed in its ...")
+  # The payee column as the source labels it, for "search the files for ..." on the page.
+  payee_field: DESCRIPTION (the payee's name)
+
+# Site copy for the comparison page: what these payment records include.
+coverage: >-
+  Includes payments to vendors and contractors, the money moved to the payroll account each
+  pay period (net pay), payroll taxes, TMRS pension contributions, health insurance premiums,
+  wholesale water from the Canadian River Municipal Water Authority, and the sales tax passed
+  to the Pampa Economic Development Corporation. Bond payments are made from separate accounts
+  and aren't listed. The registers give only the payee's name, cut to 30 characters: no
+  purpose, fund or department.
+# What these records include, for the reading guide's table (site/guide.html#coverage):
+# true, false or partial, optionally with a note (partial needs one). Keep in line with
+# `coverage`; tests/test_records_include.py checks both against the published payees.
+records_include:
+  payroll: {value: true, note: "Net pay, moved to the payroll account each pay period"}
+  pensions: true
+  bonds: {value: false, note: "Money is moved to bond accounts by ledger entry; the payments aren't listed"}
+  purpose: false
+
+# Site copy: how payments are sorted into the categories below.
+category_basis: >-
+  The registers give only the payee's name, so payments are sorted into categories by payee
+  (for example, the payroll account, TMRS and the insurers, the water authority and power
+  companies, contractors and equipment dealers, the county and state agencies).
+
+# Monthly check registers from the Check Registers page, downloaded on 2026-12-16 (the site
+# allows scripts) into data/raw/pampa/ (gitignored: they name residents) and turned into the
+# committed cache with `uv run --group dev python -m sources.cities.pampa seed`. Each file is
+# listed under the city's own file name with the month it covers; the seed checks that the
+# file prints that month, every line's date, and every type's total.
+#
+# Registers before October 2015 list checks only, without bank drafts (payroll, pensions,
+# health premiums, water), so they are downloaded but not used. The site's link for June 2025
+# ("Check Register - June 25.pdf") holds an earlier printing of July 2025; July.pdf, used here,
+# has the same lines plus four offsetting ledger entries.
+first_month: 2015-10
+files:
+  october_15.pdf: 2015-10
+  november_15.pdf: 2015-11
+  december_15.pdf: 2015-12
+  january_16.pdf: 2016-01
+  february_16.pdf: 2016-02
+  march_16.pdf: 2016-03
+  april_16.pdf: 2016-04
+  may_16.pdf: 2016-05
+  june_16.pdf: 2016-06
+  july_16.pdf: 2016-07
+  aug_16.pdf: 2016-08
+  sept_16.pdf: 2016-09
+  oct_16.pdf: 2016-10
+  nov_16.pdf: 2016-11
+  dec_16.pdf: 2016-12
+  jan_17.pdf: 2017-01
+  feb_17.pdf: 2017-02
+  mar_17.pdf: 2017-03
+  apr_17.pdf: 2017-04
+  may_17.pdf: 2017-05
+  jun_17.pdf: 2017-06
+  jul_17.pdf: 2017-07
+  aug_17.pdf: 2017-08
+  sept_17.pdf: 2017-09
+  oct_17.pdf: 2017-10
+  nov_17.pdf: 2017-11
+  dec_17.pdf: 2017-12
+  jan_18.pdf: 2018-01
+  feb_18.pdf: 2018-02
+  mar_18.pdf: 2018-03
+  april_18.pdf: 2018-04
+  may_18.pdf: 2018-05
+  june_18.pdf: 2018-06
+  july_18.pdf: 2018-07
+  aug_18.pdf: 2018-08
+  october_18.pdf: 2018-10
+  november_18.pdf: 2018-11
+  december_18.pdf: 2018-12
+  january_19.pdf: 2019-01
+  february_19.pdf: 2019-02
+  march_19.pdf: 2019-03
+  april_19.pdf: 2019-04
+  may_19.pdf: 2019-05
+  june_19.pdf: 2019-06
+  july_19.pdf: 2019-07
+  august_19.pdf: 2019-08
+  september_19.pdf: 2019-09
+  oct_2019.pdf: 2019-10
+  nov_2019.pdf: 2019-11
+  dec_2019.pdf: 2019-12
+  jan_2020.pdf: 2020-01
+  feb_2020.pdf: 2020-02
+  march_2020.pdf: 2020-03
+  april_2020.pdf: 2020-04
+  may_2020.pdf: 2020-05
+  june_2020.pdf: 2020-06
+  july_2020.pdf: 2020-07
+  aug_2020.pdf: 2020-08
+  sep_2020.pdf: 2020-09
+  cr_check_reconciliation_register_oct_20.pdf: 2020-10
+  cr_check_reconciliation_register_-_9966.pdf: 2020-11
+  cr_check_reconciliation_register_-_dec_20.pdf: 2020-12
+  cr_check_reconciliation_register_-_jan_21.pdf: 2021-01
+  cr_check_reconciliation_register_-_feb_21.pdf: 2021-02
+  cr_check_reconciliation_register_-_march_21.pdf: 2021-03
+  cr_check_reconciliation_register_-_april.pdf: 2021-04
+  cr_check_reconciliation_register_-_may_21.pdf: 2021-05
+  cr_check_reconciliation_register_-_june_21.pdf: 2021-06
+  cr_check_reconciliation_register_-_july_21.pdf: 2021-07
+  cr_check_reconciliation_register_-_august_21.pdf: 2021-08
+  cr_check_reconciliation_register_-_september_21.pdf: 2021-09
+  check_register-october_21.pdf: 2021-10
+  check_register-november_21.pdf: 2021-11
+  check_register-december_21.pdf: 2021-12
+  check_register-january_22.pdf: 2022-01
+  check_register-february_22.pdf: 2022-02
+  check_register-march_22.pdf: 2022-03
+  check_register-april_22.pdf: 2022-04
+  check_register-may_22.pdf: 2022-05
+  check_register-june_22.pdf: 2022-06
+  check_register-july_22.pdf: 2022-07
+  check_register-august_22.pdf: 2022-08
+  check_register-september_22.pdf: 2022-09
+  check_register-october_22.pdf: 2022-10
+  check_register-november_22.pdf: 2022-11
+  check_register-december_22.pdf: 2022-12
+  check_register-january_23.pdf: 2023-01
+  check_register-feburary_23.pdf: 2023-02
+  check_register-march_23.pdf: 2023-03
+  check_register-april_23.pdf: 2023-04
+  check_register-may_23.pdf: 2023-05
+  check_register-june_23.pdf: 2023-06
+  check_register-july_23.pdf: 2023-07
+  check_register-august_23.pdf: 2023-08
+  check_register-september_23.pdf: 2023-09
+  check_register-october_23.pdf: 2023-10
+  check_register-november_23.pdf: 2023-11
+  check_register-december_23.pdf: 2023-12
+  check_register-janaury_24.pdf: 2024-01
+  check_register-february_24.pdf: 2024-02
+  check_register-march_24.pdf: 2024-03
+  "Check Register- April 24.pdf": 2024-04
+  "Check Register-May 24.pdf": 2024-05
+  "Check Register-June 24.pdf": 2024-06
+  "Check Register-July 24.pdf": 2024-07
+  "Check Register-August 24.pdf": 2024-08
+  "Check Register-September 24.pdf": 2024-09
+  "Check Register - October 24.pdf": 2024-10
+  "Check Register - November 24.pdf": 2024-11
+  "Check Register - December 24.pdf": 2024-12
+  "Check Register - January 25.pdf": 2025-01
+  "Check Register - February 25.pdf": 2025-02
+  "Check Register - March 25.pdf": 2025-03
+  "Check Register - April25.pdf": 2025-04
+  "Check Register - May 25.pdf": 2025-05
+  July.pdf: 2025-07
+  "Check Register - August 25.pdf": 2025-08
+  "Check Register - September '25.pdf": 2025-09
+  "Check Register - October 25.pdf": 2025-10
+  "Check Register - November 25.pdf": 2025-11
+  "Check Register - December 25.pdf": 2025-12
+  "Check Register - January 26.pdf": 2026-01
+  "Check Register - February 26.pdf": 2026-02
+  "Check Register - March 26.pdf": 2026-03
+  "Check Register - Apr 26.pdf": 2026-04
+  "Check Register - May 26.pdf": 2026-05
+  "Check Register - June 26.pdf": 2026-06
+  "Check Register - July 26.pdf": 2026-07
+  "Check Register - August 26.pdf": 2026-08
+
+# Registers that print a shorter range than their month (the seed checks the printed range).
+short_months:
+  "Check Register - March 25.pdf": 2025-03-25
+# Months with no register on the city's page (checked by hand on 2026-12-16, including likely
+# file names): fiscal years 2018 and 2025 are incomplete and left out of comparisons.
+missing_months: [2018-09, 2025-06]
+
+# Drafts made out to the City of Pampa itself: payroll deductions for health, dental and life
+# insurance moved to the city's own accounts ("CITY OF PAMPA - BCBS", "- UHC", "- FIRSTCARE",
+# "- DTL", "- IMS", "- FT DEARBORN"), most reversed the same day by a ledger entry ("BCBS PD
+# 1/5"), while the insurers are paid separately. Left out of every total and counted in the
+# gaps panel. The payroll transfer and petty cash are real money out.
+own_accounts:
+  payee_starts_with: [CITY OF PAMPA]
+  except_payees: [CITY OF PAMPA - PAYROLL F, CITY OF PAMPA-PETTY CASH]
+# Certificates of deposit: payments to this bank in whole thousands of dollars (the ledger's
+# "CD's issued" corrections and "REDEEM CD" entries match them). Its other drafts, every pay
+# day and never whole thousands, are payroll tax deposits and are counted.
+investment_payees: [FIRSTBANK SOUTHWEST]
+# Ledger entries (folio G) are left out (transfers to bond, tax, grant and imprest accounts,
+# corrections and payroll-deduction offsets), except these, which pay someone outside the city.
+# `name_matches` is a regular expression on the entry's text; `payee` is the name listed.
+ledger_payments:
+  - payee: PAMPA ECONOMIC DEVELOPMENT CORPORATION
+    name_matches: '\bEDC\b'
+  - payee: Card-processing fees
+    name_matches: 'CC FEES|ONLINE FEES|CCS/ONLINE'
+  - payee: AMARILLO AREA FOUNDATION
+    name_matches: 'AMAR\. AREA FOUND'
+
+# Payees who may be private people. Utility customer refunds name the customer. The registers
+# give no purpose, so a resident's refund, an employee's reimbursement and an individual
+# contractor's pay look alike: every name-shaped payee is withheld unless listed under
+# named_organizations below. First match wins.
+withhold_payees:
+  - name: Utility customer refunds (names withheld)
+    payee_starts_with: ["REFUND:"]
+  - name: Payments to individuals (names withheld)
+    payee_may_be_person: true
+    payee_contains: [" "]   # every payee of two words or more; could_be_person decides
+
+# Organizations whose names carry no INC/LLC-style word, so the rule above (and the "who got
+# paid" lists) would otherwise take them for people. Checked by hand on 2026-12-16 for every
+# name-shaped payee paid $2,000 or more in all (229 names); the rest stay withheld. Names as
+# printed (cut to 30 characters), without commas: the check ignores them.
+named_organizations:
+  - "FIRSTBANK SOUTHWEST"
+  - "CANADIAN RIVER MUNICIPAL WATER"
+  - "PAMPA MUNICIPAL CR. UN."
+  - "TML INTERGOVERNMENTAL RISK POO"
+  - "PAMPA ECONOMIC DEVELOPMEN"
+  - "PAMPA ECONOMIC DEVELOPMENT COR"
+  - "PAMPA ECONOMIC DEVELOPMENT CORPORATION"
+  - "Card-processing fees"
+  - "AMARILLO AREA FOUNDATION"
+  - "WARREN CAT"
+  - "UDELHOVEN OILFIELD SYSTEM SERV"
+  - "MANSFIELD OIL"
+  - "METRO FIRE APPARATUS SPECIALIS"
+  - "MUTUAL OF OMAHA"
+  - "PATHWAYZ COMMUNICATION"
+  - "PAMPA CHAMBER OF COMMERCE"
+  - "HOUSTON FREIGHTLINER"
+  - "AMARILLO UTILITY CONTRACTORS"
+  - "WAL-MART COMMUNITY"
+  - "FREIGHTLINER OF AUSTIN"
+  - "PERDUE BRANDON FIELDER COLLINS"
+  - "DOGGETT FREIGHTLINER OF SOUTH"
+  - "HARRINGTON LIBRARY CONSORTIUM"
+  - "L.J. POWER"
+  - "PAMPA FIREFIGHTER'S ASSOCIATIO"
+  - "PAMPA REGIONAL MED CNTR"
+  - "ILLINOIS TOOL WORKS"
+  - "CRAWFORD EXTERIORS"
+  - "PREMIER FLOOR WAREHOUSE"
+  - "PANHANDLE BREATHING AIR"
+  - "AMERICAN FAMILY LIFE"
+  - "COMPTROLLER OF PUBLIC ACCOUNTS"
+  - "FREEDOM MUSEUM"
+  - "BEECHER EMISSION SOLUTION TECH"
+  - "PAMPA SENIOR CITIZENS"
+  - "THE PAMPA NEWS"
+  - "GE CAPITAL"
+  - "MISSOURI GREAT DANE"
+  - "TAYLOR MADE GOLF"
+  - "EDWARD JONES"
+  - "EDWARD JONES-KS"
+  - "CARAHSOFT TECHNOLOGY CORPORATI"
+  - "APODACA BROTHERS CONTRACTORS I"
+  - "FRANKS TRUE VALUE HARDWAR"
+  - "PAMPA PRINT SHOP"
+  - "PAMPA UNITED WAY"
+  - "GARRISON VOLUNTEER FIRE DEPART"
+  - "VISTA COM"
+  - "MEDLEY MATERIAL HANDLING COMPA"
+  - "ANTHONY'S FLOOR CARE"
+  - "ANTHONY FLOOR CARE"
+  - "PRESTIGE FLAG"
+  - "APPLIED CONCEPTS"
+  - "TWIGG'S CUSTOM SHIRTS"
+  - "COLONIAL LIFE"
+  - "HARVESTER CLEANERS"
+  - "UNITED TEACHER ASSOCIATES INSU"
+  - "DAVID'S GOLF SHOP"
+  - "FINISH LINE"
+  - "NEXT STEP"
+  - "COCA-COLA SOUTHWEST BEVERAGES"
+  - "JWC ENVIRONMENTAL"
+  - "WINSTON WATER COOLER"
+  - "PATTERSON VETRANIAN"
+  - "AEG PETROLEUM"
+  - "CLEMENTS CLEANERS"
+  - "CLEMENT CLEANERS"
+  - "LITTLE CAESARS"
+  - "BSN SPORTS"
+  - "POWER PIPE AND TANK"
+  - "BGR SPECIALITIES"
+  - "SIERRA IRRIGATION"
+  - "CLEAR CAREER PROFESSIONALS LL"
+  - "MOTION DSP"
+  - "LUKE'S QUICK LUBE"
+  - "ACE HARDWARE PAMPA"
+  - "TAY'S MIGHTY WASH"
+  - "LONE WOLF GRAPHIX"
+  - "VERONA ITALIAN BISTRO"
+  - "PVP COMMUNICATIONS"
+  - "CLARKE MOSQUITO CONTROL PRODUC"
+  - "PRO PAC"
+  - "HILLAS PACKAGING"
+  - "SERVPRO OF AMARILLO"
+  - "LARAMORE LOCKSMITH"
+  - "OMEGA ELECTRONICS"
+  - "AMERICAN LAUNDRY DISTRIBUTORS"
+  - "FIREHOUSE SOFTWARE"
+  - "DAVID'S QUALITY CONTRACTING L"
+  - "AARON'S LIGHTS"
+  - "CABLE ONE"
+  - "BRANDON FLOWER'S"
+  - "BRANDON'S FLOWER'S"
+  - "ALL AMERICAN PEST CONTROL"
+  - "OFFICEWISE COMMERCIAL INTERIOR"
+  - "PAMPA FIRE EXTINGUISHER SERVIC"
+  - "BEST WESTERN"
+  - "VERIZON WIRELESS"
+  - "BARB'S CATERING"
+  - "COMMONWEALTH OF MASSACHUSETTS"
+  - "ZEPHYR GRAF-X"
+  - "JULIAN'S TRANSMISSION REPAIR I"
+  - "TX POWER"
+  - "GRUVER REDI-MIX"
+  - "CAVELY'S PEST CONTROL"
+  - "NTS COMMUNICATIONS"
+  - "FINLEY'S FOUNTAIN"
+  - "JOHN DEERE FINANCIAL"
+  - "CROWN TROPHY"
+  - "WETHINGTON LANDSCAPE MGMT"
+  - "RANGE SERVANT AMERICA"
+  - "VERDE LANDSCAPE COMPANIES"
+  - "OKLAHOMA SDU"
+  - "OKLAHOMA CENTRALIZED SUPPORT R"
+  - "TRAINING DIVISION.COM"
+  - "MILLER PAPER"
+  - "EAGLE CARPORTS"
+  - "NATIONAL TRENCH SAFETY"
+  - "EMERGENCY REPORTING"
+  - "VALDEZ BRICK AND STONE"
+  - "AMA COMMUNICATIONS"
+  - "THE CARTRIDGE GUYS"
+  - "JOE'S CATERING"
+  - "MORRIS ELEVATOR INSEPCTIONS I"
+  - "FOCUS MAGAZINE"
+  - "SNYDER MOTORSPORTS"
+  - "PANHANDLE AG AIR"
+  - "RHEAMS DIAMOND SHOP"
+  - "DITCH WITCH UNDERCON"
+  - "TACTICAL GEAR"
+  - "SOUTHERN COMPUTER WAREHOUSE IN"
+  - "MID-AMERICAN RESEARCH CHEMICAL"
+  - "ARROW MAGNOLIA INTERNATIONAL I"
+  - "THE NUT HOUSE"
+  - "DEER LAND EMERGENCY PHYSICIANS"
+  - "EXTENDO BED"
+  - "CRAMER MARKETING"
+  - "ELITE LANDSCAPE"
+# Withheld labels: the name isn't the organization paid, so they stay out of the "who got
+# paid" lists.
+unnamed_payee_pattern: 'names withheld|Card-processing fees'
+
+transactions:
+  payment_ids: true   # the published check number (drafts and ledger entries get a file and row too)
+
+# Fields: payee_raw (names as printed, before payee_aliases). First match wins, so order
+# matters. 7 colors: 6 categories plus the default.
+categories:
+  - name: Payroll
+    payee_equals: [CITY OF PAMPA - PAYROLL F]
+    description: >-
+      The money moved from the city's main bank account to its payroll account each pay
+      period, about $190,000 to $300,000 every two weeks. It appears to be net pay: payroll
+      taxes, TMRS and insurance are paid separately (next category). Individual pay isn't
+      published.
+  - name: Pensions, health & payroll deductions
+    payee_starts_with: [TEXAS MUNICIPAL RETIREMEN, T.M.R.S, TMRS, FIRSTBANK SOUTHWEST,
+                        BLUE CROSS BLUE SHIELD, BCBSTX, FIRSTCARE HEALTH, UNITED HEALTHCARE,
+                        MUTUAL OF OMAHA, FORT DEARBORN, FIDELITY SECURITY LIFE, NEW YORK LIFE,
+                        AMERICAN FAMILY LIFE, COLONIAL LIFE, UNITED TEACHER ASSOCIATES, AIR MED CARE,
+                        PRE-PAID LEGAL, INSURANCE MANAGEMENT SERV, PAMPA MUNICIPAL CR, RETIREMENT PLANS SERVICE,
+                        EMPOWER RETIREMENT, EDWARD JONES, TXCSDU, KANSAS PAYMENT CENTER, OKLAHOMA SDU,
+                        OKLAHOMA CENTRALIZED SUPPORT, COMMONWEALTH OF MASSACHUSETTS,
+                        PAMPA FIREFIGHTER'S ASSOCIATIO, PAMPA UNITED WAY, TEXAS WORKFORCE COMMISSION]
+    description: >-
+      Contributions to the Texas Municipal Retirement System; payroll tax deposits made through
+      FirstBank Southwest each pay day; health insurance premiums (UnitedHealthcare, FirstCare
+      from 2018 to 2020, Blue Cross Blue Shield from 2023) and dental, vision and life policies;
+      and deductions taken from employees' pay and sent on (the municipal credit union, deferred
+      compensation, child support, firefighters' association dues, United Way pledges), plus
+      state unemployment claims.
+  - name: Water, wastewater & energy
+    payee_starts_with: [CANADIAN RIVER MUNICIPAL WATER, XCEL ENERGY, ATMOS ENERGY, OMI INC,
+                        OPERATIONS MANAGEMENT]
+    pass_through: true
+    description: >-
+      Wholesale water from the Canadian River Municipal Water Authority (Lake Meredith and its
+      well field), about $1.5 million a year; the companies that run the city's water and
+      wastewater plants under contract (OMI, then Operations Management, Inc.); and electricity
+      (Xcel Energy) and natural gas (Atmos Energy) for city buildings, pumps and streetlights.
+  - name: Other governments & agencies
+    payee_starts_with: [STATE COMPTROLLER, TEXAS COMPTROLLER, COMPTROLLER OF PUBLIC ACCOUNTS, GRAY COUNTY,
+                        TEXAS COMMISSION ON ENVIRONMEN, HEMPHILL COUNTY HOSPITAL, CITY OF BORGER,
+                        PANHANDLE REGIONAL PLANNING, LOWER COLORADO RIVER AUTHORITY,
+                        HARRINGTON LIBRARY CONSORTIUM, TEXAS DEPARTMENT, TEXAS DEPT, POSTMASTER,
+                        U.S. POSTAL SERVICE]
+    description: >-
+      Sales tax and court costs collected by the city and sent to the state; the city's share
+      of the Gray County Appraisal District's budget and payments to Gray County (including
+      $75,000 a year to the county treasurer); state environmental permit and water fees;
+      payments to the Hemphill County Hospital District, the City of Borger, the regional
+      planning commission, the Lower Colorado River Authority (the state radio system) and the
+      Harrington Library Consortium; and postage.
+  - name: Grants & economic development
+    payee_starts_with: [PAMPA ECONOMIC DEVELOPMEN, AMARILLO AREA FOUNDATION, PAMPA CHAMBER OF COMMERCE,
+                        PAMPA SENIOR CITIZENS, PAMPA YOUTH CENTER, FREEDOM MUSEUM, GARRISON VOLUNTEER FIRE]
+    description: >-
+      The city's sales tax for economic development passed to the Pampa Economic Development
+      Corporation (about $1 million to $1.5 million a year; until 2023 by ledger entry), a
+      Chapter 380 payment through the Amarillo Area Foundation in 2020, hotel tax paid to the
+      Pampa Chamber of Commerce, and contributions to the senior citizens' center, the youth
+      center and the Freedom Museum.
+  - name: Construction, land & equipment
+    payee_contains: [CONSTRUCTION, CONTRACTING, CONTRACTORS, ENGINEER, ROOFING, FREIGHTLINER, " FORD",
+                     CHEVROLET, KENWORTH, FIRE APPARATUS, TITLE COMPAN, " ASPHALT"]
+    payee_starts_with: [WARREN CAT, WARREN POWER, UDELHOVEN, PARKHILL, BIGGS & MATHEWS, AERATION INDUSTRIES,
+                        NICCUM ELECTRIC, PERFORMANCE TRUCK, ROYAL GLASS, PROCESS SOLUTIONS,
+                        WEATHERPROOFING TECHNOLOGIES, FEDERAL SIGNAL, HYDRO RESOURCES, HEIL OF TEXAS,
+                        CURTIS SERVICE, CRAWFORD EXTERIORS, RENOVA INDUSTRIES, SIDDONS-MARTIN,
+                        ROBERTS TRUCK CENTER, YELLOWHOUSE MACHINERY, PREMIER TRUCK GROUP, VERMEER,
+                        PRICE BUILDERS, SWAPLOADER, BTE BODY, UTILITY SERVICE CO, ROLL-OFFS USA,
+                        TEXAS ENVIRONMENTAL PLASTICS, HYDRO-DYNE, SUMMIT TRUCK GROUP, BEE EQUIPMENT,
+                        AMERICAN EQUIPMENT & TRAILER, KINLOCH EQUIPMENT, CARTER SAND & GRAVEL,
+                        INGRAM CONCRETE, PAMPA CONCRETE, AMARILLO UTILITY CONTRACTORS, L.J. POWER,
+                        HOUSTON FREIGHTLINER, DOGGETT FREIGHTLINER, MISSOURI GREAT DANE]
+    description: >-
+      Contractors and engineers for city projects (water and sewer lines, the wastewater
+      plant, the landfill, roofs and buildings), street materials, and vehicles and heavy
+      equipment (fire trucks, garbage trucks and bodies, street sweepers, loaders and other
+      machinery from Warren Cat and others, roll-off containers and garbage carts).
+
+# Spending chart: categories bottom to top, each with its palette slot (1-7). Slots mean
+# the same thing in every city where they can (1 construction, 2 debt service, 3 pensions
+# and benefits, 4 grants and incentives, 5 other public bodies, 6 utilities or equipment,
+# 7 land, payroll or tourism), so a category keeps its color as cities and years change.
+# The default category goes on top in gray. Neighbors must not be a pair that fails the
+# palette check (tests/test_publish.py lists them).
+chart_stack:
+  Payroll: 7
+  Pensions, health & payroll deductions: 3
+  Construction, land & equipment: 1
+  Water, wastewater & energy: 6
+  Other governments & agencies: 5
+  Grants & economic development: 4
+
+default_category: Everything else
+default_category_description: >-
+  All other payments: the monthly city credit-card bills (JPMorgan Chase), property and
+  liability insurance (the Texas Municipal League pool), fuel, the vehicle fleet lease
+  (Enterprise), equipment loans and leases (PNC, TCF, AIMBANK and others), software (Tyler
+  Technologies), the auditors, legal services, supplies and repairs, payments to individuals
+  listed without names, utility customer refunds, and everything else the registers can't
+  sort.
+
+# Spellings of one payee over time (names cut to 30 characters).
+payee_aliases:
+  Payroll (transfers to the payroll account): [CITY OF PAMPA - PAYROLL F]
+  TEXAS MUNICIPAL RETIREMENT SYSTEM (TMRS): [TEXAS MUNICIPAL RETIREMEN, T.M.R.S, TMRS]
+  PAMPA ECONOMIC DEVELOPMENT CORPORATION: [PAMPA ECONOMIC DEVELOPMEN, PAMPA ECONOMIC DEVELOPMENT COR]
+  CANADIAN RIVER MUNICIPAL WATER AUTHORITY: [CANADIAN RIVER MUNICIPAL WATER]
+  UNITED HEALTHCARE: [UNITED HEALTHCARE INS. CO, UNITED HEALTHCARE PREMIUM BILL, UNITED HEALTHCARE INS. CO - CO]
+  BLUE CROSS BLUE SHIELD OF TEXAS: [BLUE CROSS BLUE SHIELD OF TEXA]
+  PAMPA MUNICIPAL CREDIT UNION: [PAMPA MUNICIPAL CR. UN.]
+  TML INTERGOVERNMENTAL RISK POOL: [TML INTERGOVERNMENTAL RISK POO]
+  OPERATIONS MANAGEMENT INTERNATIONAL (OMI): [OMI INC]
+  FRONTIER FUEL: ["FRONTIER FUEL, LP.", FRONTIER FUEL CO]
+  "BIGGS & MATHEWS ENVIRONMENTAL, INC.": [BIGGS & MATHEWS ENVIRONMENTAL, "BIGGS & MATHEWS ENVIRONMENTAL,"]
+  WESTERN INDUSTRIAL SUPPLY: ["WESTERN INDUSTRIAL SUPPLY, INC", "WESTERN INDUSTRIAL SUPPLY, LLC"]
+  "CABLE ONE, INC. - SPARKLIGHT": [CABLE ONE INC, CABLE ONE]
+  "PATHWAYZ COMMUNICATIONS, INC": [PATHWAYZ COMMUNICATION]
+  "FREEDOM MUSEUM, USA": [FREEDOM MUSEUM]
+  VERMEER EQUIPMENT OF TEXAS: [VERMEER EQUIPMENT OF TEXAS INC, VERMEER EQUIPMENT OF TEXAS LLC]
+  "CRAWFORD EXTERIORS, INC.": [CRAWFORD EXTERIORS]
+  "TEXAS ENVIRONMENTAL PLASTICS, LLC": ["TEXAS ENVIRONMENTAL PLASTICS,L", TEXAS ENVIRONMENTAL PLASTICS]
+  PREMIER TRUCK GROUP: [PREMIER TRUCK GROUP OF AMARIL]
+  CALDWELL COUNTRY CHEVROLET: ["CALDWELL COUNTRY CHEVROLET,II"]
+  "CARTER SAND & GRAVEL, LLC.": [CARTER SAND & GRAVEL LLC]
+  HEMPHILL COUNTY HOSPITAL DISTRICT: [HEMPHILL COUNTY HOSPITAL DISTR, HEMPHILL COUNTY HOSPITAL]
+  "PERDUE, BRANDON, FIELDER, COLLINS & MOTT": [PERDUE BRANDON FIELDER COLLINS]
+  EDWARD JONES: [EDWARD JONES-KS]
+  ANTHONY'S FLOOR CARE: [ANTHONY FLOOR CARE]
+  BRANDON'S FLOWERS: [BRANDON FLOWER'S, BRANDON'S FLOWER'S]
+  CLEMENTS CLEANERS: [CLEMENT CLEANERS]
+
+# City-specific notes shown in the site's gaps panel.
+caveats:
+  - >-
+    The registers are the city's bank reconciliation reports for its main (pooled cash)
+    account. Payroll appears as one transfer to the payroll account each pay period (net pay;
+    taxes, pensions and insurance are paid separately), and bond payments don't appear at all:
+    money for them is moved to separate accounts by ledger entry. The debt chart shows the
+    city's bonds.
+  - >-
+    The registers give only the payee's name, cut to 30 characters: no purpose, fund or
+    department. Categories here are sorted by payee and are approximate, and payees whose
+    names read like a person's are listed without a name.
+  - >-
+    No register is posted for September 2018 or June 2025, and the March 2025 register stops
+    on March 25, so fiscal years 2018 and 2025 are incomplete and left out of comparisons.
+    Registers before October 2015 list checks only (no bank drafts), so they aren't used.
+  - >-
+    On each pay day the registers list drafts for TMRS and insurance deductions that a ledger
+    entry cancels the same day; TMRS and the insurers are paid separately. Those drafts, the
+    entries that cancel them, and other ledger entries (transfers between the city's own
+    accounts, purchases of certificates of deposit) are left out, so a payment is counted once.
+  - >-
+    The registers are PDFs. Their lines were read from the PDF text, and every type's lines
+    were checked against the totals each register prints.
+
+# Investigator's toolkit (site copy); see sources/cities/round_rock/rules.yaml.
+# The request form was found on the City Secretary's page on 2026-12-16.
+records_request:
+  name: City of Pampa, Public Information Request Form
+  url: https://www.cityofpampa.org/community/city_government/city_secretary/public_information_request_form.php
+records_asks:
+  - title: What each payment was for
+    why: >-
+      The check registers list only the payee's name (cut to 30 characters), date and amount,
+      so neither the purpose of a payment nor the fund, department or account it was charged
+      to can be seen.
+    ask: >-
+      The City of Pampa accounts payable payment detail for fiscal years 2016 through 2026,
+      with, for each check and bank draft, the number, payee, date, amount, invoice
+      description, fund, department and general ledger account. This request does not seek
+      the names of private individuals paid refunds or reimbursements.
+  - title: Payroll, bonds and the ledger transfers
+    why: >-
+      Payroll appears only as one transfer to the payroll account each pay period, and bond
+      payments, property-tax transfers and certificate of deposit purchases are moved between
+      the city's accounts by ledger entries, so what the city paid its employees and
+      bondholders can't be followed from the registers.
+    ask: >-
+      For each pay period from October 2015 through September 2026, the city's total gross
+      payroll, taxes and deductions withheld, and net pay; every payment of bond, certificate
+      of obligation or tax anticipation note principal and interest, with date, amount, paying
+      agent and issue; and the purpose and receiving account of each "TRF FOR BOND PAYMENT"
+      and "AD VAL TAX TRF" entry in the check registers. This request does not seek
+      information about any individual employee.
+  - title: Missing registers, September 2018 and June 2025
+    why: >-
+      The city's Check Registers page has no register for September 2018 or June 2025 (the
+      June 2025 link opens July's), and the March 2025 register ends on March 25.
+    ask: >-
+      The check reconciliation registers for September 1 - 30, 2018, March 26 - 31, 2025 and
+      June 1 - 30, 2025, in the same format as the registers posted on the city's Check
+      Registers page.
+
+# How these records are updated (automatic: the monthly refresh workflow; script: run the
+# adapter's fetch command; download: save the files by hand, then seed) and, unless
+# automatic, the day they were last retrieved. Steps: docs/DATA_UPDATES.md.
+updates:
+  method: download
+  retrieved: 2026-12-16

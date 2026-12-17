@@ -16,8 +16,10 @@ from sources.cities.liberty import payments as liberty
 from sources.cities.midland import payments as midland
 from sources.cities.monahans import payments as monahans
 from sources.cities.new_braunfels import payments as new_braunfels
+from sources.cities.pampa import payments as pampa
 from sources.cities.round_rock import payments as round_rock
 from sources.cities.san_antonio import payments as san_antonio
+from sources.cities.van import payments as van
 from sources.cities.waco import payments as waco
 
 # jurisdiction -> adapter module exposing RULES_PATH and
@@ -29,4 +31,4 @@ CITIES = {"round_rock": round_rock, "austin": austin, "houston": houston, "dalla
           "arlington": arlington, "college_station": college_station,
           "new_braunfels": new_braunfels, "el_campo": el_campo,
           "liberty": liberty, "georgetown": georgetown,
-          "monahans": monahans}
+          "monahans": monahans, "van": van, "pampa": pampa}
