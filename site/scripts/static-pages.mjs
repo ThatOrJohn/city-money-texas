@@ -4,7 +4,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { money, moneyDelta, count, pctChangeWords, updated } from "../src/format.js";
+import { money, moneyDelta, count, pctChangeWords, updated, pctShare } from "../src/format.js";
+import { buildFlow } from "../src/flow-model.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, "..", "dist");
@@ -149,6 +150,7 @@ ${changes}
 <ul>
 <li><a href="${report}#search">Look up any payee by name</a></li>
 <li><a href="../../investigate.html?city=${id}">See who is paid more, less, or for the first time</a></li>
+<li><a href="./flow/">See ${fy(f.year)} as one picture, from the total to who got paid</a></li>
 <li><a href="${report}#spending">See spending by category, with sales tax and debt</a></li>
 <li><a href="${report}#ask">Ask the city for contracts and invoices</a></li>
 <li><a href="../../compare.html">Compare ${name} with other Texas cities</a></li>
@@ -181,6 +183,50 @@ ${sourceItem(src.debt, "Debt")}
   return page({ title, description, canonical, css, body, jsonld, image: card });
 }
 
+/** The year as a flow, shareable: a link to it previews with the flow card (scripts/og_image.py). */
+export function flowPage(summary, css) {
+  const id = summary.jurisdiction;
+  const name = summary.name;
+  const p = summary.payments;
+  const f = cityFacts(summary);
+  const index = p.fiscal_years.indexOf(f.year);
+  const cats = p.categories.map((c) => ({ ...c, cls: c.color ? `s${c.color}` : "other" }));
+  const flow = buildFlow(summary, index, cats);
+  const report = `../../../?city=${id}&amp;year=${f.year}#flow`;
+  const canonical = `${SITE}city/${id}/flow/`;
+  const lead = flow.categories.find((c) => c.cls !== "other") ?? flow.categories[0];
+  const title = `Where ${possessive(name)} ${money(flow.total)} went in ${fy(f.year)} · City Money Texas`;
+  const description = `${name} paid out ${money(flow.total)} in ${fy(f.year)}; ${money(lead.amount)} went to ${lead.name.toLowerCase()}.` +
+    (flow.passThrough > 0 ? ` About ${pctShare(flow.passThrough, flow.total)} was passed through to others.` : "") +
+    " Follow the money from the total to categories to " + (flow.by === "department" ? "departments" : "payees") + ", from public records.";
+  const unit = flow.by === "department" ? "department" : "payee";
+  const others = (c) => c.others ? `<tr><td class="indent">${c.others.count == null ? "The rest" : `${count(c.others.count)} other ${c.others.count === 1 ? unit : `${unit}s`}`}</td><td class="num">${money(c.others.amount)}</td><td class="num">${pctShare(c.others.amount, flow.total)}</td></tr>` : "";
+  const rows = flow.categories.map((c) => `<tr><th scope="row">${esc(c.name)}${c.passThrough ? `<br><span class="cell-note">pass-through</span>` : ""}</th><td class="num"><strong>${money(c.amount)}</strong></td><td class="num">${pctShare(c.amount, flow.total)}</td></tr>
+${c.payees.map((r) => `<tr><td class="indent">${esc(r.name)}${r.unnamed ? ` <span class="cell-note">payees not named</span>` : ""}</td><td class="num">${money(r.amount)}</td><td class="num">${pctShare(r.amount, flow.total)}</td></tr>`).join("\n")}
+${others(c)}`).join("\n");
+  const img = existsSync(join(dist, "og", "flow", `${id}.png`));
+  const alt = `${name}'s ${fy(f.year)} payments of ${money(flow.total)} flowing into categories and then the largest ${unit}s. ` +
+    "Every amount is in the table below.";
+  const body = `
+<p class="kicker">Texas city spending · ${fy(f.year)}</p>
+<h1>Where ${possessive(name)} ${money(flow.total)} went</h1>
+<p class="lede">${esc(description.replace(/ Follow.*$/, ""))}</p>
+${img ? `<p><img src="../../../og/flow/${id}.png" alt="${esc(alt)}" width="1200" height="630" style="max-width:100%;height:auto" /></p>` : ""}
+<p><a class="primary-button" href="${report}">Explore it in the full ${esc(name)} report <span aria-hidden="true">→</span></a></p>
+<p class="note">This starts from the cash the city paid out, not from where the money came from: the records don’t say which revenue paid for which payment. Pass-throughs are money the city sends on to others, such as pension systems, health plans and bondholders. This is cash going out, not the budget.</p>
+<table class="static-table">
+<caption>Payments in ${fy(f.year)} by category and ${unit} (dollars)</caption>
+<thead><tr><th scope="col">Category, then ${unit}</th><th scope="col" class="num">${fy(f.year)}</th><th scope="col" class="num">Share</th></tr></thead>
+<tbody>
+${rows}
+</tbody>
+<tfoot><tr><th scope="row">Total</th><td class="num"><strong>${money(flow.total)}</strong></td><td class="num">100%</td></tr></tfoot>
+</table>
+<p class="note">Source: <a href="${esc(summary.sources.payments.url)}">${esc(summary.sources.payments.name)}</a>, records through ${longDate(p.as_of)}. <a href="../">More about ${esc(name)}</a></p>`;
+  return page({ title, description, canonical, css, body, jsonld: null, root: "../../../",
+    image: img ? { url: `${SITE}og/flow/${id}.png`, alt } : null });
+}
+
 export function build() {
   if (!existsSync(join(data, "cities.json"))) throw new Error("Run the site build first (dist/data/cities.json missing).");
   const cities = readJSON(join(data, "cities.json"));
@@ -193,6 +239,9 @@ export function build() {
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "index.html"), cityPage(summary, cities, css));
     urls.push(`${SITE}city/${c.jurisdiction}/`);
+    mkdirSync(join(dir, "flow"), { recursive: true });
+    writeFileSync(join(dir, "flow", "index.html"), flowPage(summary, css));
+    urls.push(`${SITE}city/${c.jurisdiction}/flow/`);
   }
   // City index for people (and crawlers) who land on /city/.
   mkdirSync(join(dist, "city"), { recursive: true });

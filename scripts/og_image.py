@@ -1,13 +1,16 @@
 """Draw the site's link-preview images (1200x630) with local headless Chrome.
 
 site/public/og.png names the covered cities and dots them on the Texas outline.
+site/public/og/flow/<city>.png is the same year as a flow (payments → categories → largest
+payees), drawn with the page's own layout (site/src/flow-model.js, run in the browser). The
+static share pages (/city/<id>/flow/) use it, and the flow section links it for download.
 site/public/og/<city>.png is one card per city: what it paid out in its latest complete year,
 the change since the first compared year, its payments by category (the site's colors), and
 its dot on the outline. The static city pages (/city/<id>/) use these, so rerun this when a
 city is added or its data is refreshed:
 
   uv run python scripts/og_image.py                 # needs data/out (core.build)
-  uv run python scripts/og_image.py --cities-only   # only the city cards
+  uv run python scripts/og_image.py --cities-only   # only the city and flow cards
 
 Uses the Chrome already installed on the machine; downloads nothing.
 """
@@ -27,6 +30,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "site" / "public" / "og.png"
 CITY_OUT = ROOT / "site" / "public" / "og"
+FLOW_OUT = CITY_OUT / "flow"
+FLOW_MODEL = ROOT / "site" / "src" / "flow-model.js"
 # The light palette from site/src/style.css (validated slots; the default category is gray).
 SLOTS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2"]
 OTHER = "#a3a3a3"
@@ -205,6 +210,135 @@ def city_page(s: dict, city: dict, facts: dict) -> str:
 """
 
 
+# Light palette background tints for the stripes and grouped nodes.
+AXIS = "#a2a99a"
+
+
+def flow_page(s: dict, city: dict, facts: dict) -> str:
+    """One year as a flow, for sharing: the page's own selection and layout code (flow-model.js,
+    inlined as a classic script) with fewer, larger labels. Starts from payments, never revenue."""
+    model = re.sub(r"^export ", "", FLOW_MODEL.read_text(), flags=re.M)
+    data = {"name": s["name"], "payments": s["payments"], "category_detail": s.get("category_detail"),
+            "index": facts["last"], "source": s["sources"]["payments"]["name"], "as_of": s["payments"]["as_of"],
+            "slots": SLOTS, "other": OTHER}
+    payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    path, w, h, consts = texas()
+    x, y = project(city["map"]["lon"], city["map"]["lat"], consts) if city.get("map") else (None, None)
+    dot = f'<circle cx="{x:.1f}" cy="{y:.1f}" r="9" class="ring" /><circle cx="{x:.1f}" cy="{y:.1f}" r="5" />' if x is not None else ""
+    return f"""<!doctype html><meta charset="utf-8">
+<style>
+  {font_faces()}
+  html, body {{ margin: 0; width: 1200px; height: 630px; overflow: hidden; background: {PLANE}; }}
+  body {{ box-sizing: border-box; padding: 30px 56px 26px 56px; border-top: 14px solid {INK};
+         font-family: "IBM Plex Sans", -apple-system, Arial, sans-serif; color: {INK};
+         display: flex; flex-direction: column; }}
+  .head {{ display: flex; align-items: center; justify-content: space-between; gap: 24px; }}
+  .wordmark {{ font-family: Newsreader, Charter, Georgia, serif; font-weight: 700; font-size: 24px; margin: 0; }}
+  .wordmark span {{ font-weight: 400; color: {INK_2}; }}
+  .map path {{ fill: #dce5d6; stroke: {INK_2}; stroke-width: 1.2; }}
+  .map circle {{ fill: #205e4b; }} .map .ring {{ fill: none; stroke: #205e4b; stroke-width: 2; }}
+  h1 {{ font-family: Newsreader, Charter, Georgia, serif; font-weight: 510; font-size: 36px; line-height: 1.1;
+        letter-spacing: -0.02em; margin: 2px 0 10px; max-width: 1000px; }}
+  #flow {{ flex: 1; min-height: 0; }}
+  #flow svg {{ display: block; width: 100%; height: 100%; }}
+  svg text {{ font-family: "IBM Plex Sans", Arial, sans-serif; fill: {INK}; paint-order: stroke; stroke: {PLANE};
+              stroke-width: 4px; stroke-linejoin: round; }}
+  .cap {{ display: flex; gap: 22px; align-items: center; font-size: 15px; color: {INK_2}; margin: 8px 0 0; white-space: nowrap; }}
+  .key {{ display: inline-block; width: 26px; height: 12px; vertical-align: -1px; margin-right: 7px; }}
+  .key.solid {{ background: #b9c0b4; }}
+  .key.striped {{ background: repeating-linear-gradient(45deg, {INK_2} 0 2.5px, #e4e6dc 2.5px 6px); }}
+  .cap .src {{ margin-left: auto; }}
+</style>
+<div class="head"><p class="wordmark">City Money <span>Texas</span></p>
+<svg class="map" viewBox="-12 -12 {w + 24:.1f} {h + 24:.1f}" width="72" aria-hidden="true"><path d="{path}" />{dot}</svg></div>
+<h1 id="title"></h1>
+<div id="flow"></div>
+<p class="cap"><span><i class="key solid"></i>Paid for the city’s own work</span><span id="pass-key"><i class="key striped"></i>Passed through to others</span>
+<span class="src" id="src"></span></p>
+<script>
+{model}
+const D = {payload};
+const money = (x) => {{
+  for (const [d, u] of [[1e9, "B"], [1e6, "M"], [1e3, "K"]]) if (Math.abs(x) >= d) return "$" + (x / d).toFixed(1) + u;
+  return "$" + Math.round(x).toLocaleString("en-US");
+}};
+const SVG = "http://www.w3.org/2000/svg";
+const el = (n, a = {{}}, p) => {{ const e = document.createElementNS(SVG, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }};
+const FONT = 17;
+const tw = (t, size = FONT) => [...t].reduce((a, ch) => a + (/[A-Z0-9$]/.test(ch) ? 7.9 : /[mwMW]/.test(ch) ? 9.5 : /[ .,'·ilj|]/.test(ch) ? 3.4 : 6.4), 0) * size / 12;
+const fit = (t, w, size) => {{ if (tw(t, size) <= w) return t; let o = t; while (o.length > 1 && tw(o + "…", size) > w) o = o.slice(0, -1); return o.trimEnd() + "…"; }};
+const color = (c) => c.color ? D.slots[c.color - 1] : D.other;
+const cats = D.payments.categories.map((c) => ({{ ...c, cls: c.color ? "s" + c.color : "other", hex: color(c) }}));
+const hex = new Map(cats.map((c) => [c.name, c.hex]));
+const flow = buildFlow(D, D.index, cats, CARD);
+const fy = "FY" + flow.fiscalYear;
+const lead = flow.categories.find((c) => c.cls !== "other") ?? flow.categories[0];
+const lower = (n) => n.charAt(0).toLowerCase() + n.slice(1);
+document.getElementById("title").textContent =
+  `${{D.name}} paid out ${{money(flow.total)}} in ${{fy}}. The largest share, ${{money(lead.amount)}}, went to ${{lower(lead.name)}}.`;
+if (!(flow.passThrough > 0)) document.getElementById("pass-key").remove();
+if (flow.by === "department") document.getElementById("pass-key").insertAdjacentHTML("afterend", "<span>Right: the departments that paid</span>");
+const [y0, m0, d0] = D.as_of.split("-").map(Number);
+document.getElementById("src").textContent = `Records through ${{new Date(y0, m0 - 1, d0).toLocaleDateString("en-US", {{ month: "short", day: "numeric", year: "numeric" }})}} · cash paid out, not the budget`;
+
+const box = document.getElementById("flow");
+// Lay out once, then again at the width that fills the box once scaled to its height,
+// so labels use the whole card instead of being cut off beside empty space.
+const opts = (w) => ({{ width: w, leftLabel: 150, rightLabel: Math.round(w * 0.37), nodeW: 14, top: 6, bottom: 4,
+  labelHeight: 24, categoryLabelHeight: 46, plot: 300 }});
+const boxW = box.clientWidth, boxH = box.clientHeight;
+let W = boxW;
+let L = layoutFlow(flow, opts(W));
+if (L.height > boxH) {{ W = Math.round(boxW * L.height / boxH); L = layoutFlow(flow, opts(W)); }}
+const svg = el("svg", {{ viewBox: `0 0 ${{W}} ${{L.height}}`, preserveAspectRatio: "xMinYMid meet" }}, box);
+const defs = el("defs", {{}}, svg);
+const stripe = (c) => {{
+  const id = "st" + c.replace("#", "");
+  if (!defs.querySelector("#" + id)) {{
+    const p = el("pattern", {{ id, width: 7, height: 7, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }}, defs);
+    el("rect", {{ width: 7, height: 7, fill: c, "fill-opacity": .15 }}, p);
+    el("rect", {{ width: 2.5, height: 7, fill: c, "fill-opacity": .8 }}, p);
+  }}
+  return `url(#${{id}})`;
+}};
+for (const l of L.links) {{
+  const c = hex.get(l.category);
+  el("path", {{ d: l.path, fill: l.passThrough ? stripe(c) : c, "fill-opacity": l.passThrough ? 1 : l.kind === "others" ? .16 : .34 }}, svg);
+}}
+el("rect", {{ x: L.total.x, y: L.total.y, width: L.nodeW, height: L.total.h, fill: "{INK}" }}, svg);
+for (const c of L.categories) el("rect", {{ x: c.x, y: c.y, width: L.nodeW, height: c.h, fill: hex.get(c.name) }}, svg);
+for (const l of L.leaves) {{
+  const c = hex.get(l.category);
+  const others = l.kind === "others";
+  el("rect", {{ x: l.x, y: l.y, width: L.nodeW, height: l.h, fill: others ? "{AXIS}" : l.passThrough ? stripe(c) : c,
+    ...(l.passThrough && !others ? {{ stroke: c, "stroke-width": 1.5 }} : {{}}) }}, svg);
+}}
+const text = (x, y, str, attrs = {{}}) => {{ const t = el("text", {{ x, y, ...attrs }}, svg); t.textContent = str; return t; }};
+const tm = L.total.y + L.total.h / 2;
+text(L.total.x - 12, tm - 16, "Paid out in " + fy, {{ "text-anchor": "end", "font-size": 15, fill: "{INK_2}" }});
+text(L.total.x - 12, tm + 14, money(flow.total), {{ "text-anchor": "end", "font-size": 32, "font-family": "Newsreader, Georgia, serif" }});
+const catRoom = L.x2 - L.x1 - L.nodeW - 30;
+for (const c of L.categories) {{
+  const x = c.x + L.nodeW + 8;
+  text(x, c.labelY - 4, fit(c.name, catRoom / 1.08, 18), {{ "font-size": 18, "font-weight": 600 }});
+  text(x, c.labelY + 16, `${{money(c.amount)}}${{c.passThrough ? " · passed through" : ""}}`, {{ "font-size": 15, fill: "{INK_2}" }});
+}}
+const leafRoom = W - L.x2 - L.nodeW - 12;
+for (const l of L.leaves) {{
+  const amount = money(l.amount);
+  const name = l.kind === "others"
+    ? (l.count == null ? "The rest" : `${{l.count.toLocaleString("en-US")}} other ${{flow.by === "department" ? (l.count === 1 ? "department" : "departments") : (l.count === 1 ? "payee" : "payees")}}`)
+    : l.name;
+  const t = el("text", {{ x: l.x + L.nodeW + 8, y: l.labelY, "dominant-baseline": "middle", "font-size": FONT,
+    ...(l.kind === "others" || l.unnamed ? {{ fill: "{INK_2}" }} : {{}}), ...(l.unnamed ? {{ "font-style": "italic" }} : {{}}) }}, svg);
+  t.append(fit(name, leafRoom - tw(amount) * 1.1 - 8) + " ");
+  const b = el("tspan", {{ "font-weight": 600 }}, t);
+  b.textContent = amount;
+}}
+</script>
+"""
+
+
 def shoot(html_text: str, out: Path, tmp: Path) -> None:
     html = tmp / "og.html"
     html.write_text(html_text)
@@ -237,7 +371,10 @@ def main() -> None:
                 continue
             target = CITY_OUT / f"{city['jurisdiction']}.png"
             shoot(city_page(summary, city, facts), target, Path(tmp))
-        print(f"wrote {len(list(CITY_OUT.glob('*.png')))} city cards in {CITY_OUT.relative_to(ROOT)}")
+            if "--no-flow" not in sys.argv:
+                shoot(flow_page(summary, city, facts), FLOW_OUT / f"{city['jurisdiction']}.png", Path(tmp))
+        print(f"wrote {len(list(CITY_OUT.glob('*.png')))} city cards in {CITY_OUT.relative_to(ROOT)}"
+              f" and {len(list(FLOW_OUT.glob('*.png')))} flow cards in {FLOW_OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

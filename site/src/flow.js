@@ -150,7 +150,7 @@ let drawn = null;
 let resizing = false;
 
 /** Render the section for fiscal-year index `index`. Returns false when there's nothing to draw. */
-export function renderFlow(s, cats, index, { payeeLink } = {}) {
+export function renderFlow(s, cats, index, { payeeLink, city, cardIndex } = {}) {
   const $ = (id) => document.getElementById(id);
   if (index === undefined) return false;
   const flow = buildFlow(s, index, cats);
@@ -222,6 +222,27 @@ export function renderFlow(s, cats, index, { payeeLink } = {}) {
   const notes = ["The flow starts from what the city paid, not from where the money came from: the records don’t say which revenue paid for which payment."];
   if (flow.redactedLines) notes.push(`${f.plural(flow.redactedLines, "line")} with no published amount aren’t in the flow (see Gaps in the records).`);
   if (flow.leftOut.length) notes.push(`Left out because refunds exceeded payments: ${flow.leftOut.map((c) => `${c.name} (${f.money(c.amount)})`).join(", ")}.`);
+  // The share card and page (scripts/og_image.py, static-pages.mjs) exist for the latest
+  // complete year only; other years get no share links rather than a card for the wrong year.
+  const share = $("flow-share");
+  share.hidden = !(city && index === cardIndex);
+  if (!share.hidden) {
+    const pageURL = new URL(`./city/${city}/flow/`, location.href).href;
+    const copy = h("button", { type: "button" }, "Copy a link to share");
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(pageURL);
+        copy.textContent = "Link copied";
+      } catch {
+        copy.textContent = pageURL;
+      }
+      setTimeout(() => { copy.textContent = "Copy a link to share"; }, 2500);
+    });
+    share.replaceChildren(
+      h("a", { href: `./og/flow/${city}.png`, download: `${city}-${flow.fiscalYear}-flow.png` }, `Download the ${fy} picture (PNG)`),
+      copy,
+      h("span", { class: "cell-note" }, "Shared links preview with the picture."));
+  }
   $("flow-source").replaceChildren(...sourceLine(s.sources.payments, `Payments through ${f.date(s.payments.as_of)}. ${notes.join(" ")}`.replace(/\.$/, "")));
   return true;
 }

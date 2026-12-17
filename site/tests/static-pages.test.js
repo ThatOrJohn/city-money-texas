@@ -35,3 +35,18 @@ test("every city with comparable years has a card", {skip: !existsSync(cityPageP
     assert.ok(existsSync(new URL(`../public/og/${jurisdiction}.png`, import.meta.url)), `${jurisdiction}: run scripts/og_image.py --cities-only`);
   }
 });
+
+const flowPagePath = new URL("../dist/city/round_rock/flow/index.html", import.meta.url);
+test("each city's flow share page previews with its flow card", {skip: !existsSync(flowPagePath)}, () => {
+  const html = readFileSync(flowPagePath, "utf8");
+  assert.match(html, /og:image" content="[^"]*\/og\/flow\/round_rock\.png"/);
+  assert.match(html, /<h1>Where Round Rock’s \$636\.2M went<\/h1>/);
+  // Starts from payments; says so, and never draws revenue in.
+  assert.match(html, /not from where the money came from/);
+  assert.doesNotMatch(html, /sales tax/i);
+  const cities = JSON.parse(readFileSync(new URL("../public/data/cities.json", import.meta.url), "utf8"));
+  for (const {jurisdiction} of cities) {
+    assert.ok(existsSync(new URL(`../public/og/flow/${jurisdiction}.png`, import.meta.url)), `${jurisdiction}: run scripts/og_image.py --cities-only`);
+    assert.ok(existsSync(new URL(`../dist/city/${jurisdiction}/flow/index.html`, import.meta.url)));
+  }
+});

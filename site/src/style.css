@@ -716,6 +716,7 @@ html:not(.city-view) body:has(#start) .site-footer :is(.footer-title, #sources-l
 .static-table { border-collapse: collapse; inline-size: 100%; font-variant-numeric: tabular-nums; }
 .static-table th, .static-table td { text-align: start; padding: .45rem .5rem .45rem 0; border-block-end: 1px solid var(--border); vertical-align: top; }
 .static-table .num { text-align: end; white-space: nowrap; }
+.static-table td.indent { padding-inline-start: 1.25rem; }
 
 /* Payee details: "Cite or share", and printing just that payee. */
 .cite-text { font-size: .875rem; }
@@ -829,5 +830,7 @@ html:not(.city-view) body:has(#start) .site-footer :is(.footer-title, #sources-l
 .flow-swatch.solid { background: color-mix(in srgb, var(--ink-2) 45%, transparent); }
 .flow-swatch.striped { background: repeating-linear-gradient(45deg, var(--ink-2) 0 2px, color-mix(in srgb, var(--ink-2) 15%, transparent) 2px 5px); }
 .flow-swatch.rest { background: color-mix(in srgb, var(--ink-2) 18%, transparent); border-inline-end: 3px solid var(--axis); }
+.flow-share { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; margin: .5rem 0 0; font-size: .9rem; }
+.flow-share button { font: inherit; color: var(--link); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .flow-indent { padding-inline-start: 1.25rem; display: inline-block; }
 @media (prefers-reduced-motion: reduce) { .flow-link { transition: none; } }

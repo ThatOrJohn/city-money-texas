@@ -1697,7 +1697,7 @@ async function main() {
       renderOverview(summary, cats, index);
       // Shown before drawing, so the chart is measured at its real width.
       $("flow").hidden = false;
-      $("flow").hidden = !renderFlow(summary, cats, index, { payeeLink: flowLink });
+      $("flow").hidden = !renderFlow(summary, cats, index, { payeeLink: flowLink, city, cardIndex: last });
       $("nav-flow").hidden = $("flow").hidden;
       $("hundred").hidden = !renderHundred(summary, cats, index);
       $("investigate-link").href = `./investigate.html?${new URLSearchParams({ city, year: year.value })}`;

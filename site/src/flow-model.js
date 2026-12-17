@@ -13,6 +13,9 @@ export const FLOW = {
   categoryLabelHeight: 32, // name plus amount
 };
 
+/** The share card (scripts/og_image.py): fewer, larger labels. */
+export const CARD = { maxNamed: 9, maxPerCategory: 3, minShare: 0.02 };
+
 /** The default (gray) category last, the rest largest first, as in "Of every $100". */
 function categoryOrder(a, b) {
   return (a.cls === "other") - (b.cls === "other") || b.amount - a.amount;
@@ -121,14 +124,16 @@ export function ribbon(x0, y0, y0b, x1, y1, y1b) {
  * Positions for every node, ribbon and label. Columns: the total, categories, payees.
  * Heights follow dollars; gaps separate nodes, so the payee column sets the vertical scale.
  */
-export function layoutFlow(flow, { width, top = 8, bottom = 8, nodeW = 12, leftLabel = 104, rightLabel = 250, total = true } = {}) {
+export function layoutFlow(flow, { width, top = 8, bottom = 8, nodeW = 12, leftLabel = 104, rightLabel = 250, total = true,
+  labelHeight = FLOW.labelHeight, categoryLabelHeight = FLOW.categoryLabelHeight, plot: plotWanted = null } = {}) {
+  // Larger text (the share card) passes larger label heights and its own plot height.
   const leaves = flow.categories.flatMap((c) => [...c.payees.map((r) => ({ ...r, kind: "payee", category: c })),
     ...(c.others ? [{ name: null, amount: c.others.amount, count: c.others.count, kind: "others", category: c }] : [])]);
   const innerGap = 3;
   const groupGap = 12;
   const gaps = leaves.length * innerGap + flow.categories.length * (groupGap - innerGap);
   // Tall enough that labels rarely need moving: one line per leaf, two per category.
-  const plot = Math.max(360, Math.min(640, leaves.length * (FLOW.labelHeight + 6)));
+  const plot = plotWanted ?? Math.max(360, Math.min(640, leaves.length * (labelHeight + 6)));
   const scaled = flow.categories.reduce((a, c) => a + Math.max(c.amount, c.outflow), 0);
   const k = Math.max(0, plot - gaps) / scaled;
   const px = (v) => Math.max(1, v * k);
@@ -151,7 +156,7 @@ export function layoutFlow(flow, { width, top = 8, bottom = 8, nodeW = 12, leftL
     let prevMid = -Infinity;
     node.leaves = leaves.filter((l) => l.category === c).map((l) => {
       const lh = px(l.amount);
-      ly = Math.max(ly, prevMid + FLOW.labelHeight - lh / 2);
+      ly = Math.max(ly, prevMid + labelHeight - lh / 2);
       prevMid = ly + lh / 2;
       const leaf = { ...l, category: c.name, cls: c.cls, passThrough: c.passThrough, x: x2, y: ly, h: lh, labelY: prevMid };
       links.push({ from: "category", category: c.name, cls: c.cls, passThrough: c.passThrough, kind: l.kind,
@@ -160,8 +165,8 @@ export function layoutFlow(flow, { width, top = 8, bottom = 8, nodeW = 12, leftL
       ly += lh + innerGap;
       return leaf;
     });
-    const labelsEnd = prevMid + FLOW.labelHeight / 2;
-    y = Math.max(y + h, ly - innerGap, labelsEnd, y + FLOW.categoryLabelHeight) + groupGap;
+    const labelsEnd = prevMid + labelHeight / 2;
+    y = Math.max(y + h, ly - innerGap, labelsEnd, y + categoryLabelHeight) + groupGap;
     return node;
   });
   const bottomY = y - groupGap;
@@ -178,7 +183,7 @@ export function layoutFlow(flow, { width, top = 8, bottom = 8, nodeW = 12, leftL
   }
 
   // Labels: categories just right of their node (two lines), leaves right of theirs (one line).
-  const catLabels = relax(categories.map((c) => c.y + Math.max(FLOW.categoryLabelHeight, Math.min(c.h, 40)) / 2), FLOW.categoryLabelHeight, top + 12, Infinity);
+  const catLabels = relax(categories.map((c) => c.y + Math.max(categoryLabelHeight, Math.min(c.h, 40)) / 2), categoryLabelHeight, top + 12, Infinity);
   const leafList = categories.flatMap((c) => c.leaves);
   categories.forEach((c, i) => { c.labelY = catLabels[i]; });
 
