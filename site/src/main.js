@@ -48,7 +48,7 @@ function yearNames(p) {
   const { complete } = yearSpan(p);
   return p.fiscal_years.map((fy, i) => {
     if (complete[i]) return f.fy(fy);
-    const historical = p.partial_year_ends?.[fy] || (i === 0 && p.coverage_start);
+    const historical = p.partial_year_ends?.[fy] || p.incomplete_years?.[fy] || (i === 0 && p.coverage_start);
     return `${f.fy(fy)} ${historical ? "(partial)" : "so far"}`;
   });
 }
@@ -60,6 +60,9 @@ function partialNote(p) {
     if (complete[i]) return "";
     const earlyEnd = p.partial_year_ends?.[p.fiscal_years[i]];
     if (earlyEnd) return `* ${name}: payments through ${f.date(earlyEnd)}.`;
+    // A month missing in the middle of the year: say what is missing.
+    const missing = p.incomplete_years?.[p.fiscal_years[i]];
+    if (missing) return `* ${name}: ${missing}.`;
     if (i === 0 && p.coverage_start) {
       return `* ${name}: payments starting ${f.date(p.coverage_start)}.`;
     }

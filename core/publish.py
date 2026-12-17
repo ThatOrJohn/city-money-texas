@@ -95,6 +95,8 @@ def payments_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any
         **({"coverage_start": _date(city.coverage_start)} if city.coverage_start else {}),
         **({"partial_year_ends": {fy: _date(end) for fy, end in city.partial_year_ends.items()}}
            if city.partial_year_ends else {}),
+        **({"incomplete_years": {fy: what for fy, what in city.incomplete_years.items()}}
+           if city.incomplete_years else {}),
         # First fiscal year to compare from, when earlier records lack something (rules.yaml).
         "compare_from": rules.get("compare_from"),
         **({"category_compare_from": rules["category_compare_from"]} if rules.get("category_compare_from") else {}),

@@ -25,10 +25,12 @@ class CityPayments:
     breakdown_totals: pd.DataFrame | None = None  # BREAKDOWN_TOTALS_COLUMNS, if rules ask for any
     coverage_start: date | None = None  # first day covered, when known
     partial_year_ends: dict[int, date] = field(default_factory=dict)  # historical years with an early cutoff
+    # Historical years missing records in the middle (a month never posted), with what is missing.
+    incomplete_years: dict[int, str] = field(default_factory=dict)
     purpose_totals: pd.DataFrame | None = None  # PURPOSE_TOTALS_COLUMNS, for totals-only cities that publish it
 
     def covers_fiscal_year(self, fy: int, start_month: int) -> bool:
-        return (fy not in self.partial_year_ends
+        return (fy not in self.partial_year_ends and fy not in self.incomplete_years
                 and self.as_of >= fiscal_year_end(fy, start_month)
                 and (self.coverage_start is None
                      or self.coverage_start <= fiscal_year_end(fy - 1, start_month) + timedelta(days=1)))

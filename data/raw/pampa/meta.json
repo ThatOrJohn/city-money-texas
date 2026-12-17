@@ -1,0 +1,3273 @@
+{
+ "rules": "917a02006f36480a",
+ "rows": 41982,
+ "first_date": "2015-10-01",
+ "last_date": "2026-08-31",
+ "first_month": "2015-10",
+ "missing_months": [
+  "2018-09",
+  "2025-06"
+ ],
+ "files": [
+  {
+   "file": "october_15.pdf",
+   "month": "2015-10",
+   "last_date": "2015-10-31",
+   "printed_range": [
+    "10/01/2015",
+    "10/31/2015"
+   ],
+   "printed_totals": {
+    "CHECK": 1220831.52,
+    "BANK-DRAFT": 843021.04
+   },
+   "rows": 370,
+   "total": 2063852.56,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 113,
+     "total": 843021.04
+    },
+    "CHECK": {
+     "lines": 257,
+     "total": 1220831.52
+    }
+   }
+  },
+  {
+   "file": "november_15.pdf",
+   "month": "2015-11",
+   "last_date": "2015-11-30",
+   "printed_range": [
+    "11/01/2015",
+    "11/30/2015"
+   ],
+   "printed_totals": {
+    "CHECK": 899405.3,
+    "BANK-DRAFT": 1016797.35
+   },
+   "rows": 434,
+   "total": 1916202.65,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 142,
+     "total": 1016797.35
+    },
+    "CHECK": {
+     "lines": 292,
+     "total": 899405.3
+    }
+   }
+  },
+  {
+   "file": "december_15.pdf",
+   "month": "2015-12",
+   "last_date": "2015-12-31",
+   "printed_range": [
+    "12/01/2015",
+    "12/31/2015"
+   ],
+   "printed_totals": {
+    "CHECK": 1091816.61,
+    "BANK-DRAFT": 1412242.64
+   },
+   "rows": 462,
+   "total": 2504059.25,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 164,
+     "total": 1412242.64
+    },
+    "CHECK": {
+     "lines": 298,
+     "total": 1091816.61
+    }
+   }
+  },
+  {
+   "file": "january_16.pdf",
+   "month": "2016-01",
+   "last_date": "2016-01-31",
+   "printed_range": [
+    "1/01/2016",
+    "1/31/2016"
+   ],
+   "printed_totals": {
+    "CHECK": 936724.06,
+    "BANK-DRAFT": 982177.96
+   },
+   "rows": 397,
+   "total": 1918902.02,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 124,
+     "total": 982177.96
+    },
+    "CHECK": {
+     "lines": 273,
+     "total": 936724.06
+    }
+   }
+  },
+  {
+   "file": "february_16.pdf",
+   "month": "2016-02",
+   "last_date": "2016-02-29",
+   "printed_range": [
+    "2/01/2016",
+    "2/29/2016"
+   ],
+   "printed_totals": {
+    "CHECK": 654336.79,
+    "BANK-DRAFT": 962852.83
+   },
+   "rows": 354,
+   "total": 1617189.62,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 115,
+     "total": 962852.83
+    },
+    "CHECK": {
+     "lines": 239,
+     "total": 654336.79
+    }
+   }
+  },
+  {
+   "file": "march_16.pdf",
+   "month": "2016-03",
+   "last_date": "2016-03-31",
+   "printed_range": [
+    "3/01/2016",
+    "3/31/2016"
+   ],
+   "printed_totals": {
+    "CHECK": 1012361.11,
+    "BANK-DRAFT": 908063.67
+   },
+   "rows": 357,
+   "total": 1920424.78,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 118,
+     "total": 908063.67
+    },
+    "CHECK": {
+     "lines": 239,
+     "total": 1012361.11
+    }
+   }
+  },
+  {
+   "file": "april_16.pdf",
+   "month": "2016-04",
+   "last_date": "2016-04-30",
+   "printed_range": [
+    "4/01/2016",
+    "4/30/2016"
+   ],
+   "printed_totals": {
+    "CHECK": 610473.46,
+    "BANK-DRAFT": 1126730.38
+   },
+   "rows": 408,
+   "total": 1737203.84,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 125,
+     "total": 1126730.38
+    },
+    "CHECK": {
+     "lines": 283,
+     "total": 610473.46
+    }
+   }
+  },
+  {
+   "file": "may_16.pdf",
+   "month": "2016-05",
+   "last_date": "2016-05-31",
+   "printed_range": [
+    "5/01/2016",
+    "5/31/2016"
+   ],
+   "printed_totals": {
+    "CHECK": 635295.05,
+    "BANK-DRAFT": 1693375.62
+   },
+   "rows": 411,
+   "total": 2328670.67,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 138,
+     "total": 1693375.62
+    },
+    "CHECK": {
+     "lines": 273,
+     "total": 635295.05
+    }
+   }
+  },
+  {
+   "file": "june_16.pdf",
+   "month": "2016-06",
+   "last_date": "2016-06-30",
+   "printed_range": [
+    "6/01/2016",
+    "6/30/2016"
+   ],
+   "printed_totals": {
+    "CHECK": 848872.8,
+    "BANK-DRAFT": 1100187.11
+   },
+   "rows": 456,
+   "total": 1949059.91,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 130,
+     "total": 1100187.11
+    },
+    "CHECK": {
+     "lines": 326,
+     "total": 848872.8
+    }
+   }
+  },
+  {
+   "file": "july_16.pdf",
+   "month": "2016-07",
+   "last_date": "2016-07-31",
+   "printed_range": [
+    "7/01/2016",
+    "7/31/2016"
+   ],
+   "printed_totals": {
+    "CHECK": 509992.71,
+    "BANK-DRAFT": 1366362.83
+   },
+   "rows": 378,
+   "total": 1876355.54,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 149,
+     "total": 1366362.83
+    },
+    "CHECK": {
+     "lines": 229,
+     "total": 509992.71
+    }
+   }
+  },
+  {
+   "file": "aug_16.pdf",
+   "month": "2016-08",
+   "last_date": "2016-08-31",
+   "printed_range": [
+    "8/01/2016",
+    "8/31/2016"
+   ],
+   "printed_totals": {
+    "CHECK": 630949.52,
+    "BANK-DRAFT": 1118934.35
+   },
+   "rows": 389,
+   "total": 1749883.87,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 136,
+     "total": 1118934.35
+    },
+    "CHECK": {
+     "lines": 253,
+     "total": 630949.52
+    }
+   }
+  },
+  {
+   "file": "sept_16.pdf",
+   "month": "2016-09",
+   "last_date": "2016-09-30",
+   "printed_range": [
+    "9/01/2016",
+    "9/30/2016"
+   ],
+   "printed_totals": {
+    "CHECK": 737445.8,
+    "BANK-DRAFT": 1066522.91
+   },
+   "rows": 470,
+   "total": 1803968.71,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 123,
+     "total": 1066522.91
+    },
+    "CHECK": {
+     "lines": 347,
+     "total": 737445.8
+    }
+   }
+  },
+  {
+   "file": "oct_16.pdf",
+   "month": "2016-10",
+   "last_date": "2016-10-31",
+   "printed_range": [
+    "10/01/2016",
+    "10/31/2016"
+   ],
+   "printed_totals": {
+    "CHECK": 1090474.09,
+    "BANK-DRAFT": 1083657.71
+   },
+   "rows": 403,
+   "total": 2174131.8,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 124,
+     "total": 1083657.71
+    },
+    "CHECK": {
+     "lines": 279,
+     "total": 1090474.09
+    }
+   }
+  },
+  {
+   "file": "nov_16.pdf",
+   "month": "2016-11",
+   "last_date": "2016-11-30",
+   "printed_range": [
+    "11/01/2016",
+    "11/30/2016"
+   ],
+   "printed_totals": {
+    "CHECK": 853093.82,
+    "MISC.": -79969.53,
+    "BANK-DRAFT": 1129110.87
+   },
+   "rows": 464,
+   "total": 1902235.16,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 131,
+     "total": 1129110.87
+    },
+    "CHECK": {
+     "lines": 294,
+     "total": 853093.82
+    },
+    "MISC.": {
+     "lines": 39,
+     "total": -79969.53
+    }
+   }
+  },
+  {
+   "file": "dec_16.pdf",
+   "month": "2016-12",
+   "last_date": "2016-12-31",
+   "printed_range": [
+    "12/01/2016",
+    "12/31/2016"
+   ],
+   "printed_totals": {
+    "CHECK": 936487.16,
+    "BANK-DRAFT": 1344213.1
+   },
+   "rows": 440,
+   "total": 2280700.26,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 150,
+     "total": 1344213.1
+    },
+    "CHECK": {
+     "lines": 290,
+     "total": 936487.16
+    }
+   }
+  },
+  {
+   "file": "jan_17.pdf",
+   "month": "2017-01",
+   "last_date": "2017-01-31",
+   "printed_range": [
+    "1/01/2017",
+    "1/31/2017"
+   ],
+   "printed_totals": {
+    "CHECK": 1282084.23,
+    "BANK-DRAFT": 1110144.2
+   },
+   "rows": 323,
+   "total": 2392228.43,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 90,
+     "total": 1110144.2
+    },
+    "CHECK": {
+     "lines": 233,
+     "total": 1282084.23
+    }
+   }
+  },
+  {
+   "file": "feb_17.pdf",
+   "month": "2017-02",
+   "last_date": "2017-02-28",
+   "printed_range": [
+    "2/01/2017",
+    "2/28/2017"
+   ],
+   "printed_totals": {
+    "CHECK": 514911.49,
+    "BANK-DRAFT": 1483121.76
+   },
+   "rows": 343,
+   "total": 1998033.25,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 125,
+     "total": 1483121.76
+    },
+    "CHECK": {
+     "lines": 218,
+     "total": 514911.49
+    }
+   }
+  },
+  {
+   "file": "mar_17.pdf",
+   "month": "2017-03",
+   "last_date": "2017-03-31",
+   "printed_range": [
+    "3/01/2017",
+    "3/31/2017"
+   ],
+   "printed_totals": {
+    "CHECK": 573547.89,
+    "BANK-DRAFT": 1112074.78
+   },
+   "rows": 396,
+   "total": 1685622.67,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 127,
+     "total": 1112074.78
+    },
+    "CHECK": {
+     "lines": 269,
+     "total": 573547.89
+    }
+   }
+  },
+  {
+   "file": "apr_17.pdf",
+   "month": "2017-04",
+   "last_date": "2017-04-30",
+   "printed_range": [
+    "4/01/2017",
+    "4/30/2017"
+   ],
+   "printed_totals": {
+    "CHECK": 759560.89,
+    "BANK-DRAFT": 996228.16
+   },
+   "rows": 389,
+   "total": 1755789.05,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 115,
+     "total": 996228.16
+    },
+    "CHECK": {
+     "lines": 274,
+     "total": 759560.89
+    }
+   }
+  },
+  {
+   "file": "may_17.pdf",
+   "month": "2017-05",
+   "last_date": "2017-05-31",
+   "printed_range": [
+    "5/01/2017",
+    "5/31/2017"
+   ],
+   "printed_totals": {
+    "CHECK": 475909.01,
+    "BANK-DRAFT": 983612.61
+   },
+   "rows": 313,
+   "total": 1459521.62,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 104,
+     "total": 983612.61
+    },
+    "CHECK": {
+     "lines": 209,
+     "total": 475909.01
+    }
+   }
+  },
+  {
+   "file": "jun_17.pdf",
+   "month": "2017-06",
+   "last_date": "2017-06-30",
+   "printed_range": [
+    "6/01/2017",
+    "6/30/2017"
+   ],
+   "printed_totals": {
+    "CHECK": 807405.64,
+    "BANK-DRAFT": 1414652.48
+   },
+   "rows": 431,
+   "total": 2222058.12,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 147,
+     "total": 1414652.48
+    },
+    "CHECK": {
+     "lines": 284,
+     "total": 807405.64
+    }
+   }
+  },
+  {
+   "file": "jul_17.pdf",
+   "month": "2017-07",
+   "last_date": "2017-07-31",
+   "printed_range": [
+    "7/01/2017",
+    "7/31/2017"
+   ],
+   "printed_totals": {
+    "CHECK": 582936.64,
+    "BANK-DRAFT": 1796565.96
+   },
+   "rows": 362,
+   "total": 2379502.6,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 125,
+     "total": 1796565.96
+    },
+    "CHECK": {
+     "lines": 237,
+     "total": 582936.64
+    }
+   }
+  },
+  {
+   "file": "aug_17.pdf",
+   "month": "2017-08",
+   "last_date": "2017-08-31",
+   "printed_range": [
+    "8/01/2017",
+    "8/31/2017"
+   ],
+   "printed_totals": {
+    "CHECK": 687574.74,
+    "BANK-DRAFT": 1142858.99
+   },
+   "rows": 356,
+   "total": 1830433.73,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 126,
+     "total": 1142858.99
+    },
+    "CHECK": {
+     "lines": 230,
+     "total": 687574.74
+    }
+   }
+  },
+  {
+   "file": "sept_17.pdf",
+   "month": "2017-09",
+   "last_date": "2017-09-30",
+   "printed_range": [
+    "9/01/2017",
+    "9/30/2017"
+   ],
+   "printed_totals": {
+    "CHECK": 612994.22,
+    "BANK-DRAFT": 1133953.44
+   },
+   "rows": 384,
+   "total": 1746947.66,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 124,
+     "total": 1133953.44
+    },
+    "CHECK": {
+     "lines": 260,
+     "total": 612994.22
+    }
+   }
+  },
+  {
+   "file": "oct_17.pdf",
+   "month": "2017-10",
+   "last_date": "2017-10-31",
+   "printed_range": [
+    "10/01/2017",
+    "10/31/2017"
+   ],
+   "printed_totals": {
+    "CHECK": 1556100.63,
+    "BANK-DRAFT": 918351.74
+   },
+   "rows": 300,
+   "total": 2474452.37,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 121,
+     "total": 918351.74
+    },
+    "CHECK": {
+     "lines": 179,
+     "total": 1556100.63
+    }
+   }
+  },
+  {
+   "file": "nov_17.pdf",
+   "month": "2017-11",
+   "last_date": "2017-11-30",
+   "printed_range": [
+    "11/01/2017",
+    "11/30/2017"
+   ],
+   "printed_totals": {
+    "CHECK": 1147577.98,
+    "BANK-DRAFT": 997041.97
+   },
+   "rows": 413,
+   "total": 2144619.95,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 125,
+     "total": 997041.97
+    },
+    "CHECK": {
+     "lines": 288,
+     "total": 1147577.98
+    }
+   }
+  },
+  {
+   "file": "dec_17.pdf",
+   "month": "2017-12",
+   "last_date": "2017-12-31",
+   "printed_range": [
+    "12/01/2017",
+    "12/31/2017"
+   ],
+   "printed_totals": {
+    "CHECK": 1555303.35,
+    "BANK-DRAFT": 1191144.95
+   },
+   "rows": 373,
+   "total": 2746448.3,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 134,
+     "total": 1191144.95
+    },
+    "CHECK": {
+     "lines": 239,
+     "total": 1555303.35
+    }
+   }
+  },
+  {
+   "file": "jan_18.pdf",
+   "month": "2018-01",
+   "last_date": "2018-01-31",
+   "printed_range": [
+    "1/01/2018",
+    "1/31/2018"
+   ],
+   "printed_totals": {
+    "CHECK": 701419.23,
+    "BANK-DRAFT": 1411178.02
+   },
+   "rows": 355,
+   "total": 2112597.25,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 129,
+     "total": 1411178.02
+    },
+    "CHECK": {
+     "lines": 226,
+     "total": 701419.23
+    }
+   }
+  },
+  {
+   "file": "feb_18.pdf",
+   "month": "2018-02",
+   "last_date": "2018-02-28",
+   "printed_range": [
+    "2/01/2018",
+    "2/28/2018"
+   ],
+   "printed_totals": {
+    "CHECK": 1322814.94,
+    "BANK-DRAFT": 1193176.87
+   },
+   "rows": 406,
+   "total": 2515991.81,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 113,
+     "total": 1193176.87
+    },
+    "CHECK": {
+     "lines": 293,
+     "total": 1322814.94
+    }
+   }
+  },
+  {
+   "file": "mar_18.pdf",
+   "month": "2018-03",
+   "last_date": "2018-03-31",
+   "printed_range": [
+    "3/01/2018",
+    "3/31/2018"
+   ],
+   "printed_totals": {
+    "CHECK": 759587.63,
+    "BANK-DRAFT": 944697.61
+   },
+   "rows": 411,
+   "total": 1704285.24,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 124,
+     "total": 944697.61
+    },
+    "CHECK": {
+     "lines": 287,
+     "total": 759587.63
+    }
+   }
+  },
+  {
+   "file": "april_18.pdf",
+   "month": "2018-04",
+   "last_date": "2018-04-30",
+   "printed_range": [
+    "4/01/2018",
+    "4/30/2018"
+   ],
+   "printed_totals": {
+    "CHECK": 497509.53,
+    "BANK-DRAFT": 1000463.25
+   },
+   "rows": 333,
+   "total": 1497972.78,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 113,
+     "total": 1000463.25
+    },
+    "CHECK": {
+     "lines": 220,
+     "total": 497509.53
+    }
+   }
+  },
+  {
+   "file": "may_18.pdf",
+   "month": "2018-05",
+   "last_date": "2018-05-31",
+   "printed_range": [
+    "5/01/2018",
+    "5/31/2018"
+   ],
+   "printed_totals": {
+    "CHECK": 788577.65,
+    "BANK-DRAFT": 1063854.76
+   },
+   "rows": 446,
+   "total": 1852432.41,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 126,
+     "total": 1063854.76
+    },
+    "CHECK": {
+     "lines": 320,
+     "total": 788577.65
+    }
+   }
+  },
+  {
+   "file": "june_18.pdf",
+   "month": "2018-06",
+   "last_date": "2018-06-30",
+   "printed_range": [
+    "6/01/2018",
+    "6/30/2018"
+   ],
+   "printed_totals": {
+    "CHECK": 646974.69,
+    "BANK-DRAFT": 1351155.3
+   },
+   "rows": 380,
+   "total": 1998129.99,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 118,
+     "total": 1351155.3
+    },
+    "CHECK": {
+     "lines": 262,
+     "total": 646974.69
+    }
+   }
+  },
+  {
+   "file": "july_18.pdf",
+   "month": "2018-07",
+   "last_date": "2018-07-31",
+   "printed_range": [
+    "7/01/2018",
+    "7/31/2018"
+   ],
+   "printed_totals": {
+    "CHECK": 629314.33,
+    "BANK-DRAFT": 1228828.39
+   },
+   "rows": 359,
+   "total": 1858142.72,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 118,
+     "total": 1228828.39
+    },
+    "CHECK": {
+     "lines": 241,
+     "total": 629314.33
+    }
+   }
+  },
+  {
+   "file": "aug_18.pdf",
+   "month": "2018-08",
+   "last_date": "2018-08-31",
+   "printed_range": [
+    "8/01/2018",
+    "8/31/2018"
+   ],
+   "printed_totals": {
+    "CHECK": 10272309.4,
+    "DEPOSIT": -1898816.37,
+    "INTEREST": -2805.13,
+    "MISC.": -342166.48,
+    "BANK-DRAFT": 1101239.64
+   },
+   "rows": 732,
+   "total": 9129761.06,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 111,
+     "total": 1101239.64
+    },
+    "CHECK": {
+     "lines": 315,
+     "total": 10272309.4
+    },
+    "DEPOSIT": {
+     "lines": 283,
+     "total": -1898816.37
+    },
+    "INTEREST": {
+     "lines": 1,
+     "total": -2805.13
+    },
+    "MISC.": {
+     "lines": 22,
+     "total": -342166.48
+    }
+   }
+  },
+  {
+   "file": "october_18.pdf",
+   "month": "2018-10",
+   "last_date": "2018-10-31",
+   "printed_range": [
+    "10/01/2018",
+    "10/31/2018"
+   ],
+   "printed_totals": {
+    "CHECK": 1338175.61,
+    "BANK-DRAFT": 987432.48
+   },
+   "rows": 329,
+   "total": 2325608.09,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 114,
+     "total": 987432.48
+    },
+    "CHECK": {
+     "lines": 215,
+     "total": 1338175.61
+    }
+   }
+  },
+  {
+   "file": "november_18.pdf",
+   "month": "2018-11",
+   "last_date": "2018-11-30",
+   "printed_range": [
+    "11/01/2018",
+    "11/30/2018"
+   ],
+   "printed_totals": {
+    "CHECK": 847694.1,
+    "BANK-DRAFT": 4156982.05
+   },
+   "rows": 368,
+   "total": 5004676.15,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 130,
+     "total": 4156982.05
+    },
+    "CHECK": {
+     "lines": 238,
+     "total": 847694.1
+    }
+   }
+  },
+  {
+   "file": "december_18.pdf",
+   "month": "2018-12",
+   "last_date": "2018-12-31",
+   "printed_range": [
+    "12/01/2018",
+    "12/31/2018"
+   ],
+   "printed_totals": {
+    "CHECK": 682232.56,
+    "BANK-DRAFT": 1089052.26
+   },
+   "rows": 315,
+   "total": 1771284.82,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 115,
+     "total": 1089052.26
+    },
+    "CHECK": {
+     "lines": 200,
+     "total": 682232.56
+    }
+   }
+  },
+  {
+   "file": "january_19.pdf",
+   "month": "2019-01",
+   "last_date": "2019-01-31",
+   "printed_range": [
+    "1/01/2019",
+    "1/31/2019"
+   ],
+   "printed_totals": {
+    "CHECK": 672930.19,
+    "BANK-DRAFT": 1385643.76
+   },
+   "rows": 452,
+   "total": 2058573.95,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 104,
+     "total": 1385643.76
+    },
+    "CHECK": {
+     "lines": 348,
+     "total": 672930.19
+    }
+   }
+  },
+  {
+   "file": "february_19.pdf",
+   "month": "2019-02",
+   "last_date": "2019-02-28",
+   "printed_range": [
+    "2/01/2019",
+    "2/28/2019"
+   ],
+   "printed_totals": {
+    "CHECK": 748051.23,
+    "BANK-DRAFT": 1512285.36
+   },
+   "rows": 329,
+   "total": 2260336.59,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 99,
+     "total": 1512285.36
+    },
+    "CHECK": {
+     "lines": 230,
+     "total": 748051.23
+    }
+   }
+  },
+  {
+   "file": "march_19.pdf",
+   "month": "2019-03",
+   "last_date": "2019-03-31",
+   "printed_range": [
+    "3/01/2019",
+    "3/31/2019"
+   ],
+   "printed_totals": {
+    "CHECK": 590030.18,
+    "BANK-DRAFT": 1126393.52
+   },
+   "rows": 362,
+   "total": 1716423.7,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 99,
+     "total": 1126393.52
+    },
+    "CHECK": {
+     "lines": 263,
+     "total": 590030.18
+    }
+   }
+  },
+  {
+   "file": "april_19.pdf",
+   "month": "2019-04",
+   "last_date": "2019-04-30",
+   "printed_range": [
+    "4/01/2019",
+    "4/30/2019"
+   ],
+   "printed_totals": {
+    "CHECK": 779166.83,
+    "BANK-DRAFT": 1118624.34
+   },
+   "rows": 370,
+   "total": 1897791.17,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 109,
+     "total": 1118624.34
+    },
+    "CHECK": {
+     "lines": 261,
+     "total": 779166.83
+    }
+   }
+  },
+  {
+   "file": "may_19.pdf",
+   "month": "2019-05",
+   "last_date": "2019-05-31",
+   "printed_range": [
+    "5/01/2019",
+    "5/31/2019"
+   ],
+   "printed_totals": {
+    "CHECK": 1616683.08,
+    "BANK-DRAFT": 1624307.73
+   },
+   "rows": 434,
+   "total": 3240990.81,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 122,
+     "total": 1624307.73
+    },
+    "CHECK": {
+     "lines": 312,
+     "total": 1616683.08
+    }
+   }
+  },
+  {
+   "file": "june_19.pdf",
+   "month": "2019-06",
+   "last_date": "2019-06-30",
+   "printed_range": [
+    "6/01/2019",
+    "6/30/2019"
+   ],
+   "printed_totals": {
+    "CHECK": 924786.82,
+    "BANK-DRAFT": 1033503.45
+   },
+   "rows": 355,
+   "total": 1958290.27,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 94,
+     "total": 1033503.45
+    },
+    "CHECK": {
+     "lines": 261,
+     "total": 924786.82
+    }
+   }
+  },
+  {
+   "file": "july_19.pdf",
+   "month": "2019-07",
+   "last_date": "2019-07-31",
+   "printed_range": [
+    "7/01/2019",
+    "7/31/2019"
+   ],
+   "printed_totals": {
+    "CHECK": 534266.33,
+    "BANK-DRAFT": 1209423.73
+   },
+   "rows": 366,
+   "total": 1743690.06,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 114,
+     "total": 1209423.73
+    },
+    "CHECK": {
+     "lines": 252,
+     "total": 534266.33
+    }
+   }
+  },
+  {
+   "file": "august_19.pdf",
+   "month": "2019-08",
+   "last_date": "2019-08-31",
+   "printed_range": [
+    "8/01/2019",
+    "8/31/2019"
+   ],
+   "printed_totals": {
+    "CHECK": 885241.95,
+    "BANK-DRAFT": 5261680.71
+   },
+   "rows": 461,
+   "total": 6146922.66,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 109,
+     "total": 5261680.71
+    },
+    "CHECK": {
+     "lines": 352,
+     "total": 885241.95
+    }
+   }
+  },
+  {
+   "file": "september_19.pdf",
+   "month": "2019-09",
+   "last_date": "2019-09-30",
+   "printed_range": [
+    "9/01/2019",
+    "9/30/2019"
+   ],
+   "printed_totals": {
+    "CHECK": 880415.83,
+    "BANK-DRAFT": 1050614.74
+   },
+   "rows": 331,
+   "total": 1931030.57,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 95,
+     "total": 1050614.74
+    },
+    "CHECK": {
+     "lines": 236,
+     "total": 880415.83
+    }
+   }
+  },
+  {
+   "file": "oct_2019.pdf",
+   "month": "2019-10",
+   "last_date": "2019-10-31",
+   "printed_range": [
+    "10/01/2019",
+    "10/31/2019"
+   ],
+   "printed_totals": {
+    "CHECK": 1526313.61,
+    "BANK-DRAFT": 1125636.81
+   },
+   "rows": 374,
+   "total": 2651950.42,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 101,
+     "total": 1125636.81
+    },
+    "CHECK": {
+     "lines": 273,
+     "total": 1526313.61
+    }
+   }
+  },
+  {
+   "file": "nov_2019.pdf",
+   "month": "2019-11",
+   "last_date": "2019-11-30",
+   "printed_range": [
+    "11/01/2019",
+    "11/30/2019"
+   ],
+   "printed_totals": {
+    "CHECK": 715752.07,
+    "BANK-DRAFT": 4231432.59
+   },
+   "rows": 315,
+   "total": 4947184.66,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 118,
+     "total": 4231432.59
+    },
+    "CHECK": {
+     "lines": 197,
+     "total": 715752.07
+    }
+   }
+  },
+  {
+   "file": "dec_2019.pdf",
+   "month": "2019-12",
+   "last_date": "2019-12-31",
+   "printed_range": [
+    "12/01/2019",
+    "12/31/2019"
+   ],
+   "printed_totals": {
+    "CHECK": 1693276.94,
+    "BANK-DRAFT": 1175226.88
+   },
+   "rows": 326,
+   "total": 2868503.82,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 105,
+     "total": 1175226.88
+    },
+    "CHECK": {
+     "lines": 221,
+     "total": 1693276.94
+    }
+   }
+  },
+  {
+   "file": "jan_2020.pdf",
+   "month": "2020-01",
+   "last_date": "2020-01-31",
+   "printed_range": [
+    "1/01/2020",
+    "1/31/2020"
+   ],
+   "printed_totals": {
+    "CHECK": 549343.49,
+    "BANK-DRAFT": 1569012.12
+   },
+   "rows": 354,
+   "total": 2118355.61,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 107,
+     "total": 1569012.12
+    },
+    "CHECK": {
+     "lines": 247,
+     "total": 549343.49
+    }
+   }
+  },
+  {
+   "file": "feb_2020.pdf",
+   "month": "2020-02",
+   "last_date": "2020-02-29",
+   "printed_range": [
+    "2/01/2020",
+    "2/29/2020"
+   ],
+   "printed_totals": {
+    "CHECK": 599829.08,
+    "BANK-DRAFT": 1396343.32
+   },
+   "rows": 319,
+   "total": 1996172.4,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 92,
+     "total": 1396343.32
+    },
+    "CHECK": {
+     "lines": 227,
+     "total": 599829.08
+    }
+   }
+  },
+  {
+   "file": "march_2020.pdf",
+   "month": "2020-03",
+   "last_date": "2020-03-31",
+   "printed_range": [
+    "3/01/2020",
+    "3/31/2020"
+   ],
+   "printed_totals": {
+    "CHECK": 965001.57,
+    "BANK-DRAFT": 1161946.87
+   },
+   "rows": 429,
+   "total": 2126948.44,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 112,
+     "total": 1161946.87
+    },
+    "CHECK": {
+     "lines": 317,
+     "total": 965001.57
+    }
+   }
+  },
+  {
+   "file": "april_2020.pdf",
+   "month": "2020-04",
+   "last_date": "2020-04-30",
+   "printed_range": [
+    "4/01/2020",
+    "4/30/2020"
+   ],
+   "printed_totals": {
+    "CHECK": 329547.72,
+    "BANK-DRAFT": 989500.03
+   },
+   "rows": 298,
+   "total": 1319047.75,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 105,
+     "total": 989500.03
+    },
+    "CHECK": {
+     "lines": 193,
+     "total": 329547.72
+    }
+   }
+  },
+  {
+   "file": "may_2020.pdf",
+   "month": "2020-05",
+   "last_date": "2020-05-31",
+   "printed_range": [
+    "5/01/2020",
+    "5/31/2020"
+   ],
+   "printed_totals": {
+    "CHECK": 589697.03,
+    "BANK-DRAFT": 3243593.81
+   },
+   "rows": 360,
+   "total": 3833290.84,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 124,
+     "total": 3243593.81
+    },
+    "CHECK": {
+     "lines": 236,
+     "total": 589697.03
+    }
+   }
+  },
+  {
+   "file": "june_2020.pdf",
+   "month": "2020-06",
+   "last_date": "2020-06-30",
+   "printed_range": [
+    "6/01/2020",
+    "6/30/2020"
+   ],
+   "printed_totals": {
+    "CHECK": 883199.19,
+    "BANK-DRAFT": 1505620.61
+   },
+   "rows": 364,
+   "total": 2388819.8,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 108,
+     "total": 1505620.61
+    },
+    "CHECK": {
+     "lines": 256,
+     "total": 883199.19
+    }
+   }
+  },
+  {
+   "file": "july_2020.pdf",
+   "month": "2020-07",
+   "last_date": "2020-07-31",
+   "printed_range": [
+    "7/01/2020",
+    "7/31/2020"
+   ],
+   "printed_totals": {
+    "CHECK": 660825.97,
+    "BANK-DRAFT": 1367602.11
+   },
+   "rows": 398,
+   "total": 2028428.08,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 103,
+     "total": 1367602.11
+    },
+    "CHECK": {
+     "lines": 295,
+     "total": 660825.97
+    }
+   }
+  },
+  {
+   "file": "aug_2020.pdf",
+   "month": "2020-08",
+   "last_date": "2020-08-31",
+   "printed_range": [
+    "8/01/2020",
+    "8/31/2020"
+   ],
+   "printed_totals": {
+    "CHECK": 493634.17,
+    "BANK-DRAFT": 6102555.04
+   },
+   "rows": 352,
+   "total": 6596189.21,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 108,
+     "total": 6102555.04
+    },
+    "CHECK": {
+     "lines": 244,
+     "total": 493634.17
+    }
+   }
+  },
+  {
+   "file": "sep_2020.pdf",
+   "month": "2020-09",
+   "last_date": "2020-09-30",
+   "printed_range": [
+    "9/01/2020",
+    "9/30/2020"
+   ],
+   "printed_totals": {
+    "CHECK": 906422.21,
+    "BANK-DRAFT": 1219868.8
+   },
+   "rows": 423,
+   "total": 2126291.01,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 123,
+     "total": 1219868.8
+    },
+    "CHECK": {
+     "lines": 300,
+     "total": 906422.21
+    }
+   }
+  },
+  {
+   "file": "cr_check_reconciliation_register_oct_20.pdf",
+   "month": "2020-10",
+   "last_date": "2020-10-31",
+   "printed_range": [
+    "10/01/2020",
+    "10/31/2020"
+   ],
+   "printed_totals": {
+    "CHECK": 1648751.16,
+    "BANK-DRAFT": 757578.93
+   },
+   "rows": 308,
+   "total": 2406330.09,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 66,
+     "total": 757578.93
+    },
+    "CHECK": {
+     "lines": 242,
+     "total": 1648751.16
+    }
+   }
+  },
+  {
+   "file": "cr_check_reconciliation_register_-_9966.pdf",
+   "month": "2020-11",
+   "last_date": "2020-11-30",
+   "printed_range": [
+    "11/01/2020",
+    "11/30/2020"
+   ],
+   "printed_totals": {
+    "CHECK": 1577770.39,
+    "BANK-DRAFT": 1426395.5
+   },
+   "rows": 329,
+   "total": 3004165.89,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 110,
+     "total": 1426395.5
+    },
+    "CHECK": {
+     "lines": 219,
+     "total": 1577770.39
+    }
+   }
+  },
+  {
+   "file": "cr_check_reconciliation_register_-_dec_20.pdf",
+   "month": "2020-12",
+   "last_date": "2020-12-31",
+   "printed_range": [
+    "12/01/2020",
+    "12/31/2020"
+   ],
+   "printed_totals": {
+    "CHECK": 995047.61,
+    "BANK-DRAFT": 1305203.17
+   },
+   "rows": 349,
+   "total": 2300250.78,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 114,
+     "total": 1305203.17
+    },
+    "CHECK": {
+     "lines": 235,
+     "total": 995047.61
+    }
+   }
+  },
+  {
+   "file": "cr_check_reconciliation_register_-_jan_21.pdf",
+   "month": "2021-01",
+   "last_date": "2021-01-31",
+   "printed_range": [
+    "1/01/2021",
+    "1/31/2021"
+   ],
+   "printed_totals": {
+    "CHECK": 528158.28,
+    "BANK-DRAFT": 1902105.23
+   },
+   "rows": 318,
+   "total": 2430263.51,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 97,
+     "total": 1902105.23
+    },
+    "CHECK": {
+     "lines": 221,
+     "total": 528158.28
+    }
+   }
+  },
+  {
+   "file": "cr_check_reconciliation_register_-_feb_21.pdf",
+   "month": "2021-02",
+   "last_date": "2021-02-28",
+   "printed_range": [
+    "2/01/2021",
+    "2/28/2021"
+   ],
+   "printed_totals": {
+    "CHECK": 432629.6,
+    "BANK-DRAFT": 1662361.44
+   },
+   "rows": 332,
+   "total": 2094991.04,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 99,
+     "total": 1662361.44
+    },
+    "CHECK": {
+     "lines": 233,
+     "total": 432629.6
+    }
+   }
+  },
+  {
+   "file": "cr_check_reconciliation_register_-_march_21.pdf",
+   "month": "2021-03",
+   "last_date": "2021-03-31",
+   "printed_range": [
+    "3/01/2021",
+    "3/31/2021"
+   ],
+   "printed_totals": {
+    "CHECK": 613075.38,
+    "BANK-DRAFT": 8591655.55
+   },
+   "rows": 416,
+   "total": 9204730.93,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 122,
+     "total": 8591655.55
+    },
+    "CHECK": {
+     "lines": 294,
+     "total": 613075.38
+    }
+   }
+  },
+  {
+   "file": "cr_check_reconciliation_register_-_april.pdf",
+   "month": "2021-04",
+   "last_date": "2021-04-30",
+   "printed_range": [
+    "4/01/2021",
+    "4/30/2021"
+   ],
+   "printed_totals": {
+    "CHECK": 796721.47,
+    "BANK-DRAFT": 1705927.21
+   },
+   "rows": 372,
+   "total": 2502648.68,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 123,
+     "total": 1705927.21
+    },
+    "CHECK": {
+     "lines": 249,
+     "total": 796721.47
+    }
+   }
+  },
+  {
+   "file": "cr_check_reconciliation_register_-_may_21.pdf",
+   "month": "2021-05",
+   "last_date": "2021-05-31",
+   "printed_range": [
+    "5/01/2021",
+    "5/31/2021"
+   ],
+   "printed_totals": {
+    "CHECK": 644567.53,
+    "BANK-DRAFT": 1277103.46
+   },
+   "rows": 394,
+   "total": 1921670.99,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 102,
+     "total": 1277103.46
+    },
+    "CHECK": {
+     "lines": 292,
+     "total": 644567.53
+    }
+   }
+  },
+  {
+   "file": "cr_check_reconciliation_register_-_june_21.pdf",
+   "month": "2021-06",
+   "last_date": "2021-06-30",
+   "printed_range": [
+    "6/01/2021",
+    "6/30/2021"
+   ],
+   "printed_totals": {
+    "CHECK": 591756.48,
+    "BANK-DRAFT": 3542589.42
+   },
+   "rows": 395,
+   "total": 4134345.9,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 122,
+     "total": 3542589.42
+    },
+    "CHECK": {
+     "lines": 273,
+     "total": 591756.48
+    }
+   }
+  },
+  {
+   "file": "cr_check_reconciliation_register_-_july_21.pdf",
+   "month": "2021-07",
+   "last_date": "2021-07-31",
+   "printed_range": [
+    "7/01/2021",
+    "7/31/2021"
+   ],
+   "printed_totals": {
+    "CHECK": 435027.89,
+    "BANK-DRAFT": 4311604.38
+   },
+   "rows": 397,
+   "total": 4746632.27,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 112,
+     "total": 4311604.38
+    },
+    "CHECK": {
+     "lines": 285,
+     "total": 435027.89
+    }
+   }
+  },
+  {
+   "file": "cr_check_reconciliation_register_-_august_21.pdf",
+   "month": "2021-08",
+   "last_date": "2021-08-31",
+   "printed_range": [
+    "8/01/2021",
+    "8/31/2021"
+   ],
+   "printed_totals": {
+    "CHECK": 381317.53,
+    "BANK-DRAFT": 2516023.15
+   },
+   "rows": 375,
+   "total": 2897340.68,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 125,
+     "total": 2516023.15
+    },
+    "CHECK": {
+     "lines": 250,
+     "total": 381317.53
+    }
+   }
+  },
+  {
+   "file": "cr_check_reconciliation_register_-_september_21.pdf",
+   "month": "2021-09",
+   "last_date": "2021-09-30",
+   "printed_range": [
+    "9/01/2021",
+    "9/30/2021"
+   ],
+   "printed_totals": {
+    "CHECK": 819181.21,
+    "BANK-DRAFT": 1430330.19
+   },
+   "rows": 403,
+   "total": 2249511.4,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 109,
+     "total": 1430330.19
+    },
+    "CHECK": {
+     "lines": 294,
+     "total": 819181.21
+    }
+   }
+  },
+  {
+   "file": "check_register-october_21.pdf",
+   "month": "2021-10",
+   "last_date": "2021-10-31",
+   "printed_range": [
+    "10/01/2021",
+    "10/31/2021"
+   ],
+   "printed_totals": {
+    "CHECK": 1204101.76,
+    "BANK-DRAFT": 1867685.57
+   },
+   "rows": 337,
+   "total": 3071787.33,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 145,
+     "total": 1867685.57
+    },
+    "CHECK": {
+     "lines": 192,
+     "total": 1204101.76
+    }
+   }
+  },
+  {
+   "file": "check_register-november_21.pdf",
+   "month": "2021-11",
+   "last_date": "2021-11-30",
+   "printed_range": [
+    "11/01/2021",
+    "11/30/2021"
+   ],
+   "printed_totals": {
+    "CHECK": 239116.78,
+    "BANK-DRAFT": 1709103.57
+   },
+   "rows": 276,
+   "total": 1948220.35,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 109,
+     "total": 1709103.57
+    },
+    "CHECK": {
+     "lines": 167,
+     "total": 239116.78
+    }
+   }
+  },
+  {
+   "file": "check_register-december_21.pdf",
+   "month": "2021-12",
+   "last_date": "2021-12-31",
+   "printed_range": [
+    "12/01/2021",
+    "12/31/2021"
+   ],
+   "printed_totals": {
+    "CHECK": 491373.35,
+    "BANK-DRAFT": 1396082.78
+   },
+   "rows": 310,
+   "total": 1887456.13,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 103,
+     "total": 1396082.78
+    },
+    "CHECK": {
+     "lines": 207,
+     "total": 491373.35
+    }
+   }
+  },
+  {
+   "file": "check_register-january_22.pdf",
+   "month": "2022-01",
+   "last_date": "2022-01-31",
+   "printed_range": [
+    "1/01/2022",
+    "1/31/2022"
+   ],
+   "printed_totals": {
+    "CHECK": 517631.12,
+    "BANK-DRAFT": 2097119.93
+   },
+   "rows": 425,
+   "total": 2614751.05,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 103,
+     "total": 2097119.93
+    },
+    "CHECK": {
+     "lines": 322,
+     "total": 517631.12
+    }
+   }
+  },
+  {
+   "file": "check_register-february_22.pdf",
+   "month": "2022-02",
+   "last_date": "2022-02-28",
+   "printed_range": [
+    "2/01/2022",
+    "2/28/2022"
+   ],
+   "printed_totals": {
+    "CHECK": 421009.16,
+    "BANK-DRAFT": 1752622.25
+   },
+   "rows": 314,
+   "total": 2173631.41,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 99,
+     "total": 1752622.25
+    },
+    "CHECK": {
+     "lines": 215,
+     "total": 421009.16
+    }
+   }
+  },
+  {
+   "file": "check_register-march_22.pdf",
+   "month": "2022-03",
+   "last_date": "2022-03-31",
+   "printed_range": [
+    "3/01/2022",
+    "3/31/2022"
+   ],
+   "printed_totals": {
+    "CHECK": 526575.89,
+    "BANK-DRAFT": 1438232.69
+   },
+   "rows": 349,
+   "total": 1964808.58,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 105,
+     "total": 1438232.69
+    },
+    "CHECK": {
+     "lines": 244,
+     "total": 526575.89
+    }
+   }
+  },
+  {
+   "file": "check_register-april_22.pdf",
+   "month": "2022-04",
+   "last_date": "2022-04-30",
+   "printed_range": [
+    "4/01/2022",
+    "4/30/2022"
+   ],
+   "printed_totals": {
+    "CHECK": 575586.75,
+    "BANK-DRAFT": 1851985.01
+   },
+   "rows": 328,
+   "total": 2427571.76,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 106,
+     "total": 1851985.01
+    },
+    "CHECK": {
+     "lines": 222,
+     "total": 575586.75
+    }
+   }
+  },
+  {
+   "file": "check_register-may_22.pdf",
+   "month": "2022-05",
+   "last_date": "2022-05-31",
+   "printed_range": [
+    "5/01/2022",
+    "5/31/2022"
+   ],
+   "printed_totals": {
+    "CHECK": 733722.54,
+    "BANK-DRAFT": 5665467.57
+   },
+   "rows": 393,
+   "total": 6399190.11,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 107,
+     "total": 5665467.57
+    },
+    "CHECK": {
+     "lines": 286,
+     "total": 733722.54
+    }
+   }
+  },
+  {
+   "file": "check_register-june_22.pdf",
+   "month": "2022-06",
+   "last_date": "2022-06-30",
+   "printed_range": [
+    "6/01/2022",
+    "6/30/2022"
+   ],
+   "printed_totals": {
+    "CHECK": 365479.93,
+    "BANK-DRAFT": 1553163.13
+   },
+   "rows": 300,
+   "total": 1918643.06,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 96,
+     "total": 1553163.13
+    },
+    "CHECK": {
+     "lines": 204,
+     "total": 365479.93
+    }
+   }
+  },
+  {
+   "file": "check_register-july_22.pdf",
+   "month": "2022-07",
+   "last_date": "2022-07-31",
+   "printed_range": [
+    "7/01/2022",
+    "7/31/2022"
+   ],
+   "printed_totals": {
+    "CHECK": 467765.89,
+    "BANK-DRAFT": 1727844.09
+   },
+   "rows": 316,
+   "total": 2195609.98,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 107,
+     "total": 1727844.09
+    },
+    "CHECK": {
+     "lines": 209,
+     "total": 467765.89
+    }
+   }
+  },
+  {
+   "file": "check_register-august_22.pdf",
+   "month": "2022-08",
+   "last_date": "2022-08-31",
+   "printed_range": [
+    "8/01/2022",
+    "8/31/2022"
+   ],
+   "printed_totals": {
+    "CHECK": 714747.51,
+    "DEPOSIT": -3242072.05,
+    "INTEREST": -1941.03,
+    "MISC.": -17615.39,
+    "BANK-DRAFT": 1747281.69
+   },
+   "rows": 817,
+   "total": -799599.27,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 102,
+     "total": 1747281.69
+    },
+    "CHECK": {
+     "lines": 300,
+     "total": 714747.51
+    },
+    "DEPOSIT": {
+     "lines": 400,
+     "total": -3242072.05
+    },
+    "INTEREST": {
+     "lines": 1,
+     "total": -1941.03
+    },
+    "MISC.": {
+     "lines": 14,
+     "total": -17615.39
+    }
+   }
+  },
+  {
+   "file": "check_register-september_22.pdf",
+   "month": "2022-09",
+   "last_date": "2022-09-30",
+   "printed_range": [
+    "9/01/2022",
+    "9/30/2022"
+   ],
+   "printed_totals": {
+    "CHECK": 915776.41,
+    "BANK-DRAFT": 1975121.75
+   },
+   "rows": 361,
+   "total": 2890898.16,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 121,
+     "total": 1975121.75
+    },
+    "CHECK": {
+     "lines": 240,
+     "total": 915776.41
+    }
+   }
+  },
+  {
+   "file": "check_register-october_22.pdf",
+   "month": "2022-10",
+   "last_date": "2022-10-31",
+   "printed_range": [
+    "10/01/2022",
+    "10/31/2022"
+   ],
+   "printed_totals": {
+    "CHECK": 1016646.57,
+    "BANK-DRAFT": 1703085.98
+   },
+   "rows": 221,
+   "total": 2719732.55,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 89,
+     "total": 1703085.98
+    },
+    "CHECK": {
+     "lines": 132,
+     "total": 1016646.57
+    }
+   }
+  },
+  {
+   "file": "check_register-november_22.pdf",
+   "month": "2022-11",
+   "last_date": "2022-11-30",
+   "printed_range": [
+    "11/01/2022",
+    "11/30/2022"
+   ],
+   "printed_totals": {
+    "CHECK": 987225.55,
+    "BANK-DRAFT": 2258238.06
+   },
+   "rows": 233,
+   "total": 3245463.61,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 110,
+     "total": 2258238.06
+    },
+    "CHECK": {
+     "lines": 123,
+     "total": 987225.55
+    }
+   }
+  },
+  {
+   "file": "check_register-december_22.pdf",
+   "month": "2022-12",
+   "last_date": "2022-12-31",
+   "printed_range": [
+    "12/01/2022",
+    "12/31/2022"
+   ],
+   "printed_totals": {
+    "CHECK": 538715.19,
+    "BANK-DRAFT": 1734316.56
+   },
+   "rows": 206,
+   "total": 2273031.75,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 102,
+     "total": 1734316.56
+    },
+    "CHECK": {
+     "lines": 104,
+     "total": 538715.19
+    }
+   }
+  },
+  {
+   "file": "check_register-january_23.pdf",
+   "month": "2023-01",
+   "last_date": "2023-01-31",
+   "printed_range": [
+    "1/01/2023",
+    "1/31/2023"
+   ],
+   "printed_totals": {
+    "CHECK": 269316.05,
+    "BANK-DRAFT": 7310377.01
+   },
+   "rows": 223,
+   "total": 7579693.06,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 102,
+     "total": 7310377.01
+    },
+    "CHECK": {
+     "lines": 121,
+     "total": 269316.05
+    }
+   }
+  },
+  {
+   "file": "check_register-feburary_23.pdf",
+   "month": "2023-02",
+   "last_date": "2023-02-28",
+   "printed_range": [
+    "2/01/2023",
+    "2/28/2023"
+   ],
+   "printed_totals": {
+    "CHECK": 443823.85,
+    "BANK-DRAFT": 2093265.34
+   },
+   "rows": 236,
+   "total": 2537089.19,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 97,
+     "total": 2093265.34
+    },
+    "CHECK": {
+     "lines": 139,
+     "total": 443823.85
+    }
+   }
+  },
+  {
+   "file": "check_register-march_23.pdf",
+   "month": "2023-03",
+   "last_date": "2023-03-31",
+   "printed_range": [
+    "3/01/2023",
+    "3/31/2023"
+   ],
+   "printed_totals": {
+    "CHECK": 572597.35,
+    "BANK-DRAFT": 2370895.83
+   },
+   "rows": 279,
+   "total": 2943493.18,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 118,
+     "total": 2370895.83
+    },
+    "CHECK": {
+     "lines": 161,
+     "total": 572597.35
+    }
+   }
+  },
+  {
+   "file": "check_register-april_23.pdf",
+   "month": "2023-04",
+   "last_date": "2023-04-30",
+   "printed_range": [
+    "4/01/2023",
+    "4/30/2023"
+   ],
+   "printed_totals": {
+    "CHECK": 662363.72,
+    "BANK-DRAFT": 1646474.0
+   },
+   "rows": 218,
+   "total": 2308837.72,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 82,
+     "total": 1646474.0
+    },
+    "CHECK": {
+     "lines": 136,
+     "total": 662363.72
+    }
+   }
+  },
+  {
+   "file": "check_register-may_23.pdf",
+   "month": "2023-05",
+   "last_date": "2023-05-31",
+   "printed_range": [
+    "5/01/2023",
+    "5/31/2023"
+   ],
+   "printed_totals": {
+    "CHECK": 612668.25,
+    "BANK-DRAFT": 6034825.92
+   },
+   "rows": 222,
+   "total": 6647494.17,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 104,
+     "total": 6034825.92
+    },
+    "CHECK": {
+     "lines": 118,
+     "total": 612668.25
+    }
+   }
+  },
+  {
+   "file": "check_register-june_23.pdf",
+   "month": "2023-06",
+   "last_date": "2023-06-30",
+   "printed_range": [
+    "6/01/2023",
+    "6/30/2023"
+   ],
+   "printed_totals": {
+    "CHECK": 545952.65,
+    "BANK-DRAFT": 1670264.98
+   },
+   "rows": 240,
+   "total": 2216217.63,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 90,
+     "total": 1670264.98
+    },
+    "CHECK": {
+     "lines": 150,
+     "total": 545952.65
+    }
+   }
+  },
+  {
+   "file": "check_register-july_23.pdf",
+   "month": "2023-07",
+   "last_date": "2023-07-31",
+   "printed_range": [
+    "7/01/2023",
+    "7/31/2023"
+   ],
+   "printed_totals": {
+    "CHECK": 650546.78,
+    "BANK-DRAFT": 1689798.88
+   },
+   "rows": 218,
+   "total": 2340345.66,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 104,
+     "total": 1689798.88
+    },
+    "CHECK": {
+     "lines": 114,
+     "total": 650546.78
+    }
+   }
+  },
+  {
+   "file": "check_register-august_23.pdf",
+   "month": "2023-08",
+   "last_date": "2023-08-31",
+   "printed_range": [
+    "8/01/2023",
+    "8/31/2023"
+   ],
+   "printed_totals": {
+    "CHECK": 1077760.11,
+    "BANK-DRAFT": 1998420.31
+   },
+   "rows": 281,
+   "total": 3076180.42,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 103,
+     "total": 1998420.31
+    },
+    "CHECK": {
+     "lines": 178,
+     "total": 1077760.11
+    }
+   }
+  },
+  {
+   "file": "check_register-september_23.pdf",
+   "month": "2023-09",
+   "last_date": "2023-09-30",
+   "printed_range": [
+    "9/01/2023",
+    "9/30/2023"
+   ],
+   "printed_totals": {
+    "CHECK": 1198060.65,
+    "BANK-DRAFT": 1928099.43
+   },
+   "rows": 265,
+   "total": 3126160.08,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 123,
+     "total": 1928099.43
+    },
+    "CHECK": {
+     "lines": 142,
+     "total": 1198060.65
+    }
+   }
+  },
+  {
+   "file": "check_register-october_23.pdf",
+   "month": "2023-10",
+   "last_date": "2023-10-31",
+   "printed_range": [
+    "10/01/2023",
+    "10/31/2023"
+   ],
+   "printed_totals": {
+    "CHECK": 1150490.63,
+    "BANK-DRAFT": 2302130.34
+   },
+   "rows": 228,
+   "total": 3452620.97,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 103,
+     "total": 2302130.34
+    },
+    "CHECK": {
+     "lines": 125,
+     "total": 1150490.63
+    }
+   }
+  },
+  {
+   "file": "check_register-november_23.pdf",
+   "month": "2023-11",
+   "last_date": "2023-11-30",
+   "printed_range": [
+    "11/01/2023",
+    "11/30/2023"
+   ],
+   "printed_totals": {
+    "CHECK": 570457.37,
+    "BANK-DRAFT": 2492482.32
+   },
+   "rows": 235,
+   "total": 3062939.69,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 105,
+     "total": 2492482.32
+    },
+    "CHECK": {
+     "lines": 130,
+     "total": 570457.37
+    }
+   }
+  },
+  {
+   "file": "check_register-december_23.pdf",
+   "month": "2023-12",
+   "last_date": "2023-12-31",
+   "printed_range": [
+    "12/01/2023",
+    "12/31/2023"
+   ],
+   "printed_totals": {
+    "CHECK": 332843.91,
+    "BANK-DRAFT": 1871122.85
+   },
+   "rows": 206,
+   "total": 2203966.76,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 99,
+     "total": 1871122.85
+    },
+    "CHECK": {
+     "lines": 107,
+     "total": 332843.91
+    }
+   }
+  },
+  {
+   "file": "check_register-janaury_24.pdf",
+   "month": "2024-01",
+   "last_date": "2024-01-31",
+   "printed_range": [
+    "1/01/2024",
+    "1/31/2024"
+   ],
+   "printed_totals": {
+    "CHECK": 493336.03,
+    "BANK-DRAFT": 1991952.58
+   },
+   "rows": 207,
+   "total": 2485288.61,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 101,
+     "total": 1991952.58
+    },
+    "CHECK": {
+     "lines": 106,
+     "total": 493336.03
+    }
+   }
+  },
+  {
+   "file": "check_register-february_24.pdf",
+   "month": "2024-02",
+   "last_date": "2024-02-29",
+   "printed_range": [
+    "2/01/2024",
+    "2/29/2024"
+   ],
+   "printed_totals": {
+    "CHECK": 496077.34,
+    "BANK-DRAFT": 2096879.37
+   },
+   "rows": 247,
+   "total": 2592956.71,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 102,
+     "total": 2096879.37
+    },
+    "CHECK": {
+     "lines": 145,
+     "total": 496077.34
+    }
+   }
+  },
+  {
+   "file": "check_register-march_24.pdf",
+   "month": "2024-03",
+   "last_date": "2024-03-31",
+   "printed_range": [
+    "3/01/2024",
+    "3/31/2024"
+   ],
+   "printed_totals": {
+    "CHECK": 1048522.74,
+    "BANK-DRAFT": 2010949.55
+   },
+   "rows": 210,
+   "total": 3059472.29,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 114,
+     "total": 2010949.55
+    },
+    "CHECK": {
+     "lines": 96,
+     "total": 1048522.74
+    }
+   }
+  },
+  {
+   "file": "Check Register- April 24.pdf",
+   "month": "2024-04",
+   "last_date": "2024-04-30",
+   "printed_range": [
+    "4/01/2024",
+    "4/30/2024"
+   ],
+   "printed_totals": {
+    "CHECK": 591786.22,
+    "BANK-DRAFT": 1770157.19
+   },
+   "rows": 228,
+   "total": 2361943.41,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 96,
+     "total": 1770157.19
+    },
+    "CHECK": {
+     "lines": 132,
+     "total": 591786.22
+    }
+   }
+  },
+  {
+   "file": "Check Register-May 24.pdf",
+   "month": "2024-05",
+   "last_date": "2024-05-31",
+   "printed_range": [
+    "5/01/2024",
+    "5/31/2024"
+   ],
+   "printed_totals": {
+    "CHECK": 722043.3,
+    "BANK-DRAFT": 2040476.7
+   },
+   "rows": 213,
+   "total": 2762520.0,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 105,
+     "total": 2040476.7
+    },
+    "CHECK": {
+     "lines": 108,
+     "total": 722043.3
+    }
+   }
+  },
+  {
+   "file": "Check Register-June 24.pdf",
+   "month": "2024-06",
+   "last_date": "2024-06-30",
+   "printed_range": [
+    "6/01/2024",
+    "6/30/2024"
+   ],
+   "printed_totals": {
+    "CHECK": 460880.0,
+    "BANK-DRAFT": 1573348.61
+   },
+   "rows": 225,
+   "total": 2034228.61,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 86,
+     "total": 1573348.61
+    },
+    "CHECK": {
+     "lines": 139,
+     "total": 460880.0
+    }
+   }
+  },
+  {
+   "file": "Check Register-July 24.pdf",
+   "month": "2024-07",
+   "last_date": "2024-07-31",
+   "printed_range": [
+    "7/01/2024",
+    "7/31/2024"
+   ],
+   "printed_totals": {
+    "CHECK": 1563132.49,
+    "BANK-DRAFT": 1857109.91
+   },
+   "rows": 221,
+   "total": 3420242.4,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 99,
+     "total": 1857109.91
+    },
+    "CHECK": {
+     "lines": 122,
+     "total": 1563132.49
+    }
+   }
+  },
+  {
+   "file": "Check Register-August 24.pdf",
+   "month": "2024-08",
+   "last_date": "2024-08-31",
+   "printed_range": [
+    "8/01/2024",
+    "8/31/2024"
+   ],
+   "printed_totals": {
+    "CHECK": 671632.81,
+    "BANK-DRAFT": 1939982.1
+   },
+   "rows": 295,
+   "total": 2611614.91,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 116,
+     "total": 1939982.1
+    },
+    "CHECK": {
+     "lines": 179,
+     "total": 671632.81
+    }
+   }
+  },
+  {
+   "file": "Check Register-September 24.pdf",
+   "month": "2024-09",
+   "last_date": "2024-09-30",
+   "printed_range": [
+    "9/01/2024",
+    "9/30/2024"
+   ],
+   "printed_totals": {
+    "CHECK": 940519.99,
+    "BANK-DRAFT": 1538893.84
+   },
+   "rows": 256,
+   "total": 2479413.83,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 95,
+     "total": 1538893.84
+    },
+    "CHECK": {
+     "lines": 161,
+     "total": 940519.99
+    }
+   }
+  },
+  {
+   "file": "Check Register - October 24.pdf",
+   "month": "2024-10",
+   "last_date": "2024-10-31",
+   "printed_range": [
+    "10/01/2024",
+    "10/31/2024"
+   ],
+   "printed_totals": {
+    "CHECK": 557808.26,
+    "BANK-DRAFT": 1865304.44
+   },
+   "rows": 245,
+   "total": 2423112.7,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 94,
+     "total": 1865304.44
+    },
+    "CHECK": {
+     "lines": 151,
+     "total": 557808.26
+    }
+   }
+  },
+  {
+   "file": "Check Register - November 24.pdf",
+   "month": "2024-11",
+   "last_date": "2024-11-30",
+   "printed_range": [
+    "11/01/2024",
+    "11/30/2024"
+   ],
+   "printed_totals": {
+    "CHECK": 1027383.97,
+    "BANK-DRAFT": 1744981.9
+   },
+   "rows": 215,
+   "total": 2772365.87,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 93,
+     "total": 1744981.9
+    },
+    "CHECK": {
+     "lines": 122,
+     "total": 1027383.97
+    }
+   }
+  },
+  {
+   "file": "Check Register - December 24.pdf",
+   "month": "2024-12",
+   "last_date": "2024-12-31",
+   "printed_range": [
+    "12/01/2024",
+    "12/31/2024"
+   ],
+   "printed_totals": {
+    "CHECK": 799028.49,
+    "BANK-DRAFT": 2243192.78
+   },
+   "rows": 206,
+   "total": 3042221.27,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 109,
+     "total": 2243192.78
+    },
+    "CHECK": {
+     "lines": 97,
+     "total": 799028.49
+    }
+   }
+  },
+  {
+   "file": "Check Register - January 25.pdf",
+   "month": "2025-01",
+   "last_date": "2025-01-31",
+   "printed_range": [
+    "1/01/2025",
+    "1/31/2025"
+   ],
+   "printed_totals": {
+    "CHECK": 721233.61,
+    "BANK-DRAFT": 2682581.38
+   },
+   "rows": 237,
+   "total": 3403814.99,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 112,
+     "total": 2682581.38
+    },
+    "CHECK": {
+     "lines": 125,
+     "total": 721233.61
+    }
+   }
+  },
+  {
+   "file": "Check Register - February 25.pdf",
+   "month": "2025-02",
+   "last_date": "2025-02-28",
+   "printed_range": [
+    "2/01/2025",
+    "2/28/2025"
+   ],
+   "printed_totals": {
+    "CHECK": 369281.64,
+    "BANK-DRAFT": 2335583.95
+   },
+   "rows": 185,
+   "total": 2704865.59,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 87,
+     "total": 2335583.95
+    },
+    "CHECK": {
+     "lines": 98,
+     "total": 369281.64
+    }
+   }
+  },
+  {
+   "file": "Check Register - March 25.pdf",
+   "month": "2025-03",
+   "last_date": "2025-03-25",
+   "printed_range": [
+    "3/01/2025",
+    "3/25/2025"
+   ],
+   "printed_totals": {
+    "CHECK": 468321.41,
+    "BANK-DRAFT": 1351803.68
+   },
+   "rows": 128,
+   "total": 1820125.09,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 63,
+     "total": 1351803.68
+    },
+    "CHECK": {
+     "lines": 65,
+     "total": 468321.41
+    }
+   }
+  },
+  {
+   "file": "Check Register - April25.pdf",
+   "month": "2025-04",
+   "last_date": "2025-04-30",
+   "printed_range": [
+    "4/01/2025",
+    "4/30/2025"
+   ],
+   "printed_totals": {
+    "CHECK": 406273.35,
+    "BANK-DRAFT": 1967798.93
+   },
+   "rows": 213,
+   "total": 2374072.28,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 97,
+     "total": 1967798.93
+    },
+    "CHECK": {
+     "lines": 116,
+     "total": 406273.35
+    }
+   }
+  },
+  {
+   "file": "Check Register - May 25.pdf",
+   "month": "2025-05",
+   "last_date": "2025-05-31",
+   "printed_range": [
+    "5/01/2025",
+    "5/31/2025"
+   ],
+   "printed_totals": {
+    "CHECK": 244382.1,
+    "BANK-DRAFT": 2080458.94
+   },
+   "rows": 207,
+   "total": 2324841.04,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 96,
+     "total": 2080458.94
+    },
+    "CHECK": {
+     "lines": 111,
+     "total": 244382.1
+    }
+   }
+  },
+  {
+   "file": "July.pdf",
+   "month": "2025-07",
+   "last_date": "2025-07-31",
+   "printed_range": [
+    "7/01/2025",
+    "7/31/2025"
+   ],
+   "printed_totals": {
+    "CHECK": 456169.52,
+    "BANK-DRAFT": 2075984.52
+   },
+   "rows": 225,
+   "total": 2532154.04,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 101,
+     "total": 2075984.52
+    },
+    "CHECK": {
+     "lines": 124,
+     "total": 456169.52
+    }
+   }
+  },
+  {
+   "file": "Check Register - August 25.pdf",
+   "month": "2025-08",
+   "last_date": "2025-08-31",
+   "printed_range": [
+    "8/01/2025",
+    "8/31/2025"
+   ],
+   "printed_totals": {
+    "CHECK": 462259.17,
+    "BANK-DRAFT": 2256205.64
+   },
+   "rows": 220,
+   "total": 2718464.81,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 115,
+     "total": 2256205.64
+    },
+    "CHECK": {
+     "lines": 105,
+     "total": 462259.17
+    }
+   }
+  },
+  {
+   "file": "Check Register - September '25.pdf",
+   "month": "2025-09",
+   "last_date": "2025-09-30",
+   "printed_range": [
+    "9/01/2025",
+    "9/30/2025"
+   ],
+   "printed_totals": {
+    "CHECK": 489718.41,
+    "BANK-DRAFT": 2037685.42
+   },
+   "rows": 234,
+   "total": 2527403.83,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 101,
+     "total": 2037685.42
+    },
+    "CHECK": {
+     "lines": 133,
+     "total": 489718.41
+    }
+   }
+  },
+  {
+   "file": "Check Register - October 25.pdf",
+   "month": "2025-10",
+   "last_date": "2025-10-31",
+   "printed_range": [
+    "10/01/2025",
+    "10/31/2025"
+   ],
+   "printed_totals": {
+    "CHECK": 1433760.68,
+    "BANK-DRAFT": 1968277.95
+   },
+   "rows": 256,
+   "total": 3402038.63,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 107,
+     "total": 1968277.95
+    },
+    "CHECK": {
+     "lines": 149,
+     "total": 1433760.68
+    }
+   }
+  },
+  {
+   "file": "Check Register - November 25.pdf",
+   "month": "2025-11",
+   "last_date": "2025-11-30",
+   "printed_range": [
+    "11/01/2025",
+    "11/30/2025"
+   ],
+   "printed_totals": {
+    "CHECK": 802558.13,
+    "BANK-DRAFT": 1819278.48
+   },
+   "rows": 202,
+   "total": 2621836.61,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 92,
+     "total": 1819278.48
+    },
+    "CHECK": {
+     "lines": 110,
+     "total": 802558.13
+    }
+   }
+  },
+  {
+   "file": "Check Register - December 25.pdf",
+   "month": "2025-12",
+   "last_date": "2025-12-31",
+   "printed_range": [
+    "12/01/2025",
+    "12/31/2025"
+   ],
+   "printed_totals": {
+    "CHECK": 278154.17,
+    "BANK-DRAFT": 2267898.86
+   },
+   "rows": 199,
+   "total": 2546053.03,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 112,
+     "total": 2267898.86
+    },
+    "CHECK": {
+     "lines": 87,
+     "total": 278154.17
+    }
+   }
+  },
+  {
+   "file": "Check Register - January 26.pdf",
+   "month": "2026-01",
+   "last_date": "2026-01-31",
+   "printed_range": [
+    "1/01/2026",
+    "1/31/2026"
+   ],
+   "printed_totals": {
+    "CHECK": 1169076.38,
+    "BANK-DRAFT": 2701043.69
+   },
+   "rows": 240,
+   "total": 3870120.07,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 117,
+     "total": 2701043.69
+    },
+    "CHECK": {
+     "lines": 123,
+     "total": 1169076.38
+    }
+   }
+  },
+  {
+   "file": "Check Register - February 26.pdf",
+   "month": "2026-02",
+   "last_date": "2026-02-28",
+   "printed_range": [
+    "2/01/2026",
+    "2/28/2026"
+   ],
+   "printed_totals": {
+    "CHECK": 262327.26,
+    "BANK-DRAFT": 2430951.91
+   },
+   "rows": 176,
+   "total": 2693279.17,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 95,
+     "total": 2430951.91
+    },
+    "CHECK": {
+     "lines": 81,
+     "total": 262327.26
+    }
+   }
+  },
+  {
+   "file": "Check Register - March 26.pdf",
+   "month": "2026-03",
+   "last_date": "2026-03-31",
+   "printed_range": [
+    "3/01/2026",
+    "3/31/2026"
+   ],
+   "printed_totals": {
+    "CHECK": 377106.42,
+    "BANK-DRAFT": 2425256.79
+   },
+   "rows": 203,
+   "total": 2802363.21,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 103,
+     "total": 2425256.79
+    },
+    "CHECK": {
+     "lines": 100,
+     "total": 377106.42
+    }
+   }
+  },
+  {
+   "file": "Check Register - Apr 26.pdf",
+   "month": "2026-04",
+   "last_date": "2026-04-30",
+   "printed_range": [
+    "4/01/2026",
+    "4/30/2026"
+   ],
+   "printed_totals": {
+    "CHECK": 432401.46,
+    "BANK-DRAFT": 1807591.89
+   },
+   "rows": 207,
+   "total": 2239993.35,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 98,
+     "total": 1807591.89
+    },
+    "CHECK": {
+     "lines": 109,
+     "total": 432401.46
+    }
+   }
+  },
+  {
+   "file": "Check Register - May 26.pdf",
+   "month": "2026-05",
+   "last_date": "2026-05-31",
+   "printed_range": [
+    "5/01/2026",
+    "5/31/2026"
+   ],
+   "printed_totals": {
+    "CHECK": 305005.19,
+    "BANK-DRAFT": 3287373.6
+   },
+   "rows": 201,
+   "total": 3592378.79,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 111,
+     "total": 3287373.6
+    },
+    "CHECK": {
+     "lines": 90,
+     "total": 305005.19
+    }
+   }
+  },
+  {
+   "file": "Check Register - June 26.pdf",
+   "month": "2026-06",
+   "last_date": "2026-06-30",
+   "printed_range": [
+    "6/01/2026",
+    "6/30/"
+   ],
+   "printed_totals": {
+    "CHECK": 519021.27,
+    "BANK-DRAFT": 2202078.88
+   },
+   "rows": 211,
+   "total": 2721100.15,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 99,
+     "total": 2202078.88
+    },
+    "CHECK": {
+     "lines": 112,
+     "total": 519021.27
+    }
+   }
+  },
+  {
+   "file": "Check Register - July 26.pdf",
+   "month": "2026-07",
+   "last_date": "2026-07-31",
+   "printed_range": [
+    "7/01/2026",
+    "7/31/"
+   ],
+   "printed_totals": {
+    "CHECK": 523825.01,
+    "BANK-DRAFT": 2394722.34
+   },
+   "rows": 245,
+   "total": 2918547.35,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 126,
+     "total": 2394722.34
+    },
+    "CHECK": {
+     "lines": 119,
+     "total": 523825.01
+    }
+   }
+  },
+  {
+   "file": "Check Register - August 26.pdf",
+   "month": "2026-08",
+   "last_date": "2026-08-31",
+   "printed_range": [
+    "8/01/2026",
+    "8/31/2026"
+   ],
+   "printed_totals": {
+    "CHECK": 317088.11,
+    "BANK-DRAFT": 2163483.5
+   },
+   "rows": 218,
+   "total": 2480571.61,
+   "types": {
+    "BANK-DRAFT": {
+     "lines": 111,
+     "total": 2163483.5
+    },
+    "CHECK": {
+     "lines": 107,
+     "total": 317088.11
+    }
+   }
+  }
+ ]
+}

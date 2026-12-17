@@ -47,3 +47,5 @@ data/raw/monahans/*.pdf
 # Van's check registers name residents; only the seeded cache is committed.
 data/raw/van/*.xlsx
 data/raw/van/*.pdf
+# Pampa's check registers name residents; only the seeded cache is committed.
+data/raw/pampa/*.pdf
