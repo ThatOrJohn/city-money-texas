@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { placeLabels, textWidth } from "../src/map-labels.js";
 import { mapLayout } from "../src/texasmap.js";
 
@@ -24,8 +24,12 @@ const citiesPath = new URL("../../data/out/cities.json", import.meta.url);
 
 test("every covered city is labeled without overlaps on the all-cities map", { skip: !existsSync(citiesPath) }, () => {
   const cities = JSON.parse(readFileSync(citiesPath, "utf8"));
+  const sources = new URL("../../sources/cities/", import.meta.url);
+  const expected = readdirSync(sources).filter(id => existsSync(new URL(`${id}/rules.yaml`, sources)));
   const layout = mapLayout(cities, "compare");
-  assert.equal(layout.labels.size, cities.filter((c) => c.map).length);
+  assert.deepEqual(layout.points.flatMap(p => p.members.map(m => m.id)).sort(), expected.sort(),
+    "Map coverage differs from city sources. Rebuild with uv run python -m core.build");
+  assert.equal(layout.labels.size, layout.points.length);
   assertClear(layout);
 });
 
@@ -57,4 +61,24 @@ test("a crowded metro gets every label placed, with leader lines where needed", 
 
 test("text widths grow with the name", () => {
   assert.ok(textWidth("College Station", 6) > textWidth("Waco", 6) * 2);
+});
+
+test("dense metros group locally, retaining every city and keeping isolated names visible", () => {
+  const cities = [{ jurisdiction: "west", name: "West", map: { lon: -103, lat: 31 } }];
+  for (const [city, lon, lat] of [["Dallas", -96.8, 32.8], ["Austin", -97.7, 30.3]]) {
+    for (let i = 0; i < 20; i++) {
+      cities.push({ jurisdiction: city + i, name: city + " " + i,
+        map: { lon: lon + (i % 5) * .12, lat: lat + Math.floor(i / 5) * .12 } });
+    }
+  }
+  const layout = mapLayout(cities, "compare");
+  assertClear(layout);
+  assert.equal(layout.labels.size, layout.points.length);
+  assert.ok(layout.labels.has("west"));
+  assert.ok(layout.points.length < cities.length);
+  for (const p of layout.points) {
+    assert.equal(new Set(p.members.map(m => m.name.split(" ")[0])).size, 1);
+  }
+  assert.deepEqual(layout.points.flatMap(p => p.members.map(m => m.id)).sort(),
+    cities.map(c => c.jurisdiction).sort());
 });

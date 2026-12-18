@@ -1,8 +1,8 @@
 // Label placement for the Texas map: every label beside its dot, clear of other labels and
-// dots, without anyone placing them by hand. Pure functions in the map's own SVG units, so
+// dots. Pure functions in the map's own SVG units, so
 // tests run the same code the page does.
 //
-// Each city's rules.yaml `map.label` (right, left, above, below) is the side tried first.
+// Try the preferred side from the overview or the city's rules.yaml first.
 // Then the other sides and the diagonals, then the same directions further out with a leader
 // line back to the dot. Cities with the most neighbors are placed first, since they have the
 // fewest choices. If nothing fits, the position overlapping least is used and marked
@@ -58,18 +58,24 @@ export function placeLabels(points, { fontSize, dotRadius, bounds }) {
     x1: p.x + dotRadius + PAD, y1: p.y + dotRadius + PAD }));
   const labelled = points.filter((p) => p.label !== false);
   const near = fontSize * 6;
-  const crowd = (p) => points.filter((q) => q !== p && Math.hypot(q.x - p.x, q.y - p.y) < near).length;
-  const order = [...labelled].sort((a, b) => crowd(b) - crowd(a) || a.name.localeCompare(b.name));
+  const crowd = new Map(labelled.map(p => [p, points.filter(q => distance(p, q) < near).length]));
+  const order = [...labelled].sort((a, b) =>
+    Number(!!b.offset) - Number(!!a.offset) || crowd.get(b) - crowd.get(a) || a.name.localeCompare(b.name));
   const placed = [];
   const result = new Map();
   for (const p of order) {
     const w = textWidth(p.name, fontSize);
     const first = SIDE_DIRS[p.side] ?? SIDE_DIRS.right;
     const dirs = [first, ...DIRS.filter(([a, b]) => a !== first[0] || b !== first[1])];
+    // Try the overview offset first, subject to the same collision checks.
+    if (p.offset) dirs.unshift(null);
     let best = null;
     for (const ring of RINGS) {
       for (const dir of dirs) {
-        const box = boxAt(p.x, p.y, dir, dotRadius + 2 + ring, w, h);
+        if (!dir && ring) continue;
+        const box = dir ? boxAt(p.x, p.y, dir, dotRadius + 2 + ring, w, h)
+          : boxAt(p.x + p.offset[0], p.y + p.offset[1], [Math.sign(p.offset[0]), 0], 0, w, h);
+        const leader = ring > 0 || !dir;
         const padded = { x0: box.x0 - PAD, y0: box.y0 - PAD, x1: box.x1 + PAD, y1: box.y1 + PAD };
         let cost = 0;
         for (const other of placed) cost += overlapArea(padded, other);
@@ -79,18 +85,18 @@ export function placeLabels(points, { fontSize, dotRadius, bounds }) {
         const outside = w * h - overlapArea(box, bounds);
         if (outside > 1e-6) cost += outside;
         // A leader line must not cross another dot.
-        if (ring && cost === 0) {
+        if (leader && cost === 0) {
           const [lx, ly] = nearestPoint(box, p.x, p.y);
           if (dots.some((d) => d.id !== p.id && segmentHitsBox(p.x, p.y, lx, ly, d))) cost += 1;
         }
-        if (!best || cost < best.cost) best = { box, ring, cost };
+        if (!best || cost < best.cost) best = { box, leader, cost };
         if (cost === 0) break;
       }
       if (best.cost === 0) break;
     }
-    const { box, ring, cost } = best;
+    const { box, leader: drawLeader, cost } = best;
     placed.push({ x0: box.x0 - PAD, y0: box.y0 - PAD, x1: box.x1 + PAD, y1: box.y1 + PAD });
-    const leader = ring ? [p.x, p.y, ...nearestPoint(box, p.x, p.y)] : null;
+    const leader = drawLeader ? [p.x, p.y, ...nearestPoint(box, p.x, p.y)] : null;
     result.set(p.id, { x: box.x0, y: box.y0 + ascent, box, leader, overlaps: cost > 0 });
   }
   return result;
@@ -104,4 +110,38 @@ function segmentHitsBox(x1, y1, x2, y2, b) {
     if (x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1) return true;
   }
   return false;
+}
+
+const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+// Only combine cities when markers would be indistinguishable or a name
+// cannot fit. Keep the original members so every report stays reachable.
+export function overviewLayout(points, options) {
+  let groups = points.map(p => ({ ...p, members: [p] }));
+  while (true) {
+    const crowded = groups.filter(p => groups.some(q => q !== p &&
+      distance(p, q) < (p.members.length > 1 || q.members.length > 1 ? 4 : 2.1)));
+    const labels = crowded.length ? null : placeLabels(groups, options);
+    const conflicts = labels ? groups.filter(p => labels.get(p.id).overlaps) : crowded;
+    if (!conflicts.length || groups.length === 1) return { points: groups, labels };
+
+    // Resolve separate neighborhoods in one pass before retrying placement.
+    // Defer conflicts whose closest neighbor was already merged this round.
+    const remaining = new Set(groups);
+    const merged = [];
+    for (const center of conflicts) {
+      if (!remaining.has(center)) continue;
+      const others = groups.filter(p => p !== center);
+      const nearest = others.reduce((a, b) => distance(center, a) <= distance(center, b) ? a : b);
+      if (!remaining.has(nearest)) continue;
+      const radius = labels ? 8 : 3;
+      const nearby = others.filter(p => remaining.has(p) && (p === nearest || distance(center, p) <= radius));
+      const region = [center, ...nearby];
+      for (const p of region) remaining.delete(p);
+      const members = region.flatMap(p => p.members).sort((a, b) => a.name.localeCompare(b.name));
+      const mean = key => members.reduce((sum, p) => sum + p[key], 0) / members.length;
+      merged.push({ id: center.id, name: `${members.length} cities`, x: mean("x"), y: mean("y"), members });
+    }
+    groups = [...remaining, ...merged];
+  }
 }
