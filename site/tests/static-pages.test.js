@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {existsSync, readFileSync} from "node:fs";
 import {salesTaxByFiscalYear, cityFacts, notFoundPage} from "../scripts/static-pages.mjs";
-import {missingPath} from "../src/notfound.js";
+import {missingPath, recoveryCity} from "../src/missing-path.js";
 
 test("sales tax is summed by the city's fiscal year, full years only", () => {
   const monthly = [];
@@ -65,4 +65,13 @@ test("the 404 page names the missing address without the site's own path", () =>
   assert.equal(missingPath("/caf%C3%A9", "/"), "/café");
   assert.equal(missingPath("/%E0%A4%A", "/"), "/%E0%A4%A");
   assert.equal(missingPath("/" + "a".repeat(50), "/", 10), "/aaaaaaaa…");
+});
+
+test("404 shortcuts use a known URL city, report path or saved city in that order", () => {
+  const cities = [{ jurisdiction: "round_rock" }, { jurisdiction: "austin" }];
+  const saved = { city: "austin", from: "saved" };
+  assert.equal(recoveryCity("/city/round-rock/foo", saved, cities), cities[0]);
+  assert.equal(recoveryCity("/city/round_rock/", { ...saved, from: "url" }, cities), cities[1]);
+  assert.equal(recoveryCity("/city/unknown/", saved, cities), cities[1]);
+  assert.equal(recoveryCity("/city/unknown/", {}, cities), undefined);
 });

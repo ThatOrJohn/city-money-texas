@@ -1,132 +1,68 @@
-/* 404: "This page bounced." A check drops in, bounces, gets stamped; an inspector sweeps a
-   magnifying glass over it. Motion only with prefers-reduced-motion: no-preference; without
-   it the scene shows its final state. */
-.notfound { padding-block: clamp(1.6rem, 3vw, 2.55rem) 1rem; }
-.notfound-copy { max-inline-size: 44rem; }
-.notfound-path { font: .9em var(--mono); color: var(--accent); overflow-wrap: anywhere; }
+.bounce-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  align-items: center;
+  gap: 3%;
+  padding-block: clamp(3rem, 6vw, 6rem);
+}
+.notfound h1 { font-size: clamp(4rem, 7.65vw, 7rem); line-height: .94; }
+.notfound h1 em { color: var(--link); font-weight: 450; }
+.notfound .kicker { margin-block-end: 1.4rem; }
+.notfound .lede { max-width: 29rem; margin-block: 1.2rem 1.6rem; }
+.notfound [data-path] { font: .76em var(--mono); overflow-wrap: anywhere; color: var(--ink); }
+.recovery { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.recovery .primary-button { min-height: 3rem; padding-inline: 1.35rem; font-size: 1rem; }
+.recovery .primary-button span:last-child { font-size: 1.3em; }
 
-.notfound-scene { margin: 1.5rem 0 0; max-inline-size: 52rem; }
-.notfound-scene svg { display: block; inline-size: 100%; block-size: auto; overflow: visible; }
-.notfound-scene figcaption { margin-block-start: .25rem; }
-.notfound-scene .text-button { min-block-size: 2.75rem; }
+.notfound-scene { margin: 0; min-width: 0; text-align: center; }
+.notfound-scene > svg { display: block; width: 100%; color: #224e40; fill: currentColor; font: 12px var(--mono); }
+.notfound-scene .shadow { fill: var(--ink); opacity: .12; filter: blur(5px); }
+.notfound-scene .bank { font: 620 28px var(--serif); }
+.notfound-scene .serial { font-size: 17px; }
+.notfound-scene .script { font: italic 22px var(--serif); }
+.notfound-scene .amount { font-size: 24px; }
+.notfound-scene .stamp { color: #aa3224; fill: currentColor; font: 700 44px var(--sans); letter-spacing: 2px; }
+.notfound-scene figcaption { min-height: 2.75rem; }
+.notfound-scene button:not([hidden]) { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; }
 
-.notfound-scene .ground { stroke: var(--axis); stroke-width: 1; }
+.notfound-next { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--axis); padding-top: 2rem; }
+.notfound-next a { display: grid; align-content: start; gap: .45rem; text-decoration: none; }
+.notfound-next a + a { border-inline-start: 1px solid var(--border); padding-inline-start: 3vw; }
+.notfound-next svg { width: 2rem; fill: none; stroke: var(--accent); stroke-width: 1.7; margin-bottom: .5rem; }
+.notfound-next strong { font: 560 clamp(1.35rem, 2.1vw, 2rem)/1.15 var(--serif); }
+.notfound-next strong::after { content: " →"; font: .8em var(--sans); }
+.notfound-next a:hover strong { text-decoration: underline; text-underline-offset: .15em; }
+.notfound-next span { color: var(--ink-2); padding-right: 1rem; }
 
-/* The check. */
-.check .paper { fill: var(--callout); stroke: var(--border); stroke-width: 1.5; }
-.check .paper-edge { fill: none; stroke: var(--grid); stroke-width: 1; }
-.check text { fill: var(--ink); font-family: var(--sans); }
-.check .small { font-size: 11px; fill: var(--ink-2); }
-.check .caps { letter-spacing: .12em; text-transform: uppercase; font-weight: 600; fill: var(--ink); }
-.check .tiny { font-size: 7.5px; letter-spacing: .08em; fill: var(--ink-2); }
-.check .written { font: italic 15px var(--serif); }
-.check .amount { font: 600 14px var(--mono); }
-.check .amount-box { fill: var(--plane); stroke: var(--border); }
-.check .rule { stroke: var(--axis); stroke-width: 1; }
-.check .signature { fill: none; stroke: var(--link); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.check .micr { font: 10px var(--mono); fill: var(--ink-2); letter-spacing: .06em; }
-
-.stamp { color: var(--s2); }
-.stamp rect { fill: none; stroke: currentColor; stroke-width: 4; }
-.stamp text { fill: currentColor; font-family: var(--sans); font-weight: 750; letter-spacing: .14em; }
-.stamp .stamp-big { font-size: 25px; }
-.stamp .stamp-small { font-size: 11px; letter-spacing: .2em; }
-.stamp { transform: rotate(-11deg); transform-box: fill-box; transform-origin: center; opacity: .88; }
-
-/* The inspector: line drawing in ink, coat in the accent. */
-.inspector :is(line, path, circle) { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; fill: none; }
-.inspector .coat { fill: var(--accent); fill-opacity: .22; }
-.inspector .coat-line, .inspector .belt { stroke-width: 2; }
-.inspector .face { fill: var(--plane); }
-.inspector .eye circle { fill: var(--ink); stroke: none; }
-.inspector .hat { stroke-width: 3.5; }
-.inspector .lens { fill: var(--s1); fill-opacity: .12; stroke-width: 4; }
-.inspector .glint { stroke: var(--s1); stroke-width: 2.5; }
-.inspector .q { fill: var(--accent); font: 600 22px var(--serif); opacity: 0; }
-
-.notfound-register, .notfound-next { margin-block-start: 2.5rem; max-inline-size: 52rem; }
-.notfound-register h2, .notfound-next h2 { font: 500 1.6rem/1.2 var(--serif); margin: 0 0 .75rem; }
-.notfound-register code { font: .86rem var(--mono); color: var(--accent); overflow-wrap: anywhere; }
-.notfound-register em { color: var(--accent); }
-.notfound-note { color: var(--ink-2); margin-block-start: .75rem; }
-.notfound-next ul { padding-inline-start: 1.125rem; line-height: 1.8; }
-
-@media (max-width: 32rem) {
-  .notfound-register th:nth-child(3), .notfound-register td:nth-child(3) { display: none; }
+@media (max-width: 48rem) {
+  .bounce-hero { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; padding-block: 2.2rem 1.25rem; }
+  .notfound h1 { font-size: clamp(3.5rem, 15vw, 5rem); }
+  .notfound-scene { width: min(100%, 32rem); justify-self: center; }
+  .notfound-scene figcaption { text-align: left; }
+  .notfound-next { grid-template-columns: 1fr; padding: 0; }
+  .notfound-next a { grid-template-columns: 2.75rem 1fr; gap: .25rem; padding-block: 1.25rem; }
+  .notfound-next a + a { border: 0; border-top: 1px solid var(--grid); padding-inline-start: 0; }
+  .notfound-next svg { grid-row: span 2; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .check-drop, .check, .inspector, .arm, .leg, .eye, .brow, .q, .head { transform-box: fill-box; }
-
-  /* Fall, bounce twice, settle. Squash on each landing, from the bottom edge. */
-  .check-drop { animation: drop 1.9s cubic-bezier(.3, 0, .6, 1) both; transform-origin: center bottom; }
-  .check { animation: squash 1.9s linear both; transform-origin: center bottom; }
-  .stamp { animation: stamp .45s 1.95s cubic-bezier(.2, 1.6, .4, 1) both; }
-
-  /* Walk up to the check and back, sweeping the lens over it from the shoulder. */
-  .inspector { animation: walk 7s 2.3s ease-in-out infinite both; }
-  .leg { transform-origin: 50% 0%; animation: stride .5s 2.3s ease-in-out infinite alternate both; }
-  .leg + .leg { animation-direction: alternate-reverse; }
-  .arm { transform-origin: 0% 58%; animation: sweep 1.75s 2.3s ease-in-out infinite alternate both; }
-  .eye { transform-origin: center; animation: blink 4.6s 1s infinite; }
-  .brow { transform-origin: left center; animation: brow 4.6s 2.6s infinite; }
-  .head { transform-origin: center bottom; animation: lean 1.75s 2.3s ease-in-out infinite alternate both; }
-  .q1 { animation: puzzle 4.6s 2.8s infinite; }
-  .q2 { animation: puzzle 4.6s 3.1s infinite; }
-
-  .replaying :is(.check-drop, .check, .stamp) { animation: none; }
+  .check-drop { transform-origin: 320px 284px; animation: bounce 1.15s both; }
+  .notfound-scene .shadow { transform-origin: center; animation: shade 1.15s both; }
+  .notfound-scene .stamp { animation: stamp .32s 1.12s both; }
 }
-
-@keyframes drop {
-  0%   { transform: translate(40px, -340px) rotate(8deg); }
-  34%  { transform: translate(0, 0) rotate(-2deg); }
-  52%  { transform: translate(0, -96px) rotate(3deg); }
-  68%  { transform: translate(0, 0) rotate(-1deg); }
-  79%  { transform: translate(0, -28px) rotate(1deg); }
-  88%, 100% { transform: translate(0, 0) rotate(0); }
+@keyframes bounce {
+  0% { transform: translateY(-245px) rotate(9deg); animation-timing-function: ease-in; }
+  35%, 73%, 94% { transform: translateY(10px) rotate(3deg) scaleY(.96); animation-timing-function: ease-out; }
+  53% { transform: translateY(-78px) rotate(-2deg); animation-timing-function: ease-in; }
+  83% { transform: translateY(-23px); animation-timing-function: ease-in; }
+  100% { transform: none; }
 }
-@keyframes squash {
-  0%, 31% { transform: scale(1, 1); }
-  35% { transform: scale(1.06, .86); }
-  40% { transform: scale(.97, 1.04); }
-  44%, 65% { transform: scale(1, 1); }
-  69% { transform: scale(1.03, .93); }
-  73%, 86% { transform: scale(1, 1); }
-  89% { transform: scale(1.015, .97); }
-  93%, 100% { transform: scale(1, 1); }
+@keyframes shade {
+  0%, 53% { transform: scaleX(.58); opacity: .04; }
+  35%, 73%, 100% { transform: scaleX(1); opacity: .12; }
 }
 @keyframes stamp {
-  0%   { opacity: 0; transform: rotate(-24deg) scale(2.6); }
-  70%  { opacity: .95; }
-  100% { opacity: .88; transform: rotate(-11deg) scale(1); }
-}
-@keyframes walk {
-  0%, 8%   { transform: translateX(0); }
-  42%, 58% { transform: translateX(150px); }
-  92%, 100% { transform: translateX(0); }
-}
-@keyframes stride {
-  from { transform: rotate(-9deg); }
-  to   { transform: rotate(9deg); }
-}
-@keyframes sweep {
-  from { transform: rotate(-8deg); }
-  to   { transform: rotate(26deg); }
-}
-@keyframes lean {
-  from { transform: rotate(0); }
-  to   { transform: rotate(6deg); }
-}
-@keyframes blink {
-  0%, 92%, 100% { transform: scaleY(1); }
-  95% { transform: scaleY(.1); }
-}
-@keyframes brow {
-  0%, 60%, 100% { transform: translateY(0) rotate(0); }
-  66%, 80% { transform: translateY(-4px) rotate(-8deg); }
-}
-@keyframes puzzle {
-  0%, 55%, 100% { opacity: 0; transform: translateY(6px); }
-  62%, 82% { opacity: 1; transform: translateY(0); }
-  90% { opacity: 0; transform: translateY(-8px); }
+  0% { opacity: 0; transform: scale(1.6); }
+  65% { opacity: 1; transform: scale(.94); }
+  100% { opacity: 1; transform: scale(1); }
 }

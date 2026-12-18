@@ -1,32 +1,32 @@
-// 404 page: put the missing address on the check and in the register, date the check, and
-// let the reader bounce it again. Text goes in with textContent, never as HTML.
+import { cityChoice, cityDirectory } from "./shell.js";
+import { missingPath, recoveryCity } from "./missing-path.js";
 
-/** The address as the reader typed it, shortened for the check. Exported for tests. */
-export function missingPath(pathname, base = "/", max = 34) {
-  let path = pathname;
-  try { path = decodeURIComponent(pathname); } catch { /* Keep it as it came. */ }
-  if (base !== "/" && path.startsWith(base)) path = "/" + path.slice(base.length);
-  return path.length > max ? `${path.slice(0, max - 1)}…` : path;
-}
+// The production <base> points to the project root. In development resolve from 404.html.
+const base = new URL("./", document.baseURI).pathname;
+const path = missingPath(location.pathname, base, 80);
+document.querySelector("[data-path]").textContent = path;
+document.querySelector("[data-payee]").textContent = missingPath(location.pathname, base, 18);
+document.querySelector("[data-today]").textContent = new Date().toLocaleDateString("en-US",
+  { month: "short", day: "numeric", year: "numeric" });
+// A fragment alone would send the skip link to the project homepage.
+document.querySelector(".skip-link").href = location.href.split("#")[0] + "#main";
 
-if (typeof document !== "undefined") {
-  const base = new URL(document.baseURI).pathname;
-  const full = missingPath(location.pathname, base, 200);
-  for (const el of document.querySelectorAll("[data-path]")) el.textContent = full;
-  const payee = document.querySelector("[data-payee]");
-  if (payee) payee.textContent = missingPath(location.pathname, base, 24);
-  const today = document.querySelector("[data-today]");
-  if (today) today.textContent = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+Promise.all([cityDirectory, cityChoice]).then(([cities, choice]) => {
+  const city = recoveryCity(path, choice, cities);
+  if (!city) return;
+  const label = document.querySelector("[data-destination]");
+  label.textContent = `Open ${city.name} report`;
+  label.parentElement.href = `./?city=${city.jurisdiction}`;
+  document.querySelector("[data-payments]").href = `./payment-search.html?city=${city.jurisdiction}`;
+  document.querySelector("[data-all]").hidden = false;
+}, () => { /* Keep the static links if the directory is offline. */ });
 
-  const scene = document.querySelector(".notfound-scene");
-  const replay = document.querySelector("[data-replay]");
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const sync = () => { replay.hidden = still.matches; };
-  sync();
-  still.addEventListener("change", sync);
-  replay.addEventListener("click", () => {
-    scene.classList.add("replaying");
-    void scene.getBoundingClientRect(); // Restart the drop from the top.
-    scene.classList.remove("replaying");
-  });
-}
+const scene = document.querySelector(".notfound-scene");
+const replay = document.querySelector("[data-replay]");
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+const sync = () => { replay.hidden = still.matches; };
+sync();
+still.addEventListener("change", sync);
+replay.addEventListener("click", () => {
+  for (const animation of scene.getAnimations({ subtree: true })) animation.currentTime = 0;
+});

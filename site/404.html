@@ -10,7 +10,6 @@
     <title>Page not found · City Money Texas</title>
     <meta name="description" content="This page bounced: there is no page at this address." />
     <link rel="stylesheet" href="./src/style.css" />
-    <script type="module" src="./src/shell.js"></script>
     <link rel="stylesheet" href="./src/notfound.css" />
     <script type="module" src="./src/notfound.js"></script>
   </head>
@@ -18,110 +17,107 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="masthead" data-page="notfound"></header>
 
-    <main id="main" class="wrap notfound">
-      <div class="notfound-copy">
-        <p class="kicker">Error 404</p>
-        <h1>This page bounced.</h1>
-        <p class="lede">
-          We went through the register line by line and found no page at
-          <code class="notfound-path" data-path>this address</code>.
-          It may have moved, or it was never published.
-        </p>
+    <main id="main" class="wrap notfound" tabindex="-1">
+      <div class="bounce-hero">
+        <div class="notfound-copy">
+          <p class="kicker">404 &nbsp; / &nbsp; Page not found</p>
+          <h1>This page<br><em>bounced.</em></h1>
+          <p class="lede">We couldn’t find <bdi data-path>this address</bdi> in the register. The link may be outdated or mistyped.</p>
+          <div class="recovery">
+            <a class="primary-button" href="./"><span data-destination>Find your city</span> <span aria-hidden="true">→</span></a>
+            <a href="./" data-all hidden>All cities</a>
+          </div>
+        </div>
+
+        <figure class="notfound-scene">
+          <svg viewBox="0 0 720 398" role="img" aria-labelledby="scene-title">
+            <title id="scene-title">A $404.00 check from the Treasury of Missing Pages, stamped returned.</title>
+            <defs>
+              <pattern id="waves" width="46" height="6" patternUnits="userSpaceOnUse">
+                <path d="M0 3Q11.5 -2 23 3T46 3M0 3Q11.5 8 23 3T46 3" fill="none" stroke="currentColor" stroke-width=".6"/>
+              </pattern>
+              <pattern id="braid" width="12" height="12" patternUnits="userSpaceOnUse">
+                <path d="M0 6Q6 -4 12 6T24 6M0 6Q6 16 12 6" fill="none" stroke="currentColor"/>
+              </pattern>
+              <g id="petals" fill="none" stroke="currentColor" stroke-width=".8">
+                <ellipse rx="50" ry="29"/>
+                <ellipse rx="50" ry="29" transform="rotate(10)"/>
+                <ellipse rx="50" ry="29" transform="rotate(20)"/>
+              </g>
+              <filter id="ink-wear">
+                <feTurbulence baseFrequency=".52" numOctaves="3" result="grain"/>
+                <feColorMatrix in="grain" type="luminanceToAlpha"/>
+                <feComponentTransfer><feFuncA type="linear" slope="5" intercept="-.42"/></feComponentTransfer>
+                <feComposite in="SourceGraphic" operator="in"/>
+              </filter>
+            </defs>
+            <ellipse class="shadow" cx="360" cy="370" rx="265" ry="8"/>
+            <g transform="translate(360 194) rotate(-6) translate(-320 -142)">
+              <g class="check-drop">
+                <rect width="640" height="284" fill="#e3eedc" stroke="currentColor"/>
+                <rect width="640" height="284" fill="url(#waves)" opacity=".16"/>
+                <rect x="7" y="7" width="626" height="270" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M9 10H631V22H9ZM9 262H631V274H9Z" fill="url(#braid)"/>
+                <rect x="13" y="23" width="614" height="238" fill="none" stroke="currentColor"/>
+                <g transform="translate(77 82)">
+                  <use href="#petals"/><use href="#petals" transform="rotate(30)"/>
+                  <use href="#petals" transform="rotate(60)"/><use href="#petals" transform="rotate(90)"/>
+                  <use href="#petals" transform="rotate(120)"/><use href="#petals" transform="rotate(150)"/>
+                  <circle r="30" fill="#e3eedc" stroke="currentColor" stroke-width="2"/>
+                  <circle r="26" fill="none" stroke="currentColor" stroke-dasharray="1 2" stroke-width="3"/>
+                  <path d="M0 -23 5 -7 22 -7 9 3 14 19 0 9 -14 19 -9 3 -22 -7 -5 -7Z"/>
+                </g>
+                <text x="140" y="72" class="bank">Treasury of Missing Pages</text>
+                <text x="141" y="96" letter-spacing="3">CITY MONEY TEXAS</text>
+                <text x="605" y="56" text-anchor="end" class="serial">№ 000404</text>
+                <text x="605" y="95" text-anchor="end" data-today></text>
+                <path d="M478 102H606M120 154H472M34 194H606M86 232H320M364 232H606" stroke="currentColor" fill="none"/>
+                <text x="34" y="143">PAY TO THE</text>
+                <text x="34" y="157">ORDER OF</text>
+                <text x="128" y="148" class="script" data-payee>this address</text>
+                <rect x="484" y="119" width="122" height="40" fill="#faf9f2" stroke="currentColor"/>
+                <text x="545" y="148" text-anchor="middle" class="amount">$404.00</text>
+                <text x="38" y="188" class="script">Four hundred four and 00/100</text>
+                <text x="34" y="231">MEMO</text>
+                <text x="96" y="227" class="script">Page not found</text>
+                <path stroke="currentColor" stroke-width="2" fill="none" d="M412 225q48 -59 32 -20t21 1q14 -17 1 6t14 0q-13 18 6 7t12 -1 35 -4l-16 8 60 -8"/>
+                <text x="34" y="252" letter-spacing="3">▮: 404040404 :▮ 0000404 ▮: 000404</text>
+                <g transform="translate(435 207) rotate(-9)">
+                  <g class="stamp" filter="url(#ink-wear)">
+                    <rect x="-137" y="-37" width="274" height="74" rx="5" fill="#f6eddb" stroke="currentColor" stroke-width="5"/>
+                    <rect x="-130" y="-30" width="260" height="60" fill="none" stroke="currentColor" stroke-width="2"/>
+                    <text y="16" text-anchor="middle">RETURNED</text>
+                  </g>
+                </g>
+              </g>
+            </g>
+          </svg>
+          <figcaption>
+            <button type="button" class="text-button" data-replay hidden>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 9"/></svg>
+              Bounce it again
+            </button>
+          </figcaption>
+        </figure>
       </div>
 
-      <figure class="notfound-scene">
-        <svg viewBox="0 0 640 300" role="img" aria-labelledby="scene-title">
-          <title id="scene-title">An inspector with a magnifying glass studies a check for $404.00 that has bounced and been stamped “Returned: page not found”.</title>
-          <line class="ground" x1="10" y1="282" x2="630" y2="282" />
-
-          <!-- The check: falls in, bounces, settles, gets stamped. -->
-          <g class="check-drop">
-            <g class="check">
-              <rect class="paper" x="250" y="128" width="370" height="150" />
-              <rect class="paper-edge" x="256" y="134" width="358" height="138" />
-              <text class="small caps" x="268" y="154">Treasury of Missing Pages</text>
-              <text class="small" x="604" y="154" text-anchor="end">No. 000404</text>
-              <text class="small" x="604" y="170" text-anchor="end" data-today>Date</text>
-              <text class="tiny" x="268" y="190">PAY TO THE</text>
-              <text class="tiny" x="268" y="199">ORDER OF</text>
-              <text class="written" x="326" y="197" data-payee>this address</text>
-              <line class="rule" x1="322" y1="202" x2="514" y2="202" />
-              <rect class="amount-box" x="524" y="182" width="80" height="24" />
-              <text class="amount" x="564" y="199" text-anchor="middle">$404.00</text>
-              <text class="written" x="268" y="226">Four hundred four and 00/100</text>
-              <line class="rule" x1="268" y1="231" x2="604" y2="231" />
-              <text class="tiny" x="268" y="252">MEMO</text>
-              <text class="written" x="300" y="252">page not found</text>
-              <line class="rule" x1="296" y1="256" x2="424" y2="256" />
-              <path class="signature" d="M470 252c8-16 14-18 12-6s-4 10 4-2 12-10 9 0 6-6 14-8 4 8 12 4 10-6 18-2" />
-              <line class="rule" x1="460" y1="256" x2="604" y2="256" />
-              <text class="micr" x="268" y="270">⑆404040404⑆ 0000404⑈ 000404</text>
-            </g>
-            <g class="stamp">
-              <rect x="388" y="166" width="196" height="62" />
-              <text class="stamp-big" x="486" y="198" text-anchor="middle">RETURNED</text>
-              <text class="stamp-small" x="486" y="218" text-anchor="middle">PAGE NOT FOUND</text>
-            </g>
-          </g>
-
-          <!-- The inspector. -->
-          <g class="inspector">
-            <g class="puzzled">
-              <text class="q q1" x="64" y="40">?</text>
-              <text class="q q2" x="44" y="58">?</text>
-            </g>
-            <line class="leg" x1="98" y1="236" x2="92" y2="280" />
-            <line class="leg" x1="124" y1="236" x2="132" y2="280" />
-            <path class="shoe" d="M80 280h16M128 280h18" />
-            <path class="coat" d="M92 122h40l14 116H76z" />
-            <path class="coat-line" d="M112 124v112M100 160h-8M132 160h-8" />
-            <path class="belt" d="M84 176h56" />
-            <g class="head">
-              <circle class="face" cx="112" cy="98" r="21" />
-              <g class="eye"><circle cx="120" cy="96" r="2.6" /></g>
-              <path class="brow" d="M114 87l10-2" />
-              <path class="mustache" d="M116 108c4 3 9 3 13-1" />
-              <path class="hat" d="M86 80h52M96 80l3-22h28l3 22M99 70h28" />
-            </g>
-            <g class="arm">
-              <line class="sleeve" x1="126" y1="134" x2="176" y2="150" />
-              <line class="handle" x1="176" y1="150" x2="200" y2="140" />
-              <circle class="lens" cx="222" cy="130" r="25" />
-              <path class="glint" d="M208 120a17 17 0 0 1 12-8" />
-            </g>
-          </g>
-        </svg>
-        <figcaption>
-          <button type="button" class="text-button" data-replay>Bounce it again</button>
-        </figcaption>
-      </figure>
-
-      <section class="notfound-register" aria-labelledby="register-title">
-        <h2 id="register-title">What we searched</h2>
-        <table>
-          <thead>
-            <tr><th scope="col">Line</th><th scope="col">Payee</th><th scope="col">What it was for</th><th scope="col" class="num">Amount</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>1</td><td>Search party</td><td>Looked under every category, including “Everything else”</td><td class="num">$0.00</td></tr>
-            <tr><td>2</td><td>Inspector (on loan)</td><td>Magnifying glass, one; patience, some</td><td class="num">$0.00</td></tr>
-            <tr><td>3</td><td>The page you asked for</td><td><code data-path>this address</code></td><td class="num"><em>not published</em></td></tr>
-          </tbody>
-        </table>
-        <p class="notfound-note">
-          Like every gap on this site, we’d rather show it than hide it.
-        </p>
-      </section>
-
-      <section class="notfound-next" aria-labelledby="next-title">
-        <h2 id="next-title">Try one of these instead</h2>
-        <ul>
-          <li><a href="./">Follow your city’s money</a>, starting from the front door</li>
-          <li><a href="./compare.html">Compare cities</a> per resident</li>
-          <li><a href="./guide.html">How to read a city’s checkbook</a></li>
-          <li><a href="./sources.html">Every source</a> the site uses</li>
-        </ul>
-      </section>
+      <nav class="notfound-next" aria-label="Explore the records">
+        <a href="./payment-search.html" data-payments>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="13" r="9"/><path d="m20 20 9 9M8 11h10M8 15h7"/></svg>
+          <strong>Search payments</strong>
+          <span>Look up a payee, amount or date.</span>
+        </a>
+        <a href="./compare.html">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 28h28M5 28V16h5v12m4 0V4h5v24m4 0V10h5v18"/></svg>
+          <strong>Compare cities</strong>
+          <span>See how cities compare per resident.</span>
+        </a>
+        <a href="./guide.html">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8Q10 4 2 6v20q8-2 14 2 6-4 14-2V6Q22 4 16 8v20"/></svg>
+          <strong>Reading guide</strong>
+          <span>Learn to read a city’s checkbook.</span>
+        </a>
+      </nav>
     </main>
 
     <footer class="site-footer">
