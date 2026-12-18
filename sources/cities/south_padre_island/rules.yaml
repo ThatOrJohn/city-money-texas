@@ -1,0 +1,144 @@
+jurisdiction: south_padre_island
+display_name: South Padre Island
+map: {lon: -97.168, lat: 26.111, label: left}
+search_example: The Atkins Group
+fiscal_year_start_month: 10
+source:
+  name: City of South Padre Island, SPI Checkbook
+  url: https://myspi.opengov.com/data/#/26878
+  records: posted and outstanding checks, drafts, electronic payments and transfers
+  payee_field: Vendor Name
+updates:
+  method: script
+  retrieved: 2026-12-17
+coverage: Includes payroll transfers, pensions, vendor payments and some debt service. Outstanding payments count, voids do not.
+records_include:
+  payroll: {value: true, note: "Transfers to the payroll account"}
+  pensions: true
+  bonds: {value: partial, note: "Some bond and tax note payments appear alongside paying agent fees."}
+  purpose: {value: partial, note: "The city publishes memos. We show selected descriptions for privacy."}
+category_basis: We group payments by vendor and selected project descriptions. A single check may cover several purposes.
+unnamed_payee_pattern: names withheld
+transactions:
+  payment_ids: true
+named_organizations:
+  - CITY PAYROLL ACCOUNT
+  - T.M.R.S.
+  - THE ATKINS GROUP
+  - THE ZIMMERMAN AGENCY
+  - TML MULTISTATE IEBP
+  - TML - INTERGOVERNMENTAL RISK POOL
+  - TML-INTERGOVERNMENTAL RISK POOL
+  - CITIBANK
+  - NOBLE TEXAS BUILDERS
+  - US BANK VOYAGER FLEET SYSTEMS
+  - LAGUNA MADRE WATER DISTRICT
+  - REIM CONSTRUCTION
+  - TEXAS DEPT. OF TRANSPORTATION
+  - RENEE M. SANCHEZ P.C.
+  - CAMERON APPRAISAL DISTRIC
+  - "REPUBLIC SERVICES #863"
+  - UNITED PARCEL SERVICE
+  - AT&T
+  - SOUTH PADRE ISLAND PROFESSIONAL LAW ENFORCEMENT
+  - S.P.I. FIREFIGHTERS ASSOC
+  - TIME WARNER CABLE
+  - DENTON NAVARRO ROCHA BERNAL & ZECH PC.
+  - TOUCAN GRAPHICS
+  - SPARKLETTS & SIERRA SPRINGS
+  - FED EX
+  - CAMERON COUNTY
+  - UNITED WAY OF SOUTHERN CAMERON COUNTY
+  - TERMINIX
+  - OFFICE DEPOT
+  - ADVANCE AUTO PARTS
+  - GRAINGER
+  - SPI CHAMBER OF COMMERCE
+  - CINTAS UNIFORM
+  - CAMERON COUNTY PARKS-ANDY BOWIE
+  - ALEX AVALOS PRINTING
+  - WHATABURGER
+  - EASY ICE/MISSION RESTAURANT SUPPLY
+  - TEXAS WINDSTORM INSURANCE ASSOCIATION
+  - AVENU INSIGHTS & ANALYTICS
+  - LAMAR TEXAS LIMITED PARTNERSHIP
+  - FRIENDS OF ANIMAL RESCUE
+  - GREEN RUBIANO & ASSOCIATES
+  - CALDWELL COUNTRY CHEVROLET
+  - ARRIVALIST CO.
+  - JOHN HANCOCK LIFE INSURANCE COMPANY USA
+  - CITY OF MCALLEN
+  - CALDWELL COUNTRY FORD
+  - BROADDUS & ASSOCIATES
+  - NBC UNIVERSAL LLC/KTLM
+  - CREATIVE BUS SALES
+  - TEXAS GENERAL LAND OFFICE
+  - CAMERON COUNTY CLERK'S OFFICE
+  - WRIGHT NATIONAL FLOOD INSURANCE CO.
+  - FRIENDS OF RGV REEF
+  - OFFICE OF THE ATTY GENL
+  - U.S. BANK NATIONAL ASSOCIATION
+  - THE BANK OF NEW YORK MELLON
+  - AMEGY BANK CORPORATE TRUST
+  - ZIONS BANK CORPORATE TRUST
+  - ZIONS FIRST NATIONAL BANK
+public_descriptions:
+  - MUSEUM CONSTRUCTION
+  - PICKLEBALL PARK
+  - PR 100 MEDIAN PROJECT
+  - SPI TX GO BONDS SERIES 2011
+  - SPI TX GO REFUNDING BONDS
+  - CITY OF SPI TX TAX NOTES
+  - SOUTH PADRE ISLAND TAXNOTES
+  - PAYING AGENT FEES
+  - PAYING AGENT FEE
+  - MONTHLY RETAINER
+  - CREATIVE SERVICES
+payee_aliases:
+  Payroll (City of South Padre Island): [CITY PAYROLL ACCOUNT]
+  Texas Municipal Retirement System: [T.M.R.S.]
+categories:
+  - name: Payroll
+    description: Transfers to the payroll account, including economic development payroll.
+    payee_equals: [CITY PAYROLL ACCOUNT]
+  - name: Pensions, benefits and insurance
+    description: Municipal retirement contributions, employee benefits and insurance premiums.
+    payee_equals: [T.M.R.S.]
+    payee_contains: [TML MULTISTATE, INTERGOVERNMENTAL RISK POOL, INSURANCE]
+  - name: Debt payments and fees
+    description: Bond and tax note payments and fees to paying agents.
+    pass_through: true
+    payee_equals: [THE BANK OF NEW YORK MELLON, AMEGY BANK CORPORATE TRUST, ZIONS BANK CORPORATE TRUST, ZIONS FIRST NATIONAL BANK]
+  - name: Marketing and advertising
+    description: Agency retainers, creative services and media purchases.
+    payee_equals: [THE ATKINS GROUP, THE ZIMMERMAN AGENCY, GREENHAUS INC.]
+  - name: Construction and engineering
+    description: Building, street and park projects, paving, design and engineering.
+    description_contains: [MUSEUM CONSTRUCTION, PICKLEBALL PARK, PR 100 MEDIAN PROJECT]
+    payee_contains: [CONSTRUCTION, ENGINEERING, PAVING, E-CON GROUP, BRYANT INDUSTRIAL, NOBLE TEXAS BUILDERS, CLORE EQUIPMENT, GIGNAC & ASSOCIATES, KIMLEY-HORN, RBM CONTRACTORS]
+  - name: Utilities and waste
+    description: Electricity, water and waste collection.
+    payee_contains: [GEXA ENERGY, LAGUNA MADRE WATER DISTRICT, REPUBLIC SERVICES]
+  - name: Card payments
+    description: Purchasing cards and fleet cards that can cover multiple uses.
+    payee_equals: [CITIBANK, US BANK VOYAGER FLEET SYSTEMS]
+default_category: Everything else
+default_category_description: Other suppliers, unnamed payees and payments with no clear purpose.
+records_request:
+  name: City of South Padre Island, Request for Public Information
+  url: https://www.myspi.org/egov/apps/action/center.egov?view=form&page=1&id=1
+records_asks:
+  - title: Payment details by fund and department
+    why: The SPI Checkbook omits the department, fund and account behind each check.
+    ask: Please provide accounts payable detail since October 2016 with check date, number, vendor, fund, department, account and amount allocated to each invoice. Please omit personal information about individuals receiving refunds or reimbursements.
+  - title: Debt service by issue
+    why: The checkbook identifies only some bond payments.
+    ask: Please provide the debt service ledger since October 2016 showing issue, payment date, principal, interest and paying agent fees.
+chart_stack:
+  Payroll: 7
+  Pensions, benefits and insurance: 2
+  Construction and engineering: 3
+  Marketing and advertising: 4
+  Debt payments and fees: 5
+  Utilities and waste: 6
+  Card payments: 1

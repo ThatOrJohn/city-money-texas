@@ -196,6 +196,7 @@ def city_page(s: dict, city: dict, facts: dict) -> str:
   .sub {{ font-size: 23px; line-height: 1.4; color: {INK_2}; margin: 0; }}
   .map path {{ fill: #dce5d6; stroke: {INK_2}; stroke-width: 1.2; }}
   .map circle {{ fill: #205e4b; }} .map .ring {{ fill: none; stroke: #205e4b; stroke-width: 2; }}
+  .cols {{ overflow: visible; }}
   .cols text {{ font-size: 17px; text-anchor: middle; }} .cols .x {{ fill: {INK_2}; }} .cols .v {{ fill: {INK}; font-weight: 700; }}
   .cap {{ font-size: 16px; color: {INK_2}; margin: 10px 0 0; }}
 </style>
