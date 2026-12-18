@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {existsSync, readFileSync} from "node:fs";
-import {salesTaxByFiscalYear, cityFacts} from "../scripts/static-pages.mjs";
+import {salesTaxByFiscalYear, cityFacts, notFoundPage} from "../scripts/static-pages.mjs";
+import {missingPath} from "../src/notfound.js";
 
 test("sales tax is summed by the city's fiscal year, full years only", () => {
   const monthly = [];
@@ -49,4 +50,19 @@ test("each city's flow share page previews with its flow card", {skip: !existsSy
     assert.ok(existsSync(new URL(`../public/og/flow/${jurisdiction}.png`, import.meta.url)), `${jurisdiction}: run scripts/og_image.py --cities-only`);
     assert.ok(existsSync(new URL(`../dist/city/${jurisdiction}/flow/index.html`, import.meta.url)));
   }
+});
+
+test("the 404 page resolves its links from the site root wherever it is served", () => {
+  const html = "<html><head><title>x</title></head></html>";
+  assert.match(notFoundPage(html, "https://example.github.io/city-money-texas/"), /<head>\s*<base href="\/city-money-texas\/" \/>/);
+  assert.match(notFoundPage(html, "https://example.org/"), /<base href="\/" \/>/);
+  const once = notFoundPage(html, "https://example.org/");
+  assert.equal(notFoundPage(once, "https://example.org/"), once);
+});
+
+test("the 404 page names the missing address without the site's own path", () => {
+  assert.equal(missingPath("/city-money-texas/city/nowhere/", "/city-money-texas/"), "/city/nowhere/");
+  assert.equal(missingPath("/caf%C3%A9", "/"), "/café");
+  assert.equal(missingPath("/%E0%A4%A", "/"), "/%E0%A4%A");
+  assert.equal(missingPath("/" + "a".repeat(50), "/", 10), "/aaaaaaaa…");
 });

@@ -41,8 +41,10 @@ export const cityChoice = cityDirectory.then(
 let choice = resolveCity(location.search, null, null);
 let directory = null;
 
+// document.baseURI is location.href except on the 404 page, which the host serves at any
+// missing address and which sets <base> to the site root.
 function address(id, path) {
-  return navAddress(path, location.href, page, id, choice.city);
+  return navAddress(path, document.baseURI, page, id, choice.city);
 }
 
 const theme = h("select", { id: "site-theme" },
@@ -111,7 +113,7 @@ Promise.all([cityDirectory, cityChoice]).then(([cities, resolved]) => {
 select.addEventListener("change", () => {
   if (!select.value) return;
   saveCity(select.value);
-  const target = new URL(cityPages.includes(page) ? location.pathname : "./", location.href);
+  const target = new URL(cityPages.includes(page) ? location.pathname : "./", document.baseURI);
   target.searchParams.set("city", select.value);
   if (page === "overview" && location.hash === "#search") target.hash = "search";
   location.assign(target);

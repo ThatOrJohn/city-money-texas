@@ -10,6 +10,7 @@ export default defineConfig({
       main: "index.html", compare: "compare.html", guide: "guide.html",
       patterns: "patterns.html", vendors: "vendors.html", projects: "projects.html",
       investigate: "investigate.html", payments: "payment-search.html", sources: "sources.html",
+      notfound: "404.html",
     } },
   },
 });

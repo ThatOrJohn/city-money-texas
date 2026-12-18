@@ -227,7 +227,17 @@ ${rows}
     image: img ? { url: `${SITE}og/flow/${id}.png`, alt } : null });
 }
 
+/** The 404 page is served at any missing address, so its relative URLs need the site root
+ *  as their base. Exported for tests. */
+export function notFoundPage(html, site = SITE) {
+  const base = `<base href="${esc(new URL(site).pathname)}" />`;
+  if (html.includes("<base ")) return html;
+  return html.replace(/<head>/, `<head>\n    ${base}`);
+}
+
 export function build() {
+  const notFound = join(dist, "404.html");
+  if (existsSync(notFound)) writeFileSync(notFound, notFoundPage(readFileSync(notFound, "utf8")));
   if (!existsSync(join(data, "cities.json"))) throw new Error("Run the site build first (dist/data/cities.json missing).");
   const cities = readJSON(join(data, "cities.json"));
   const indexHtml = readFileSync(join(dist, "index.html"), "utf8");
