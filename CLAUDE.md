@@ -1,6 +1,6 @@
 # city-money-texas
 
-Plain-language views of how Texas cities' money moves: where it comes from, what was approved or borrowed, and where it actually goes. Round Rock was the first city, Austin the second, Houston the third, Dallas the fourth, Fort Worth the fifth and Waco the sixth; Corpus Christi, Amarillo, Midland, San Antonio, Fredericksburg, Abilene, Arlington, College Station, New Braunfels, El Campo, Liberty, Georgetown, Monahans, Van, Pampa, Belton and South Padre Island followed. Adding a city must stay a matter of writing one adapter, not restructuring.
+Plain-language views of how Texas cities' money moves: where it comes from, what was approved or borrowed, and where it actually goes. Round Rock was the first city, Austin the second, Houston the third, Dallas the fourth, Fort Worth the fifth and Waco the sixth; Corpus Christi, Amarillo, Midland, San Antonio, Fredericksburg, Abilene, Arlington, College Station, New Braunfels, El Campo, Liberty, Georgetown, Monahans, Van, Pampa, Belton, South Padre Island and Granbury followed. Adding a city must stay a matter of writing one adapter, not restructuring.
 
 **Keeping data current:** [docs/DATA_UPDATES.md](docs/DATA_UPDATES.md) is the one place that
 says which cities update automatically and which need a manual download (where, how to name
@@ -335,6 +335,12 @@ https://www.cityofpampa.org/departments/finance/financial_services/check_registe
 - From FY2019, keep signed payments including reversals. Fourteen wires in FY2019 and FY2020 have successive years instead of a repeated year. Use the quarter's year and keep the printed dates for the corrections panel.
 - Vendor names drive categories. Bank payments are possible debt service. Leave unlabeled transfers to the city outside payroll. Withhold potential personal names, including estate and care-of entries.
 - Reconciliation targets are in `tests/test_belton.py`. FY2025 has 3,966 payments totaling $61,401,152.03. The first three quarters of FY2026 have 2,797 totaling $38,245,137.97.
+
+### Granbury OpenGov check register
+
+Granbury’s [Financial Transparency](https://www.granbury.org/810/Financial-Transparency) page links to [report 20466](https://granburytx.opengov.com/data/#/20466). Use the FY2026 check register filters across all dates. The first six years use starting years in the fiscal year field, then the labels skip 2018. Posting dates give uninterrupted October–September coverage from FY2013. Only 21 included FY2018 lines have a vendor.
+
+The Dec 17, 2026 snapshot has 189,255 lines netting $258,793,794.94. The same check can include a purchase, a cash credit and both sides of a payable. Keep the signed purchase and expense allocations including inventory, prepayments, capital work, personnel and paying agent fees. This leaves 175,902 lines totaling $327,903,242.36. Do not infer principal or interest from agent fees. Treat regional water and electricity purchases as pass-throughs. Power for resale disappears after FY2019. Keep only organization names and use the account label for purpose.
 
 ## Tech choices
 

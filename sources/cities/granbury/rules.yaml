@@ -1,0 +1,161 @@
+jurisdiction: granbury
+display_name: Granbury
+search_example: Brazos River Authority
+map: {lon: -97.795, lat: 32.442, label: left}
+fiscal_year_start_month: 10
+source:
+  name: City of Granbury, Financial Transparency
+  url: https://www.granbury.org/810/Financial-Transparency
+  records: purchase and expense lines from the OpenGov Check Register Report
+  payee_field: Vendor Name
+updates:
+  method: script
+  retrieved: 2026-12-17
+coverage: Includes purchases and expenses tied to check numbers, with limited salary and pension entries. Bond fees appear but principal and interest are missing.
+records_include:
+  payroll: {value: partial, note: "A few salary entries appear. The register does not cover the full payroll."}
+  pensions: {value: partial, note: "Includes firefighter pension contributions and some retirement payments."}
+  bonds: {value: partial, note: "Only fees to banks that handle bond payments appear."}
+  purpose: {value: true, note: "The account label describes the type of purchase or project."}
+category_basis: We use the city's account and account group. Regional water and power includes prepayments to the Brazos River Authority.
+unnamed_payee_pattern: names withheld|Vendor not published
+transactions:
+  payment_ids: true
+named_organizations:
+  - TESRS
+  - TMRS
+  - "BRYAN TEXAS UTILITIES"
+  - "BRAZOS RIVER AUTHORITY"
+  - "ENPROTEC/HIBBS & TODD"
+  - "JAY MILLS CONTRACTING, IN"
+  - "GRANBURY MUNICIPAL UTILITIES"
+  - "BRAZOS ELECTRIC POWER"
+  - "CENTRAL TEXAS TITLE"
+  - "BCBSTX"
+  - "ACTON MUNICIPAL UTILITY"
+  - "TML ADMINISTRATIVE SERVICES"
+  - "TML INTERGOVERNMENTAL RISK POOL"
+  - "AETNA US HEALTHCARE"
+  - "CHARTER COMMUNICATIONS"
+  - "AQUA METRIC"
+  - "UNITED CO-OP SERVICE"
+  - "HOOD CENTRAL APPRAISAL DIS"
+  - "CALDWELL COUNTRY"
+  - "HOOD COUNTY TREASURER"
+  - "INSITUFORM TECHNOLOGIES"
+  - "MCLANE INTELLIGENT SOLUTIONS"
+  - "TOWN SQUARE TITLE"
+  - "TYLER TECHNOLOGIES"
+  - "FIRST FINANCIAL BANK N.A."
+  - "PETROLEUM TRADERS"
+  - "SIDDONS-MARTIN EMERGENCY GROUP"
+  - "VERIZON WIRELESS"
+  - "JT HILL & CO."
+  - "INDEPENDENT BANK"
+  - "MARTIN'S OFFICE SUPPLY"
+  - "DAKE CONSTRUCTION"
+  - "HD SUPPLY/WATERWORKS"
+  - "3S ELECTRICAL DISTRIBUTION"
+  - "CONSTELLATION"
+  - "WASTE CONNECTIONS"
+  - "TRI COUNTY ELECTRIC CO OP"
+  - "BB&T GOVERNMENTAL FINANCE"
+  - "HOOD COUNTY APPRAISAL DIS"
+  - "HOOD COUNTY CLERK"
+  - "EVOQUA WATER TECHNOLOGIES"
+  - "HILTON GARDEN INN"
+  - "CENTRAL TEXAS WATER WELL"
+  - "SENERGY"
+  - "GRAINGER"
+  - "MCCORD ENGINEERING"
+  - "SPA SKATEPARKS"
+  - "DOCUNAV SOLUTIONS"
+  - "UTGCD"
+  - "FIRST NATIONAL BANK"
+  - "SPUR ENVIRONMENTAL SERVICES"
+  - "PGAL"
+  - "CINTAS CORPORATION #492"
+  - "TCEQ"
+  - "HOME DEPOT CREDIT SERVICES"
+  - "ENVIROMATIC SERVICES"
+  - "GRANBURY CHAMBER OF COMMERCE"
+  - "DACO FIRE EQUIPMENT"
+  - "ENHANCED CONTROL SOLUTION"
+  - "SOUTHERN TRENCHLESS SOLUTIONS"
+  - "PAVECON"
+  - "GEORGE, MORGAN & SNEED, PC"
+  - "VISA CARD SERVICE CENTER"
+  - "TEXAS ELECTRIC COOPERATIVES"
+  - "TOASE"
+  - "METRO FIRE APPARATUS SPEC"
+  - "MOTOROLA SOLUTIONS"
+  - "IRBY CO"
+  - "MASTERCARD CARD SERIVCE CENTER"
+  - "GRANBURY EXCAVATING"
+  - "TEREX GLOBAL GMBH"
+  - "RDO EQUIPMENT CO"
+  - "THE KROGER CO"
+  - "APSCO SUPPLY CO"
+  - "HIGGINBOTHAM INSURANCE AGENCY"
+  - "NORTHWEST TRANSFORMERS IN"
+  - "HOOD COUNTY NEWS"
+  - "DOUGLASS DISTRIBUTING"
+  - "FLOCK SAFETY"
+  - "LOWE'S"
+  - "ZONE INDUSTRIES"
+  - "FIRE FIGHTERS PENSION COMMISSION"
+  - "UNITED COOPERATIVE SERVICES"
+  - "BURLESON OUTDOOR POWER EQUIP"
+  - "LAKE GRANBURY AREA EDC"
+  - "UPPER TRINITY GROUNDWATER CONSERVATION DISTRICT"
+  - "A PLUS WATER WORKS"
+  - "NAPA AUTO PARTS"
+  - "STREAMLINE ROOFING"
+  - "SUNBELT SOLOMON SERVICES"
+  - "CIVIC PLUS"
+  - "DOUBLE R INSTRUMENTATION"
+  - "WEATHERFORD COLLEGE"
+  - "S&H POWERLINE"
+  - "GRANBURY SQUARE PARTNERS"
+  - "LOWER COLORADO RIVER AUTHORITY"
+  - "PROGRESSIVE WASTE SOLUTIONS OF TX"
+  - "DOCUMATION OF NORTH TEXAS"
+  - "TRANSAMERICA LIFE INS. CO."
+  - "GREENFOX MARKETING SOLUTIONS"
+  - "HOOD COUNTY DEVELOPMENT DISTRICT #1"
+  - "WORTH HYDRO"
+  - "WALMART BUSINESS/SYNCB"
+categories:
+  - name: Regional water and power
+    description: Wholesale electricity, transmission, substation charges and regional water purchases.
+    pass_through: true
+    category_published_contains: [Power Purchased For Resale, Electric Transmission Charge, Substation Charges, Water Purchase]
+    payee_equals: [BRAZOS RIVER AUTHORITY]
+  - name: Projects and equipment
+    description: Construction, improvements, vehicles and other long-lived equipment.
+    category_group_published_equals: [Fixed Assets, Construction In Progress]
+  - name: Personnel and insurance
+    description: Staff costs, pension contributions and insurance premiums.
+    category_group_published_equals: [Personnel]
+    category_published_contains: [Insurance, Pension]
+  - name: Supplies and maintenance
+    description: Materials, repairs, inventory and fuel.
+    category_group_published_starts_with: [Supplies & Maintenance, Inventory, Cost of Aviation Fuel]
+  - name: Professional services
+    description: Consultants, architects, engineers and legal services.
+    category_published_contains: [Consultant, Architect, Engineering, Legal]
+  - name: Other services
+    description: Contracted work, communications, software and other services.
+    category_group_published_starts_with: [Services]
+default_category: Everything else
+default_category_description: Other prepaid expenses, bond administration fees and remaining purchases.
+records_request:
+  name: City of Granbury, Open Records Requests
+  url: https://www.granbury.org/812/Open-Records-Requests
+records_asks:
+  - title: Vendors missing from FY2018
+    why: Almost every check register line for this year has a blank vendor.
+    ask: Please provide the check register for October 2017 through September 2018 with check number, posting date, business vendor, amount, fund and account. Please omit personal details for individuals.
+  - title: Wholesale power payments
+    why: The register stops showing power purchases for resale after FY2019.
+    ask: Please provide monthly payments for wholesale electricity since October 2019, including electronic transfers, with supplier, date and amount.

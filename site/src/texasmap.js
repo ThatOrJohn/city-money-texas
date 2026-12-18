@@ -24,12 +24,13 @@ const OVERVIEW_OFFSETS = {
   midland: [0, -8], corpus_christi: [6, 1],
 };
 const DOT_RADIUS = 1.7;
+const OVERVIEW_FONT_SIZE = 7.2;
 
 /** Every city's dot and, where shown, label position, in the map's own units (see map-labels.js). */
 export function mapLayout(cities, current) {
   const placed = cities.filter((c) => c.map);
   const showAllLabels = current === "compare";
-  const fontSize = showAllLabels ? 7.2 : 8;
+  const fontSize = showAllLabels ? OVERVIEW_FONT_SIZE : 8;
   const points = placed.map((c) => {
     const [x, y] = project([c.map.lon, c.map.lat]);
     const offset = showAllLabels ? OVERVIEW_OFFSETS[c.jurisdiction] : undefined;
@@ -39,6 +40,11 @@ export function mapLayout(cities, current) {
   const bounds = { x0: -PAD, y0: -PAD / 2, x1: TEXAS.width + PAD, y1: TEXAS.height + PAD / 2 };
   const options = { fontSize, dotRadius: DOT_RADIUS, bounds };
   const layout = showAllLabels ? overviewLayout(points, options) : { points, labels: placeLabels(points, options) };
+  // Long names can run into nearby dots. Retry at the overview text size.
+  if (!showAllLabels && layout.labels.get(current)?.overlaps) {
+    const smaller = OVERVIEW_FONT_SIZE;
+    return { points, labels: placeLabels(points, { ...options, fontSize: smaller }), fontSize: smaller, showAllLabels };
+  }
   return { ...layout, fontSize, showAllLabels };
 }
 
