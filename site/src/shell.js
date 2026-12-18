@@ -65,8 +65,7 @@ const select = h("select", { id: "site-city", disabled: true },
 const chooseCity = h("label", { class: "shell-control" },
   cityPages.includes(page) ? "City" : "Open city", select);
 const wordmark = h("a", { class: "wordmark", href: "./" },
-  h("i", { class: "ledger-mark", "aria-hidden": "true" }),
-  h("span", {}, "City Money ", h("em", {}, "Texas")));
+  h("span", {}, "City Money"), " ", h("span", { class: "state-name" }, "Texas"));
 const nav = h("nav", { class: "page-nav", "aria-label": "Site pages" });
 function updateNavigation() {
   // The front door's own picker saves its city; follow it so the nav links match.

@@ -119,12 +119,31 @@ a:hover { text-decoration-thickness: 2px; }
 /* Publication masthead and city context. */
 .masthead { background: #192c25; color: #f5f1e5; border-block-start: 3px solid #c3a267; }
 .masthead-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: 4.75rem; }
-.wordmark { display: inline-flex; align-items: center; gap: .65rem; color: inherit; text-decoration: none; white-space: nowrap; font: 540 clamp(1.85rem, 2.9vw, 2.65rem)/1 var(--serif); letter-spacing: -.052em; }
-.wordmark em { color: #e0c28b; font-weight: 480; }
-.ledger-mark { display: inline-block; position: relative; width: 1.48rem; height: 1.65rem; border: 1.5px solid #d6b576; border-block-width: 3px; }
-.ledger-mark::before, .ledger-mark::after { content: ""; position: absolute; }
-.ledger-mark::before { inset: 22% 0; border-block: 1px solid #d6b576; }
-.ledger-mark::after { inset: 0 50% 0 0; border-inline-end: 1px solid #d6b576; }
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: .29em;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  font: 650 clamp(2rem, 3.25vw, 2.875rem)/1 var(--serif);
+  letter-spacing: -.05em;
+}
+.wordmark::before {
+  content: "";
+  width: 1.08em;
+  height: 1.08em;
+  background: url("./city-money.svg") center / contain no-repeat;
+}
+.wordmark > :first-child { padding-block-start: .12em; }
+.state-name {
+  color: #e6c17d;
+  font: 600 .36em/1.5 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .17em;
+  padding-inline-start: .17em;
+  border-block: 1px solid;
+}
 .shell-controls { display: flex; align-items: center; gap: 1.25rem; }
 .reading-guide { color: #e4e9dd; font-size: .875rem; }
 .shell-control, .year-control { display: inline-flex; align-items: center; gap: .5rem; white-space: nowrap; }
@@ -144,13 +163,21 @@ select, input, textarea, button { font-family: inherit; }
   .masthead { position: sticky; inset-block-start: -4.94rem; z-index: 12; }
   .masthead:focus-within { inset-block-start: 0; }
 }
-@media (max-width: 42rem) {
+@media (max-width: 56rem) {
   .masthead-row { flex-wrap: wrap; gap: .55rem; padding-block: .75rem; }
   .shell-controls { gap: .75rem; }
   .shell-control { gap: .3rem; }
+}
+@media (max-width: 42rem) {
   .reading-guide { display: none; }
+  .wordmark { font-size: clamp(1.75rem, 8.6vw, 2.25rem); }
   .page-nav { gap: 0 1.05rem; flex-wrap: wrap; }
   .page-nav a { font-size: .875rem; padding-block: .42rem .3rem; }
+}
+
+@media (max-width: 26rem) {
+  .shell-controls { display: grid; grid-template-columns: 1fr auto; width: 100%; }
+  .shell-control { display: grid; gap: .2rem; }
 }
 
 /* City report frontispiece and interactive coverage map. */

@@ -81,7 +81,7 @@ ${css.map((href) => `<link rel="stylesheet" href="${root}${href}" />`).join("\n"
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>` : ""}
 </head>
 <body class="static-city">
-<header class="masthead"><div class="wrap masthead-row"><a class="wordmark" href="${root}"><i class="ledger-mark" aria-hidden="true"></i><span>City Money <em>Texas</em></span></a></div></header>
+<header class="masthead"><div class="wrap masthead-row"><a class="wordmark" href="${root}"><span>City Money</span> <span class="state-name">Texas</span></a></div></header>
 <main id="main" class="wrap static-page">
 ${body}
 </main>
