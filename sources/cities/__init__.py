@@ -4,6 +4,7 @@ from sources.cities.abilene import payments as abilene
 from sources.cities.amarillo import payments as amarillo
 from sources.cities.arlington import payments as arlington
 from sources.cities.austin import payments as austin
+from sources.cities.belton import payments as belton
 from sources.cities.college_station import payments as college_station
 from sources.cities.corpus_christi import payments as corpus_christi
 from sources.cities.dallas import payments as dallas
@@ -31,4 +32,4 @@ CITIES = {"round_rock": round_rock, "austin": austin, "houston": houston, "dalla
           "arlington": arlington, "college_station": college_station,
           "new_braunfels": new_braunfels, "el_campo": el_campo,
           "liberty": liberty, "georgetown": georgetown,
-          "monahans": monahans, "van": van, "pampa": pampa}
+          "monahans": monahans, "van": van, "pampa": pampa, "belton": belton}

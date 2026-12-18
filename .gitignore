@@ -49,3 +49,6 @@ data/raw/van/*.xlsx
 data/raw/van/*.pdf
 # Pampa's check registers name residents; only the seeded cache is committed.
 data/raw/pampa/*.pdf
+
+# Belton workbooks name residents. Only cache sanitized lines.
+data/raw/belton/*.xlsx

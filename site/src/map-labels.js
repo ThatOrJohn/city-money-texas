@@ -10,7 +10,7 @@
 
 const SIDE_DIRS = { right: [1, 0], left: [-1, 0], above: [0, -1], below: [0, 1] };
 const DIRS = [[1, 0], [-1, 0], [0, -1], [0, 1], [1, -1], [1, 1], [-1, -1], [-1, 1]];
-const RINGS = [0, 7, 14, 22]; // extra distance from the dot; past 0 a leader line is drawn
+const RINGS = [0, 7, 14, 18, 22]; // extra distance from the dot; past 0 a leader line is drawn
 const PAD = 0.8; // clear space kept around each label
 
 // Approximate advance widths in em for a bold system sans, a little generous so the estimate

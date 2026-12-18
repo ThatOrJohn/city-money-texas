@@ -1,0 +1,122 @@
+jurisdiction: belton
+display_name: Belton
+search_example: Bell Contractors
+map: {lon: -97.464, lat: 31.057, label: right}
+fiscal_year_start_month: 10
+through: 2026Q3
+source:
+  name: City of Belton, Check Register
+  url: https://www.beltontexas.gov/departments/finance/check_register/index.php
+  records: quarterly check registers
+  payee_field: Vendor Name
+updates:
+  method: script
+  retrieved: 2026-12-17
+coverage: >-
+  Includes vendor payments, payroll transfers, payroll taxes, pension contributions and
+  apparent debt payments to banks. FY2018 lists individual allocations. From FY2019 the
+  city lists payments without a purpose, fund or department.
+records_include:
+  payroll: {value: true, note: "Transfers to payroll, with no individual salaries"}
+  pensions: true
+  bonds: {value: partial, note: "Recurring bank payments look like debt service, but the reports do not identify individual bonds."}
+  purpose: {value: partial, note: "Only FY2018 has descriptions. We omit them to protect personal details."}
+category_basis: >-
+  We group payments by vendor. The city lists 13 large transfers every other Friday from
+  October 2022 through March 2023 under City of Belton alone. They follow the payroll
+  schedule but stay under Everything else because the city gives no purpose.
+transactions:
+  payment_ids: true
+withhold_payees:
+  - name: Payments to individuals (names withheld)
+    payee_contains: [" C/O ", "ESTATE OF "]
+  - name: Payments to individuals (names withheld)
+    payee_may_be_person: true
+    payee_contains: [" ", ","]
+named_organizations:
+  - BOKF NA
+  - CITIBANK N.A.
+  - TML INTERGOVERNMENTAL RISK POOL
+  - BOK FINANCIAL
+  - FREIGHTLINER OF AUSTIN
+  - MISSIONSQUARE RETIREMENT
+  - VERIZON WIRELESS
+  - DAILEY WELLS
+  - WELLS FARGO
+  - JAYNES REITMEIER BOYD
+  - DELL MARKETING L.P.
+  - KILLEEN CRUSHED STONE
+  - BELTON AREA CHAMBER
+  - KEITH ACE HARDWARE
+  - WATCHGUARD VIDEO
+  - METRO FIRE APPARATUS
+  - UNITED STATES TREASURY
+  - AMERICAN TOWER L.P.
+  - CEN-TEX FENCE
+  - FORTILINE WATERWORKS
+  - FENCES BY FARR
+  - USPS CMRS-POC
+  - FLOCK SAFETY
+  - JC COMMUNICATIONS
+  - CAPITAL ONE N.A.
+  - WALMART COMMUNITY
+  - H.E.B. FOOD STORES
+  - IMPACT DATASOURCE
+  - WC TRACTOR TEMPLE
+  - MISC. VENDOR
+  - COCHRAN BLAIR AND POTTS
+  - SKID PRO ATTACHMENTS
+  - THE FLOOR STORE
+  - METAL MANSIONS UNLIMITED
+  - PAYEE NOT PUBLISHED
+payee_aliases:
+  Payroll (City of Belton): [City of Belton - Payroll, City of Belton Payroll, City of Belto - Payroll]
+  "Bell County Water Control Improvement District #1": [Bell County Water Control]
+categories:
+  - name: Payroll
+    payee_equals: [CITY OF BELTON - PAYROLL, CITY OF BELTON PAYROLL, CITY OF BELTO - PAYROLL]
+    description: Transfers the city labels as payroll. Individual salaries are not listed.
+  - name: Pensions, health & payroll taxes
+    payee_starts_with: [TMRS, INTERNAL REVENUE SERVICE, SCOTT & WHITE HEALTH, BLUE CROSS BLUE SHIELD,
+                        UNITEDHEALTHCARE, ICMA RETIREMENT, MISSIONSQUARE RETIREMENT]
+    description: Payments to the Texas Municipal Retirement System, health plans and the IRS.
+  - name: Construction, land & equipment
+    payee_contains: [CONSTRUCTION, PAVING, ENGINEERING, FIRE APPARATUS]
+    payee_starts_with: [BELL CONTRACTORS, MONTEITH ABSTRACT, "KASBERG, PATRICK", TEXAS MATERIALS,
+                        CHOICE BUILDERS, PHOENIX FABRICATORS, SIDDONS-MARTIN, TTG UTILITIES,
+                        MA SMITH CONTRACTING, BARSH COMPANY, CORE & MAIN, OLDCASTLE MATERIALS]
+    description: Contractors, engineers, title companies and equipment suppliers. Some payments may be for routine repairs.
+  - name: Water, waste & energy
+    payee_starts_with: [BELL COUNTY WATER CONTROL, WASTE MANAGEMENT, BRAZOS RIVER AUTHORITY, GEXA ENERGY]
+    description: Water district and river authority payments, waste collection and electricity.
+  - name: Banks & likely debt service
+    payee_starts_with: [BOKF, BOK FINANCIAL, BANK OF TEXAS, BANK OF AMERICA, WELLS FARGO, REGIONS BANK, CLASSIC BANK, BANCORPSOUTH BANK]
+    description: Large January and July payments suggest debt service. Other payments to these banks can include fees.
+  - name: Other governments
+    payee_starts_with: [BELL COUNTY, STATE COMPTROLLER, TEXAS DEPARTMENT OF TRANSPORTATION, CITY OF TEMPLE]
+    description: County services including communications, payments to the state and payments to Temple.
+chart_stack:
+  Payroll: 7
+  Pensions, health & payroll taxes: 3
+  Construction, land & equipment: 1
+  Water, waste & energy: 6
+  Banks & likely debt service: 5
+  Other governments: 4
+default_category: Everything else
+default_category_description: Card payments, insurance, transfers to the city, private payees and other payments that the vendor name alone cannot classify.
+records_request:
+  name: City of Belton, Public Records Request
+  url: https://beltontexas.justfoia.com/publicportal/home/newrequest
+records_asks:
+  - title: What each payment covered
+    why: The registers from FY2019 onward omit the fund, department and purpose.
+    ask: >-
+      The City's accounts payable detail from October 2018 onward, including payment number,
+      date, vendor, invoice description, fund, department, ledger account and amount.
+      Please omit names of individuals receiving refunds or reimbursements.
+  - title: Payroll transfers and debt payments
+    why: The registers do not identify every payroll transfer or the bond issues behind bank payments.
+    ask: >-
+      Records showing aggregate payroll transfers by pay period from October 2022 through
+      March 2023 and debt service payments from October 2017 onward, including the payment
+      date, paying agent, issue, principal and interest. No individual employee data is requested.

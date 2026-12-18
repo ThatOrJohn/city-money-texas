@@ -1,6 +1,6 @@
 # city-money-texas
 
-Plain-language views of how Texas cities' money moves: where it comes from, what was approved or borrowed, and where it actually goes. Round Rock was the first city, Austin the second, Houston the third, Dallas the fourth, Fort Worth the fifth and Waco the sixth; Corpus Christi, Amarillo, Midland, San Antonio, Fredericksburg, Abilene, Arlington, College Station, New Braunfels, El Campo, Liberty, Georgetown, Monahans, Van and Pampa followed. Adding a city must stay a matter of writing one adapter, not restructuring.
+Plain-language views of how Texas cities' money moves: where it comes from, what was approved or borrowed, and where it actually goes. Round Rock was the first city, Austin the second, Houston the third, Dallas the fourth, Fort Worth the fifth and Waco the sixth; Corpus Christi, Amarillo, Midland, San Antonio, Fredericksburg, Abilene, Arlington, College Station, New Braunfels, El Campo, Liberty, Georgetown, Monahans, Van, Pampa and Belton followed. Adding a city must stay a matter of writing one adapter, not restructuring.
 
 **Keeping data current:** [docs/DATA_UPDATES.md](docs/DATA_UPDATES.md) is the one place that
 says which cities update automatically and which need a manual download (where, how to name
@@ -326,6 +326,15 @@ https://www.cityofpampa.org/departments/finance/financial_services/check_registe
 - **Privacy:** utility refunds withheld by label; no purpose is published, so every name-shaped payee is withheld unless in `named_organizations` (229 name-shaped payees paid $2,000+ checked by hand on 2026-12-16). 4,170 + 1,917 lines withheld.
 - Categories: Payroll, Pensions, health & payroll deductions, Water, wastewater & energy (Canadian River MWA, OMI/Operations Management plant contracts, Xcel, Atmos), Other governments & agencies, Grants & economic development (Pampa EDC sales tax ~$1–1.5M a year), Construction, land & equipment.
 - Reconciliation targets (lines / total → payments / total): FY2016 4,886 / $23,385,773.42 → 4,392 / $21,021,851.64; FY2024 2,771 / $32,527,208.19 → 2,278 / $30,253,133.01; FY2026 (to Aug 31) 2,358 / $31,888,281.97 → 1,923 / $28,158,683.44 (every year in `tests/test_pampa.py`). `records_request` is the City Secretary's Public Information Request Form.
+
+### Belton quarterly check registers (added 2026-12-17)
+
+[Check Register](https://www.beltontexas.gov/departments/finance/check_register/index.php) has 35 usable workbooks from FY2018 through FY2026 Q3. Earlier links returned GIFs. See docs/DATA_UPDATES.md for retrieval.
+
+- FY2018 allocations reconcile to all four printed totals. Retain 82 April 10 lines listed only in Q2. Count six July 2 lines ($3,264.34) in Q4 after verifying exact copies in Q3. Omit descriptions before caching because some include account numbers, addresses and names.
+- From FY2019, keep signed payments including reversals. Fourteen wires in FY2019 and FY2020 have successive years instead of a repeated year. Use the quarter's year and keep the printed dates for the corrections panel.
+- Vendor names drive categories. Bank payments are possible debt service. Leave unlabeled transfers to the city outside payroll. Withhold potential personal names, including estate and care-of entries.
+- Reconciliation targets are in `tests/test_belton.py`. FY2025 has 3,966 payments totaling $61,401,152.03. The first three quarters of FY2026 have 2,797 totaling $38,245,137.97.
 
 ## Tech choices
 
