@@ -1,0 +1,75 @@
+jurisdiction: troup
+display_name: Troup
+search_example: Allied Waste
+map: {lon: -95.120, lat: 32.144, label: right}
+fiscal_year_start_month: 10
+source:
+  name: City of Troup, Traditional Finances
+  url: https://trouptx.com/city-government/transparency-traditional-finances/
+  records: annual check registers
+  payee_field: Name
+updates:
+  method: script
+  retrieved: 2026-12-18
+coverage: >-
+  Includes checks to vendors, payments to the community development corporation and bond payments.
+  The registers show some pay periods and retirement contributions. The separate payroll reports
+  are outside these totals.
+records_include:
+  payroll: {value: partial, note: Some checks mention pay periods. The separate payroll reports are excluded.}
+  pensions: {value: partial, note: Only occasional payments to the Texas Municipal Retirement System appear.}
+  bonds: true
+  purpose: {value: partial, note: Selected topics from the first invoice on each check.}
+category_basis: >-
+  We assign the full Check Amount to one category using the payee and first invoice.
+  A check can cover several purchases. The invoice and ledger amounts sometimes differ from the check.
+unnamed_payee_pattern: names withheld
+categories:
+  - name: Debt service
+    description: Bond payments to Southside Bank and US Bank.
+    match: all
+    payee_equals: [SOUTHSIDE BANK, US BANK, US BANK N.A.]
+    description_equals: [Debt service, Bond]
+    pass_through: true
+  - name: Community development
+    description: Payments to the Troup Community Development Corporation.
+    payee_equals: [TROUP COMM. DEVELOP. CORP.]
+    pass_through: true
+  - name: Garbage collection
+    description: Payments to Allied Waste Services.
+    payee_contains: [ALLIED WASTE]
+  - name: Insurance and benefits
+    description: Health coverage, insurance and retirement contributions.
+    payee_equals: [TML HEALTH, TML - IRP, TML - IEBP, TEXAS MUNICIPAL RETIREMENT SYSTEM]
+    description_equals: [Insurance, Retirement]
+  - name: Utilities and communications
+    description: Electricity, gas, phone and internet providers.
+    payee_contains: [TXU SESCO, VERIZON, CENTURYLINK, CENTERPOINT ENERGY, SUDDENLINK, OPTIMUM, ELECTRIC COOP]
+  - name: Construction and equipment
+    description: Construction, engineering, equipment and work on streets and water systems.
+    payee_contains: [CONSTRUCTION, ENGINEERING, EQUIPMENT, WEISINGER, C T BRANNON, UNDERGROUND UTILITY, ROAD DEPARTMENT, ASPHALT, ELECTRICAL CONST]
+    description_equals: [Backhoe, Storm siren, Vacuum excavator, Water well, Water line, Sewer, Sidewalk, Street repair, Asphalt]
+  - name: Maintenance and fuel
+    description: Fuel, parts, maintenance and repairs.
+    payee_contains: [FUEL, AUTO PARTS, AUTO SERVICE, TIRE SHOP]
+    description_equals: [Fuel, Diesel, Maintenance, Repair]
+default_category: Everything else
+default_category_description: Other checks and payments with too little information to classify.
+records_request:
+  name: City of Troup, Open Records Request
+  url: https://trouptx.com/wp-content/uploads/2018/12/Open-Records-Request.pdf
+records_asks:
+  - title: Voided checks
+    why: Most annual registers lack a separate check status column.
+    ask: Please provide the check numbers, original dates, amounts and void dates for checks cancelled since October 2014. Please omit personal information.
+  - title: FY2018 bond payments
+    why: Both Southside Bank payments have unclear dates.
+    ask: Please provide the settlement dates for the $16,936 and $98,936 Southside Bank bond payments in the FY2018 register.
+chart_stack:
+  Construction and equipment: 4
+  Garbage collection: 5
+  Community development: 6
+  Utilities and communications: 7
+  Insurance and benefits: 3
+  Maintenance and fuel: 1
+  Debt service: 2

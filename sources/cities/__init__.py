@@ -23,6 +23,7 @@ from sources.cities.pampa import payments as pampa
 from sources.cities.round_rock import payments as round_rock
 from sources.cities.san_antonio import payments as san_antonio
 from sources.cities.south_padre_island import payments as south_padre_island
+from sources.cities.troup import payments as troup
 from sources.cities.van import payments as van
 from sources.cities.waco import payments as waco
 
@@ -36,4 +37,4 @@ CITIES = {"round_rock": round_rock, "austin": austin, "houston": houston, "dalla
           "new_braunfels": new_braunfels, "el_campo": el_campo,
           "kerrville": kerrville, "liberty": liberty, "georgetown": georgetown, "granbury": granbury,
           "monahans": monahans, "van": van, "pampa": pampa, "belton": belton,
-          "south_padre_island": south_padre_island}
+          "south_padre_island": south_padre_island, "troup": troup}

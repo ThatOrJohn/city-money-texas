@@ -1,6 +1,6 @@
 # city-money-texas
 
-Plain-language views of how Texas cities' money moves: where it comes from, what was approved or borrowed, and where it actually goes. Round Rock was the first city, Austin the second, Houston the third, Dallas the fourth, Fort Worth the fifth and Waco the sixth; Corpus Christi, Amarillo, Midland, San Antonio, Fredericksburg, Abilene, Arlington, College Station, New Braunfels, El Campo, Liberty, Georgetown, Monahans, Van, Pampa, Belton, South Padre Island, Granbury and Kerrville followed. Adding a city must stay a matter of writing one adapter, not restructuring.
+Plain-language views of how Texas cities' money moves: where it comes from, what was approved or borrowed, and where it actually goes. Round Rock was the first city, Austin the second, Houston the third, Dallas the fourth, Fort Worth the fifth and Waco the sixth; Corpus Christi, Amarillo, Midland, San Antonio, Fredericksburg, Abilene, Arlington, College Station, New Braunfels, El Campo, Liberty, Georgetown, Monahans, Van, Pampa, Belton, South Padre Island, Granbury, Kerrville and Troup followed. Adding a city must stay a matter of writing one adapter, not restructuring.
 
 **Keeping data current:** [docs/DATA_UPDATES.md](docs/DATA_UPDATES.md) is the one place that
 says which cities update automatically and which need a manual download (where, how to name
