@@ -14,6 +14,7 @@ from sources.cities.fredericksburg import payments as fredericksburg
 from sources.cities.georgetown import payments as georgetown
 from sources.cities.granbury import payments as granbury
 from sources.cities.houston import payments as houston
+from sources.cities.kerrville import payments as kerrville
 from sources.cities.liberty import payments as liberty
 from sources.cities.midland import payments as midland
 from sources.cities.monahans import payments as monahans
@@ -33,6 +34,6 @@ CITIES = {"round_rock": round_rock, "austin": austin, "houston": houston, "dalla
           "fredericksburg": fredericksburg, "abilene": abilene,
           "arlington": arlington, "college_station": college_station,
           "new_braunfels": new_braunfels, "el_campo": el_campo,
-          "liberty": liberty, "georgetown": georgetown, "granbury": granbury,
+          "kerrville": kerrville, "liberty": liberty, "georgetown": georgetown, "granbury": granbury,
           "monahans": monahans, "van": van, "pampa": pampa, "belton": belton,
           "south_padre_island": south_padre_island}

@@ -1,0 +1,67 @@
+jurisdiction: kerrville
+display_name: Kerrville
+search_example: US Bank
+map: {lon: -99.140, lat: 30.047, label: left}
+fiscal_year_start_month: 10
+compare_from: 2023
+source:
+  name: City of Kerrville, Accounts Payable Register
+  url: https://tx-kerrville4.civicplus.com/DocumentCenter/Index/1025
+  records: quarterly check registers with monthly wages and separate debt wires
+  payee_field: Vendor (usually the first three characters)
+updates:
+  method: script
+  retrieved: 2026-12-18
+coverage: >-
+  Includes payables, retirement contributions, monthly wages and, starting in FY2023, separate
+  debt wires. Vendor prefixes can represent several payees. FY2022 lacks three months of payables.
+records_include:
+  payroll: {value: true, note: Monthly wage totals}
+  pensions: {value: true, note: Retirement contributions in the payable descriptions}
+  bonds: {value: partial, note: Bond and tax note wires appear starting in FY2023.}
+  purpose: {value: partial, note: We show selected topics from the payable descriptions.}
+category_basis: >-
+  We use the separate wage and wire sections and match words in payable descriptions.
+  A vendor prefix alone cannot identify a business or the purpose of a payment.
+unnamed_payee_pattern: Vendor prefix|bank unspecified|^Payroll$
+transactions:
+  payment_ids: false
+categories:
+  - name: Payroll
+    description: Monthly wages reported separately from vendor payments.
+    payee_equals: [Payroll]
+  - name: Debt service
+    description: Bond and tax note wires listed below the monthly wages.
+    pass_through: true
+    description_contains: [Bond Payment, Revenue Bonds, Tax Note]
+  - name: Pensions and benefits
+    description: Retirement contributions, payroll taxes and insurance.
+    description_contains: [Retirement contribution, FICA contribution, Medicare, Insurance, Dental, Vol life, Vol ADD, Workers comp]
+  - name: Construction and equipment
+    description: Construction, engineering, improvements and equipment, including work on the public safety facility and pool.
+    description_contains: [Public safety facility, Olympic pool, Schreiner golf course, Al Mooney Road, Regional infrastructure, Lift station, Guadalupe Park, Construction, Design/build, Design-build, Pay app, Retainage, Improvements, Engineering, Equipment]
+  - name: Garbage collection
+    description: Payments described as garbage service or billing.
+    description_contains: [Garbage]
+  - name: Maintenance and fuel
+    description: Maintenance, repairs, parts and fuel.
+    description_contains: [Maintenance, Repair, Parts, Diesel, Fuel]
+default_category: Everything else
+default_category_description: Other payables, including lines with no recognizable topic.
+records_request:
+  name: City of Kerrville, Requests for Information
+  url: https://www.kerrvilletx.gov/998/Requests-for-Information
+records_asks:
+  - title: Missing payables for October–December 2021
+    why: The FY2022 first-quarter workbook repeats the January–March 2021 payables.
+    ask: Please provide the October through December 2021 accounts payable register with payable dates, business vendor names, purposes and amounts. Please omit private personal details.
+  - title: Full vendor names
+    why: Several vendors can share the same three characters.
+    ask: Please provide the check register with full business vendor names, vendor IDs, payable dates, descriptions and amounts. Please omit personal details for individuals.
+chart_stack:
+  Payroll: 7
+  Pensions and benefits: 3
+  Construction and equipment: 4
+  Garbage collection: 5
+  Maintenance and fuel: 1
+  Debt service: 2
