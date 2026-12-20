@@ -56,3 +56,7 @@ data/raw/belton/*.xlsx
 # DeSoto's AP registers name residents. Only the sanitized cache is committed.
 data/raw/desoto/*.xlsx
 data/raw/desoto/*.pdf
+
+# Lufkin registers include personal names and invoice details.
+data/raw/lufkin/*.pdf
+data/raw/lufkin/*.xlsx

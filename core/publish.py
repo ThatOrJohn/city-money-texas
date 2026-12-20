@@ -384,13 +384,16 @@ def monthly_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any]
                   pay=p["amount"].astype("Float64").fillna(0).astype(float),
                   red=(p["amount_status"] == "redacted").astype(int))
     months = pd.period_range(df["month"].min(), df["month"].max(), freq="M")
+    # Whole fiscal years without a register are gaps, not twelve months of zero spending.
+    covered = set(_fiscal_years(city))
+    start = rules["fiscal_year_start_month"]
+    months = months[[fiscal_year(m.start_time.date(), start) in covered for m in months]]
     by_cat = df.pivot_table(index="category", columns="month", values="pay", aggfunc="sum", fill_value=0.0)
     by_cat = by_cat.reindex(columns=months, fill_value=0.0)
     g = df.groupby("month")
     lines = g.size().reindex(months, fill_value=0)
     redacted = g["red"].sum().reindex(months, fill_value=0)
     as_of = pd.Timestamp(city.as_of)
-    start = rules["fiscal_year_start_month"]
 
     paid = df[df["amount_status"] != "redacted"].sort_values(["month", "pay", "date"], ascending=[True, False, True])
     biggest = paid.groupby("month").head(MONTHLY_TOP).groupby("month")

@@ -75,7 +75,7 @@ def page(cities: list[dict]) -> str:
   .wordmark span {{ font-weight: 400; color: #5c5c5c; }}
   h1 {{ font-family: Charter, "Iowan Old Style", Georgia, serif; font-size: 68px; line-height: 1.05;
         letter-spacing: -0.015em; margin: 0 0 28px; }}
-  p {{ font-size: 27px; line-height: 1.4; color: #3d3d3d; margin: 0; }}
+  p {{ font-size: 24px; line-height: 1.35; color: #3d3d3d; margin: 0; }}
   svg path {{ fill: none; stroke: #1a1a1a; stroke-width: 1.1; }}
   svg circle {{ fill: #257de0; }}
 </style>

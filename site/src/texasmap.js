@@ -20,7 +20,7 @@ const REGIONS = {
   Panhandle: ["amarillo", "pampa"],
   "Permian Basin": ["midland", "monahans"],
   "Dallas–Fort Worth": ["granbury", "Dallas–Fort Worth"],
-  "East Texas": ["van", "troup"],
+  "East Texas": ["van", "troup", "lufkin"],
   "Central Texas": ["waco", "belton", "college_station"],
   "Hill Country": ["fredericksburg", "kerrville"],
   Austin: ["austin", "round_rock", "georgetown"],

@@ -1,0 +1,120 @@
+jurisdiction: lufkin
+display_name: Lufkin
+map: {lon: -94.73, lat: 31.34, label: right}
+search_example: Symmetry Sports
+fiscal_year_start_month: 10
+compare_from: 2024
+source:
+  name: City of Lufkin, Financial Information
+  url: https://www.cityoflufkin.com/departments/finance/financial_information.php#outer-29sub-297
+  records: annual check and electronic fund transfer registers
+  payee_field: Name
+updates:
+  method: download
+  retrieved: 2026-12-20
+coverage: >-
+  Includes vendor payments and payroll deductions sent to third parties from the treasury
+  operating account. The city publishes payroll separately. No bond payments were identified.
+records_include:
+  payroll: {value: false, note: Published separately}
+  pensions: {value: partial, note: Includes retirement deductions but no clear total for employer contributions}
+  bonds: false
+  purpose: {value: partial, note: Fund number only here. The PDF includes short invoice descriptions.}
+category_basis: >-
+  Each line is the part of a check charged to one fund. Categories group the city's fund
+  numbers, except for allocations marked PAYROLL SUMMARY.
+caveats:
+  - Comparisons start in FY2024 so the change uses consecutive complete years. Earlier registers remain available.
+  - FY2018–22, FY2024 and FY2025 cover October through September. FY2027 runs through December 10, 2026.
+  - The registers cut names off at 23 characters. Only the generic payroll summary label is kept because other invoice text can identify residents.
+transactions:
+  payment_ids: true
+withhold_payees:
+  - name: Other payees (names withheld)
+    payee_may_be_person: true
+    payee_contains: [" ", ","]
+  - name: Other payees (names withheld)
+    payee_starts_with: ["PETTY CASH"]
+named_organizations:
+  - DUPLICHAIN CONTRACTORS
+  - DON LANGSTON CONSTRUCTI
+  - ADVANCE'D TEMPORARIES I
+  - ALLEN LOGGINS AND SONS
+  - ADVANCED FINANCIAL GROU
+  - TIMBERLINE CONSTRUCTORS
+  - GOODWIN-LASITER-STRONG
+  - ICMA-RC IRA
+  - NATIONAL BENEFIT SERVIC
+  - NATIONWIDE RETIREMENT S
+  - CLEAT MEMBERSHIP
+  - UNITED WAY ANGELINA COU
+  - CONSOLIDATED COMMUNICAT
+  - LOWES STORE LUFKIN
+  - DAILEY AND WELLS COMMUN
+  - INFRASTRUCTURE REHABILI
+  - CENTRALSQUARE TECHNOLOG
+  - LOCKHEED MARTIN CORPORA
+  - TCEQ PERMIT
+  - DELL MARKETING L P
+  - ANGELINA ANIMAL HOSPITA
+  - CALDWELL COUNTRY CHEVRO
+  - RAYMOND K VANN ASSOCIAT
+  - ANGELINA ARTS ALLIANCE
+  - FERRARAS HEATING AND AI
+  - SIMPLY AQUATICS
+  - BOX GANG MANUFACTURING
+  - PINEYWOODS GROUNDWATER
+  - TERRY BLACK CONSTRUCTIO
+  - LAYNE CHRISTENSEN COMPA
+  - LINEBARGER GOGGAN BLAIR
+  - WILLIAM GEORGE PRODUCE
+  - MALTECHNOLOGIES FLEET L
+  - IRIBARREN INK
+  - ELLIOTT ELECTRICAL SUPP
+  - EVANS CONSOLES INCORPOR
+  - IMPACT PROMOTIONAL SERV
+  - MID AMERICAN RESEARCH C
+  - EASTEX ENVIRONMENTAL LA
+  - MIKE PERRY MOTOR COMPAN
+  - LUFKIN COCA COLA BOTTLI
+  - CROSSCONNECT ENGINEERIN
+  - TOTAL PERFORMANCE
+categories:
+  - name: Payroll deductions
+    description: Payments to third parties listed in payroll summaries, including retirement savings and membership dues.
+    pass_through: true
+    description_equals: [PAYROLL SUMMARY]
+  - name: General fund
+    description: Payments from fund 101 across city departments.
+    fund_equals: ["101"]
+  - name: Construction & equipment
+    description: General construction, capital improvements, equipment replacement and technology funds.
+    fund_equals: ["300", "308", "313", "314", "315", "641", "642"]
+  - name: Water & wastewater
+    description: Water and wastewater operations, depreciation and capital funds.
+    fund_equals: ["357", "358", "380", "501"]
+  - name: Solid waste & recycling
+    description: Solid waste operations and depreciation funds.
+    fund_equals: ["348", "548"]
+  - name: Grants & economic development
+    description: Federal relief, public safety grants and economic development funds.
+    fund_equals: ["250", "251", "253", "290", "341"]
+default_category: Other funds
+default_category_description: Tourism, recreation, health insurance, medical savings and other smaller funds.
+chart_stack:
+  General fund: 6
+  Construction & equipment: 1
+  Water & wastewater: 2
+  Payroll deductions: 3
+  Grants & economic development: 4
+  Solid waste & recycling: 5
+records_request:
+  name: City of Lufkin, Open Records Request
+  url: https://cityoflufkintx.justfoia.com/publicportal/home/newrequest
+records_asks:
+  - title: Missing annual check and EFT registers
+    why: The FY2023 and FY2026 links point to short reports for the following October.
+    ask: >-
+      Please provide the check and electronic fund transfer registers for October 1, 2022 through
+      September 30, 2023 and October 1, 2025 through September 30, 2026, including date, check
+      number, vendor, fund and amount. Please omit personal details for refunds and reimbursements.
