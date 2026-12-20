@@ -30,7 +30,8 @@ Each city's `rules.yaml` has an `updates` block that drives this:
 
 `.github/workflows/refresh.yml` runs on the 15th of each month: `core.build --refresh`, then every
 test. If the tests pass it commits `data/raw/state`, `data/raw/austin`, `data/raw/houston`,
-`data/raw/dallas`, College Station's `lines.parquet`, `meta.json`, Granbury's `lines.parquet` and `data/raw/refreshed.json`,
+`data/raw/dallas`, College Station's `lines.parquet`, `meta.json`, Granbury’s and South Padre Island’s `lines.parquet` files,
+San Antonio’s `disbursement_totals.parquet` and `data/raw/refreshed.json`,
 and starts the deploy. A failed run means a
 source changed or was revised: look at the failing reconciliation test before changing targets.
 
@@ -42,9 +43,10 @@ source changed or was revised: look at the failing reconciliation test before ch
 | Dallas vendor payments (`x5ih-idh7`) | Three grouped queries | `uv run python -m sources.cities.dallas fetch` |
 | College Station Open Checkbook (`y2v6-fvti` on data.cstx.gov) | Every line from FY2021 on (~650k rows, ~1 minute), cleaned into `lines.parquet` (P-card repeats and shared-invoice copies removed; see the adapter) | `uv run python -m sources.cities.college_station fetch` |
 | Granbury [Check Register](https://granburytx.opengov.com/data/#/20466) | Full register since October 2012. Check the row count, unique IDs and net amount against OpenGov before replacing the cache. Review historical revisions if reconciliation fails. | `uv run python -m core.build --city granbury --refresh` |
+| San Antonio | [Open Checkbook](https://sanantoniotx.opengov.com/data/#/42542), Check Disbursements report | Monthly totals by payee and service. Run `uv run python -m core.build --city san_antonio --refresh`. |
+| South Padre Island | [SPI Checkbook](https://myspi.opengov.com/data/#/26878), all years | Sanitized checkbook with voids and apparent repeats flagged. Run `uv run python -m core.build --city south_padre_island --refresh`. |
 
-New fiscal year for Houston: nothing to do (resources are listed with `package_show`). For all
-four, add the new year's reconciliation target to the city's test when the year closes.
+New fiscal year for Houston: nothing to do (resources are listed with `package_show`). For each city, add the new year's reconciliation target to the city's test when the year closes.
 
 College Station's fetch stops with an error if two vendors' checks sharing an invoice number
 ever carry different lines: the cleanup assumes identical copies, so look before changing it.
@@ -64,8 +66,6 @@ These sites allow scripts, but each new file has to be listed first.
 | Troup | [Traditional Finances](https://trouptx.com/city-government/transparency-traditional-finances/) | Run `uv run python -m sources.cities.troup fetch` with curl installed. Verify the annual Check Amount totals, overlapping periods and paired voids. Add only verified business and public agency names to `organizations.txt`, then refresh again and update `tests/test_troup.py` and the retrieval date. |
 | DeSoto | [Transparency](https://www.desototexas.gov/971/Transparency), AP check registers | Add the new archive item ID (`Archive.aspx?ADID=<item>`) and the dates it prints to `registers:` in `sources/cities/desoto/rules.yaml` (PDFs need `pdf: true`; remove the `missing:` entry if the city posts October 2025–March 2026), then run `uv run --group dev python -m sources.cities.desoto fetch`. Review new name-shaped payees paid $2,000+ for `named_organizations`, update `tests/test_desoto.py` and the retrieval date. |
 | Kerrville | [Accounts Payable Register](https://tx-kerrville4.civicplus.com/DocumentCenter/Index/1025) | Run `uv run python -m sources.cities.kerrville fetch`. Verify quarterly payables, monthly wages and separate wires. FY2022 Q1 repeats FY2021 Q2 payables and FY2026 Q3 omits 11 rows from its sum. Review any revisions, then update `tests/test_kerrville.py` and the retrieval date. |
-| South Padre Island | [SPI Checkbook](https://myspi.opengov.com/data/#/26878), all years | Run `uv run python -m sources.cities.south_padre_island fetch`. Compare the report count and total, voids and repeated payments with `tests/test_south_padre_island.py`. Review changes before updating the targets and retrieval date. |
-| San Antonio | [Open Checkbook](https://sanantoniotx.opengov.com/data/#/42542), Check Disbursements report | `uv run python -m sources.cities.san_antonio fetch` |
 | Fredericksburg | [Check Registers](https://www.fbgtx.org/768/Check-Registers), annual PDFs | Install Poppler (`pdftotext`); add the year's DocumentCenter path to `registers:` in `sources/cities/fredericksburg/rules.yaml`, then `uv run python -m sources.cities.fredericksburg fetch` |
 
 ## Download: save the files by hand, then seed

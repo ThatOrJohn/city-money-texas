@@ -1,7 +1,8 @@
 name: refresh API data
 
 # Monthly: re-download the Comptroller sales-tax and Bond Review Board debt data and the
-# Austin eCheckbook, Houston checkbook, Dallas totals and the College Station and Granbury checkbooks,
+# Austin eCheckbook, Houston checkbook, Dallas totals and the College Station, Granbury,
+# San Antonio and South Padre Island checkbooks,
 # run every test (reconciliation included) against it, and commit the new cache files and
 # data/raw/refreshed.json (the dates the site shows as "checked"; it changes every run).
 # If the tests fail, nothing is committed and the run fails, so a changed or revised
@@ -38,7 +39,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add data/raw/state data/raw/austin data/raw/houston data/raw/dallas data/raw/college_station/lines.parquet data/raw/college_station/meta.json data/raw/granbury/lines.parquet data/raw/refreshed.json
+          git add data/raw/state data/raw/austin data/raw/houston data/raw/dallas \
+            data/raw/college_station/lines.parquet data/raw/college_station/meta.json \
+            data/raw/granbury/lines.parquet data/raw/san_antonio/disbursement_totals.parquet \
+            data/raw/south_padre_island/lines.parquet data/raw/refreshed.json
           if git diff --cached --quiet; then
             echo "No changes in the API sources."
             exit 0

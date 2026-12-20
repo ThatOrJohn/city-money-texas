@@ -128,6 +128,11 @@ def fetch(raw_dir: Path = RAW_DIR) -> None:
         raise ValueError("San Antonio: the checkbook changed during download; retry the import")
     rules = load_rules(RULES_PATH)
     cache = _aggregate(rows, count, total, rules)
+    months = _coverage(cache)
+    if (raw_dir / CACHE).exists():
+        old = pd.read_parquet(raw_dir / CACHE, columns=["month", "lines"])
+        if count < old.lines.sum() or months[-1] < _coverage(old)[-1]:
+            raise ValueError("San Antonio: report lost rows or coverage")
 
     raw_dir.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=raw_dir) as tmp:
@@ -139,6 +144,8 @@ def fetch(raw_dir: Path = RAW_DIR) -> None:
 
 def load_city(raw_dir: Path = RAW_DIR, rules: dict | None = None, refresh: bool = False) -> CityPayments:
     rules = rules or load_rules(RULES_PATH)
+    if refresh:
+        fetch(raw_dir)
     raw = pd.read_parquet(raw_dir / CACHE)
     months = _coverage(raw)
     periods = pd.PeriodIndex(raw["month"], freq="M")

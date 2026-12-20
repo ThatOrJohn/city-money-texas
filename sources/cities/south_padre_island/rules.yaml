@@ -9,8 +9,7 @@ source:
   records: posted and outstanding checks, drafts, electronic payments and transfers
   payee_field: Vendor Name
 updates:
-  method: script
-  retrieved: 2026-12-17
+  method: automatic
 coverage: Includes payroll transfers, pensions, vendor payments and some debt service. Outstanding payments count, voids do not.
 records_include:
   payroll: {value: true, note: "Transfers to the payroll account"}

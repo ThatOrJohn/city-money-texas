@@ -83,6 +83,10 @@ def fetch(raw_dir=RAW_DIR):
     frame = sanitize(download(), load_rules(RULES_PATH))
     raw_dir.mkdir(parents=True, exist_ok=True)
     path = raw_dir / "lines.parquet"
+    if path.exists():
+        old = pd.read_parquet(path, columns=["date"])
+        if len(frame) < len(old) or frame.date.max() < old.date.max():
+            raise ValueError("South Padre Island: report lost rows or coverage")
     temp = path.with_suffix(".tmp")
     frame.to_parquet(temp, index=False, compression="zstd")
     temp.replace(path)
@@ -90,6 +94,8 @@ def fetch(raw_dir=RAW_DIR):
 
 def load_city(raw_dir=RAW_DIR, rules=None, refresh=False):
     rules = rules or load_rules(RULES_PATH)
+    if refresh:
+        fetch(raw_dir)
     raw = pd.read_parquet(raw_dir / "lines.parquet")
     void = raw.payment_status.eq("VOID")
     df = raw.loc[~void & ~raw.excluded].copy()

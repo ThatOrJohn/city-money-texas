@@ -1,10 +1,11 @@
 from decimal import Decimal
 
+import pandas as pd
 import pytest
 
 from core.categorize import load_rules
 from core.publish import payments_summary
-from sources.cities.san_antonio.payments import RULES_PATH, WITHHELD, _aggregate, load_city
+from sources.cities.san_antonio.payments import CACHE, RAW_DIR, RULES_PATH, WITHHELD, _aggregate, load_city
 
 
 def test_report_import_keeps_repeated_and_signed_amounts_without_private_names():
@@ -40,8 +41,13 @@ def test_cached_report_reconciles_and_marks_all_complete_years():
     assert all(summary["complete"][fys.index(year)] for year in range(2021, 2027))
     assert summary["totals"]["amount"][fys.index(2026)] == 2_218_318_367.51
     assert summary["totals"]["lines"][fys.index(2026)] == 30_116
-    if summary["as_of"] == "2026-10-31":
-        assert summary["complete"][-1] is False
-        assert sum(summary["totals"]["lines"]) == 219_330
-        assert round(sum(summary["totals"]["amount"]), 2) == 11_126_426_515.46
+    assert summary["as_of"] >= "2026-11-30"
+    assert summary["complete"][-1] == (summary["as_of"] == f"{fys[-1]}-09-30")
+    raw = pd.read_parquet(RAW_DIR / CACHE)
+    october = raw[raw.month <= "2026-10"]
+    assert (october.lines.sum(), october.cents.sum()) == (219_330, 1_112_642_651_546)
+    november = raw[raw.month <= "2026-11"]
+    assert (november.lines.sum(), november.cents.sum()) == (221_639, 1_127_384_800_197)
+    assert sum(summary["totals"]["lines"]) == raw.lines.sum()
+    assert round(sum(summary["totals"]["amount"]), 2) == raw.cents.sum() / 100
     assert round(city.payee_totals["amount"].sum(), 2) == round(sum(summary["totals"]["amount"]), 2)

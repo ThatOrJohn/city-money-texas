@@ -61,3 +61,15 @@ def test_summary_publishes_update_info():
     s = json.loads(summary.read_text())
     assert s["sources"]["payments"]["updates"]["method"] == "download"
     assert s["sources"]["sales_tax"]["updates"]["method"] == "automatic"
+
+
+@pytest.mark.parametrize("jurisdiction", ["san_antonio", "south_padre_island"])
+def test_opengov_refresh_is_opt_in(jurisdiction, monkeypatch):
+    adapter = CITIES[jurisdiction]
+    assert load_rules(adapter.RULES_PATH)["updates"]["method"] == "automatic"
+    calls = []
+    monkeypatch.setattr(adapter, "fetch", calls.append)
+    adapter.load_city(adapter.RAW_DIR)
+    assert not calls
+    adapter.load_city(adapter.RAW_DIR, refresh=True)
+    assert calls == [adapter.RAW_DIR]

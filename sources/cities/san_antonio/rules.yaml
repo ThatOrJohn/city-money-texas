@@ -107,5 +107,4 @@ records_asks:
 # adapter's fetch command; download: save the files by hand, then seed) and, unless
 # automatic, the day they were last retrieved. Steps: docs/DATA_UPDATES.md.
 updates:
-  method: script
-  retrieved: 2026-12-11
+  method: automatic
