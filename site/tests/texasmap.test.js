@@ -82,3 +82,20 @@ test("dense metros group locally, retaining every city and keeping isolated name
   assert.deepEqual(layout.points.flatMap(p => p.members.map(m => m.id)).sort(),
     cities.map(c => c.jurisdiction).sort());
 });
+
+test("a group of cities sharing map.metro is named for the metro", () => {
+  const cities = [{ jurisdiction: "west", name: "West", map: { lon: -103, lat: 31 } }];
+  for (let i = 0; i < 6; i++) {
+    cities.push({ jurisdiction: "m" + i, name: "Metro City " + i,
+      map: { lon: -96.8 + (i % 3) * .1, lat: 32.8 - Math.floor(i / 3) * .1, metro: "Big Metro" } });
+  }
+  const layout = mapLayout(cities, "compare");
+  assertClear(layout);
+  const group = layout.points.find(p => p.members.length > 1);
+  assert.equal(group.metro, "Big Metro");
+  assert.equal(group.name, `Big Metro · ${group.members.length}`);
+  // Without a shared metro, the count alone.
+  const mixed = cities.map((c, i) => i === 1 ? { ...c, map: { ...c.map, metro: "Other" } } : c);
+  const other = mapLayout(mixed, "compare").points.find(p => p.members.length > 1 && p.members.some(m => m.id === "m1"));
+  assert.ok(!other || other.name.endsWith(" cities"));
+});

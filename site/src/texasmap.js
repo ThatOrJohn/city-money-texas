@@ -34,7 +34,7 @@ export function mapLayout(cities, current) {
   const points = placed.map((c) => {
     const [x, y] = project([c.map.lon, c.map.lat]);
     const offset = showAllLabels ? OVERVIEW_OFFSETS[c.jurisdiction] : undefined;
-    return { id: c.jurisdiction, name: c.name, x, y, side: c.map.label, offset,
+    return { id: c.jurisdiction, name: c.name, x, y, side: c.map.label, offset, metro: c.map.metro,
              label: showAllLabels || c.jurisdiction === current };
   });
   const bounds = { x0: -PAD, y0: -PAD / 2, x1: TEXAS.width + PAD, y1: TEXAS.height + PAD / 2 };
@@ -65,7 +65,7 @@ function cityPicker(point) {
   close.type = "button";
   close.onclick = () => dialog.close();
   const title = document.createElement("h2");
-  title.textContent = "Choose a city";
+  title.textContent = point.metro ? `${point.metro} area` : "Choose a city";
   dialog.append(close, title);
   for (const member of point.members) {
     const link = document.createElement("a");
@@ -97,7 +97,8 @@ export function texasMap(figure, cities, current) {
     }
     const marker = cluster
       ? svg("g", { class: "cluster", role: "button", tabindex: "0", "aria-haspopup": "dialog",
-          "aria-label": `Choose from ${p.name} including ${p.members[0].name}` })
+          "aria-label": p.metro ? `Choose from ${p.members.length} cities in the ${p.metro} area`
+            : `Choose from ${p.name} including ${p.members[0].name}` })
       : svg("a", { href: `./?city=${p.id}`, tabindex: "-1", "aria-hidden": "true", class: here ? "here" : null });
     if (cluster) {
       const { x0, y0, x1, y1 } = label.box;

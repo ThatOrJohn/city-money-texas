@@ -140,7 +140,10 @@ export function overviewLayout(points, options) {
       for (const p of region) remaining.delete(p);
       const members = region.flatMap(p => p.members).sort((a, b) => a.name.localeCompare(b.name));
       const mean = key => members.reduce((sum, p) => sum + p[key], 0) / members.length;
-      merged.push({ id: center.id, name: `${members.length} cities`, x: mean("x"), y: mean("y"), members });
+      // Cities that share a metro area in their rules.yaml (`map.metro`) are named for it.
+      const metro = members.every(m => m.metro && m.metro === members[0].metro) ? members[0].metro : null;
+      merged.push({ id: center.id, name: metro ? `${metro} · ${members.length}` : `${members.length} cities`,
+                    metro, x: mean("x"), y: mean("y"), members });
     }
     groups = [...remaining, ...merged];
   }

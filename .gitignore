@@ -52,3 +52,7 @@ data/raw/pampa/*.pdf
 
 # Belton workbooks name residents. Only cache sanitized lines.
 data/raw/belton/*.xlsx
+
+# DeSoto's AP registers name residents. Only the sanitized cache is committed.
+data/raw/desoto/*.xlsx
+data/raw/desoto/*.pdf

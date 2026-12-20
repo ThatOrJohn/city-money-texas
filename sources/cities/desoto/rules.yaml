@@ -1,0 +1,330 @@
+jurisdiction: desoto
+display_name: DeSoto
+fiscal_year_start_month: 10
+map: {lon: -96.857, lat: 32.590, label: below, metro: Dallas–Fort Worth}
+search_example: Trinity River Authority
+compare_from: 2022
+# The Comptroller's sales-tax tables spell the city "De Soto"; the Bond Review Board uses DeSoto.
+state_names: {revenue: De Soto}
+
+source:
+  name: City of DeSoto, Transparency
+  url: https://www.desototexas.gov/971/Transparency
+  records: quarterly and annual AP payment registers
+  payee_field: Vendor Name
+
+# How these records are updated (automatic: the monthly refresh workflow; script: run the
+# adapter's fetch command; download: save the files by hand, then seed) and, unless
+# automatic, the day they were last retrieved. Steps: docs/DATA_UPDATES.md.
+updates:
+  method: script
+  retrieved: 2026-12-19
+
+# Archive items (https://www.desototexas.gov/Archive.aspx?ADID=<item>) and the payment dates
+# each register prints. `fetch` saves them as data/raw/desoto/<item>.xlsx or .pdf
+# (gitignored; they name residents). FY2025 was posted twice: Excel files (items 764–767;
+# only the first quarter fills in the account) and later PDFs of paid checks. The PDFs are
+# used, with the account taken from the Excel file where a check matches.
+registers:
+  - {item: 758, from: 2021-01-01, to: 2021-03-31}
+  - {item: 759, from: 2021-04-01, to: 2021-06-30}
+  - {item: 760, from: 2021-07-01, to: 2021-09-30, repeats_check_amount: true}
+  - {item: 761, from: 2021-10-01, to: 2022-09-30}
+  - {item: 762, from: 2022-10-01, to: 2023-09-30, duplicate_lines: 4}
+  - {item: 763, from: 2023-10-01, to: 2024-09-30}
+  - {item: 948, from: 2024-10-01, to: 2024-12-31, pdf: true, accounts_from: 764}
+  - {item: 949, from: 2025-01-01, to: 2025-03-31, pdf: true, accounts_from: 765}
+  - {item: 950, from: 2025-04-01, to: 2025-06-30, pdf: true, accounts_from: 766}
+  - {item: 951, from: 2025-07-01, to: 2025-09-30, pdf: true, accounts_from: 767}
+  - {item: 945, from: 2026-04-01, to: 2026-06-30, pdf: true}
+# Quarters between registers that the city hasn't posted (checked at seed).
+missing:
+  - {from: 2025-10-01, to: 2026-03-31}
+
+# Register lines minus the printed total, in cents (checked at seed).
+summary_differences:
+  - item: 759
+    cents: 459912
+    note: >-
+      The April–June 2021 register prints a total $4,599.12 below its lines: one subtotal
+      leaves out four Active Network fee lines ($1,272.89) and the printed total doesn't add
+      up its own subtotals. We count every line.
+
+coverage: >-
+  Includes vendor payments, health insurance and other payroll deductions the city sends on,
+  regional water and sewer charges, and economic-development incentives. Retirement
+  contributions appear through November 2024 and bond payments only in FY2022 and FY2023.
+  Payroll is published separately and is not included.
+# What these records include, for the reading guide's table (site/guide.html#coverage):
+# true, false or partial, optionally with a note (partial needs one). Keep in line with
+# `coverage`; tests/test_records_include.py checks both against the published payees.
+records_include:
+  payroll: {value: false, note: "Published separately as pay-period totals"}
+  pensions: {value: partial, note: "Retirement contributions through November 2024; health insurance throughout"}
+  bonds: {value: partial, note: "Bond payments in FY2022 and FY2023 only"}
+  purpose: {value: partial, note: "A ledger account through December 2024"}
+
+category_basis: >-
+  Payments are sorted by payee, because the registers name a ledger account only through
+  December 2024. The account is shown with each line where it is published.
+caveats:
+  - DeSoto's fiscal year runs October through September. The registers start in January 2021 and skip October 2025 through March 2026, so FY2021 and FY2026 are incomplete.
+  - Each FY2022 and FY2023 line is one account a check was charged to. A check can span several lines. Other years list one line per check.
+  - Bond principal and interest appear only as two lines a year in FY2022 and FY2023. Payments to bond trustees in other years are not listed.
+
+transactions:
+  payment_ids: true
+withhold_payees:
+  - name: Refunds to residents (names withheld)
+    match: all
+    payee_may_be_person: true
+    description_contains: [REFUND, ESCHEAT, DEPOSIT]
+  - name: Employee petty cash (names withheld)
+    payee_starts_with: [PETTY CASH]
+  - name: Payments to individuals (names withheld)
+    payee_may_be_person: true
+    payee_contains: [" "]
+# Name-shaped payees that are organizations (checked by hand on 2026-12-19 among payees paid
+# $2,000 or more). Written as core.people.could_be_person compares them: upper case, commas
+# dropped, single spaces.
+named_organizations:
+  - CANDLE MEADOW HOMEOWNERS ASSOC
+  - STAR TRANSIT
+  - CELLCO PARTNERSHIP
+  - STILLWATER CANYON HOA
+  - STILLWATER CANYON PID
+  - STILLWATER CANYON
+  - NICHOLS JACKSON DILLARD
+  - SOLAR TURBINES INCORPORATED
+  - SPI ASPHALT
+  - HARWELL MOWING
+  - NATIONAL COUNCIL FOR COMMMUNIT
+  - DPP-DESOTO PROFESSIONAL PARK L
+  - DALLAS CENTRAL APPRAISAL
+  - RECOVERY OF JUDGEMENT
+  - PROFESSIONAL TURF
+  - DESOTO CHAMBER OF COMMERCE
+  - DILBERT COURT LIMITED
+  - DESOTO FIREFIGHTERS ASSOC.
+  - DELL MARKETING L.P.
+  - EJES INCORPORATED
+  - SYNTHETIC GRASS PROS DISTRIBUT
+  - UT SOUTHWESTERN
+  - FREIGHTLINER OF AUSTIN
+  - WILLIAMS SCOTSMAN
+  - ILLINOIS TOOL WORKS
+  - DFW HOLIDAY KINGS
+  - ARCO MURRAY
+  - PRIORITY PUBLIC SAFETY
+  - SUNBELT POOLS
+  - BUREAU VERITAS NORTH AMERICAN
+  - ELITE BODYWERKS
+  - MIDWEST TAPE
+  - LANCASTER MUNICIPAL COURTS
+  - DALLAS REGIONAL CHAMBER
+  - UNICARE BUILDING MAINTENANCE
+  - CHRIS HOWELL COMMUNICATIONS LL
+  - AFFION PUBLIC
+  - GLO BEST WESTERN
+  - GLO BY BEST WESTERN
+  - NATIONAL LEAGUE OF CITIES
+  - NORTHERN IMPORTS
+  - PRIMARY ARMS
+  - EXQUISITE SOUTHERN HOSPITALITY
+  - SHERWIN WILLIAMS
+  - VISTA COM
+  - ARTEX OVERHEAD DOOR INCORPOR
+  - FUTURE COM
+  - LONE STAR PYROTECHNICS
+  - EXQUISITE EVENTS
+  - FITNESS IN MOTION
+  - ROJAS CONTRACTORS
+  - BIG JOHNS NURSERY
+  - IDENTISYS INCORPORATED
+  - US CONFERENCE OF MAYORS
+  - PHILLIPS LAWN SPRINKLER COMP
+  - FIRE PROTECTION PUBLICATIONS
+  - INLAND PORT TRANSPORTATION
+  - CAPEQ ADVISORS
+  - ALLSTATE BENEFITS
+  - PITNEY BOWES GLOBAL FINANCIAL
+  - GRESHAM SMITH
+  - CHARTER COMMUNICATIONS HOLDING
+  - KIRTON MCCONKIE
+  - PAS PROPERTY ACQUISITION SERVI
+  - CAPITAL ONE N.A.
+  - BWI COMPANIES
+  - BIG DADDY'S CATERING
+  - INNOVATIVE PROJECTS AND DESIGNS
+  - SOUTHWEST WHOLESALE NURSERY
+  - BICKERSTAFF HEATH DELGADO ACOS
+  - SKYCAM STUDIOS.COM
+  - POLICE EXECUTIVE RESEARCH FORUM
+  - NOW MAGAZINE
+  - AFRICAN AMERICAN MAYORS ASSOCI
+  - SHAUN MARTIN MUSIC LIMITED
+  - AMERICAN TRAFFIC SAFETY
+  - KORE CAPITAL
+  - COMMISSION ON ACCREDIATION FOR
+  - ASSESSMENTS OF THE SOUTHWEST
+  - DALLAS REGIONAL MOBILITY COALITION
+  - DALLAS REGIONAL MOBILITY COAL
+  - ELITE CASINO EVENTS
+  - ADVANCED PERSONAL COMPUTING IN
+  - TRANSUNION RISK AND ALTERNATIV
+  - DALLAS DESIGNING DREAMS
+  - OAK CLIFF EATS
+  - LINDENMEYR MUNROE
+  - ONCOR CITIES STEERNG COMMITTEE
+  - VESTIGE INTERNATIONAL
+  - ROLKE GREENHOUSE
+  - LOGAN GRAPHICS
+  - FAMILY SUPPORT REGISTRY
+  - TX COMMISSION FIRE PROTECTION
+  - NIA KIDS
+  - BIG AL'S SMOKEHOUSE BBQ
+  - BRENNTAG LUBRICANTS
+  - AMERICAN PUBLIC WORKS ASSOCATI
+  - AMERICAN PUBLIC WORKS ASSOC
+  - SUPERIOR CONTRACTORS DFW
+  - APCO INTERNATIONAL
+  - CENTRE ESTATES HOMEOWNERS ASSO
+  - KENSINGTON INTERNATIONAL ACADE
+  - CLASSIC HOLIDAY
+  - THE FOOD TRAP DALLAS
+  - SIDDONS MARTIN EMERGENCY GRP
+  - PAINT STROKES
+  - BEST-SOUTHWEST PARTNERSHIP
+  - THE LATIN BREED
+  - WHEELING PARK COMMISSION
+  - ST. ANDREWS PLACE HOA
+  - EDYLICIOUS GOURMET
+  - ALL ACCESS CONTROL
+  - ALLEGIANCE STAFFING
+  - GREATAMERICA FINANCIAL SVCS
+  - RCD EOUIPMENT
+  - DALLAS OBSERVER
+  - PETRA CHEMICAL
+  - LOUISIANA CHILD SUPPORT DU
+  - AVENU INSIGHTS
+  - PENSKE COMMERCIAL VEHICLES US
+  - JZ EMBROIDERY
+  - LN CURTIS AND SONS
+  - MAIN STREET INSTALLERS
+  - ACROSS THE STREET PRODUCTIONS
+  - MOORE OF SHAE PRODUCTIONS
+  - OAKMONT HOMEOWNERS
+  - DALLAS MAVERICKS
+  - FROST OAKS HOA
+  - NATIONAL RECREATION AND
+  - ON THE BORDER
+  - RESOURCE SOFTWARE INTERNATIONA
+  - KINGS III OF AMERICA
+  - BATTERIES AND BULBS
+  - CRAFTENDERS EVENT STAFFING
+  - SILVER CREEK ESTATES HOA
+  - CHAPEL HILL II HOA
+  - HERITAGE COFFEE LOUNGE DESOTO
+  - CORELOGIC CENTRALIZED REFUNDS
+  - NATIONAL SAFETY COUNCIL
+  - LA CHILD SUPPORT ENFORCEMENT
+  - MADEWELL COMPANIES
+  - BLUE RIBBON CLEANERS
+  - HUNTINGTON RIDGE PROPERTY OWNE
+  - DUMMIES UNLIMITED
+  - HYDRO FIT
+  - ITS PLUS
+  - WILDWOOD ADDITION HOA
+  - NEIGHBORHOOD REDEVELOPMENT
+  - VISIONARY VIBES
+  - HIGH MEADOWS HOA
+  - CONCEPT FACILITY SERV IRS-LEVY
+unnamed_payee_pattern: 'names withheld'
+
+categories:
+  - name: Debt service
+    description: Bond principal and interest (FY2022 and FY2023 only) and equipment lease payments.
+    pass_through: true
+    payee_starts_with: [US BANK AND BNY MELLON, TIB THE IND BANKERS BANK]
+    description_contains: [BOND DEBT, LEASE PRINCIPAL, LEASE INTEREST]
+  - name: Pensions, health & payroll deductions
+    description: >-
+      Retirement contributions, the employee health plan, life and supplemental insurance,
+      union dues and court-ordered withholdings sent on from paychecks.
+    pass_through: true
+    payee_starts_with: [TEXAS MUNICIPAL RETIREMENT, TMRS, BLUE CROSS, CIGNA, DEARBORN, AFLAC,
+                        STANDARD INSURANCE, AMERICAN HERITAGE LIFE, CONTINENTAL AMERICAN INSURANCE,
+                        THE BENEFIT COMPANY, ALLSTATE BENEFITS, PAYFLEX, INSPIRA FINANCIAL,
+                        EMPOWER RETIREMENT, ICMA, PRE-PAID LEGAL, PREPAID LEGAL, DESOTO FIREFIGHTERS,
+                        DESOTO POLICE ASSOC, DEPARTMENT OF TREASURY, TIM TRUMAN, THOMAS D POWERS,
+                        DEPT OF CHILDREN AND FAMILY, FAMILY SUPPORT REGISTRY, DEER OAKS EAP,
+                        WORKERS ASSISTANCE PROGRAM]
+    payee_contains: [CHILD SUPPORT]
+  - name: Water, wastewater & energy
+    description: >-
+      Wastewater treatment by the Trinity River Authority, water bought from Dallas Water
+      Utilities, electricity and gas.
+    pass_through: true
+    payee_starts_with: [TRINITY RIVER AUTHORITY, GEXA ENERGY, ATMOS ENERGY, TXU ENERGY, ONCOR ELECTRIC]
+    payee_equals: [CITY OF DALLAS]
+  - name: Garbage collection
+    description: Residential and commercial garbage and recycling contracts (Republic Services, then Waste Management).
+    payee_starts_with: [REPUBLIC SERVICES, WASTE MANAGEMENT]
+  - name: Grants & economic development
+    description: >-
+      Property and sales tax incentives paid to businesses (Kohl's, Kohler, Solar Turbines,
+      Square Cabinetry) and business grants.
+    payee_starts_with: ["KOHL'S", KOHLER, SOLAR TURBINES, SQUARE CABINETRY, DPP-DESOTO PROFESSIONAL PARK,
+                        NATIONAL COUNCIL FOR COMM]
+    description_contains: [ECON INCENTIVE, BUSINESS GRANTS, BUSINESS ASSISTANCE]
+  - name: Construction, land & equipment
+    description: >-
+      Contractors, engineers and architects, title companies (land purchases) and vehicle and
+      fire apparatus dealers. Some payments may be for repairs rather than new work.
+    payee_contains: [CONSTRUCTION, CONTRACTORS, PAVING, ASPHALT, ENGINEER, ARCHITECT, BUILDERS,
+                     " TITLE ", FIRE APPARATUS, FORD, CHEVROLET]
+    payee_starts_with: [MANHATTAN- POST L, GRACON, GARVER, NO-DIG, HALFF, SMITHGROUP, SMITH GROUP,
+                        ARREGUIN, WHIRLIX, TEXAS MATERIALS, CANDOR, GOOD EARTH, CEC FACILITIES,
+                        FREESE, KIMLEY, CONSOLIDATED TRAFFIC, TEXAN ELECTRIC, CHASTANG, CLW WATER,
+                        INTEGRATED PROJECT SOLUTIONS, AUSTIN FILTER, J. RICHARD PERKINS, ARCO MURRAY,
+                        REPUBLIC TITLE, FIDELITY NATIONAL TITLE, CHICAGO TITLE, LONE STAR PREMIER TITLE]
+default_category: Everything else
+default_category_description: >-
+  Supplies, services, software, phone and internet, public improvement district payments to
+  homeowners' associations, payments to individuals and other payments the payee alone
+  cannot classify.
+
+chart_stack:
+  Water, wastewater & energy: 6
+  Construction, land & equipment: 1
+  Debt service: 2
+  Pensions, health & payroll deductions: 3
+  Grants & economic development: 4
+  Garbage collection: 5
+
+records_request:
+  name: City of DeSoto, Open Records Request
+  url: https://www.desototexas.gov/251/Open-Records-Request
+records_asks:
+  - title: Missing registers for October 2025 through March 2026
+    why: The Transparency page posts the April–June 2026 register but not the two quarters before it.
+    ask: >-
+      The City's accounts payable payment register for October 1, 2025 through March 31, 2026,
+      with payment type, check or reference number, payment date, status, vendor name, ledger
+      account and amount. Please omit the names of individuals receiving refunds or reimbursements.
+  - title: Bond and retirement payments
+    why: >-
+      Bond payments appear only in FY2022 and FY2023, and payments to the Texas Municipal
+      Retirement System stop after November 2024.
+    ask: >-
+      Records of debt service payments (date, paying agent, bond issue, principal and interest)
+      and of employer and employee contributions to the Texas Municipal Retirement System, from
+      October 2020 to date. No individual employee data is requested.
+  - title: Checks in the first FY2025 printing
+    why: >-
+      Thirteen checks in the FY2025 Excel registers, including $1,362,495.11 to Kohler Co. on
+      June 26, 2025, are missing from the later PDF registers.
+    ask: >-
+      For checks 425837, 425937, 426022, 426085, 426379, 426422, 426526, 426633, 426981,
+      427080, 427343, 427429 and 427487 (FY2025), whether each was paid, voided or reissued,
+      and the date and number of any replacement.

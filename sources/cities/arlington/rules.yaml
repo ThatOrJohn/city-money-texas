@@ -4,7 +4,7 @@ display_name: Arlington
 search_example: Tiseo Paving
 # Where the city sits on the site's Texas map (city hall, longitude/latitude), and
 # which side of the dot to try first for its name (the site moves it if that side is taken).
-map: {lon: -97.1081, lat: 32.7357, label: above}
+map: {lon: -97.1081, lat: 32.7357, label: above, metro: Dallas–Fort Worth}
 fiscal_year_start_month: 10   # FY26 = Oct 2025 - Sep 2026
 
 source:

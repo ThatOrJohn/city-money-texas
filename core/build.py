@@ -55,8 +55,10 @@ def build_city(jurisdiction: str, refresh: bool = False, out_dir: Path = OUT) ->
     dest.mkdir(parents=True, exist_ok=True)
 
     city = adapter.load_city(RAW / jurisdiction, rules, refresh=refresh)
-    revenue, revenue_status = load_state("revenue", city_name, jurisdiction, refresh)
-    debt_df, debt_status = load_state("debt", city_name, jurisdiction, refresh)
+    # A statewide source may spell the city differently (`state_names` in rules.yaml).
+    names = {table: rules.get("state_names", {}).get(table, city_name) for table in ("revenue", "debt")}
+    revenue, revenue_status = load_state("revenue", names["revenue"], jurisdiction, refresh)
+    debt_df, debt_status = load_state("debt", names["debt"], jurisdiction, refresh)
     if refresh:
         # Date what this run re-downloaded (statewide data, and the city if automatic), before
         # the dates are published below.

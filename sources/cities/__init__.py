@@ -8,6 +8,7 @@ from sources.cities.belton import payments as belton
 from sources.cities.college_station import payments as college_station
 from sources.cities.corpus_christi import payments as corpus_christi
 from sources.cities.dallas import payments as dallas
+from sources.cities.desoto import payments as desoto
 from sources.cities.el_campo import payments as el_campo
 from sources.cities.fort_worth import payments as fort_worth
 from sources.cities.fredericksburg import payments as fredericksburg
@@ -37,4 +38,5 @@ CITIES = {"round_rock": round_rock, "austin": austin, "houston": houston, "dalla
           "new_braunfels": new_braunfels, "el_campo": el_campo,
           "kerrville": kerrville, "liberty": liberty, "georgetown": georgetown, "granbury": granbury,
           "monahans": monahans, "van": van, "pampa": pampa, "belton": belton,
-          "south_padre_island": south_padre_island, "troup": troup}
+          "south_padre_island": south_padre_island, "troup": troup,
+          "desoto": desoto}
