@@ -200,8 +200,7 @@ h1 { margin: 0; font: 510 clamp(2.85rem, 4.3vw + .7rem, 5rem)/.99 var(--serif); 
 .texas-map .here text { fill: var(--link); }
 .texas-map a:hover text { text-decoration: underline; }
 .texas-map .leaders line { stroke: var(--ink-2); stroke-width: .75px; vector-effect: non-scaling-stroke; }
-/* The map that labels every city (comparison page, front door) is drawn larger; its labels
-   are placed automatically (map-labels.js). */
+/* Statewide maps show numbered areas and individual city links. */
 .texas-map.all-labels svg { height: auto; max-block-size: 30rem; }
 .texas-map .map-shadow { fill: var(--link); opacity: .28; }
 .texas-map.all-labels .outline { stroke: var(--link); stroke-width: 1.35px; }
@@ -211,16 +210,20 @@ h1 { margin: 0; font: 510 clamp(2.85rem, 4.3vw + .7rem, 5rem)/.99 var(--serif); 
 .texas-map.all-labels .dot { fill: light-dark(#a63d1e, #ffae77); stroke: var(--plane); stroke-width: 1px; paint-order: stroke; }
 .texas-map.all-labels text { stroke-width: 1.65px; }
 .texas-map .cluster { cursor: pointer; }
-.texas-map .cluster rect { fill: var(--link); }
-.texas-map .cluster text { fill: var(--plane); stroke: none; }
-.texas-map .cluster:is(:hover, :focus-visible) rect { fill: var(--ink); }
-.texas-map.all-labels :is(a, .cluster):is(:hover, :focus-visible) .dot { fill: var(--link); r: 2.4px; }
-.texas-map.all-labels a:is(:hover, :focus-visible) text { fill: var(--link); }
+.texas-map.all-labels rect { fill: transparent; }
+.texas-map.all-labels .cluster .dot { fill: var(--link); stroke-width: 1.6px; }
+.texas-map.all-labels .count { font: 600 7.5px var(--sans); fill: var(--plane); stroke: none; }
+.texas-map.all-labels :is(a, .cluster):is(:hover, :focus-visible) .dot { fill: var(--ink); }
+.texas-map.all-labels :is(a, .cluster):is(:hover, :focus-visible) text:not(.count) { fill: var(--link); text-decoration: underline; }
 .map-picker { background: var(--plane); color: var(--ink); border: 1px solid var(--border); width: min(22rem, 90vw); padding: 1.2rem; }
 .map-picker::backdrop { background: #0c211c88; }
 .map-picker button { float: right; }
+.map-picker p { margin: .25rem 0 1.2rem; font: .75rem var(--mono); color: var(--ink-2); }
+.map-picker a::after { content: "→" / ""; float: right; }
+.map-picker a:is(:hover, :focus-visible) { background: var(--callout); text-decoration: underline; }
 .map-picker h2 { margin: 0 0 1rem; font: 500 1.65rem var(--serif); }
 .map-picker a { display: block; padding: .7rem 0; border-top: 1px solid var(--border); }
+.texas-map .map-preview { display: block; min-height: 2.8em; margin-top: .2rem; font: 600 .82rem/1.4 var(--sans); color: var(--link); }
 .texas-map figcaption { margin-block-start: .35rem; color: var(--ink-2); text-align: center; font: 400 .68rem/1.4 var(--mono); }
 @media (min-width: 44rem) {
   .hero:has(> .texas-map:not([hidden])) { grid-template-columns: minmax(0, 1fr) minmax(14rem, 25%); }

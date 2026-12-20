@@ -1,4 +1,4 @@
-// A small outline of Texas with a dot for every city the site covers. Placement comes from
+// Texas coverage by area on overviews and by city on individual reports. Placement comes from
 // each city's `map` in its rules.yaml (via cities.json); the outline from texas.js.
 
 import { overviewLayout, placeLabels } from "./map-labels.js";
@@ -14,35 +14,46 @@ function svg(tag, attrs = {}, ...children) {
   return node;
 }
 
-// First choices for the full map. Offsets run from a marker to the near
-// edge of its name, spreading the Central Texas labels into separate rows.
-const OVERVIEW_OFFSETS = {
-  georgetown: [-10, -10], round_rock: [-23, -2], fredericksburg: [-6, 4],
-  new_braunfels: [-14, 4], san_antonio: [0, 11],
-  college_station: [3, -6], austin: [5, 3], liberty: [5, -4],
-  houston: [5, 2], el_campo: [5, 4], arlington: [0, -16], fort_worth: [-5, -2], dallas: [5, -4],
-  midland: [0, -8], corpus_christi: [6, 1],
+// Editorial groupings for the statewide view only. A shared map.metro
+// takes precedence. Unlisted cities still get automatic placement.
+const REGIONS = {
+  Panhandle: ["amarillo", "pampa"],
+  "Permian Basin": ["midland", "monahans"],
+  "Dallas–Fort Worth": ["granbury", "Dallas–Fort Worth"],
+  "East Texas": ["van", "troup"],
+  "Central Texas": ["waco", "belton", "college_station"],
+  "Hill Country": ["fredericksburg", "kerrville"],
+  Austin: ["austin", "round_rock", "georgetown"],
+  "San Antonio": ["san_antonio", "new_braunfels"],
+  Houston: ["houston", "liberty"],
+};
+const OFFSETS = {
+  Panhandle: [10, 0], "Permian Basin": [-10, 8], abilene: [-6, -3],
+  "Dallas–Fort Worth": [0, -35], "East Texas": [0, -13],
+  "Central Texas": [10, -4], "Hill Country": [-10, -5],
+  Austin: [-10, -15], "San Antonio": [-10, 9], Houston: [0, 21],
+  el_campo: [-6, 11], corpus_christi: [-7, 2], south_padre_island: [-7, -1],
 };
 const DOT_RADIUS = 1.7;
-const OVERVIEW_FONT_SIZE = 7.2;
+
 
 /** Every city's dot and, where shown, label position, in the map's own units (see map-labels.js). */
 export function mapLayout(cities, current) {
   const placed = cities.filter((c) => c.map);
   const showAllLabels = current === "compare";
-  const fontSize = showAllLabels ? OVERVIEW_FONT_SIZE : 8;
+  const fontSize = 8;
   const points = placed.map((c) => {
     const [x, y] = project([c.map.lon, c.map.lat]);
-    const offset = showAllLabels ? OVERVIEW_OFFSETS[c.jurisdiction] : undefined;
-    return { id: c.jurisdiction, name: c.name, x, y, side: c.map.label, offset, metro: c.map.metro,
+    const region = Object.keys(REGIONS).find(key => REGIONS[key].includes(c.map.metro || c.jurisdiction));
+    return { id: c.jurisdiction, name: c.name, x, y, side: c.map.label, region, metro: c.map.metro,
              label: showAllLabels || c.jurisdiction === current };
   });
   const bounds = { x0: -PAD, y0: -PAD / 2, x1: TEXAS.width + PAD, y1: TEXAS.height + PAD / 2 };
   const options = { fontSize, dotRadius: DOT_RADIUS, bounds };
-  const layout = showAllLabels ? overviewLayout(points, options) : { points, labels: placeLabels(points, options) };
-  // Long names can run into nearby dots. Retry at the overview text size.
+  const layout = showAllLabels ? overviewLayout(points, options, OFFSETS) : { points, labels: placeLabels(points, options) };
+  // Long names can run into nearby dots. Retry with smaller text.
   if (!showAllLabels && layout.labels.get(current)?.overlaps) {
-    const smaller = OVERVIEW_FONT_SIZE;
+    const smaller = 7.2;
     return { points, labels: placeLabels(points, { ...options, fontSize: smaller }), fontSize: smaller, showAllLabels };
   }
   return { ...layout, fontSize, showAllLabels };
@@ -65,8 +76,10 @@ function cityPicker(point) {
   close.type = "button";
   close.onclick = () => dialog.close();
   const title = document.createElement("h2");
-  title.textContent = point.metro ? `${point.metro} area` : "Choose a city";
-  dialog.append(close, title);
+  title.textContent = point.region || (point.metro ? `${point.metro} area` : "Choose a city");
+  const hint = document.createElement("p");
+  hint.textContent = `Choose a city · ${point.members.length} reports`;
+  dialog.append(close, hint, title);
   for (const member of point.members) {
     const link = document.createElement("a");
     link.href = `./?city=${member.id}`;
@@ -82,6 +95,12 @@ export function texasMap(figure, cities, current) {
   if (!placed.length) return;
   const { points, fontSize, showAllLabels, labels } = mapLayout(placed, current);
   const pickers = [];
+  const caption = document.createElement("figcaption");
+  const count = `${placed.length} Texas ${placed.length === 1 ? "city" : "cities"}`;
+  const preview = document.createElement("span");
+  const instruction = "Select a numbered area to see its cities.";
+  caption.append(`Payment records for ${count}`);
+
   const g = svg("g", { style: `font-size: ${fontSize}px` });
   const leaders = svg("g", { class: "leaders" });
   // Current city last, so its dot and label sit on top.
@@ -97,14 +116,21 @@ export function texasMap(figure, cities, current) {
     }
     const marker = cluster
       ? svg("g", { class: "cluster", role: "button", tabindex: "0", "aria-haspopup": "dialog",
-          "aria-label": p.metro ? `Choose from ${p.members.length} cities in the ${p.metro} area`
+          "aria-label": p.region || p.metro ? `Choose from ${p.members.length} cities in the ${p.region || p.metro} area`
             : `Choose from ${p.name} including ${p.members[0].name}` })
-      : svg("a", { href: `./?city=${p.id}`, tabindex: "-1", "aria-hidden": "true", class: here ? "here" : null });
-    if (cluster) {
+      : svg("a", { href: `./?city=${p.id}`, tabindex: showAllLabels ? "0" : "-1", "aria-hidden": showAllLabels ? null : "true", class: here ? "here" : null });
+    if (label && showAllLabels) {
       const { x0, y0, x1, y1 } = label.box;
       marker.append(svg("rect", { x: x0 - 1, y: y0 - .7, width: x1 - x0 + 2, height: y1 - y0 + 1.4, rx: 2 }));
+    }
+    if (cluster) {
       const dialog = cityPicker(p);
       pickers.push(dialog);
+      const names = p.members.map(m => m.name).join(" · ");
+      const show = () => { preview.textContent = names; };
+      const reset = () => { preview.textContent = instruction; };
+      marker.onpointerenter = marker.onfocus = show;
+      marker.onpointerleave = marker.onblur = reset;
       marker.onclick = () => dialog.showModal();
       marker.onkeydown = event => {
         if (event.key === "Enter" || event.key === " ") {
@@ -113,10 +139,12 @@ export function texasMap(figure, cities, current) {
         }
       };
     }
-    marker.append(svg("title", {}, cluster ? p.members.map(m => m.name).join(", ") : p.name));
+    if (!cluster) marker.append(svg("title", {}, p.name));
     if (here) marker.append(svg("circle", { ...point, r: 4.2, class: "ring" }));
-    const radius = here || cluster ? 2.2 : showAllLabels ? 1.4 : DOT_RADIUS;
+    const radius = cluster ? p.radius : here || showAllLabels ? 2.2 : DOT_RADIUS;
     marker.append(svg("circle", { ...point, r: radius, class: "dot" }));
+    if (cluster) marker.append(svg("text", { x: point.cx, y: point.cy, dy: ".35em",
+      "text-anchor": "middle", class: "count" }, String(p.members.length)));
     if (label) marker.append(svg("text", { x: label.x.toFixed(1), y: label.y.toFixed(1) }, p.name));
     g.append(marker);
   }
@@ -130,21 +158,22 @@ export function texasMap(figure, cities, current) {
     const [, y] = project([-100, lat]);
     grid.append(svg("line", { x1: 0, x2: TEXAS.width, y1: y, y2: y }));
   }
-  const cityCount = `${placed.length} Texas ${placed.length === 1 ? "city" : "cities"}`;
+  if (pickers.length) {
+    preview.className = "map-preview";
+    preview.textContent = instruction;
+    caption.append(preview);
+  }
   figure.replaceChildren(
     svg("svg", {
       viewBox: `${-PAD} ${-PAD / 2} ${TEXAS.width + 2 * PAD} ${(TEXAS.height + PAD).toFixed(1)}`,
-      "aria-hidden": pickers.length ? null : "true", focusable: "false",
+      "aria-hidden": showAllLabels ? null : "true", focusable: "false",
     },
     showAllLabels ? compass() : grid,
     showAllLabels && svg("path", { d: TEXAS.path, class: "map-shadow", transform: "translate(0 2)" }),
     svg("path", { d: TEXAS.path, class: "outline" }),
     showAllLabels && svg("path", { d: TEXAS.counties, class: "counties" }),
     leaders, g),
-    ...pickers,
-    Object.assign(document.createElement("figcaption"), {
-      textContent: `Payment records for ${cityCount}` + (pickers.length ? " · Open a group" : ""),
-    }));
+    ...pickers, caption);
   figure.classList.toggle("all-labels", showAllLabels);
   figure.hidden = false;
 }

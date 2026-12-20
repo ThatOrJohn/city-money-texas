@@ -13,8 +13,8 @@ function assertClear(layout) {
     assert.equal(l.overlaps, false, `${id}: label overlaps`);
     for (const [other, m] of placed) if (other < id) assert.ok(!overlap(l.box, m.box), `${id} and ${other} overlap`);
     for (const p of layout.points) {
-      if (p.id === id) continue;
-      const dot = { x0: p.x - 1.7, y0: p.y - 1.7, x1: p.x + 1.7, y1: p.y + 1.7 };
+      const r = p.radius ?? 1.7;
+      const dot = { x0: p.x - r, y0: p.y - r, x1: p.x + r, y1: p.y + r };
       assert.ok(!overlap(l.box, dot), `${id}'s label covers ${p.id}'s dot`);
     }
   }
@@ -22,13 +22,18 @@ function assertClear(layout) {
 
 const citiesPath = new URL("../../data/out/cities.json", import.meta.url);
 
-test("every covered city is labeled without overlaps on the all-cities map", { skip: !existsSync(citiesPath) }, () => {
+test("every city is represented without overlaps on the all-cities map", { skip: !existsSync(citiesPath) }, () => {
   const cities = JSON.parse(readFileSync(citiesPath, "utf8"));
   const sources = new URL("../../sources/cities/", import.meta.url);
   const expected = readdirSync(sources).filter(id => existsSync(new URL(`${id}/rules.yaml`, sources)));
   const layout = mapLayout(cities, "compare");
   assert.deepEqual(layout.points.flatMap(p => p.members.map(m => m.id)).sort(), expected.sort(),
     "Map coverage differs from city sources. Rebuild with uv run python -m core.build");
+  for (const p of layout.points) {
+    for (const q of layout.points) if (p !== q) {
+      assert.ok(Math.hypot(p.x - q.x, p.y - q.y) > p.radius + q.radius, `${p.name} touches ${q.name}`);
+    }
+  }
   assert.equal(layout.labels.size, layout.points.length);
   assertClear(layout);
 });
@@ -98,4 +103,18 @@ test("a group of cities sharing map.metro is named for the metro", () => {
   const mixed = cities.map((c, i) => i === 1 ? { ...c, map: { ...c.map, metro: "Other" } } : c);
   const other = mapLayout(mixed, "compare").points.find(p => p.members.length > 1 && p.members.some(m => m.id === "m1"));
   assert.ok(!other || other.name.endsWith(" cities"));
+});
+
+test("regional counts include only the supplied reports and a lone city links directly", () => {
+  const cities = [
+    { jurisdiction: "pampa", name: "Pampa", map: { lon: -100.96, lat: 35.54 } },
+    { jurisdiction: "amarillo", name: "Amarillo", map: { lon: -101.83, lat: 35.22 } },
+  ];
+  const overview = mapLayout(cities, "compare");
+  assert.deepEqual(overview.points.map(p => p.name), ["Panhandle"]);
+  assert.deepEqual(overview.points[0].members.map(m => m.name), ["Amarillo", "Pampa"]);
+  const single = mapLayout(cities.slice(0, 1), "compare").points[0];
+  assert.equal(single.name, "Pampa");
+  assert.equal(single.members.length, 1);
+  assert.equal(mapLayout(cities, "pampa").points.length, 2);
 });

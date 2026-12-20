@@ -54,8 +54,8 @@ function nearestPoint(box, x, y) {
 export function placeLabels(points, { fontSize, dotRadius, bounds }) {
   const h = fontSize * 1.05;
   const ascent = fontSize * 0.8;
-  const dots = points.map((p) => ({ id: p.id, x0: p.x - dotRadius - PAD, y0: p.y - dotRadius - PAD,
-    x1: p.x + dotRadius + PAD, y1: p.y + dotRadius + PAD }));
+  const dots = points.map((p) => ({ id: p.id, x0: p.x - (p.radius ?? dotRadius) - PAD, y0: p.y - (p.radius ?? dotRadius) - PAD,
+    x1: p.x + (p.radius ?? dotRadius) + PAD, y1: p.y + (p.radius ?? dotRadius) + PAD }));
   const labelled = points.filter((p) => p.label !== false);
   const near = fontSize * 6;
   const crowd = new Map(labelled.map(p => [p, points.filter(q => distance(p, q) < near).length]));
@@ -73,7 +73,7 @@ export function placeLabels(points, { fontSize, dotRadius, bounds }) {
     for (const ring of RINGS) {
       for (const dir of dirs) {
         if (!dir && ring) continue;
-        const box = dir ? boxAt(p.x, p.y, dir, dotRadius + 2 + ring, w, h)
+        const box = dir ? boxAt(p.x, p.y, dir, (p.radius ?? dotRadius) + 2 + ring, w, h)
           : boxAt(p.x + p.offset[0], p.y + p.offset[1], [Math.sign(p.offset[0]), 0], 0, w, h);
         const leader = ring > 0 || !dir;
         const padded = { x0: box.x0 - PAD, y0: box.y0 - PAD, x1: box.x1 + PAD, y1: box.y1 + PAD };
@@ -114,13 +114,31 @@ function segmentHitsBox(x1, y1, x2, y2, b) {
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-// Only combine cities when markers would be indistinguishable or a name
-// cannot fit. Keep the original members so every report stays reachable.
-export function overviewLayout(points, options) {
-  let groups = points.map(p => ({ ...p, members: [p] }));
+function groupOf(members, offsets) {
+  members.sort((a, b) => a.name.localeCompare(b.name));
+  const mean = key => members.reduce((sum, p) => sum + p[key], 0) / members.length;
+  const shared = key => members.every(m => m[key] === members[0][key]) && members[0][key];
+  const metro = shared("metro");
+  const region = shared("region");
+  return { id: members[0].id, name: region || (metro ? `${metro} · ${members.length}` : `${members.length} cities`),
+           metro, region, x: mean("x"), y: mean("y"), members, radius: 5.8, offset: offsets[region] };
+}
+
+// Group known regions before placing labels. Keep every city reachable
+// when new markers collide or a label won't fit.
+export function overviewLayout(points, options, offsets = {}) {
+  const regions = new Map();
+  for (const point of points) {
+    const key = point.region || point.id;
+    if (!regions.has(key)) regions.set(key, []);
+    regions.get(key).push(point);
+  }
+  let groups = [...regions.values()].map(members => members.length > 1
+    ? groupOf(members, offsets)
+    : { ...members[0], region: null, members, radius: 2.2, offset: offsets[members[0].id] });
   while (true) {
     const crowded = groups.filter(p => groups.some(q => q !== p &&
-      distance(p, q) < (p.members.length > 1 || q.members.length > 1 ? 4 : 2.1)));
+      distance(p, q) < p.radius + q.radius + 1));
     const labels = crowded.length ? null : placeLabels(groups, options);
     const conflicts = labels ? groups.filter(p => labels.get(p.id).overlaps) : crowded;
     if (!conflicts.length || groups.length === 1) return { points: groups, labels };
@@ -138,12 +156,7 @@ export function overviewLayout(points, options) {
       const nearby = others.filter(p => remaining.has(p) && (p === nearest || distance(center, p) <= radius));
       const region = [center, ...nearby];
       for (const p of region) remaining.delete(p);
-      const members = region.flatMap(p => p.members).sort((a, b) => a.name.localeCompare(b.name));
-      const mean = key => members.reduce((sum, p) => sum + p[key], 0) / members.length;
-      // Cities that share a metro area in their rules.yaml (`map.metro`) are named for it.
-      const metro = members.every(m => m.metro && m.metro === members[0].metro) ? members[0].metro : null;
-      merged.push({ id: center.id, name: metro ? `${metro} · ${members.length}` : `${members.length} cities`,
-                    metro, x: mean("x"), y: mean("y"), members });
+      merged.push(groupOf(region.flatMap(p => p.members), offsets));
     }
     groups = [...remaining, ...merged];
   }
