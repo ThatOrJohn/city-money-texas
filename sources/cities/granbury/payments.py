@@ -42,10 +42,13 @@ def download():
             return response.json()
 
         report = request("total", fields=["transaction_amount"])
+        count = int(report["count"])
         rows = []
-        for offset in range(0, int(report["count"]), 1000):
+        for offset in range(0, count, 1000):
             page = request("query", fields=FIELDS, sort=[{"quasi_id": "asc"}], offset=offset, limit=1000)
             rows.extend(page["transactions"])
+            if len(rows) % 25000 == 0 or len(rows) == count:
+                print(f"granbury: downloaded {len(rows):,} of {count:,} register lines", flush=True)
         if request("total", fields=["transaction_amount"]) != report:
             raise ValueError("Granbury register changed during download")
         return sanitize(pd.DataFrame(rows), report, load_rules(RULES_PATH))
@@ -61,7 +64,10 @@ def sanitize(df, report, rules):
                              "object_type": "category_group_published", "check_number": "payment_id"}).copy()
     out["date"] = pd.to_datetime(df.post_date)
     out["cents"] = cents.astype("int64")
-    names = df.vendor_name.map(clean_text)
+    # OpenGov added bookkeeping flags to these organization names in December 2026.
+    names = df.vendor_name.map(clean_text).replace({
+        "GALLS, LLC- DONT USE": "GALLS, LLC", "*GALLS LLC": "GALLS LLC",
+    })
     public = names.isin(rules["named_organizations"]) | names.str.contains(ORGANIZATION, na=False)
     out["payee_raw"] = names.where(public, WITHHELD).mask(names.isna() | names.eq("REDACTED"), MISSING)
     # A check can also have a cash credit and both sides of a payable. Count
@@ -80,6 +86,12 @@ def fetch(raw_dir=RAW_DIR):
     frame = download()
     raw_dir.mkdir(parents=True, exist_ok=True)
     path = raw_dir / "lines.parquet"
+    # Even a truncated source can reconcile to OpenGov's own totals.
+    if path.exists():
+        previous = pd.read_parquet(path, columns=["date", "included"])
+        through = previous.loc[previous.included, "date"].max()
+        if len(frame) < len(previous) or not (frame.loc[frame.included, "date"].max() >= through):
+            raise ValueError("Granbury register lost rows or payment coverage; review before replacing cache")
     temp = path.with_suffix(".tmp")
     frame.to_parquet(temp, index=False, compression="zstd")
     temp.replace(path)
@@ -87,6 +99,8 @@ def fetch(raw_dir=RAW_DIR):
 
 def load_city(raw_dir=RAW_DIR, rules=None, refresh=False):
     rules = rules or load_rules(RULES_PATH)
+    if refresh:
+        fetch(raw_dir)
     raw = pd.read_parquet(raw_dir / "lines.parquet")
     df = raw[raw.included].copy()
     df["jurisdiction"] = rules["jurisdiction"]

@@ -2,7 +2,7 @@
 
 Usage:
   uv run python -m core.build                # use cached state-source responses when present
-  uv run python -m core.build --refresh      # re-download the statewide sources
+  uv run python -m core.build --refresh      # re-download statewide and automatic city sources
   uv run python -m core.build --city round_rock
 
 Outputs per city: payments/revenue/debt .parquet, plus summary.json and payees.json for the site.
@@ -105,7 +105,7 @@ def build_city(jurisdiction: str, refresh: bool = False, out_dir: Path = OUT) ->
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--city", choices=sorted(CITIES), action="append")
-    parser.add_argument("--refresh", action="store_true", help="re-download API sources (statewide data and Austin)")
+    parser.add_argument("--refresh", action="store_true", help="re-download statewide and automatic city sources")
     args = parser.parse_args()
     for jurisdiction in args.city or sorted(CITIES):
         build_city(jurisdiction, refresh=args.refresh)

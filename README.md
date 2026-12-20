@@ -31,7 +31,7 @@ Payments are cash going out, not the budget. Some payments are pass-throughs (he
 | Payments, Monahans | [Check Register](https://www.cityofmonahans.org/246/Check-Register) (monthly registers, saved by hand; Excel except two PDF months; voided checks and lines repeated from the month before left out; refunds, election workers and employee reimbursements withheld) | Jan 2022 to Nov 2026 (Oct–Sep fiscal year) |
 | Payments, Van | [Financial Transparency](https://tx-van.civicplus.com/2342/Financial-Transparency) (yearly Expense Approval Reports, saved by hand; Excel for FY2023, PDF since; the payroll fund's payments and deposits into the city's investment pools left out; refunds, jurors, election workers and employee allowances and reimbursements withheld) | Oct 2022 to Sep 2026 (Oct–Sep fiscal year) |
 | Payments, Pampa | [Check Registers](https://www.cityofpampa.org/departments/finance/financial_services/check_registers.php) (monthly bank reconciliation registers, PDF; voided checks, drafts cancelled the same day by a ledger entry, other ledger entries, certificate of deposit purchases and drafts to the city's own accounts left out; utility refunds and names that read like a person's withheld) | Oct 2015 to Aug 2026, without Sep 2018 and Jun 2025 (Oct–Sep fiscal year) |
-| Payments, Granbury | [Financial Transparency](https://www.granbury.org/810/Financial-Transparency) (OpenGov check register, purchase and expense lines only, with most FY2018 vendor names missing) | Oct 2012 to Dec 2026 (Oct–Sep fiscal year) |
+| Payments, Granbury | [Financial Transparency](https://www.granbury.org/810/Financial-Transparency) (OpenGov check register, refreshed monthly, purchase and expense lines only, with most FY2018 vendor names missing) | Oct 2012 to Dec 2026 (Oct–Sep fiscal year) |
 | Payments, Troup | [Traditional Finances](https://trouptx.com/city-government/transparency-traditional-finances/) (annual check registers, excluding the separate payroll reports) | Oct 2014 to Sep 2026 (Oct–Sep fiscal year) |
 | Payments, DeSoto | [Transparency](https://www.desototexas.gov/971/Transparency) (quarterly and annual AP payment registers, Excel then PDF; voids and repeated check amounts left out; names that read like a person's withheld; payroll published separately and not included) | Jan 2021 to Jun 2026, missing Oct 2025–Mar 2026 (Oct–Sep fiscal year) |
 | Payments, Kerrville | [Accounts Payable Register](https://tx-kerrville4.civicplus.com/DocumentCenter/Index/1025) (vendor prefixes, monthly wages and debt wires from FY2023) | Oct 2020 to Jun 2026, missing Oct–Dec 2021 payables (Oct–Sep fiscal year) |
@@ -51,7 +51,7 @@ Requires [uv](https://docs.astral.sh/uv/) and Python 3.12+.
 uv sync
 uv run pytest                          # unit + reconciliation tests
 uv run python -m core.build            # writes data/out/<city>/*.parquet
-uv run python -m core.build --refresh  # re-download the statewide sources first
+uv run python -m core.build --refresh  # re-download statewide and automatic city sources
 ```
 
 To build and preview the site (requires Node 22+):

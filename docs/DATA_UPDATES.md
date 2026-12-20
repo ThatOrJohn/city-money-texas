@@ -30,7 +30,7 @@ Each city's `rules.yaml` has an `updates` block that drives this:
 
 `.github/workflows/refresh.yml` runs on the 15th of each month: `core.build --refresh`, then every
 test. If the tests pass it commits `data/raw/state`, `data/raw/austin`, `data/raw/houston`,
-`data/raw/dallas`, College Station's `lines.parquet` and `meta.json` and `data/raw/refreshed.json`,
+`data/raw/dallas`, College Station's `lines.parquet`, `meta.json`, Granbury's `lines.parquet` and `data/raw/refreshed.json`,
 and starts the deploy. A failed run means a
 source changed or was revised: look at the failing reconciliation test before changing targets.
 
@@ -41,6 +41,7 @@ source changed or was revised: look at the failing reconciliation test before ch
 | Houston checkbook (CKAN) | Four SQL queries per fiscal-year resource | `uv run python -m sources.cities.houston fetch` |
 | Dallas vendor payments (`x5ih-idh7`) | Three grouped queries | `uv run python -m sources.cities.dallas fetch` |
 | College Station Open Checkbook (`y2v6-fvti` on data.cstx.gov) | Every line from FY2021 on (~650k rows, ~1 minute), cleaned into `lines.parquet` (P-card repeats and shared-invoice copies removed; see the adapter) | `uv run python -m sources.cities.college_station fetch` |
+| Granbury [Check Register](https://granburytx.opengov.com/data/#/20466) | Full register since October 2012. Check the row count, unique IDs and net amount against OpenGov before replacing the cache. Review historical revisions if reconciliation fails. | `uv run python -m core.build --city granbury --refresh` |
 
 New fiscal year for Houston: nothing to do (resources are listed with `package_show`). For all
 four, add the new year's reconciliation target to the city's test when the year closes.
@@ -60,7 +61,6 @@ These sites allow scripts, but each new file has to be listed first.
 | Amarillo | [Financial Transparency](https://www.amarillo.gov/finance/financial-transparency/), monthly pool-fund workbooks | Add `"YYYY-MM": "<file path>"` to `sources/cities/amarillo/registers.json`, then `uv run python -m sources.cities.amarillo fetch` |
 | Belton | [Check Register](https://www.beltontexas.gov/departments/finance/check_register/index.php), quarterly Excel files | Set `through` in `sources/cities/belton/rules.yaml` to the latest fiscal quarter (e.g. `2026Q4`). Run `uv run python -m sources.cities.belton fetch`. It discovers links and skips existing workbooks, so move a revised quarter's old file out of `data/raw/belton/` first. Check withheld names and update annual totals in `tests/test_belton.py`. Use `seed` to rebuild from local files. |
 | Midland | [Check Register Archive](https://www.midlandtexas.gov/Archive/71), calendar-year workbooks | Add the archive item ID and the printed report period to `registers:` in `sources/cities/midland/rules.yaml`, then `uv run python -m sources.cities.midland fetch` |
-| Granbury | [Financial Transparency](https://www.granbury.org/810/Financial-Transparency), Check Registers | Run `uv run python -m sources.cities.granbury fetch`. Compare the filtered OpenGov count and net amount with the cache, review new account groups and withheld vendors, then update `tests/test_granbury.py` and the retrieval date. |
 | Troup | [Traditional Finances](https://trouptx.com/city-government/transparency-traditional-finances/) | Run `uv run python -m sources.cities.troup fetch` with curl installed. Verify the annual Check Amount totals, overlapping periods and paired voids. Add only verified business and public agency names to `organizations.txt`, then refresh again and update `tests/test_troup.py` and the retrieval date. |
 | DeSoto | [Transparency](https://www.desototexas.gov/971/Transparency), AP check registers | Add the new archive item ID (`Archive.aspx?ADID=<item>`) and the dates it prints to `registers:` in `sources/cities/desoto/rules.yaml` (PDFs need `pdf: true`; remove the `missing:` entry if the city posts October 2025–March 2026), then run `uv run --group dev python -m sources.cities.desoto fetch`. Review new name-shaped payees paid $2,000+ for `named_organizations`, update `tests/test_desoto.py` and the retrieval date. |
 | Kerrville | [Accounts Payable Register](https://tx-kerrville4.civicplus.com/DocumentCenter/Index/1025) | Run `uv run python -m sources.cities.kerrville fetch`. Verify quarterly payables, monthly wages and separate wires. FY2022 Q1 repeats FY2021 Q2 payables and FY2026 Q3 omits 11 rows from its sum. Review any revisions, then update `tests/test_kerrville.py` and the retrieval date. |

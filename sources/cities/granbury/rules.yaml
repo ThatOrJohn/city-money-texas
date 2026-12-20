@@ -9,8 +9,7 @@ source:
   records: purchase and expense lines from the OpenGov Check Register Report
   payee_field: Vendor Name
 updates:
-  method: script
-  retrieved: 2026-12-17
+  method: automatic
 coverage: Includes purchases and expenses tied to check numbers, with limited salary and pension entries. Bond fees appear but principal and interest are missing.
 records_include:
   payroll: {value: partial, note: "A few salary entries appear. The register does not cover the full payroll."}
