@@ -22,17 +22,18 @@ Each city's `rules.yaml` has an `updates` block that drives this:
 |---|---|---|
 | `automatic` | The monthly refresh workflow re-downloads it | `data/raw/refreshed.json`, written by `core.build --refresh` (committed by the workflow) |
 | `script` | Someone runs the adapter's `fetch` (usually after listing a new file) | `updates.retrieved` in `rules.yaml`: **set it by hand** |
-| `download` | The city's site blocks scripts or needs a login, so files are saved by hand and seeded | `updates.retrieved` in `rules.yaml`: **set it by hand** |
+| `download` | Files are saved by hand and seeded, usually because the city's site blocks scripts or needs a login | `updates.retrieved` in `rules.yaml`: **set it by hand** |
 
 `core.updates.check_updates` fails the build if a city's block is missing or malformed.
 
 ## Automatic (no action unless the workflow fails)
 
-`.github/workflows/refresh.yml` runs on the 15th of each month: `core.build --refresh`, then every
-test. If the tests pass it commits `data/raw/state`, `data/raw/austin`, `data/raw/houston`,
-`data/raw/dallas`, College Station's `lines.parquet`, `meta.json`, Granbury’s and South Padre Island’s `lines.parquet` files,
-San Antonio’s `disbursement_totals.parquet` and `data/raw/refreshed.json`,
-and starts the deploy. A failed run means a
+`.github/workflows/refresh.yml` runs on the 15th of each month: `core.build --refresh`, then
+pytest. If the tests pass it commits `data/raw/state`, `data/raw/austin`, `data/raw/houston`,
+`data/raw/dallas`, College Station's `lines.parquet` and `meta.json`, Granbury's and South Padre Island's
+`lines.parquet`, San Antonio's `disbursement_totals.parquet` and `data/raw/refreshed.json`,
+and starts the deploy. It doesn't run the site tests or redraw the share cards (step 4 of
+[After any update](#after-any-update)). A failed run means a
 source changed or was revised: look at the failing reconciliation test before changing targets.
 
 | Source | What's fetched | Run it locally |
@@ -43,8 +44,8 @@ source changed or was revised: look at the failing reconciliation test before ch
 | Dallas vendor payments (`x5ih-idh7`) | Three grouped queries | `uv run python -m sources.cities.dallas fetch` |
 | College Station Open Checkbook (`y2v6-fvti` on data.cstx.gov) | Every line from FY2021 on (~650k rows, ~1 minute), cleaned into `lines.parquet` (P-card repeats and shared-invoice copies removed; see the adapter) | `uv run python -m sources.cities.college_station fetch` |
 | Granbury [Check Register](https://granburytx.opengov.com/data/#/20466) | Full register since October 2012. Check the row count, unique IDs and net amount against OpenGov before replacing the cache. Review historical revisions if reconciliation fails. | `uv run python -m core.build --city granbury --refresh` |
-| San Antonio | [Open Checkbook](https://sanantoniotx.opengov.com/data/#/42542), Check Disbursements report | Monthly totals by payee and service. Run `uv run python -m core.build --city san_antonio --refresh`. |
-| South Padre Island | [SPI Checkbook](https://myspi.opengov.com/data/#/26878), all years | Sanitized checkbook with voids and apparent repeats flagged. Run `uv run python -m core.build --city south_padre_island --refresh`. |
+| San Antonio [Open Checkbook](https://sanantoniotx.opengov.com/data/#/42542), Check Disbursements report | Monthly totals by payee and service | `uv run python -m core.build --city san_antonio --refresh` |
+| South Padre Island [SPI Checkbook](https://myspi.opengov.com/data/#/26878) | All years, sanitized, with voids and apparent repeats flagged | `uv run python -m core.build --city south_padre_island --refresh` |
 
 New fiscal year for Houston: nothing to do (resources are listed with `package_show`). For each city, add the new year's reconciliation target to the city's test when the year closes.
 
@@ -70,14 +71,16 @@ These sites allow scripts, but each new file has to be listed first.
 
 ## Download: save the files by hand, then seed
 
-These cities' sites refuse scripts or need a login. **Don't work around the block.** Download
+Most of these cities' sites refuse scripts, forbid them in their terms or need a login.
+**Don't work around the block.** A few (such as Pampa and Monahans) allow scripts but have no
+`fetch` command, so their files are saved by hand too. Download
 in a browser, save into the folder shown (gitignored: the raw files name residents), then seed.
 The seed checks the files and writes the committed cache with private names already withheld.
 Round Rock is the exception: its workbooks are committed and read directly by the build.
 
 | City | Where | What to download and how to name it | Then |
 |---|---|---|---|
-| Round Rock | [Financial reports](https://www.roundrocktexas.gov/city-departments/finance/financial-reports/) | The annual FY check register (`.xlsx`) into `data/raw/round_rock/`. The page doesn't always link the newest annual file, and monthly files duplicate it: use annual files only | Add it under `files:` in `rules.yaml` and commit the workbook (no seed step); check date typos, redactions and totals (see CLAUDE.md, Round Rock known issues) |
+| Round Rock | [Financial reports](https://www.roundrocktexas.gov/city-departments/finance/financial-reports/) | The annual FY check register (`.xlsx`) into `data/raw/round_rock/`. The page doesn't always link the newest annual file, and monthly files duplicate it: use annual files only | Add it under `files:` in `rules.yaml` and commit the workbook (no seed step); check date typos, redactions and totals (see [Round Rock known issues](cities/round_rock.md)) |
 | Fort Worth | [Check register](https://www.fortworthtexas.gov/departments/finance/check-register) | The annual payment register per fiscal year into `data/raw/fort_worth/` | Add it under `files:`; `uv run python -m sources.cities.fort_worth seed` |
 | Waco | [Open Expenditures](https://wacotexas.spending.socrata.com/) | Select one fiscal year, click Download, rename `checkbook_data_<date>.csv` to `checkbook_data_FY<year>.csv`, into `data/raw/waco/` | `files:` in `rules.yaml`; `uv run python -m sources.cities.waco seed` |
 | Abilene | [Open Expenditures](https://abilenetx-oe.spending.socrata.com/) (the city's "Monthly Check Register") | Same as Waco: one fiscal year at a time, renamed `checkbook_data_FY<year>.csv`, into `data/raw/abilene/`. The current year grows every month: download it again | `files:` in `rules.yaml`; `uv run python -m sources.cities.abilene seed` |
@@ -105,7 +108,11 @@ Not used yet: Abilene's [check registers before October 2023](https://www.abilen
 1. Set `updates.retrieved` in the city's `rules.yaml` to the day you downloaded or fetched (skip for `automatic`).
 2. When a fiscal year closes, add its reconciliation target (rows and total) to `tests/test_<city>.py`.
 3. `uv run python -m core.build --city <city>`, then `uv run pytest` and `npm --prefix site test`.
-4. Commit the cache files (`data/raw/<city>/…`; the raw downloads are gitignored, except Round Rock's workbooks) and `rules.yaml`. Pushing to main deploys.
+4. Redraw the share cards: `uv run python scripts/og_image.py --cities-only` (needs a local Chrome). They print dollar figures,
+   and the site tests only check that a card exists for each city, so nothing warns you about stale ones. Do this after an
+   automatic refresh too, especially when a fiscal year closes.
+5. If the source's layout, gaps or targets changed, update the city's page in `docs/cities/`.
+6. Commit the cache files (`data/raw/<city>/…`; the raw downloads are gitignored, except Round Rock's workbooks), `rules.yaml` and the cards in `site/public/og/`. Pushing to main deploys.
 
 ### Rebuilding the statewide vendor directory
 

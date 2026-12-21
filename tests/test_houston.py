@@ -13,7 +13,7 @@ from tests.conftest import ROOT
 RAW = ROOT / "data" / "raw" / "houston"
 
 # Lines and net total (all lines summed) per fiscal year file, from data.houstontx.gov
-# on 2026-12-09 (also in CLAUDE.md). Complete years only: the current year changes monthly.
+# on 2026-12-09 (also in docs/cities/houston.md). Complete years only: the current year changes monthly.
 TARGETS = {
     2019: (247_944, 4_764_986_713.15),
     2020: (233_939, 5_242_634_289.29),

@@ -1,7 +1,7 @@
 """Round Rock check-register adapter.
 
 Reads the annual FY check-register workbooks and returns rows in the shared payments
-schema. Known issues are documented in CLAUDE.md; city-specific values live in rules.yaml.
+schema. Known issues are documented in docs/cities/round_rock.md; city-specific values live in rules.yaml.
 """
 
 from __future__ import annotations
