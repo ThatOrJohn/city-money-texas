@@ -81,10 +81,9 @@ withhold_payees:
     payee_may_be_person: true
     payee_contains: [" ", ","]
   - name: Individuals (names withheld)
-    # Couples ("LAST, FIRST & FIRST") and estates, which a single name test doesn't catch.
-    # Matched by pattern so no resident's name is written in this public file.
-    payee_contains: [", ", " & ", " ESTATE"]
-    except_payees: ["MATULA & MATULA CONSTRUCTION", "RJ&M"]
+    # Estates. Couples ("LAST, FIRST & FIRST") are caught by the adapter's COUPLE pattern, so
+    # no resident's name is written in this public file.
+    payee_contains: [" ESTATE"]
 
 # Organizations whose names carry no INC/LLC-style word, so the rules above (and the "who got
 # paid" lists) would otherwise take them for people. Checked by hand on 2026-12-20.
