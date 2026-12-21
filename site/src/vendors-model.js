@@ -5,27 +5,49 @@ export function normalize(value) {
 }
 
 export function directory({rows, cities, registry}) {
+  // A stale index has a variants array in the shard slot. Never show it as zero dollars.
+  if (rows.length && !Number.isInteger(rows[0][2])) throw new Error("Rebuild the vendor index");
   const groups = new Map();
-  for (const [city, name, variants, synthetic, amounts, identity, shard] of rows) {
+  for (const [city, name, shard, history, variants, synthetic, identity] of rows) {
     const key = identity ? "review:" + identity : "label:" + name;
-    if (!groups.has(key)) groups.set(key, {
-      key, name: identity || name, evidence: identity && registry[identity], shard, records: [],
-    });
-    const years = Object.keys(amounts).map(Number);
-    const published = synthetic ? variants : [name, ...variants];
-    groups.get(key).records.push({city, name, amounts, years, published, info: cities[city],
-      first: years[0], last: years.at(-1), total: Object.values(amounts).reduce((a,b) => a+b)});
-  }
-  for (const group of groups.values()) {
-    group.names = [...new Set(group.records.flatMap(r => r.published.map(s => s.toUpperCase())))];
-    group.aliases = (group.evidence?.aliases || []).map(s => s.toUpperCase());
-    group.terms = [...new Set([...group.names, group.name, ...group.aliases].map(normalize))];
+    let group = groups.get(key);
+    if (!group) {
+      group = {key, name: identity || name, evidence: identity && registry[identity], shard, records: []};
+      groups.set(key, group);
+    }
+    const years = [];
+    let total = 0;
+    for (let i = 0; i < history.length; i += 2) {
+      years.push(history[i]);
+      total += history[i+1];
+    }
+    const published = synthetic ? variants : variants ? [name, ...variants] : [name];
+    group.records.push({city, name, history, years, published, info: cities[city],
+      first: years[0], last: years.at(-1), total});
   }
   return groups;
 }
 
+export function annualAmount(record, year) {
+  const index = record.years.indexOf(year);
+  return index < 0 ? undefined : record.history[2*index+1];
+}
+
 function match(group, raw, term) {
   if (!raw) return group.evidence ? "Reviewed identity" : "City display name";
+  // Only build search terms for text queries. Most groups publish just one spelling.
+  if (!group.terms) {
+    const names = [];
+    for (const record of group.records) {
+      for (const name of record.published) names.push(name.toUpperCase());
+    }
+    group.names = names;
+    group.aliases = (group.evidence?.aliases || []).map(s => s.toUpperCase());
+    const display = group.name.toUpperCase();
+    group.terms = names.map(normalize);
+    if (!names.includes(display)) group.terms.push(normalize(display));
+    for (const alias of group.aliases) group.terms.push(normalize(alias));
+  }
   if (group.names.includes(raw)) return "Exact published name";
   if (group.aliases.includes(raw)) return "Confirmed alias";
   if (!term) return null;
@@ -36,8 +58,8 @@ function match(group, raw, term) {
 }
 
 export function summarize(group, year) {
-  const records = group.records.filter(r => !year || Object.hasOwn(r.amounts, year))
-    .map(r => ({...r, amount: year ? r.amounts[year] : r.total})).sort((a,b) => b.amount-a.amount);
+  const records = group.records.filter(r => !year || r.years.includes(year))
+    .map(r => ({...r, amount: year ? annualAmount(r, year) : r.total})).sort((a,b) => b.amount-a.amount);
   if (!records.length) return null;
   const combined = group.evidence || records.length === 1 ? records.reduce((s,r) => s+r.amount, 0) : null;
   const share = combined > 0 && records.length > 1 && records.every(r => r.amount >= 0)
@@ -51,7 +73,7 @@ export function summarize(group, year) {
       if (matched.length < 2) continue;
       cohort = matched;
       end = y;
-      growth = matched.reduce((s,r) => s+r.amounts[end]-r.amounts[end-1], 0);
+      growth = matched.reduce((s,r) => s+annualAmount(r, end)-annualAmount(r, end-1), 0);
       break;
     }
   }

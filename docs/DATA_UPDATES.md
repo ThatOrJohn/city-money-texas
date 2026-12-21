@@ -106,3 +106,18 @@ Not used yet: Abilene's [check registers before October 2023](https://www.abilen
 2. When a fiscal year closes, add its reconciliation target (rows and total) to `tests/test_<city>.py`.
 3. `uv run python -m core.build --city <city>`, then `uv run pytest` and `npm --prefix site test`.
 4. Commit the cache files (`data/raw/<city>/…`; the raw downloads are gitignored, except Round Rock's workbooks) and `rules.yaml`. Pushing to main deploys.
+
+### Rebuilding the statewide vendor directory
+
+`core.build` regenerates the directory after writing city outputs. For a directory-only change with current outputs for every city, run these commands from the repository root.
+
+```sh
+uv run python -m core.vendors
+uv run pytest tests/test_vendors.py
+npm --prefix site run build
+npm --prefix site test
+```
+
+Publish the entire `site/dist` build together. The compact index and its browser reader must agree on the row format. If the browser reports “Rebuild the vendor index” in the console, check that the deployed index and JavaScript came from the same build. The Pages workflow builds both on pushes to main.
+
+When coverage or the index format changes, repeat the [Node and browser benchmarks](vendors.md#29-city-benchmark) against the same data.

@@ -27,7 +27,8 @@ def test_only_public_eligible_rows_and_sparse_amounts(tmp_path):
     write_vendors(tmp_path, [{"jurisdiction": "a"}])
     rows = json.loads((tmp_path / "vendors/index.json").read_text())["rows"]
     assert len(rows) == 1
-    assert rows[0][:5] == ["a", "Example Inc", [], False, {"2024": 0, "2025": -106}]
+    assert rows[0][:2] == ["a", "Example Inc"]
+    assert rows[0][3:] == [[2024, 0, 2025, -106]]
 
 
 def test_built_directory_reconciles():
@@ -36,7 +37,7 @@ def test_built_directory_reconciles():
     if not index.exists():
         pytest.skip("build site data for reconciliation")
     data = json.loads(index.read_text())
-    actual = {(r[0], r[1]): sum(r[4].values()) for r in data["rows"]}
+    actual = {(r[0], r[1]): sum(r[3][1::2]) for r in data["rows"]}
     expected = {(city, name): sum(cell[2] for cell in cells) for city in data["cities"]
                 for name, cells in json.loads((root / city / "investigation.json").read_text())["rows"]}
     assert actual == expected

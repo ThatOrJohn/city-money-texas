@@ -7,7 +7,7 @@ const read = name => readFileSync(new URL(`../data/out/vendors/${name}.json`, im
 const index = read("index");
 const json = index.toString();
 const {cities, rows} = JSON.parse(json);
-const sizes = [...new Set(rows.map(row => row[6]))].map(id => read(id).length);
+const sizes = [...new Set(rows.map(row => row[2]))].map(id => read(id).length);
 console.log(process.version, Object.keys(cities).length, "cities,", rows.length, "city payees");
 console.log("Bytes", {index: index.length, gzip: gzipSync(index).length,
   shards: sizes.length, largestShard: Math.max(...sizes),

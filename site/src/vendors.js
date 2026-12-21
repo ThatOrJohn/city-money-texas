@@ -1,6 +1,6 @@
 import {h, shareView, table} from "./dom.js";
 import {moneyCents} from "./format.js";
-import {directory, search, summarize} from "./vendors-model.js";
+import {annualAmount, directory, search, summarize} from "./vendors-model.js";
 import {texasMap} from "./texasmap.js";
 import {csvButton} from "./toolkit.js";
 import {pinButton} from "./workspace.js";
@@ -18,6 +18,7 @@ const span = r => r.first === r.last ? "FY"+r.first : "FY"+r.first+"–"+r.last;
 async function get(name) {
   const res = await fetch("./data/vendors/" + name + ".json");
   if (!res.ok) throw new Error("Missing directory");
+  if (name === "index") performance.mark("vendors-json-start");
   return res.json();
 }
 
@@ -27,7 +28,7 @@ function actions(matches) {
       ["Name","Identity review","City","City payee","Published names","Fiscal year","Complete FY","Net dollars","Source","Through"],
       () => matches.flatMap(({group,records}) => records.flatMap(r => r.years.map(y =>
         [group.name,group.evidence?.reason || "Unverified",r.info.name,r.name,r.published.join(" | "),y,
-          r.info.complete.includes(y),r.amounts[y]/100,r.info.url,r.info.through])))));
+          r.info.complete.includes(y),annualAmount(r, y)/100,r.info.url,r.info.through])))));
 }
 
 function listing(groups) {
@@ -87,7 +88,7 @@ async function profile(group) {
       departments.length ? h("p",{},"Departments · ",departments.join(" · ")) : null,
       h("p",{},"Fiscal year starts in month ",info.month,". Coverage FY",info.years[0],"–",info.years.at(-1),"."),
       info.years.map(y => h("p",{},"FY",y,info.complete.includes(y) ? "" : " (partial)"," · ",
-        r.amounts[y] == null ? "No matching record" : cash(r.amounts[y]))));
+        annualAmount(r, y) == null ? "No matching record" : cash(annualAmount(r, y)))));
     return [{text:h("a",{href:"./?"+new URLSearchParams({city:r.city,payee:r.name})+"#search"},info.name),note:r.name},
       {value:r.amount,text:h("span",{class:"bar-cell"},h("span",{class:"bar-track","aria-hidden":"true"},
         r.amount > 0 && h("span",{class:"bar plain",style:"inline-size:"+100*r.amount/max+"%"})),
@@ -112,8 +113,10 @@ async function profile(group) {
 
 try {
   const data = await get("index");
+  performance.mark("vendors-json-end");
   const cities = Object.values(data.cities);
   const groups = directory(data);
+  performance.mark("vendors-grouped");
   document.getElementById("coverage").textContent = "Based on registers from "+cities.length+
     " participating cities, a subset of Texas. Open a name for sources and dates.";
   if (fields.profile) await profile(groups.get(fields.profile));

@@ -30,3 +30,35 @@ After rebuilding the index, run `node scripts/benchmark-vendors.mjs` from the re
 The December 2026 build contained 61,788 city payees. The index was 6.27 MB (1.73 MB gzip estimate). The index and 32 profile shards totaled 10.58 MB, with the largest shard at 151 KB. On Node 24.13.1, median parsing took 25 ms and grouping took 164 ms. Ranking by city count took 70 ms, ranking by amount took 47 ms and searching “Lower Colorado” took 8 ms.
 
 Skipping ineligible groups before calculating summaries reduced median growth and concentration ranking times from about 11 ms each to 1–2 ms each. Counting first appearances once per year for multi-city groups reduced that ranking from 16 ms to 5 ms. These are local measurements and vary across runs. Grouping still accounts for the largest measured part of the default listing.
+
+### Browser rendering
+
+Run `npm --prefix site run build`, then `python3 scripts/benchmark-vendors-browser.py` from the repository root with Playwright and its Chromium browser installed. The script serves the build on loopback and opens each URL five times in fresh browser contexts at 390 × 844 CSS pixels. The search URL loads the whole page, as a form submission does.
+
+December 2026 medians in milliseconds for the same 29-city index, headless Chromium 145.0.7632.6.
+
+| CPU slowdown | Listing | Navigation to index response end | Index end to result rows in DOM | Navigation through next frame |
+| --- | --- | ---: | ---: | ---: |
+| 1× | Default | 71 | 300 | 404 |
+| 1× | Lower Colorado | 53 | 233 | 291 |
+| 4× | Default | 194 | 1,079 | 1,289 |
+| 4× | Lower Colorado | 201 | 860 | 1,060 |
+
+Each column has its own median. Two animation frame callbacks after row insertion allow one rendering opportunity before the final timestamp. This approximates when results become visible. Local uncompressed transfer and CPU throttling do not simulate a phone’s network, memory or GPU.
+
+Even the narrow search spent 860 ms after transfer at 4× slowdown. Profile JSON parsing and directory grouping in Chromium before changing the index format. Both listings rebuild the entire directory on every navigation.
+
+#### Parsing and grouping optimization
+
+Rebuild with `uv run python -m core.vendors` before building the site. Deploy the new index and site together. Rows now contain city, display name, shard and a flat list of alternating fiscal years and signed cents in ascending year order. Rows with additional metadata append spelling variants, a synthetic-name flag and a reviewed identity or null. Missing years remain absent. The 29-city index fell from 6.27 to 5.11 MB raw and from 1.73 to 1.67 MB gzip.
+
+The browser computes totals and observed years in one pass. It prepares search terms only when a text query needs them. This shifts normalization into the first text search, so compare the whole navigation for that case.
+
+The instrumented benchmark below used the same Chromium setup as above and a fresh baseline. Each pair shows median milliseconds before → after. The JSON interval starts when fetch returns headers and includes remaining body transfer, decoding and parsing. It overlaps the index response timing. Grouping ends when the directory map is ready. Listing includes filtering, ranking and inserting rows.
+
+| CPU slowdown | Listing | Response JSON | Grouping | Listing work | Navigation through next frame |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1× | Default | 86 → 50 | 251 → 46 | 86 → 64 | 589 → 218 |
+| 1× | Lower Colorado | 61 → 43 | 176 → 36 | 11 → 52 | 300 → 169 |
+| 4× | Default | 218 → 166 | 662 → 170 | 224 → 222 | 1,293 → 758 |
+| 4× | Lower Colorado | 237 → 168 | 619 → 147 | 38 → 204 | 1,066 → 688 |

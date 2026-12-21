@@ -55,7 +55,12 @@ def write_vendors(out: Path, cities):
                     categories.add(annual["categories"][category])
             identity = links.get((key, name))
             shard = payee_shard(identity or name, 32)
-            rows.append([key, name, variants[name], name in unpublished, values, identity, shard])
+            # Sorted year/cents pairs keep gaps distinct from zero without JSON object keys.
+            history = [v for year in sorted(values) for v in (year, values[year])]
+            row = [key, name, shard, history]
+            if variants[name] or name in unpublished or identity:
+                row.extend([variants[name], name in unpublished, identity])
+            rows.append(row)
             shards[shard].setdefault(key, {})[name] = [
                 sorted(categories), sorted(departments[name]), dates.get(name)]
     dest = out / "vendors"
