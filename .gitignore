@@ -60,3 +60,6 @@ data/raw/desoto/*.pdf
 # Lufkin registers include personal names and invoice details.
 data/raw/lufkin/*.pdf
 data/raw/lufkin/*.xlsx
+
+# Richwood registers name residents and employees. Only the sanitized cache is committed.
+data/raw/richwood/*.xlsx

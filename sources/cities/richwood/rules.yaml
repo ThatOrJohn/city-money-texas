@@ -1,0 +1,296 @@
+# Richwood: city-specific knowledge used by the adapter and core/categorize.py.
+jurisdiction: richwood
+display_name: Richwood
+search_example: Strand Associates
+# Where the city sits on the site's Texas map (city hall), and which side of the dot to try first.
+map: {lon: -95.4108, lat: 29.0494, label: right}
+fiscal_year_start_month: 10   # the registers' titles run 10/01 to 09/30
+compare_from: 2023            # payroll is missing or partial before FY2023 (see caveats)
+
+source:
+  name: City of Richwood, Financial Transparency
+  url: https://richwoodtx.gov/finance/financial-transparency/
+  records: check registers
+  payee_field: Payee Name
+
+updates:
+  method: download
+  retrieved: 2026-12-20
+
+coverage: >-
+  Includes payments to vendors, payroll (one amount per pay day, from FY2023 complete), pension
+  and health contributions, payroll taxes sent to the IRS, bond and loan payments, and the
+  monthly credit-card bill. Payroll is missing before October 2020 and partial in FY2021 and
+  FY2022.
+records_include:
+  payroll: {value: partial, note: "One amount per pay day; complete from FY2023, missing before October 2020 and partial in FY2021–22"}
+  pensions: true
+  bonds: true
+  purpose: {value: partial, note: "A short purpose on about half the lines, shown only where the city repeats the same words"}
+
+category_basis: >-
+  The registers give no account, fund or department, only a short description for some
+  payments, so payments are sorted into categories by payee (the retirement system, the water
+  authority, contractors and engineers, banks paid on bonds and loans).
+
+# The yearly check registers (Excel), saved by hand into data/raw/richwood/ (gitignored: they
+# name residents) with the fiscal year each covers, then turned into the committed cache with
+# `uv run python -m sources.cities.richwood seed`. The seed checks each file's title dates
+# against its listed year, that every line falls in the year, and the printed total of
+# FY2021–26.
+files:
+  FY16-Check-Register.xlsx: 2016
+  FY17-Check-Register.xlsx: 2017
+  FY18-Check-Register.xlsx: 2018
+  FY19-Check-Register.xlsx: 2019
+  FY20-Check-Register.xlsx: 2020
+  Check-Register-Oct-2021.xlsx: 2021   # FY2021: 10/01/2020 to 09/30/2021 despite its name
+  FY22-Check-register-1.xlsx: 2022
+  FY23-Check-register.xlsx: 2023
+  FY24-Check-Register.xlsx: 2024
+  FY25-Check-Register.xlsx: 2025
+  FY26-Check-Register.xlsx: 2026
+
+# The FY2024 workbook has two passes over the same electronic payments and payroll: rows 6-996
+# are checks and bank payments for October-May, rows 997-1686 are bank payments and payroll for
+# the whole year (plus every payment from June). Lines in the second pass dated through May 31
+# that match an earlier line on payee, date and amount are the same payment, counted once;
+# the printed total counts them twice. `lines` is how many the seed must find.
+listed_twice:
+  - {file: FY24-Check-Register.xlsx, row: 997, through: 2024-05-31, lines: 230}
+
+# Journal-style lines to the city's own funds ("CITY OF RICHWOOD GENERAL FUND"): not payments.
+own_transfers:
+  - CITY OF RICHWOOD GENERAL FUND
+  - CITY OF RICHWOOD WATER/SEWER FUND
+
+# Payees who are private people in personal matters: their names and descriptions are
+# replaced by these labels when the cache is written (the repository is public), and the
+# lines are still counted. First match wins.
+withhold_payees:
+  - name: Refunds and returned deposits (names withheld)
+    # Rental, meter and utility deposits returned, permit and utility refunds. Withheld
+    # whatever the payee: some residents' names don't read as names, and a builder or
+    # business getting a refund is counted here too.
+    description_contains: [REFUND, RFD, DEPOSIT RETURN, RETURN OF DEPOSIT, UTILITY DEPOSIT, METER DEPOSIT,
+                           RENTAL DEPOSIT, FACILITY DEPOSIT, PAVILION DEPOSIT, PARK DEPOSIT]
+  - name: Individuals (names withheld)
+    # No account or purpose is published for most lines, so any payee shaped like a person's
+    # name is withheld unless it is listed in named_organizations (checked by hand on
+    # 2026-12-20 down to $1,500 total paid).
+    payee_may_be_person: true
+    payee_contains: [" ", ","]
+  - name: Individuals (names withheld)
+    # Couples ("LAST, FIRST & FIRST") and estates, which a single name test doesn't catch.
+    # Matched by pattern so no resident's name is written in this public file.
+    payee_contains: [", ", " & ", " ESTATE"]
+    except_payees: ["MATULA & MATULA CONSTRUCTION", "RJ&M"]
+
+# Organizations whose names carry no INC/LLC-style word, so the rules above (and the "who got
+# paid" lists) would otherwise take them for people. Checked by hand on 2026-12-20.
+named_organizations:
+  - "CITIBANK, N.A."
+  - "RICHWOOD V.F.D."
+  - "BRAZOS RIVER FUELING"
+  - "TML INTERGOVERNMENTAL RISK POOL"
+  - "YAKLIN BRAZOSPORT"
+  - "GRAVES, HUMPHRIES, STAHL"
+  - "FACTS, THE"
+  - "VERIZON WIRELESS"
+  - "STALKER RADAR"
+  - "WATCHGUARD VIDEO"
+  - "RICHWOOD BEAUTIFICATION"
+  - "CLUTE POSTMASTER"
+  - "XEROX FINANCIAL SERIVCES"
+  - "TJ'S LUBE STOP"
+  - "T.J.'S LUBE STOP"
+  - "KILLUM PEST CONTROL"
+  - "SILSBEE TOYOTA"
+  - "EL CAMPO REFRIGERATION"
+  - "FRONTLINE ESSENTIALS"
+  - "CANTU'S REMODELING"
+  - "CAP FLEET UPFITTERS"
+  - "BIG KOUNTRY SHOOTING"
+  - "Y. TELLO FLOORCARE"
+  - "GULF COAST PAPER"
+  - "ANGLETON FEED"
+  - "COLLEY REFRIGERATION"
+  - "CHASE PAYMENTECH"
+  - "KONA ICE"
+  - "MAVERICKS CUSTOM CARTS"
+  - "GIFTS GALORE"
+  - "DIRECT EFFECT MARKETING"
+  - "LION TOTAL CARE"
+  - "ALLOUT OFFROAD"
+  - "HARLAND CLARKE CHECKS"
+  - "CROSSPOINT COMMUNICATIONS"
+  - "TALK ABOUT GOOD"
+  - "FERRARA FIRE APPARATUS"
+  - "GAME TIME"
+  - "XPRESS BILL PAY"
+  - "APPLIED CONCEPTS"
+  - "PARK PLACE"
+  - "TR'S LAWN CARE"
+  - "COASTAL IRRIGATION"
+  - "ON THE RIVER RESTAURANT"
+  - "PROMOTIONS UNLIMITED"
+  - "TASER INTERNATIONAL"
+  - "FOSTER FENCE"
+  - "CREDIT CARD FEES"
+  - "PLAYGROUNDS ETC"
+  - "COSME BODY SHOP"
+  - "FNB LOAN PAYMENT"
+  - "CHILL SPOT"
+  - "BEL FURNITURE"
+  - "JUMP RIDE N SLIDE"
+  - "ARMADILLO SPECIALTY CLEANING"
+  - "SAFE LIFE DEFENSE"
+  - "MCA- MOBILE COMMUNICATIONS AMERICA"
+  - "CUSTOM CAR AUDIO"
+
+# Withheld labels, one-time payees and the itemized card line: not organizations paid.
+unnamed_payee_pattern: 'names withheld|^BUSINESS CARD$|^RESIDENT$|^MISCELLANEOUS$|\(direct deposit'
+
+transactions:
+  payment_ids: false   # no payment number on most lines; payment ids are the file and row
+
+categories:
+  - name: Payroll
+    payee_starts_with: ["Payroll (direct deposit"]
+    description: >-
+      Pay for city employees, one amount per pay day (the registers don't say whether it is
+      gross or net pay), plus longevity pay. Complete from October 2022; missing before October
+      2020, and listed only to March 2021 and June 2022 in between.
+  - name: Pensions, health & payroll deductions
+    pass_through: true
+    payee_starts_with: [TEXAS MUNICIPAL RETIREMENT, TEXAS EMERGENCY SERVICES RETIREMENT, TML HEALTH,
+                        BLUE CROSS, UNITED HEALTH, TX HEALTH BENEFITS, INTERNAL REVENUE, OFFICE OF ATTORNEY GENERAL,
+                        ICMA-RC, HEALTH EQUITY, DEARBORN LIFE, AUL AMERICAN, AFLAC, GLOBE LIFE, UNUM]
+    description: >-
+      The city's and employees' contributions to the Texas Municipal Retirement System and the
+      firefighters' retirement system, health premiums (the Texas Municipal League pool, then
+      Blue Cross and UnitedHealthcare), payroll taxes sent to the IRS (listed from FY2019),
+      child support withheld from paychecks, and supplemental insurance and savings plans.
+  - name: Debt service
+    pass_through: true
+    payee_starts_with: [THE BANK OF NEW YORK, TRUIST GOVERNMENTAL, BB&T GOVERNMENTAL, FIRST NATIONAL BANK OF LAKE JACKSON,
+                        CADENCE EQUIPMENT, BANCORPSOUTH EQUIPMENT, CAPITAL ONE PUBLIC FUNDING, WELLS FARGO BANK,
+                        COMPUTERSHARE CORPORATE TRUST, FNB LOAN, "FNB 1342", FIRST STATE BANK OF CLUTE]
+    description: >-
+      Principal and interest on bonds and certificates of obligation (paid through The Bank of
+      New York Mellon, Computershare and Truist, formerly BB&T) and on loans and lease-purchases
+      for equipment, a fire truck and water meters.
+  - name: Other governments & agencies
+    pass_through: true
+    payee_equals: [BRAZORIA COUNTY]
+    payee_starts_with: [TX COMPTROLLER, BRAZORIA COUNTY APPRAISAL, BRAZORIA COUNTY TREASURER, BRAZORIA COUNTY CLERK,
+                        BRAZORIA COUNTY AUDITOR, BRAZORIA COUNTY TAX, BRAZORIA COUNTY WATER LAB,
+                        BRAZORIA COUNTY GROUNDWATER, BRAZORIA COUNTY SHERIFF, CITY OF CLUTE, CITY OF LAKE JACKSON, CITY OF ANGLETON,
+                        TCEQ, TEXAS COMMISSION ON, TEXAS DEPARTMENT, TEXAS DEPT, BRAZOS RIVER AUTHORITY,
+                        TEXAS WORKFORCE, DSHS, BRAZOSPORT ISD]
+    description: >-
+      State sales tax and court costs and fees collected by the city and sent to the Comptroller,
+      the county's appraisal district, engineering and storm-water shares, and services bought
+      from neighboring cities: Clute's wastewater treatment, transmission line lease and
+      ambulance, Lake Jackson's dispatch and Angleton's animal control.
+  - name: Utilities & garbage
+    payee_starts_with: [BRAZOSPORT WATER AUTHORITY, WASTE CONNECTIONS, TXU, NRG, CHAMPION ENERGY, CENTERPOINT,
+                        DIRECT ENERGY, RELIANT, CONSTELLATION]
+    description: >-
+      Treated water bought from the Brazosport Water Authority, residential garbage and
+      recycling service (Waste Connections), and electricity and gas for city buildings, wells and
+      lift stations.
+  - name: Construction, land & equipment
+    payee_contains: [CONSTRUCTION, CONTRACTORS, PAVING, CHEVROLET, " FORD", TOYOTA, MOTORS, APPARATUS, ROOFING, FENCE,
+                     ENGINEERING, EXCAVAT, UNDERGROUND, WATER WELL, ASPHALT, " MATERIAL", SURVEY]
+    payee_starts_with: [W.W. PAYTON, STRAND ASSOCIATES, FREESE AND NICHOLS, AMERICAN MATERIALS, VERNOR MATERIAL, MATULA, HYDRO RESOURCES,
+                        CERES ENVIRONMENTAL, TRUE NORTH, TEXAS MUNICIPAL AND INDUSTRIAL, PRECISION PUMP, ACT PIP,
+                        UTILITY SERVICE CO, TEX-CON, MOTOROLA, AXON, METRO FIRE, ROMCO, HAHN EQUIPMENT, MIKE SORRELL,
+                        NUECES POWER, REMINGTON SOLUTIONS, R.B. EVERETT, RJ&M, LIMECO, 210 DEVELOPMENT, WATER METER,
+                        AQUA METRIC, MERCER CONTROLS, CAP FLEET, SIDDONS-MARTIN, CRAFCO, PREFERRED INDUSTRIAL]
+    description: >-
+      Water and sewer plants and lines, streets, buildings and drainage built by contractors
+      (Matula & Matula, W.W. Payton, Preferred Industrial), their engineers (Strand Associates,
+      Freese and Nichols), Hurricane Beryl debris removal, and vehicles, fire apparatus, radios and
+      equipment.
+
+# Spending chart: categories bottom to top, each with its palette slot (1-7). The default
+# category goes on top in gray. Neighbors must not be a pair that fails the palette check.
+chart_stack:
+  Construction, land & equipment: 1
+  Debt service: 2
+  Pensions, health & payroll deductions: 3
+  Payroll: 7
+  Other governments & agencies: 5
+  Utilities & garbage: 6
+
+default_category: Everything else
+default_category_description: >-
+  All other payments: insurance (the Texas Municipal League pool, then a local agency), fuel,
+  parts and repairs, software, phones, legal and audit fees, grant administration, donations to
+  the volunteer fire department and the beautification group, a Chapter 380 rebate, the
+  credit-card bill (itemized as "Business card" through FY2020, one monthly payment to
+  Citibank since), refunds listed without names, and payments too briefly described to sort.
+
+# Spellings of one payee over time.
+payee_aliases:
+  Harding-Conley-Drawert-Tinch Insurance Agency, Inc: ["HCDT/ HARDING-CONLEY-DRAWERT-TINCH INSURANCE AGENCY, INC"]
+  ACT Piping and Supply, Inc: [ACT PIPE AND SUPPLY, INC.]
+  TJ's Lube Stop: [T.J.'S LUBE STOP]
+  Brazoria County Treasurer: [BRAZORIA COUNTY TREASURER c/o BC Eng.]
+  Matula & Matula Construction: [MATULA & MATULA CONSTRUCTION]
+
+# City-specific notes shown in the site's gaps panel.
+caveats:
+  - >-
+    The registers list payments to vendors, payroll, pension and health contributions, payroll
+    taxes (from FY2019) and bond and loan payments from the city's operating account. They give
+    no account, fund or department, so categories here are approximate.
+  - >-
+    Payroll is one amount per pay day (or two lines when a pay day had a second check run) and
+    isn't broken out by employee. Payroll lines are missing before October 2020, listed only
+    through March 2, 2021 in FY2021 and through June 23, 2022 in FY2022, and complete from FY2023.
+    Payroll taxes and pension contributions are listed in some of those years but not others
+    (the IRS is absent in FY2016–17, and TMRS in FY2020), so comparisons start in FY2023.
+  - >-
+    FY2016–18 registers run about a third the size of FY2019 and later. Whether the city's
+    spending grew or the early registers cover fewer payments isn't stated.
+  - >-
+    The city's credit-card purchases are itemized on a "Business card" line until FY2020; since
+    October 2020 the bill is one monthly payment to Citibank (and, from FY2025, US Bank), so what
+    was bought with the cards isn't listed.
+  - >-
+    The FY2024 register lists electronic payments and payroll twice for October through May and
+    the printed total counts them twice; they are counted once here. Two similar copies of
+    other lines may remain: lines with the same payee, date and amount are all kept.
+
+records_request:
+  name: City of Richwood, Public Information Request and Open Meetings Information (City Secretary)
+  url: https://richwoodtx.gov/office-of-the-city-secretary/public-information-request-and-open-meetings-information/
+records_asks:
+  - title: Payroll before FY2023
+    why: >-
+      Payroll appears in the registers only from October 2020 to March 2021, October 2021 to June
+      2022 and from FY2023, so earlier years' totals leave out most of the largest cost.
+    ask: >-
+      The City of Richwood's payroll disbursements (net pay, and the employer's payroll tax and
+      pension deposits) for each pay day from October 1, 2015 through September 30, 2022, as
+      totals by pay day, not by employee.
+  - title: What each payment was charged to
+    why: >-
+      The registers list payee, date, amount, a check or payment type and sometimes a short
+      purpose, but no fund, department or account.
+    ask: >-
+      The City of Richwood's accounts payable payment detail for fiscal years 2016 through 2026,
+      with, for each payment, the check or payment number, payee, date, amount, fund,
+      department and general ledger account. This request does not seek the names of private
+      individuals paid refunds or reimbursements.
+  - title: Contracts and approving votes for the largest payees
+    why: >-
+      Contractors and engineers were paid millions, but the registers don't cite a contract or
+      council action.
+    ask: >-
+      The contracts, change orders and the minutes or resolutions approving them for payments to
+      Matula & Matula Construction, W.W. Payton Corporation, Strand Associates, Preferred
+      Industrial Contractors and Ceres Environmental Services from October 1, 2018 through
+      September 30, 2026.

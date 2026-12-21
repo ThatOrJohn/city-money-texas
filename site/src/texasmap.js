@@ -25,7 +25,7 @@ const REGIONS = {
   "Hill Country": ["fredericksburg", "kerrville"],
   Austin: ["austin", "round_rock", "georgetown"],
   "San Antonio": ["san_antonio", "new_braunfels"],
-  Houston: ["houston", "liberty"],
+  Houston: ["houston", "liberty", "richwood"],
 };
 const OFFSETS = {
   Panhandle: [10, 0], "Permian Basin": [-10, 8], abilene: [-6, -3],
