@@ -42,7 +42,7 @@ Payments are cash going out, not the budget. Some payments are pass-throughs (he
 | Sales-tax revenue | Texas Comptroller, data.texas.gov [`vfba-b57j`](https://data.texas.gov/d/vfba-b57j) | Monthly, 2013 on, every Texas city |
 | Debt outstanding, population, tax rate | Texas Bond Review Board, data.texas.gov [`3qmf-seku`](https://data.texas.gov/d/3qmf-seku) | Yearly (as of Aug 31), FY2016 on, every Texas city |
 
-Known data problems (redacted amounts, date typos, truncated descriptions) are shown as gaps or corrections, never dropped. They are documented in [CLAUDE.md](CLAUDE.md) and covered by tests.
+Known data problems (redacted amounts, date typos, truncated descriptions) are shown as gaps or corrections, never dropped. They are documented per city in [docs/cities](docs/cities) and covered by tests.
 
 ## Running it
 
@@ -92,19 +92,20 @@ which ones are due a check.
 core/                 shared schema, normalization, categorization, build (nothing city-specific)
 sources/state/        statewide sources that work for any Texas city by name
 sources/cities/<city> per-city payments adapter + rules.yaml (categories, corrections, aliases, site copy)
-data/raw/             source files as downloaded
+data/raw/             source caches (committed); downloads that name residents stay local
 data/out/             build outputs (not committed): Parquet tables + site JSON
 site/                 static page (Vite, no framework, hand-written SVG charts)
 tests/                pytest
+docs/                 guidance, with source notes for each city in docs/cities/
 ```
 
-Adding a city means writing one adapter (`load_city`, returning `core.totals.CityPayments`) and one `rules.yaml` under `sources/cities/`, and registering it in `sources/cities/__init__.py`.
+Adding a city means writing one adapter (`load_city`, returning `core.totals.CityPayments`) and one `rules.yaml` under `sources/cities/`, registering it in `sources/cities/__init__.py`, and writing its source notes in `docs/cities/<city>.md`.
 
 ## Investigating city payments
 
 Open **Investigate** to compare payments to identifiable organizations, find a payee’s first appearance in the available records, or track the share received by the largest recipients. Start with the latest comparable complete fiscal year. Change the comparison, payment thresholds or category, open the payee’s history, or export the filtered results. The address bar holds the selected filters.
 
-**Payment search** searches individual lines for Abilene, Arlington, Belton, College Station, DeSoto, El Campo, Georgetown, Granbury, Kerrville, Liberty, Monahans, New Braunfels, Pampa, Round Rock, South Padre Island, Troup, Van and Waco. Combine a text query with dates, dollars, fiscal year and the fields available for that city. A check can contain multiple lines. The source and records-request links help readers verify what a line represents. Austin, Dallas and Houston support searching grouped totals by published expense or account labels. **Sources** lists reporting periods, available fields and the original records for each city. The city overviews still provide sales tax, debt, pass-through and department context.
+**Payment search** searches individual lines for Abilene, Arlington, Belton, College Station, DeSoto, El Campo, Georgetown, Granbury, Kerrville, Liberty, Lufkin, Monahans, New Braunfels, Pampa, Richwood, Round Rock, South Padre Island, Troup, Van and Waco. Combine a text query with dates, dollars, fiscal year and the fields available for that city. A check can contain multiple lines. The source and records-request links help readers verify what a line represents. Austin, Dallas and Houston support searching grouped totals by published expense or account labels. **Sources** lists reporting periods, available fields and the original records for each city. The city overviews still provide sales tax, debt, pass-through and department context.
 
 The site reads static files and can be served from a subdirectory. To preview the production build from the repository root:
 

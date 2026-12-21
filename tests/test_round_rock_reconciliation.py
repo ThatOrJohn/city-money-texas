@@ -5,7 +5,7 @@ import pytest
 
 from core.schema import validate_payments
 
-# CLAUDE.md targets. With both payroll date typos corrected, each FY equals its own annual file.
+# docs/cities/round_rock.md targets. With both payroll date typos corrected, each FY equals its own annual file.
 TARGETS = {
     2023: (20_329, 360_762_556.77),
     2024: (20_738, 372_581_564.96),
@@ -87,7 +87,7 @@ def test_check_numbers_and_payment_method(rr_payments):
     assert any("BRAZOS RIVER" in p for p in wires)
 
 
-# Category totals ($M): the CLAUDE.md sanity table.
+# Category totals ($M): the docs/cities/round_rock.md sanity table.
 CATEGORY_TOTALS = {
     "Council-approved contracts": (38.6, 49.9, 160.1, 238.6),
     "Payroll": (63.0, 68.5, 72.8, 80.8),

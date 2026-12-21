@@ -12,7 +12,7 @@ The overview and Investigate use the same build-time eligibility rules. Tests co
 
 The shared public-line projection in `core/payment_search.py` feeds the existing payee shards and the new fiscal-year search partitions. Each partition includes compact payee and alias entries, signed line amounts, dates, and source-supported fields. The partition directory in the city summary declares which fields exist and which dates each file covers. Withholding remains upstream of public assets. The shared projection also clears descriptions and derived references for hidden labels. Redacted amounts remain null, including in CSV. Check numbers and line identifiers are shown only for sources that publish payment identifiers.
 
-The search landing loads the city summary and directory. On submit or when opening a saved query, a Web Worker requests only the fiscal years overlapping the selected filters, caches decoded records for the tab, and returns one page at a time. The worker builds complete exports from the filtered records. Reference grouping keeps multi-reference lines together to avoid double counting. Reference links search across available years. Abilene, Arlington, College Station, New Braunfels, Round Rock and Waco support line search. Austin, Dallas and Houston also support spending-purpose search using a separate `purposes.json` asset. It groups reported amounts by payee, fiscal year and published expense or account labels, with commodity or project detail where available. These groups describe published totals. San Antonio's source report provides monthly totals. The other adapters publish annual aggregate data on this site.
+The search landing loads the city summary and directory. On submit or when opening a saved query, a Web Worker requests only the fiscal years overlapping the selected filters, caches decoded records for the tab, and returns one page at a time. The worker builds complete exports from the filtered records. Reference grouping keeps multi-reference lines together to avoid double counting. Reference links search across available years. Twenty cities support line search ([table](#investigative-capabilities-december-2026-snapshot)). Austin, Dallas and Houston also support spending-purpose search using a separate `purposes.json` asset. It groups reported amounts by payee, fiscal year and published expense or account labels, with commodity or project detail where available. These groups describe published totals. San Antonio's source report provides monthly totals. The other adapters publish annual aggregate data on this site.
 
 ## Measurements
 
@@ -26,22 +26,42 @@ Local build with the repository's cached source records. Gzip figures are estima
 | Waco search partitions | 123,277 lines across five files | 13.26 MB | 1.30 MB |
 | College Station search partitions | 234,901 lines across seven files | 37.6 MB | 3.05 MB |
 
-The largest single-year search partition in this build is College Station's FY2026, about 6.57 MB raw and 530 KB gzipped (before College Station: 3.52 MB and 355 KB). A local Node 24 run read, parsed and decoded an entire city in about 200 ms. A cached text filter, sort and count took 12–21 ms. Those timings exclude network latency and browser rendering.
+The largest single-year search partition in this build is College Station's FY2026, about 6.64 MB raw and 570 KB gzipped on 2026-12-21. A local Node 24 run read, parsed and decoded an entire city in about 200 ms. A cached text filter, sort and count took 12–21 ms. Those timings exclude network latency and browser rendering.
 
 A second orientation of the public data keeps payee lookup and line search independent, at the cost of roughly 22.5 MB in static build output. Fiscal-year partitions cut request count and scope for date-bound queries. A term index could improve broad searches on larger future datasets, but would add a publication schema, additional privacy tests and more work for non-text filters. Measure real all-year transfer as line coverage grows before adding another index.
+
+Every page resolves its city the same way (`resolveCity` in `site/src/city-model.js`): a listed `?city=`, then the city saved in this browser, then none. Pages that need a city show a "Choose your city" prompt instead of picking one.
 
 See [the roadmap](ROADMAP.md) for payment identity, cross-city aliases, local workspaces and project attribution.
 
 ## Investigative capabilities (December 2026 snapshot)
 
-| Cities | Patterns | Payment numbers | Departments on lines | Council references |
+Checked against `availability.json` on 2026-12-21. The 20 cities below publish payment lines, so they have payment search, Patterns and month-by-month views. Without payment numbers, Patterns groups lines rather than whole payments. College Station is the only city with invoice equality.
+
+| City | Payment numbers | Departments on lines | Descriptions | Council references |
 |---|---|---|---|---|
-| Round Rock | Yes | Yes | No | Yes |
-| College Station | Yes, including invoice equality | Yes | Yes | No |
-| Waco | Lines | No | No | Yes |
-| Abilene | Lines | No | Yes | No |
-| Arlington and New Braunfels | Lines | No | No | No |
-| Remaining cities | Annual investigation | No | No | No |
+| Abilene | No | Yes | Yes | No |
+| Arlington | No | No | Yes | No |
+| Belton | Yes | Yes | No | No |
+| College Station | Yes | Yes | Yes | No |
+| DeSoto | Yes | No | Yes | No |
+| El Campo | Yes | No | Yes | No |
+| Georgetown | No | Yes | Yes | No |
+| Granbury | Yes | Yes | Yes | No |
+| Kerrville | No | No | Yes | No |
+| Liberty | Yes | No | No | No |
+| Lufkin | Yes | No | Yes | No |
+| Monahans | Yes | No | Yes | No |
+| New Braunfels | No | No | Yes | No |
+| Pampa | Yes | No | No | No |
+| Richwood | No | No | Yes | No |
+| Round Rock | Yes | No | Yes | Yes |
+| South Padre Island | Yes | No | Yes | No |
+| Troup | Yes | No | Yes | No |
+| Van | No | No | Yes | No |
+| Waco | No | No | Yes | Yes |
+
+Amarillo, Austin, Corpus Christi, Dallas, Fort Worth, Fredericksburg, Houston, Midland and San Antonio have annual totals only.
 
 Use summary.payment_search at runtime. Its anonymous array excludes anonymous labels from pattern analysis. An optional twelfth search tuple value encodes invoice equality within one payee for that build. Existing payee shards are unchanged. The city worker returns pages of 30 group summaries, sending lines only on expansion. CSV includes all matched groups. Projects reads all line years for one city to connect references. Only the statewide vendor route loads the [directory and detail shards](vendors.md). Local [workspace](workspace.md) records never enter the publisher.
 
