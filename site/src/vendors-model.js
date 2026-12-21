@@ -15,17 +15,46 @@ export function directory({rows, cities, registry}) {
       group = {key, name: identity || name, evidence: identity && registry[identity], shard, records: []};
       groups.set(key, group);
     }
-    const years = [];
-    let total = 0;
-    for (let i = 0; i < history.length; i += 2) {
-      years.push(history[i]);
-      total += history[i+1];
-    }
     const published = synthetic ? variants : variants ? [name, ...variants] : [name];
-    group.records.push({city, name, history, years, published, info: cities[city],
-      first: years[0], last: years.at(-1), total});
+    // A reviewed organization can have several payee names in one city. Keep one record per city
+    // so cities, first years and shares count once.
+    const same = identity && group.records.find(r => r.city === city);
+    if (same) {
+      same.names.push(name);
+      same.published.push(...published.filter(n => !same.published.includes(n)));
+      Object.assign(same, totals(addHistories(same.history, history)));
+      continue;
+    }
+    group.records.push({city, names: [name], published: [...published], info: cities[city], ...totals(history)});
   }
   return groups;
+}
+
+function totals(history) {
+  const years = [];
+  let total = 0;
+  for (let i = 0; i < history.length; i += 2) {
+    years.push(history[i]);
+    total += history[i+1];
+  }
+  return {history, years, first: years[0], last: years.at(-1), total};
+}
+
+// Both lists alternate fiscal year and cents in year order. A year missing from both stays absent.
+function addHistories(a, b) {
+  const sums = new Map();
+  for (const list of [a, b]) {
+    for (let i = 0; i < list.length; i += 2) sums.set(list[i], (sums.get(list[i]) || 0) + list[i+1]);
+  }
+  return [...sums].sort((x, y) => x[0]-y[0]).flat();
+}
+
+// Shard entries are [categories, departments, [first date, last date] or null], one per payee name.
+export function combineDetails(entries) {
+  const union = i => [...new Set(entries.flatMap(e => e[i]))].sort();
+  const dates = entries.map(e => e[2]);
+  return [union(0), union(1), dates.every(Boolean)
+    ? [dates.map(d => d[0]).sort()[0], dates.map(d => d[1]).sort().at(-1)] : null];
 }
 
 export function annualAmount(record, year) {
