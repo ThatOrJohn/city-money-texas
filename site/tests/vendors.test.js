@@ -33,3 +33,13 @@ test("reviewed groups preserve cents, years and comparable cohorts", () => {
   assert.equal(search(groups,Object.fromEntries(new URLSearchParams("q=Acme&order=growth&year=2025")))[0].score,199);
   assert.equal(search(groups,{order:"growth",year:2024}).length,0);
 });
+
+test("first appearances use full history and count only starts in the selected year", () => {
+  const groups = directory({cities: {...cities, c: cities.a}, rows: [
+    ...rows, ["c","Acme Inc",[],false,{2025:10},null,1],
+  ]});
+  assert.equal(search(groups,{order:"starts",year:"2025"}).length,0);
+  assert.equal(search(groups,{order:"starts",year:"2024"})[0].score,2);
+  assert.equal(search(groups,{local:"c",year:"2025"}).length,1);
+  assert.equal(search(groups,{local:"a"}).length,0);
+});

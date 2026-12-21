@@ -10,6 +10,6 @@
 ## Next work
 
 - Validate timing and description heuristics against additional invoices. Check whether service groups match documented subscriptions before trying to detect unexpected continuations.
-- Review more organizations with documented identifiers. Measure directory load before adding cities. Keep candidate names separate and protect personal and redacted records.
+- Review more organizations with documented identifiers. Repeat the [29-city directory benchmark](vendors.md#29-city-benchmark) as coverage grows and measure browser rendering on slower devices. Keep candidate names separate and protect personal and redacted records.
 - Add persistent source-native line keys where available. Consider IndexedDB for investigations larger than browser storage and file limits.
 - Verify signed agreements, scopes, approved changes, retainage and funding splits. Add authorization comparisons only after reconciling the entire payment history. Review optional sources independently of the register pipeline.

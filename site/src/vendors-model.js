@@ -62,7 +62,11 @@ export function search(groups, filters) {
   const result = [];
   const raw = (filters.q || "").trim().toUpperCase();
   const term = normalize(raw);
+  const reviewedOnly = filters.order === "growth" || filters.order === "share";
+  const multiCity = reviewedOnly || filters.order === "starts" || filters.local;
   for (const group of groups.values()) {
+    if (reviewedOnly && !group.evidence) continue;
+    if (multiCity && group.records.length < 2) continue;
     const how = match(group, raw, term);
     if (!how || group.records.length < +filters.cities) continue;
     const summary = summarize(group, Number(filters.year));
@@ -70,11 +74,21 @@ export function search(groups, filters) {
     const {records, share, growth} = summary;
     if (records.length < +filters.cities || records[0].amount < Math.round(Number(filters.minimum || -Infinity)*100) ||
         records.some(r => r.info.complete.length < +filters.history)) continue;
-    const starts = records.map(r => r.first);
-    if (filters.local && !records.some(r => r.city === filters.local && r.first > Math.min(...group.records.map(record => record.first))
-      && (!filters.year || r.first === +filters.year))) continue;
-    const simultaneous = Math.max(...starts.map(y => (!filters.year || y === +filters.year)
-      ? starts.filter(v => v === y).length : 0));
+    if (filters.local) {
+      const earliest = Math.min(...group.records.map(r => r.first));
+      if (!records.some(r => r.city === filters.local && r.first > earliest
+        && (!filters.year || r.first === +filters.year))) continue;
+    }
+    let simultaneous = 0;
+    if (filters.order === "starts") {
+      const counts = new Map();
+      for (const {first} of records) {
+        if (filters.year && first !== +filters.year) continue;
+        const count = (counts.get(first) || 0) + 1;
+        counts.set(first, count);
+        simultaneous = Math.max(simultaneous, count);
+      }
+    }
     const scores = {starts: simultaneous, growth, share, amount: records[0].amount, cities: records.length};
     const score = Object.hasOwn(scores, filters.order) ? scores[filters.order] : scores.cities;
     if (score == null || (filters.order === "starts" && score < 2) ||

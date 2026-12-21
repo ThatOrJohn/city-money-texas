@@ -22,3 +22,11 @@ Only explicit city and payee pairs in [the review registry](../core/vendor-links
 `uv run python -m core.build` writes the directory after city outputs. Rebuild just this index with `uv run python -m core.vendors`. The site copy step includes the directory. No other page requests this data. One name and annual index supports all rankings and a profile loads one of 32 hash shards containing categories, departments and date bounds. These come from the public annual and line files, never private source rows.
 
 December 2026 local build, 15 cities, 51,112 city payees. Standalone generation took 1.7–2.2 seconds. The dedicated page’s index was 5.20 MB raw, 1.45 MB gzip estimate. Total directory occupied 8.1 MiB. Profile shards were about 100 KB each before compression. A local Node run grouped the directory in 158 ms, ranked all names in 31–85 ms and filtered “Lower Colorado” in 6 ms, excluding network and DOM work. Size grows with city payees and observed years. For substantially larger archives consider precomputing common rankings and deferring annual amounts to narrower partitions. Full fuzzy search and a statewide transaction download would add significant cost.
+
+### 29-city benchmark
+
+After rebuilding the index, run `node scripts/benchmark-vendors.mjs` from the repository root. It reports the first run and the median of five subsequent runs using the site’s search code. File reads, network transfer and browser rendering are excluded.
+
+The December 2026 build contained 61,788 city payees. The index was 6.27 MB (1.73 MB gzip estimate). The index and 32 profile shards totaled 10.58 MB, with the largest shard at 151 KB. On Node 24.13.1, median parsing took 25 ms and grouping took 164 ms. Ranking by city count took 70 ms, ranking by amount took 47 ms and searching “Lower Colorado” took 8 ms.
+
+Skipping ineligible groups before calculating summaries reduced median growth and concentration ranking times from about 11 ms each to 1–2 ms each. Counting first appearances once per year for multi-city groups reduced that ranking from 16 ms to 5 ms. These are local measurements and vary across runs. Grouping still accounts for the largest measured part of the default listing.
