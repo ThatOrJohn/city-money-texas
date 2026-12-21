@@ -53,7 +53,8 @@ PAYROLL_LABEL = "Payroll (direct deposit and checks)"
 # account numbers, addresses and residents' names.
 COMMON_DESCRIPTION = 25
 # "LAST, FIRST & FIRST": a couple. No business name has this shape (checked on 2026-12-21).
-COUPLE = re.compile(r"^[A-Z'. -]+, [A-Z'. -]+ & [A-Z'. -]+$")
+# Letters are Unicode, and "AND" or "/" count as "&"; whitespace is collapsed before matching.
+COUPLE = re.compile(r"^[^\W\d_'. -]*[\w'. -]+, [\w'. -]+ (?:&|AND|/) [\w'. -]+$")
 METHODS = {"ACH": "ACH", "WIRE": "Wire", "PR": "Payroll", "DD": "Payroll", "PAYROLL": "Payroll",
            "AUTODRAFT": "Bank draft"}
 
@@ -190,7 +191,7 @@ def seed(raw_dir: Path, rules: dict[str, Any]) -> tuple[pd.DataFrame, dict[str, 
     counts = norm[norm != ""].value_counts()
     common = set(counts[(counts >= COMMON_DESCRIPTION) & ~counts.index.str.contains(r"\d")].index)
     out, withheld = withhold_private(df, rules)
-    couples = withheld.isna() & df["payee_raw"].fillna("").str.upper().str.strip().str.match(COUPLE)
+    couples = withheld.isna() & df["payee_raw"].fillna("").str.upper().str.replace(r"\s+", " ", regex=True).str.strip().str.match(COUPLE)
     label = next(r["name"] for r in rules["withhold_payees"] if r.get("payee_may_be_person"))
     withheld[couples] = label
     out.loc[couples, ["payee_raw", "description_raw"]] = [label, None]
