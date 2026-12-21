@@ -16,7 +16,7 @@ const modes={
   cluster:["Clusters","Which payees received several payments close together?","Each entry appears in one qualifying window at most. Bounds include both ends. The reference is your benchmark. Installments, milestones and separate purchases can all produce clusters. Check purchase orders."],
   distribution:["Distribution","Where do amounts concentrate?","Bins start at the lower bound shown and exclude the upper bound. Empty bins are omitted. A peak can reflect standard rates. Compare price schedules and invoices."],
   close:["Fiscal close","Who was paid near year-end?","Compare the last days of each fiscal year with that year’s recorded net. Renewals, debt service, construction milestones and accounting closeout can affect timing. Check payment schedules."],
-  recurring:["Recurring","Which payees return at similar prices?","Estimates use at least three dates and the spacing between entries. A gap may reflect missing records. Compare the first and last amounts and check renewal terms before drawing conclusions."]
+  recurring:["Recurring","Which payees return at similar prices?","Compare prices across at least three dates. Service groups use published descriptions and departments, ignoring common billing dates. Missing or identical descriptions can combine subscriptions. Check invoices before assuming a renewal."]
 };
 const params=new URLSearchParams(location.search);
 const mode=Object.hasOwn(modes,params.get("mode"))?params.get("mode"):"repeat";
@@ -53,7 +53,11 @@ function setup(s){
   function num(label,name,value,min=0,step="1",parent=main){
     field(parent,label,name,"number",value,{step,min,required:value!==""});
   }
-  if(!repeat&&!close&&fields.payment_id) field(main,"Count by","basis",["Payments","Lines"]);
+  if(!repeat&&!close&&fields.payment_id) field(main,"Count by","basis",["Payments","Lines"],mode==="recurring"?"Lines":"Payments");
+  if(mode==="recurring"){
+    const choices=fields.description||fields.department?[fields.department?(fields.description?"Payee, service and department":"Payee and department"):"Payee and service","Payee only"]:["Payee only"];
+    field(main,"Group by","series",choices);
+  }
   if(close){
     field(main,"Group by","by",["payee","category",...(fields.department?["department"]:[])]);
     field(main,"Last days","days",["7","14","30","60","90"],"30");
@@ -112,6 +116,11 @@ function setup(s){
   tools.append(h("p",{class:"note"},p.basis==="Payments"?"Whole payments by payee, date and number. All lines must match. ":"Counting lines. One payment may have several lines. ",
     "Unnamed groups and unpublished amounts excluded. ",partial.length?"Partial coverage in FY"+partial.join(", FY")+". ":"",
     repeat?"Similar ignores case, punctuation and changing digits. Invoice matches ignore amount and description.":""));
+  if(close){
+    for(const [fy,reason] of Object.entries(calendar.incomplete_years||{})){
+      tools.append(h("p",{class:"note"},"FY"+fy+" · "+reason+". Comparisons using this year are withheld."));
+    }
+  }
   const worker=new Worker(new URL("./pattern-worker.js",import.meta.url),{type:"module"});
   worker.onerror=fail;
   const waiting=new Map();
@@ -155,6 +164,7 @@ function setup(s){
       const index=page*30+i;
       const summary=h("summary",{},h("b",{},money(g.total)),h("strong",{},g.name),
         h("small",{},g.first+" – "+g.last+" · "+g.lines+(g.lines===1?" line · ":" lines · ")+(g.payments==null?"Distinct payments unknown":g.payments+" distinct payment"+(g.payments===1?"":"s"))),
+        g.service&&h("small",{},"First entry · "+g.service),
         g.note&&h("small",{},g.note),
         dist&&h("span",{class:"measure"+(g.note?" selected":""),style:"width:"+100*scale(measure(g))/peak+"%"}));
       if(g.distribution) summary.append(h("small",{},g.distribution.map((n,j)=>n+[" below"," at"," above"][j]).join(" · ")+" "+money(p.ref*100)),

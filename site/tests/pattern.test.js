@@ -58,3 +58,48 @@ test("a same-check window cannot consume a later separate-payment match",()=>{
     {fiscal_years:[2026],complete:[true],fiscal_year_start_month:10});
   assert.match(g.note,/comparison withheld/);
 });
+test("a missing register explains both affected closes even without prior matches",()=>{
+  const calendar={fiscal_year_start_month:10,complete:[false,true],fiscal_years:[2025,2026],
+    incomplete_years:{2025:"no register was posted for June 2025"}};
+  const options={mode:"close",days:7};
+  const current=row("2026-09-30",10);
+  const results=analyze([row("2025-09-30",5),current],options,calendar);
+  assert.match(results.find(g=>g.total===500).note,/June 2025.*comparison withheld/);
+  const note=results.find(g=>g.total===1000).note;
+  assert.match(note,/of annual net.*unavailable.*FY2025.*June 2025/);
+  assert.equal(analyze([current],options,calendar)[0].note,note);
+});
+
+const recurring={mode:"recurring",count:3,tolerance:5,unit:"%"};
+const subscription=(plan,department="Library")=>["01","02","03"].map(month=>({
+  ...row("2026-"+month+"-10",100),description:plan+" 2026-"+month+"-01",department
+}));
+test("recurring separates same-price plans and departments before estimating timing",()=>{
+  const lines=[...subscription("Plan 1"),...subscription("Plan 2"),...subscription("Plan 1","Parks")];
+  const groups=analyze(lines,recurring);
+  assert.equal(groups.length,3);
+  assert.equal(new Set(groups.map(g=>g.service)).size,3);
+  for(const g of groups){
+    assert.equal(g.total,30000);
+    assert.match(g.note,/Monthly estimate/);
+  }
+  const [combined]=analyze(lines,{...recurring,series:"Payee only"});
+  assert.equal(combined.total,90000);
+  assert.match(combined.note,/Monthly estimate/);
+});
+test("bundled payments stay intact across reordered lines",()=>{
+  const a=subscription("A"), b=subscription("B");
+  const groups=analyze([a[0],b[0],b[1],a[1],a[2],b[2]],{...recurring,basis:"Payments"});
+  assert.equal(groups.length,1);
+  assert.equal(groups[0].count,3);
+  assert.equal(groups[0].total,60000);
+  assert.match(groups[0].service,/A .*B /);
+});
+test("unknown services stay separate and two dates cannot establish recurrence",()=>{
+  const unknown=subscription("").map(r=>({...r,description:null}));
+  const named=subscription("Cloud");
+  const groups=analyze([...unknown,named[0],named[0],named[1]],recurring);
+  assert.equal(groups.length,1);
+  assert.match(groups[0].service,/Service unknown/);
+  assert.equal(groups[0].count,3);
+});

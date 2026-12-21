@@ -78,12 +78,16 @@ function yearEnd(items,p,calendar,missing){
       const m=calendar.fiscal_year_start_month;
       const end=Date.UTC(+fy+(m===1?1:0),m-1,1)/86400000;
       const last=annual.filter(x=>end-x.day>0 && end-x.day<=+p.days);
-      const full=calendar.complete[calendar.fiscal_years.indexOf(fy)] && !p.from && !p.to
+      const gap=calendar.incomplete_years?.[fy];
+      const priorGap=calendar.incomplete_years?.[fy-1];
+      const full=!gap && calendar.complete[calendar.fiscal_years.indexOf(fy)] && !p.from && !p.to
         && !incomplete.has(JSON.stringify([fy,key]));
       const total=sum(last);
-      const comparable=full && prior?.fy===fy-1 && prior.full && prior.total!=null;
-      const change=comparable ? money(total-prior.total)+(prior.total>0?" ("+percent(100*(total-prior.total)/prior.total)+")":"") : "unavailable";
-      const note=full ? (sum(annual)>0?percent(100*total/sum(annual))+" of annual net":"Share unavailable")+" · Change from prior close "+change :
+      const comparable=full && !priorGap && prior?.fy===fy-1 && prior.full && prior.total!=null;
+      const unavailable=priorGap ? "unavailable (FY"+(fy-1)+" · "+priorGap+")" : "unavailable";
+      const change=comparable ? money(total-prior.total)+(prior.total>0?" ("+percent(100*(total-prior.total)/prior.total)+")":"") : unavailable;
+      const note=gap ? "Partial FY"+fy+" · "+gap+" · comparison withheld" :
+        full ? (sum(annual)>0?percent(100*total/sum(annual))+" of annual net":"Share unavailable")+" · Change from prior close "+change :
         "Partial, redacted or date-filtered year · comparison withheld";
       if(last.length) out.push(summarize((key||"Unpublished")+" · FY"+fy,last,note,{
         trend:Array.from(group(annual,x=>x.rows[0].date.slice(0,7)),([month,x])=>[month,sum(x)])}));
@@ -105,9 +109,33 @@ function matchBands(list,p){
   return bands.map(b=>b.items.sort(chronological));
 }
 
+// Keep account and plan numbers. Only mask recognizable billing dates.
+function serviceText(value){
+  return (value||"").toLowerCase()
+    .replace(/\b(?:20\d\d[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/](?:20)?\d\d)\b/g," ")
+    .replace(/\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?[ ,/-]+20\d\d\b/g," ")
+    .replace(/\b(subscription|renewal)\s+20\d\d$/,"$1")
+    .replace(/\s+/g," ").trim();
+}
+
+function serviceKey(item){
+  // A whole payment stays intact even when it bundles several services.
+  const parts=item.rows.map(r=>JSON.stringify([r.department||"",serviceText(r.description)]));
+  return JSON.stringify([...new Set(parts)].sort());
+}
+
+function serviceLabel(item){
+  const labels=new Set(item.rows.map(r=>[r.department,serviceText(r.description) ?
+    r.description : "Service unknown"].filter(Boolean).join(" · ")));
+  return [...labels].slice(0,2).join(" + ")+(labels.size>2?" + more":"");
+}
+
 function repeats(name,list,p){
   const out=[];
+  const series=p.mode==="recurring";
+  const split=series && p.series!=="Payee only";
   const signature=x=>{
+    if(series) return split?serviceKey(x):"*";
     const r=x.rows[0];
     if(p.match==="Invoice") return r.invoiceMatch;
     if(p.match==="Exact") return r.description;
@@ -118,16 +146,17 @@ function repeats(name,list,p){
     if(!key) continue;
     for(const band of (p.match==="Invoice"?[set]:matchBands(set,p))){
       if(band.length<+p.count) continue;
-      const series=p.mode==="recurring";
       const candidates=series?[band]:windows(band,+p.days,+p.count,-Infinity,p.separate);
       for(const batch of candidates){
-        const rows=batch.flatMap(x=>x.rows);
-        if(series && new Set(rows.map(r=>r.date)).size<3) continue;
         const g=summarize(name,batch,"");
         if(series){
-          g.note=rhythm(batch)+" · Typical "+money(g.typical)+" · First to last "+money(batch[0].value)+" → "+money(batch.at(-1).value);
+          const dates=batch.filter((x,i)=>!i || x.day!==batch[i-1].day);
+          if(dates.length<3) continue;
+          if(split) g.service=serviceLabel(batch[0]);
+          g.note=rhythm(dates)+" · Typical "+money(g.typical)+" · First to last "+money(batch[0].value)+" → "+money(batch.at(-1).value);
           g.trend=Array.from(group(batch,x=>x.rows[0].date.slice(0,7)),([month,x])=>[month,sum(x)]);
         }else{
+          const rows=g.rows;
           const desc=new Set(rows.map(r=>r.description));
           const credit=rows.some(r=>r.amount<0 && r.date>=rows.find(x=>x.amount>0)?.date);
           g.note=[g.payments===1?"Repeated lines on one payment":g.payments?"Separate payments":"Payment numbers unavailable",
