@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {directory, normalize, search, summarize} from "../src/vendors-model.js";
+import {combineDetails, directory, normalize, search, summarize} from "../src/vendors-model.js";
 
 const cities = {a:{complete:[2024,2025]},b:{complete:[2024,2025]}};
 const rows = [
@@ -32,6 +32,32 @@ test("reviewed groups preserve cents, years and comparable cohorts", () => {
   assert.equal(summarize(group,2026),null);
   assert.equal(search(groups,Object.fromEntries(new URLSearchParams("q=Acme&order=growth&year=2025")))[0].score,199);
   assert.equal(search(groups,{order:"growth",year:2024}).length,0);
+});
+
+test("several reviewed spellings in one city count as one city", () => {
+  const groups = directory({cities, registry:{Acme:{reason:"fixture"}}, rows:[
+    ["a","Acme Inc",1,[2024,100],[],false,"Acme"],
+    ["a","ACME CO",1,[2023,5,2024,50,2025,0],["Acme Co."],false,"Acme"],
+    ["b","Acme Inc",1,[2024,100,2025,200],[],false,"Acme"],
+  ]});
+  const group = groups.get("review:Acme");
+  assert.equal(group.records.length,2);
+  const [a] = group.records;
+  assert.deepEqual(a.names,["Acme Inc","ACME CO"]);
+  assert.deepEqual(a.published,["Acme Inc","ACME CO","Acme Co."]);
+  assert.deepEqual(a.history,[2023,5,2024,150,2025,0]);
+  assert.equal(a.first,2023);
+  const summary = summarize(group);
+  assert.equal(summary.combined,455);
+  assert.equal(summary.growth,-50);
+  assert.equal(search(groups,{cities:"3"}).length,0);
+  assert.equal(search(groups,{q:"ACME CO"})[0].how,"Exact published name");
+});
+
+test("details of several spellings combine without inventing dates", () => {
+  assert.deepEqual(combineDetails([[["B"],[],["2024-02-01","2024-03-01"]],[["A","B"],["Parks"],["2023-01-01","2024-01-01"]]]),
+    [["A","B"],["Parks"],["2023-01-01","2024-03-01"]]);
+  assert.deepEqual(combineDetails([[["A"],[],null]]),[["A"],[],null]);
 });
 
 test("first appearances use full history and count only starts in the selected year", () => {

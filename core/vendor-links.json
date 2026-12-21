@@ -4,54 +4,1380 @@
       "abilene": "LOWER COLORADO RIVER AUTHORITY",
       "amarillo": "LOWER COLORADO RIVER AUTHORITY",
       "arlington": "LOWER COLORADO RIVER AUTHORITY",
-      "austin": "LOWER COLORADO RIVER AUTHORITY",
+      "austin": [
+        "LCRA",
+        "LOWER COLORADO RIVER AUTHORITY"
+      ],
       "corpus_christi": "LOWER COLORADO RIVER AUTHORITY",
+      "dallas": "LOWER COLORADO RIVER AUTHORITY/ ENVIRONMENTAL LABORATORY SER",
+      "desoto": "LOWER COLORADO RIVER AUTHORITY",
+      "el_campo": [
+        "LCRA",
+        "LOWER COLORADO RIVER"
+      ],
       "fort_worth": "LOWER COLORADO RIVER AUTHORITY",
       "fredericksburg": "Lower Colorado River Authority",
+      "georgetown": "Lower Colorado River Authority",
+      "granbury": "LOWER COLORADO RIVER AUTHORITY",
       "houston": "LOWER COLORADO RIVER AUTHORITY",
+      "liberty": "LOWER COLORADO RIVER AUTHORITY",
       "midland": "LOWER COLORADO RIVER AUTHORITY",
+      "monahans": "Lower Colorado River Authority",
       "new_braunfels": "LOWER COLORADO RIVER AUTHORITY",
-      "round_rock": "LOWER COLORADO RIVER AUTHORITY"
+      "pampa": "LOWER COLORADO RIVER AUTHORITY",
+      "richwood": "LOWER COLORADO RIVER AUTHORITY",
+      "round_rock": [
+        "ENVIRONMENTAL LABORATORY SERVICES-LCRA",
+        "LOWER COLORADO RIVER AUTHORITY"
+      ],
+      "troup": "LOWER COLORADO RIVER ATHORITY",
+      "van": "Lower Colorado River Authority",
+      "waco": "LOWER COLORADO RIVER AUTHORITY-LCRA"
     },
-    "reason": "Full public agency name in city payee fields, reviewed December 2026. Short forms are search aids only.",
+    "reason": "Public agency named in full or by its own abbreviation in city payee fields, reviewed December 2026.",
     "source": "https://www.lcra.org/about/overview/",
     "aliases": [
       "LCRA"
-    ]
+    ],
+    "match": "^LOWER COLORADO RIVER|\\bLCRA\\b",
+    "excluded": {
+      "LCRA Transmission Services Corporation": "Separate nonprofit corporation that owns LCRA's transmission lines",
+      "Lcra ...#6382": "College Station cuts names to five characters"
+    }
   },
   "Texas Department of Transportation": {
     "members": {
       "abilene": "TEXAS DEPARTMENT OF TRANSPORTATION",
-      "amarillo": "TEXAS DEPARTMENT OF TRANSPORTATION",
-      "austin": "TEXAS DEPARTMENT OF TRANSPORTATION",
-      "corpus_christi": "TEXAS DEPARTMENT OF TRANSPORTATION",
-      "dallas": "TEXAS DEPARTMENT OF TRANSPORTATION",
+      "amarillo": [
+        "TEXAS DEPARTMENT OF TRANSPORTA",
+        "TEXAS DEPARTMENT OF TRANSPORTATION"
+      ],
+      "arlington": [
+        "TEXAS DEPT OF TRANSPORTATION",
+        "TXDOT"
+      ],
+      "austin": [
+        "TEXAS DEPARTMENT OF TRANSPORTATION",
+        "TEXAS DEPT OF TRANSPORTATION"
+      ],
+      "belton": "Texas Department of Transportation",
+      "corpus_christi": [
+        "TEXAS DEPARTMENT OF TRANSPORTATION",
+        "TX Dept of Transport Finance",
+        "TX Dept of Transportation",
+        "Texas Dept of Transporation"
+      ],
+      "dallas": [
+        "TEXAS DEPARTMENT OF TRANSPORTATION",
+        "TEXAS DEPARTMENT OF TRANSPORTATION DALLAS DISTRICT OFFICE",
+        "TEXAS DEPT OF TRANSPORTATION"
+      ],
+      "desoto": "TEXAS DEPARTMENT OF TRANSPORTA",
+      "el_campo": [
+        "TEXAS DEPARTMENT OF TRANSPORTA",
+        "TXDOT"
+      ],
       "fort_worth": "TEXAS DEPARTMENT OF TRANSPORTATION",
+      "georgetown": "Texas Department Of Transportation",
+      "houston": "TEXAS DEPT OF TRANSPORTATION",
+      "liberty": "TEXAS DEPARTMENT OF TRANSPORTA",
+      "lufkin": "TEXAS DEPT OF TRANSPORT",
       "midland": "TEXAS DEPARTMENT OF TRANSPORTATION",
+      "new_braunfels": [
+        "TX DEPARTMENT OF TRANSPORTATION",
+        "TX DEPARTMENT OF TRANSPORTATION - AUSTIN",
+        "TX DEPARTMENT OF TRANSPORTATION TRUST FD",
+        "TX Department of Transporation"
+      ],
       "round_rock": "TEXAS DEPARTMENT OF TRANSPORTATION",
+      "south_padre_island": "TEXAS DEPT. OF TRANSPORTATION",
       "waco": "TEXAS DEPARTMENT OF TRANSPORTATION"
     },
-    "reason": "Full public agency name in city payee fields, reviewed December 2026. Short forms are search aids only.",
+    "reason": "Public agency named in full or by its own abbreviation in city payee fields, reviewed December 2026.",
     "source": "https://www.txdot.gov/content/dam/docs/division/fin/pafr/2025-popular-annual-financial-report.pdf#page=4",
     "aliases": [
       "TxDOT"
-    ]
+    ],
+    "match": "DEP\\w*( OF)? ?TRANSP|TXDOT",
+    "excluded": {
+      "TXDOT SALES LLC": "A company, not the agency"
+    }
   },
   "Texas Department of Motor Vehicles": {
     "members": {
-      "amarillo": "TEXAS DEPARTMENT OF MOTOR VEHICLES",
+      "amarillo": [
+        "TEXAS DEPARTMENT OF MOTOR VEHI",
+        "TEXAS DEPARTMENT OF MOTOR VEHICLES"
+      ],
       "arlington": "TEXAS DEPARTMENT OF MOTOR VEHICLES",
-      "austin": "TEXAS DEPARTMENT OF MOTOR VEHICLES",
+      "austin": [
+        "TEXAS DEPARTMENT OF MOTOR VEHICLES",
+        "Texas Dept of Motor Vehicles"
+      ],
+      "belton": [
+        "Texas Department of Motor Vehicles",
+        "Texas Department of Motor Vehicles - Waco Regional Office"
+      ],
+      "corpus_christi": "Texas Dept of Motor Vehicles",
       "dallas": "Texas Department of Motor Vehicles",
       "fort_worth": "TEXAS DEPARTMENT OF MOTOR VEHICLES",
+      "georgetown": [
+        "Texas Department of Motor Vehicles",
+        "Texas Dept Of Motor Vehicles"
+      ],
       "houston": "TEXAS DEPARTMENT OF MOTOR VEHICLES",
+      "liberty": "TEXAS DEPARTMENT OF MOTOR VEHI",
       "midland": "TEXAS DEPARTMENT OF MOTOR VEHICLES",
+      "monahans": "Texas Dept. of Motor Veh",
+      "new_braunfels": "TX DEPARTMENT OF MOTOR VEHICLES",
+      "pampa": [
+        "TEXAS DEPT OF MOTOR VEHI",
+        "TEXAS DEPT OF MOTOR VEHICLE"
+      ],
+      "richwood": "TEXAS DEPARTMENT OF MOTOR VEHICLES",
+      "round_rock": "TEXAS DEPT OF MOTOR VEHICLES",
+      "troup": "TEXAS DEPARTMENT OF MOTOR VEHICLES",
       "waco": "TEXAS DEPARTMENT OF MOTOR VEHICLES"
     },
-    "reason": "Full public agency name in city payee fields, reviewed December 2026. Short forms are search aids only.",
+    "reason": "Public agency named in full or by its own abbreviation in city payee fields, reviewed December 2026.",
     "source": "https://www.txdmv.gov/about-us",
     "aliases": [
       "TxDMV"
-    ]
+    ],
+    "match": "DEP\\w*( OF)? ?MOTOR VEH|TXDMV"
+  },
+  "Texas Comptroller of Public Accounts": {
+    "members": {
+      "abilene": "TEXAS COMPTROLLER OF PUBLIC ACCOUNTS",
+      "arlington": [
+        "STATE COMPTROLLER OF PUBLIC ACCOUNTS",
+        "Texas Comptroller (sales tax, state court costs, unclaimed property)",
+        "Texas Comptroller of Public Accounts"
+      ],
+      "austin": "TEXAS COMPTROLLER OF PUBLIC ACCOUNTS",
+      "belton": [
+        "State Comptroller",
+        "Texas Comptroller of Public Accounts"
+      ],
+      "corpus_christi": [
+        "TX Comptroller of Public Accts",
+        "Texas Comptroller of Public Accts"
+      ],
+      "dallas": "TEXAS COMPTROLLER OF PUBLIC ACCOUNTS",
+      "desoto": "TEXAS COMPTROLLER/PUBLIC ACCTS",
+      "el_campo": [
+        "STATE COMPTROLLER",
+        "TEXAS COMPTROLLER OF",
+        "TEXAS COMPTROLLER OF PUBLIC ACCOUNTS",
+        "TEXAS COMPTROLLER PF PUBLIC ACCOUNT"
+      ],
+      "fort_worth": "TEXAS COMPTROLLER OF PUBLIC ACCOUNTS 71",
+      "georgetown": [
+        "Texas Comptroller Of Public Accounts",
+        "Texas State Comptroller"
+      ],
+      "houston": [
+        "COMPTROLLER OF PUBLIC ACCOUNTS",
+        "STATE COMPTROLLER OF PUBLIC",
+        "TEXAS COMPTROLLER OF PUBLIC",
+        "TEXAS STATE COMPTROLLER"
+      ],
+      "liberty": [
+        "COMPTROLLER OF PUBLIC ACCOUNTS",
+        "STATE COMPTROLLER",
+        "TEXAS COMPTROLLER OF"
+      ],
+      "lufkin": [
+        "TEXAS COMPTROLLER OF PU",
+        "TEXAS STATE COMPTROLLER"
+      ],
+      "monahans": [
+        "State Comptroller",
+        "Texas Comptroller",
+        "Texas State Comptroller Office"
+      ],
+      "new_braunfels": "TX STATE COMPTROLLER OF PUBLIC ACCOUNTS",
+      "pampa": [
+        "COMPTROLLER OF PUBLIC ACCOUNTS",
+        "STATE COMPTROLLER",
+        "TEXAS COMPTROLLER OF PUBLIC A",
+        "TEXAS COMPTROLLER OF PUBLIC AC"
+      ],
+      "richwood": [
+        "TEXAS COMPTROLLER OF PUBLIC ACCOUNTS",
+        "TX COMPTROLLER OF PUBLIC ACCOUNTS"
+      ],
+      "round_rock": [
+        "STATE COMPTROLLER",
+        "TEXAS COMPTROLLER OF PUBLIC ACCOUNTS"
+      ],
+      "troup": "STATE COMPTROLLER",
+      "van": "Texas Comptroller of Public Accounts",
+      "waco": [
+        "COMPTROLLER OF PUBLIC ACCOUNTS",
+        "STATE COMPTROLLER",
+        "TEXAS COMPTROLLER OF PUBLIC ACCOUNT",
+        "TEXAS STATE COMPTROLLER"
+      ]
+    },
+    "reason": "Public agency named in full or by its own abbreviation in city payee fields, reviewed December 2026. Payments include sales tax and court costs cities collect for the state.",
+    "source": "https://comptroller.texas.gov/about/",
+    "aliases": [
+      "Comptroller"
+    ],
+    "match": "COMPTROLLER"
+  },
+  "Texas Municipal Retirement System": {
+    "members": {
+      "abilene": "TMRS",
+      "arlington": [
+        "TEXAS MUNICIPAL RETIREMENT SYS",
+        "Texas Municipal Retirement System"
+      ],
+      "belton": "TMRS",
+      "corpus_christi": [
+        "TMRS",
+        "TX TEXAS MUNICIPAL RETIREMENT SYSTEM TMRS"
+      ],
+      "desoto": [
+        "TEXAS MUNICIPAL RETIREMENT SYS",
+        "TMRS"
+      ],
+      "el_campo": "TMRS",
+      "fredericksburg": "Texas Municipal Retirement",
+      "georgetown": "Texas Municipal Retirement System",
+      "granbury": "TMRS",
+      "monahans": "TMRS",
+      "pampa": "TEXAS MUNICIPAL RETIREMENT SYSTEM (TMRS)",
+      "richwood": "TEXAS MUNICIPAL RETIREMENT SYSTEM",
+      "round_rock": "TEXAS MUNICIPAL RETIREMENT SYSTEM",
+      "south_padre_island": "Texas Municipal Retirement System",
+      "troup": "TEXAS MUNICIPAL RETIREMENT SYSTEM",
+      "waco": "TEXAS MUNICIPAL RETIREMENT SYSTEM"
+    },
+    "reason": "Public agency named in full or by its own abbreviation in city payee fields, reviewed December 2026.",
+    "source": "https://www.tmrs.com/",
+    "aliases": [
+      "TMRS"
+    ],
+    "match": "MUN\\w* RETIRE|\\bTMRS\\b",
+    "excluded": {
+      "TMRS CERTIFICATION COURSE": "Training, not retirement contributions"
+    }
+  },
+  "Brazos River Authority": {
+    "members": {
+      "abilene": "BRAZOS RIVER AUTHORITY",
+      "belton": "Brazos River Authority",
+      "georgetown": "Brazos River Authority",
+      "granbury": "BRAZOS RIVER AUTHORITY",
+      "houston": "BRAZOS RIVER AUTHORITY",
+      "round_rock": "BRAZOS RIVER AUTHORITY",
+      "waco": "BRAZOS RIVER AUTHORITY"
+    },
+    "reason": "Public agency named in full or by its own abbreviation in city payee fields, reviewed December 2026.",
+    "source": "https://brazos.org/about-us/about-the-bra",
+    "aliases": [
+      "BRA"
+    ],
+    "match": "BRAZOS RIVER AUTH"
+  },
+  "Texas Department of Public Safety": {
+    "members": {
+      "arlington": "TEXAS DEPT OF PUBLIC SAFETY",
+      "austin": [
+        "TEXAS DEPARTMENT OF PUBLIC SAFETY",
+        "TX DPS EVOC Speedchart #017302720",
+        "TX DPS EVOC Speedchart #17302-712"
+      ],
+      "belton": "Texas Dept of Public Safety",
+      "corpus_christi": [
+        "TEXAS DEPARTMENT OF PUBLIC SAFETY",
+        "TX Dept of Public Safety",
+        "Tx DPS Tactical Training Cente"
+      ],
+      "dallas": [
+        "TEXAS DEPARTMENT OF PUBLIC SAFETY",
+        "TEXAS DEPT OF PUBLIC SAFETY"
+      ],
+      "fort_worth": "TEXAS DEPARTMENT OF PUBLIC SAFETY",
+      "georgetown": [
+        "TX DPS EVOC Speedchart #217302720",
+        "TX DPS SITE #165"
+      ],
+      "houston": [
+        "TEXAS DEPARTMENT OF PUBLIC SAFETY",
+        "TEXAS DEPT OF PUBLIC SAFETY"
+      ],
+      "midland": "TEXAS DEPARTMENT OF PUBLIC SAFETY",
+      "monahans": [
+        "Texas Dept. Public Safety",
+        "Texas Dept. of Public Safety"
+      ],
+      "new_braunfels": "TX DEPARTMENT OF PUBLIC SAFETY",
+      "pampa": "TX DEPT OF PUBLIC SAFETY",
+      "round_rock": "TEXAS DEPT OF PUBLIC SAFETY"
+    },
+    "reason": "Public agency named in full or by its own abbreviation in city payee fields, reviewed December 2026.",
+    "source": "https://www.dps.texas.gov/",
+    "aliases": [
+      "DPS",
+      "Texas DPS"
+    ],
+    "match": "DEP\\w*( OF)? ?PUBLIC SAFE|\\b(TX|TEXAS) DPS\\b"
+  },
+  "Texas Department of Information Resources": {
+    "members": {
+      "abilene": "DEPARTMENT OF INFORMATION RESOURCES",
+      "arlington": "DEPARTMENT OF INFORMATION RESOURCES",
+      "austin": "TEXAS DEPARTMENT OF INFORMATION RESOURCES",
+      "corpus_christi": "Dept of Information Resources",
+      "dallas": [
+        "DEPARTMENT OF INFORMATION RESOURCES",
+        "Texas Department of Information Resources"
+      ],
+      "desoto": [
+        "DEPT OF INFORMATION RESOURCES",
+        "TEXAS DEPARTMENT OF INFORMATION RESOURCES",
+        "TX DEPT OF INFORMATION RESOURCES"
+      ],
+      "fort_worth": "TEXAS DEPARTMENT OF INFORMATION RESOURC",
+      "georgetown": "Department Of Information Resources",
+      "houston": [
+        "DEPARTMENT OF INFO RESOURCES",
+        "DEPARTMENT OF INFORMATION RESOURCES"
+      ],
+      "liberty": "DEPARTMENT OF INFORMATION RESO",
+      "lufkin": "DEPT OF INFORMATION RES",
+      "midland": "TEXAS DEPARTMENT OF INFORMATION RESOURCES",
+      "new_braunfels": "Texas Department of Information Resources",
+      "round_rock": "DEPARTMENT OF INFORMATION RESOURCES",
+      "waco": "TEXAS DEPARTMENT OF INFORMATION RESOURCES"
+    },
+    "reason": "Public agency named in full or by its own abbreviation in city payee fields, reviewed December 2026.",
+    "source": "https://dir.texas.gov/about-dir",
+    "aliases": [
+      "DIR"
+    ],
+    "match": "DEP\\w*( OF)? ?INFO(RMATION)? RES"
+  },
+  "Texas Department of State Health Services": {
+    "members": {
+      "amarillo": "TEXAS DEPARTMENT OF STATE HEALTH SERVICE",
+      "arlington": "DEPARTMENT OF STATE HEALTH SERVICES",
+      "austin": "TEXAS DEPARTMENT OF STATE HEALTH SERVICES",
+      "belton": [
+        "DSHS Central Lab MC2004",
+        "DSHS Revenue Mgmt Unit - Billing Branc",
+        "DSHS Revenue Mgmt Unit - Billing Branch",
+        "Texas DSHS Region 7",
+        "Texas Department of State Health Svcs."
+      ],
+      "corpus_christi": [
+        "DEPARTMENT OF STATE HEALTH SERVICES",
+        "DSHS Central Lab Mc2004",
+        "Department of State Health Svc",
+        "Dept of State Health Services",
+        "TEXAS DEPARTMENT OF STATE HEALTH SERVICES",
+        "TX DEPT OF STATE HEALTH",
+        "TX Dept of State Health Svcs"
+      ],
+      "dallas": "TEXAS DEPARTMENT OF STATE HEALTH SERVICES",
+      "desoto": "TEXAS DEPT OF STATE HEALTH SER",
+      "el_campo": [
+        "DEPARTMENT OF STATE HEALTH SERVICES",
+        "TEXAS DEPARTMENT OF STATE HEALTH SERVICES"
+      ],
+      "fort_worth": "TEXAS DEPARTMENT OF STATE HEALTH SERVIC",
+      "georgetown": [
+        "Department Of State Health Services",
+        "Texas Department of State Health Services Region 7"
+      ],
+      "houston": [
+        "DEPTOF STATE HEALTH SERVICES/",
+        "TEXAS DEPT OF STATE HEALTH",
+        "TEXAS DEPT OF STATE HEALTH SERVICES"
+      ],
+      "liberty": [
+        "DEPARTMENT OF STATE HEALTH SER",
+        "DSHS",
+        "DSHS CENTRAL LAB MC2004",
+        "TEXAS DEPT. OF STATE HEALTH SE"
+      ],
+      "midland": "TEXAS DEPARTMENT OF STATE HEALTH SERVICES",
+      "monahans": [
+        "DSHS Central Lab",
+        "DSHS Central Lab MC2004"
+      ],
+      "new_braunfels": [
+        "TEXAS DEPARTMENT OF STATE HEALTH SERVICES",
+        "TX DEPARTMENT OF STATE HEALTH SRVCS"
+      ],
+      "pampa": [
+        "DSHS CENTRAL LAB MC2004",
+        "TEXAS DEPT OF STATE HEALTH SER"
+      ],
+      "richwood": [
+        "DSHS CENTRAL LAB MC2004",
+        "TEXAS DEPARTMENT OF STATE HEALTH SERVICES",
+        "TEXAS DEPT. OF STATE HEALTH SERVICES"
+      ],
+      "round_rock": [
+        "DSHS CENTRAL LAB MC2004",
+        "TEXAS DEPT OF STATE HEALTH SERVICES"
+      ],
+      "troup": [
+        "DSHS CENTRAL LAB",
+        "TEXAS DEPT. OF STATE HEALTH SERVICES"
+      ],
+      "van": "Dept. of State Health Services",
+      "waco": [
+        "DEPARTMENT OF STATE HEALTH SERVICES",
+        "TEXAS DEPARTMENT OF STATE HEALTH",
+        "TEXAS DEPT OF STATE HEALTH SERVICES",
+        "TX DEPT OF STATE HEALTH SERV"
+      ]
+    },
+    "reason": "Public agency named in full or by its own abbreviation in city payee fields, reviewed December 2026.",
+    "source": "https://www.dshs.texas.gov/about-dshs",
+    "aliases": [
+      "DSHS"
+    ],
+    "match": "DEP\\w*( OF)? ?STATE HEALTH|\\bDSHS\\b"
+  },
+  "Texas Commission on Environmental Quality": {
+    "members": {
+      "abilene": "TEXAS COMMISSION ON ENVIRONMENTAL QUALITY",
+      "arlington": [
+        "TCEQ",
+        "Texas Commission on Environmental Quality"
+      ],
+      "austin": "TEXAS COMMISSION ON ENVIRONMENTAL QUALITY",
+      "belton": "Texas Commission on Environmental Quality",
+      "corpus_christi": [
+        "TCEQ",
+        "TCEQ TEXAS COMMISSION ON ENVIRONMENTAL QUALITY"
+      ],
+      "dallas": "TEXAS COMMISSION ON ENVIRONMENTAL QUALITY",
+      "desoto": "TEXAS COMMISSION ON ENVIRONMENTAL QUALITY",
+      "el_campo": [
+        "TCEQ, MC 214",
+        "TEXAS COMMISSION ON ENVIRONMENTAL QUALITY"
+      ],
+      "fort_worth": "TEXAS COMMISSION ON ENVIRONMENTAL QUALI",
+      "georgetown": "Texas Commission On Environmental Quality",
+      "granbury": "TCEQ",
+      "houston": [
+        "TCEQ",
+        "TEXAS COMMISSION ON ENVIRONMENTAL"
+      ],
+      "liberty": "TEXAS COMMISSION ON ENVIRONMEN",
+      "lufkin": [
+        "TCEQ",
+        "TCEQ PERMIT",
+        "TCEQ-MC 214 LICENSE",
+        "TCEQ-QUALITY MC 214",
+        "TCEQ-TIER II PROGRAM"
+      ],
+      "monahans": [
+        "TCEQ",
+        "Texas Commission on Enviroment"
+      ],
+      "new_braunfels": "TX COMMISSION ON ENVIRONMENTAL QUALITY",
+      "pampa": [
+        "TEXAS COMMISSION ON ENVI",
+        "TEXAS COMMISSION ON ENVIRONMEN"
+      ],
+      "richwood": [
+        "TCEQ",
+        "TCEQ (Permitting & Registration Support Division, MC 178)",
+        "TX COMMISSION ON ENVIRONMENTAL QUALITY"
+      ],
+      "round_rock": [
+        "TX COMMISSION ON ENVIRONMENTAL QUALIITY",
+        "TX COMMISSION ON ENVIRONMENTAL QUALITY"
+      ],
+      "troup": "TEXAS COMMISION ON ENVIRONMENTAL QUALITY",
+      "van": [
+        "TCEQ, MC-214",
+        "Texas Commission on Environmental Quality"
+      ],
+      "waco": "TEXAS COMMISSION ON ENVIRONMENTAL"
+    },
+    "reason": "Public agency named in full or by its own abbreviation in city payee fields, reviewed December 2026.",
+    "source": "https://www.tceq.texas.gov/agency",
+    "aliases": [
+      "TCEQ"
+    ],
+    "match": "COMMIS\\w* ON ENVI|\\bTCEQ\\b"
+  },
+  "Texas Workforce Commission": {
+    "members": {
+      "abilene": [
+        "TEXAS WORKFORCE COMMISSION",
+        "TEXAS WORKFORCE COMMISSION (320)"
+      ],
+      "arlington": [
+        "TEXAS WORKFORCE COMMISSION",
+        "Texas Workforce Commission (unemployment insurance)"
+      ],
+      "austin": "TEXAS WORKFORCE COMMISSION",
+      "corpus_christi": [
+        "TEXAS WORKFORCE COMMISSION",
+        "TX Workforce Commission"
+      ],
+      "dallas": "TEXAS WORKFORCE COMMISSION",
+      "desoto": "TEXAS WORKFORCE COMMISSION",
+      "el_campo": "TEXAS WORKFORCE COMMISSION",
+      "fort_worth": "TEXAS WORKFORCE COMMISSION",
+      "georgetown": "Texas Workforce Commission",
+      "houston": "TEXAS WORKFORCE COMMISSION",
+      "lufkin": "TEXAS WORKFORCE COMMISS",
+      "monahans": "Texas Workforce Commission",
+      "new_braunfels": "TX WORKFORCE COMMISSION",
+      "pampa": "TEXAS WORKFORCE COMMISSION",
+      "richwood": "TEXAS WORKFORCE COMMISSION",
+      "round_rock": "TEXAS WORKFORCE COMMISSION",
+      "van": "Texas Workforce Commission",
+      "waco": "TEXAS WORKFORCE COMMISSION"
+    },
+    "reason": "Public agency named in full or by its own abbreviation in city payee fields, reviewed December 2026.",
+    "source": "https://www.twc.texas.gov/",
+    "aliases": [
+      "TWC"
+    ],
+    "match": "^(TX|TEXAS) WORKFORCE COMM"
+  },
+  "Texas Water Development Board": {
+    "members": {
+      "austin": "TEXAS WATER DEVELOPMENT BOARD",
+      "corpus_christi": "Texas Water Development Board",
+      "houston": "TEXAS WATER DEVELOPMENT BOARD",
+      "waco": "TEXAS WATER DEVELOPMENT BOARD"
+    },
+    "reason": "Public agency named in full or by its own abbreviation in city payee fields, reviewed December 2026.",
+    "source": "https://www.twdb.texas.gov/about/index.asp",
+    "aliases": [
+      "TWDB"
+    ],
+    "match": "^(TX|TEXAS) WATER DEV"
+  },
+  "Texas Department of Licensing and Regulation": {
+    "members": {
+      "amarillo": [
+        "TEXAS DEPARTMENT OF LICENSING",
+        "TEXAS DEPARTMENT OF LICENSING & RENEWAL"
+      ],
+      "arlington": [
+        "TEXAS DEPARTMENT OF LICENSING AND REGULATION",
+        "TEXAS DEPT OF LICENSING AND REGULATION"
+      ],
+      "austin": [
+        "TEXAS DEPARTMENT OF LICENSING & REGULATION",
+        "TEXAS DEPARTMENT OF LICENSING AND REGULATION"
+      ],
+      "corpus_christi": [
+        "TX Dept of Licensing & Reg",
+        "Texas Department of Licensing & Reg"
+      ],
+      "dallas": "TEXAS DEPARTMENT OF LICENSING & REGULATION",
+      "desoto": "TEXAS DEPARTMENT OF LICENSING & REGULATION",
+      "el_campo": "TEXAS DEPT OF LICENSING",
+      "fort_worth": "TEXAS DEPARTMENT OF LICENSING & REGULAT",
+      "georgetown": "Texas Department Of Licensing & Regulation",
+      "houston": "TEXAS DEPT OF LICENSING & REG",
+      "liberty": "TEXAS DEPARTMENT OF LICENSING",
+      "lufkin": "TX DEPT OF LICENSING AN",
+      "midland": "TEXAS DEPARTMENT OF LICENSING AND REGULATION",
+      "monahans": [
+        "Texas Dept of Licensing",
+        "Texas Dept of Licensing & Reg."
+      ],
+      "new_braunfels": [
+        "TX DEPARTMENT OF LICENSING AND REGULATION",
+        "Texas Department of Licensing & Regulation"
+      ],
+      "pampa": "TEXAS DEPT OF LICENSING & REGU",
+      "round_rock": "TEXAS DEPT OF LICENSING AND REGULATION",
+      "waco": "TEXAS DEPT OF LICENSING & REGULATION"
+    },
+    "reason": "Public agency named in full or by its own abbreviation in city payee fields, reviewed December 2026.",
+    "source": "https://www.tdlr.texas.gov/about.htm",
+    "aliases": [
+      "TDLR"
+    ],
+    "match": "^(TX|TEXAS) DEP\\w*( OF)? ?LICENSING|TDLR"
+  },
+  "Tarrant Regional Water District": {
+    "members": {
+      "arlington": "TARRANT REGIONAL WATER DISTRICT",
+      "dallas": "TARRANT REGIONAL WATER DISTRICT",
+      "fort_worth": "TARRANT REGIONAL WATER DISTRICT"
+    },
+    "reason": "Public agency named in full or by its own abbreviation in city payee fields, reviewed December 2026.",
+    "source": "https://www.trwd.com/",
+    "aliases": [
+      "TRWD"
+    ],
+    "match": "TARRANT REGIONAL WATER|TRWD"
+  },
+  "Trinity River Authority": {
+    "members": {
+      "arlington": [
+        "TRINITY RIVER AUTHORITY",
+        "TRINITY RIVER AUTHORITY OF TEXAS",
+        "TRINITY RIVER AUTHORITY OF TX"
+      ],
+      "dallas": "TRINITY RIVER AUTHORITY OF TX",
+      "desoto": [
+        "TRINITY RIVER AUTHORITY",
+        "TRINITY RIVER AUTHORITY OF TEXAS"
+      ],
+      "fort_worth": "TRINITY RIVER AUTHORITY OF TEXAS",
+      "houston": "TRINITY RIVER AUTH OF TEXAS"
+    },
+    "reason": "Public agency named in full or by its own abbreviation in city payee fields, reviewed December 2026.",
+    "source": "https://www.trinityra.org/",
+    "aliases": [
+      "TRA"
+    ],
+    "match": "TRINITY RIVER AUTH"
+  },
+  "Texas A&M Engineering Extension Service": {
+    "members": {
+      "abilene": "TEEX",
+      "arlington": "TEXAS A&M ENGINEERING EXTENSION SERVICE",
+      "austin": [
+        "TEXAS ENGINEERING EXTENSION SERVICE",
+        "Texas A&M Engineering Extension Service"
+      ],
+      "corpus_christi": [
+        "TEEX",
+        "TEXAS A&M ENGINEERING EXTENSION SERVICE-TEEX",
+        "TEXAS ENGINEERING EXTENSION SERVICE",
+        "TX Engineering Extension Service",
+        "TX Engineering Extension Srvc",
+        "Tex Engineering Extension Service"
+      ],
+      "dallas": [
+        "TEXAS A&M ENGINEERING EXTENSION SERVICE",
+        "TEXAS A&M ENGINEERING EXTENSION SERVICE- TEEX"
+      ],
+      "el_campo": "TEXAS A&M ENGINEERING EXTENSION SERVICE",
+      "fort_worth": "TEXAS A&M ENGINEERING EXTENSION SERVICE",
+      "georgetown": "Texas A&M Engineering Ext Ser",
+      "houston": "TEXAS A&M ENGINEERING EXTENSION",
+      "liberty": [
+        "TEEX",
+        "TEXAS A&M ENGINEERING EXTENSIO"
+      ],
+      "lufkin": "TEEX",
+      "monahans": "TEEX",
+      "new_braunfels": [
+        "TEEX Engineering Extension Service",
+        "TX A&M ENGINEERING EXTENSION SERVICE"
+      ],
+      "richwood": "TEEX-ITSI",
+      "van": "Texas A & M Engineering Exte…",
+      "waco": [
+        "TEEX- TEXAS A&M ENGINEERING",
+        "TEXAS A & M ENGINEERING EXTENSION",
+        "TEXAS A&M ENGINEERING EXTENSION SERVICE"
+      ]
+    },
+    "reason": "Public agency named in full or by its own abbreviation in city payee fields, reviewed December 2026.",
+    "source": "https://teex.org/about-us/",
+    "aliases": [
+      "TEEX"
+    ],
+    "match": "ENGINEERING EXT|A ?& ?M ENGINEERING$|\\bTEEX\\b",
+    "excluded": {
+      "TEXAS A&M ENGINEERING": "Could be another Texas A&M engineering agency"
+    }
+  },
+  "Motorola Solutions": {
+    "members": {
+      "abilene": "MOTOROLA SOLUTIONS INC",
+      "amarillo": [
+        "MOTOROLA SOLUTIONS",
+        "MOTOROLA SOLUTIONS (R)"
+      ],
+      "arlington": "Motorola Solutions, Inc.",
+      "austin": "MOTOROLA SOLUTIONS INC",
+      "belton": "Motorola Solutions Inc",
+      "corpus_christi": "Motorola Solutions Inc",
+      "dallas": "MOTOROLA SOLUTIONS, INC.",
+      "desoto": "MOTOROLA SOLUTIONS INC",
+      "el_campo": "MOTOROLA SOLUTIONS INC.",
+      "fort_worth": "MOTOROLA SOLUTIONS INC",
+      "fredericksburg": "Motorola Solutions Inc.",
+      "georgetown": [
+        "Motorola",
+        "Motorola Solutions, Inc."
+      ],
+      "granbury": "MOTOROLA SOLUTIONS",
+      "houston": "MOTOROLA SOLUTIONS INC",
+      "liberty": "MOTOROLA SOLUTIONS, INC.",
+      "lufkin": "MOTOROLA SOLUTIONS INC",
+      "midland": "MOTOROLA SOLUTIONS, INC.",
+      "monahans": "Motorola Solutions, Inc.",
+      "new_braunfels": "MOTOROLA SOLUTIONS INC",
+      "pampa": "MOTOROLA SOLUTIONS, INC.",
+      "richwood": [
+        "MOTOROLA",
+        "Motorola Solutions, Inc."
+      ],
+      "round_rock": "MOTOROLA SOLUTIONS INC",
+      "south_padre_island": "MOTOROLA SOLUTIONS INC.",
+      "troup": "MOTOROLA SOLUTIONS",
+      "van": "Motorola Solutions Inc.",
+      "waco": "MOTOROLA SOLUTIONS INC"
+    },
+    "reason": "Company named in city payee fields, reviewed December 2026. Spellings differ only in case, punctuation, business form, cut-off endings or city notes.",
+    "source": "https://www.motorolasolutions.com/en_us/about.html",
+    "aliases": [],
+    "match": "^MOTOROLA",
+    "excluded": {
+      "MOTOROLA COMM & ELECTRONIC INC": "Separate company name, relationship not reviewed",
+      "MOTOROLA SOLUTIONS CREDIT CO LLC": "Separate financing company",
+      "MOTOROLA SOLUTIONS CREDIT CORP": "Separate financing company"
+    }
+  },
+  "Axon Enterprise": {
+    "members": {
+      "abilene": "AXON ENTERPRISES INC",
+      "amarillo": [
+        "AXON ENTERPRISE, INC.",
+        "AXON ENTERPRISES INC",
+        "AXON ENTERPRISES INC (R)"
+      ],
+      "arlington": "AXON ENTERPRISE INC",
+      "austin": "Axon Enterprise, Inc.",
+      "belton": "Axon Enterprise Inc",
+      "corpus_christi": [
+        "Axon Enterprise Inc",
+        "Taser International"
+      ],
+      "dallas": "Axon Enterprise Inc.",
+      "desoto": "AXON ENTERPRISE, INC.",
+      "el_campo": "AXON ENTERPRISE, INC.",
+      "fort_worth": "AXON ENTERPRISE INC",
+      "fredericksburg": "Axon Enterprise, Inc",
+      "georgetown": "Axon Enterprise Inc",
+      "granbury": "AXON ENTERPRISE, INC",
+      "houston": [
+        "AXON ENTERPRISE INC",
+        "TASER INTERNATIONAL"
+      ],
+      "liberty": "AXON ENTERPRISE, INC",
+      "lufkin": "AXON ENTERPRISE, INC",
+      "midland": "AXON ENTERPRISE INC",
+      "monahans": "Axon Enterprise",
+      "new_braunfels": "AXON ENTERPRISE INC",
+      "pampa": [
+        "AXON",
+        "AXON ENTERPRISE INC",
+        "TASER INTERNATIONAL INC"
+      ],
+      "richwood": [
+        "AXON ENTERPRISE, INC.",
+        "TASER INTERNATIONAL"
+      ],
+      "round_rock": "AXON ENTERPRISE, INC.",
+      "san_antonio": "AXON ENTERPRISE INC",
+      "south_padre_island": "AXON ENTERPRISE INC",
+      "troup": "AXON ENTERPRISE INC.",
+      "van": "Axon Enterprise, Inc",
+      "waco": "AXON ENTERPRISE INC"
+    },
+    "reason": "Company named in city payee fields, reviewed December 2026. Spellings differ only in case, punctuation, business form, cut-off endings or city notes. TASER International became Axon Enterprise on April 5, 2017.",
+    "source": "https://www.sec.gov/Archives/edgar/data/0001069183/000106918317000064/a8-kaxonnamechange.htm",
+    "aliases": [
+      "TASER International"
+    ],
+    "match": "^AXON\\b|^TASER",
+    "excluded": {
+      "AXON EDUCATION LLC": "Different company name",
+      "Axon Education LLC.": "Different company name",
+      "TASER TRAINING ACADEMY": "Different payee name",
+      "Axon ...#1886": "College Station cuts names to five characters",
+      "Axon ...#5768": "College Station cuts names to five characters"
+    }
+  },
+  "Tyler Technologies": {
+    "members": {
+      "abilene": "TYLER TECHNOLOGIES INC",
+      "amarillo": [
+        "TYLER TECHNOLOGIES INC",
+        "TYLER TECHNOLOGIES INC (R)"
+      ],
+      "arlington": "TYLER TECHNOLOGIES, INC",
+      "austin": "TYLER TECHNOLOGIES INC",
+      "belton": "Tyler Technologies",
+      "corpus_christi": "Tyler Technologies Inc",
+      "dallas": [
+        "TYLER TECHNOLOGIES, INC.",
+        "TYLER TECHNOLOGIES, INCODE SOLUTION"
+      ],
+      "desoto": "TYLER TECHNOLOGIES, INC",
+      "el_campo": "TYLER TECHNOLOGIES, INC.",
+      "fort_worth": "TYLER TECHNOLOGIES, INC",
+      "fredericksburg": "Tyler Technologies, Inc",
+      "georgetown": "Tyler Technologies, Inc",
+      "granbury": "TYLER TECHNOLOGIES",
+      "houston": "TYLER TECHNOLOGIES INC",
+      "liberty": "TYLER TECHNOLOGIES, INC",
+      "lufkin": "TYLER TECHNOLOGIES, INC",
+      "midland": "TYLER TECHNOLOGIES INC",
+      "monahans": "Tyler Technologies",
+      "new_braunfels": "TYLER TECHNOLOGIES INC",
+      "pampa": [
+        "TYLER TECHNOLOGIES INC",
+        "TYLER TECHNOLOGIES INCODE"
+      ],
+      "round_rock": "TYLER TECHNOLOGIES INC",
+      "south_padre_island": "TYLER TECHNOLOGIES INC",
+      "troup": "TYLER TECHNOLOGIES INC.",
+      "van": "Tyler Technologies, Inc.",
+      "waco": "TYLER TECHNOLOGIES INC"
+    },
+    "reason": "Company named in city payee fields, reviewed December 2026. Spellings differ only in case, punctuation, business form, cut-off endings or city notes. Incode is a Tyler product line.",
+    "source": "https://www.tylertech.com/about-us",
+    "aliases": [],
+    "match": "^TYLER TECH"
+  },
+  "Insight Public Sector": {
+    "members": {
+      "arlington": "INSIGHT PUBLIC SECTOR INC",
+      "austin": "INSIGHT PUBLIC SECTOR INC",
+      "corpus_christi": "Insight Public Sector Inc",
+      "dallas": "INSIGHT PUBLIC SECTOR",
+      "fort_worth": "INSIGHT PUBLIC SECTOR INC",
+      "georgetown": "Insight Public Sector, Inc.",
+      "houston": "INSIGHT PUBLIC SECTOR INC",
+      "new_braunfels": "INSIGHT PUBLIC SECTOR INC",
+      "south_padre_island": "INSIGHT PUBLIC SECTOR INC",
+      "waco": "INSIGHT PUBLIC SECTOR INC"
+    },
+    "reason": "Company named in city payee fields, reviewed December 2026. Spellings differ only in case, punctuation, business form, cut-off endings or city notes.",
+    "source": "https://ips.insight.com/en_US/public-sector.html",
+    "aliases": [],
+    "match": "^INSIGHT PUBLIC"
+  },
+  "SHI Government Solutions": {
+    "members": {
+      "abilene": "SHI-GOVERNMENT SOLUTIONS INC",
+      "amarillo": "SHI GOVERNMENT SOLUTIONS INC (",
+      "arlington": "SHI GOVERNMENT SOLUTIONS INC",
+      "austin": "SHI-GOVERNMENT SOLUTIONS INC",
+      "belton": "SHI Government Solutions",
+      "corpus_christi": "SHI Government Solutions",
+      "dallas": "SHI GOVERNMENT SOLUTIONS, INC",
+      "desoto": "SHI-GOVERNMENT SOLUTIONS, INC.",
+      "fort_worth": "SHI GOVERNMENT SOLUTIONS INC",
+      "georgetown": "Shi Government Solutions",
+      "granbury": "SHI GOVERNMENT INC",
+      "houston": "SHI-GOVERNMENT SOLUTIONS INC",
+      "lufkin": "SHI-GOVERNMENT SOLUTION",
+      "midland": "SHI-GOVERNMENT SOLUTIONS, INC",
+      "new_braunfels": "SHI GOVERNMENT SOLUTIONS INC",
+      "pampa": "SHI GOVERNMENT SOLUTIONS",
+      "round_rock": "SHI GOVERNMENT SOLUTIONS",
+      "san_antonio": "SHI-GOVERNMENT SOLUTIONS INC",
+      "south_padre_island": "SHI-GOVERNMENT SOLUTIONS INC",
+      "waco": "SHI-GOVERNMENT SOLUTIONS INC"
+    },
+    "reason": "Company named in city payee fields, reviewed December 2026. Spellings differ only in case, punctuation, business form, cut-off endings or city notes.",
+    "source": "https://dir.texas.gov/contracts/dir-cpo-5188",
+    "aliases": [
+      "SHI"
+    ],
+    "match": "^SHI GOV"
+  },
+  "Kimley-Horn and Associates": {
+    "members": {
+      "abilene": "KIMLEY-HORN AND ASSOCIATES INC",
+      "amarillo": "KIMLEY-HORN AND ASSOCIATES INC",
+      "arlington": "KIMLEY-HORN & ASSOCIATES INC",
+      "austin": "KIMLEY-HORN AND ASSOCIATES, INC",
+      "corpus_christi": [
+        "Kimley- Horn & Associates Inc",
+        "Kimley-Horn and Assoc Inc"
+      ],
+      "dallas": "KIMLEY-HORN AND ASSOCIATES INC",
+      "desoto": "KIMLEY HORN AND ASSOCIATES INC",
+      "fort_worth": "KIMLEY HORN AND ASSOCIATES INC",
+      "fredericksburg": "Kimley-Horn & Associates Inc",
+      "georgetown": [
+        "Kimley-Horn",
+        "Kimley-Horn And Associates Inc"
+      ],
+      "granbury": "KIMLEY-HORN & ASSOCIATES, INC",
+      "houston": "KIMLEY-HORN AND ASSOCIATES INC",
+      "midland": "KIMLEY-HORN AND ASSOCIATES INC",
+      "new_braunfels": "KIMLEY-HORN & ASSOCIATES INC",
+      "round_rock": "KIMLEY-HORN AND ASSOCIATES INC",
+      "south_padre_island": "KIMLEY-HORN & ASSOCIATES INC.",
+      "waco": "KIMLEY-HORN AND ASSOCIATES INC"
+    },
+    "reason": "Company named in city payee fields, reviewed December 2026. Spellings differ only in case, punctuation, business form, cut-off endings or city notes.",
+    "source": "https://www.kimley-horn.com/about-us/",
+    "aliases": [
+      "Kimley-Horn"
+    ],
+    "match": "^KIMLEY"
+  },
+  "Freese and Nichols": {
+    "members": {
+      "abilene": "FREESE AND NICHOLS INC",
+      "amarillo": [
+        "FREESE & NICHOLS INC",
+        "Freese and Nichols, Inc."
+      ],
+      "arlington": "FREESE & NICHOLS, INC",
+      "austin": "FREESE AND NICHOLS INC",
+      "corpus_christi": [
+        "Freese & Nichols Inc",
+        "Freese and Nichols Inc"
+      ],
+      "dallas": "FREESE AND NICHOLS, INC.",
+      "desoto": [
+        "FREESE & NICHOLS INC",
+        "FREESE AND NICHOLS, INC."
+      ],
+      "fort_worth": "FREESE AND NICHOLS INC",
+      "fredericksburg": "Freese & Nichols, Inc.",
+      "georgetown": "Freese And Nichols Inc",
+      "granbury": "FREESE AND NICHOLS, INC",
+      "houston": "FREESE AND NICHOLS INC",
+      "midland": "FREESE AND NICHOLS INC",
+      "new_braunfels": "FREESE & NICHOLS INC",
+      "richwood": "FREESE AND NICHOLS, INC.",
+      "round_rock": "FREESE AND NICHOLS INC",
+      "san_antonio": "FREESE & NICHOLS INC",
+      "waco": "FREESE & NICHOLS INC"
+    },
+    "reason": "Company named in city payee fields, reviewed December 2026. Spellings differ only in case, punctuation, business form, cut-off endings or city notes.",
+    "source": "https://www.freese.com/about-us/",
+    "aliases": [],
+    "match": "^FREESE"
+  },
+  "Halff Associates": {
+    "members": {
+      "amarillo": "HALFF ASSOCIATES INC",
+      "arlington": "Halff Associates Inc",
+      "austin": "HALFF ASSOCIATES INC",
+      "belton": "Halff Associates Inc.",
+      "corpus_christi": "Halff Associates Inc",
+      "dallas": "HALFF ASSOCIATES INC",
+      "desoto": "HALFF ASSOCIATES INC",
+      "el_campo": "HALFF",
+      "fort_worth": "HALFF ASSOCIATES INC",
+      "fredericksburg": "Halff Associates, Inc.",
+      "georgetown": "Halff Associates Inc",
+      "granbury": "HALFF ASSOCIATES INC",
+      "houston": "HALFF ASSOCIATES INC",
+      "midland": "HALFF ASSOCIATES INC",
+      "round_rock": "HALFF ASSOCIATES INC",
+      "san_antonio": "HALFF ASSOCIATES INC",
+      "south_padre_island": "HALFF ASSOCIATES INC.",
+      "waco": "HALFF ASSOCIATES INC"
+    },
+    "reason": "Company named in city payee fields, reviewed December 2026. Spellings differ only in case, punctuation, business form, cut-off endings or city notes.",
+    "source": "https://halff.com/",
+    "aliases": [
+      "Halff"
+    ],
+    "match": "^HALFF",
+    "excluded": {
+      "Halff...#2079": "College Station cuts names to five characters"
+    }
+  },
+  "Carahsoft Technology": {
+    "members": {
+      "abilene": "CARAHSOFT TECHNOLOGY CORP",
+      "amarillo": "Carahsoft Technology Corp",
+      "arlington": "CARAHSOFT TECHNOLOGY CORPORATION",
+      "austin": "CARAHSOFT TECHNOLOGY CORP",
+      "corpus_christi": "Carahsoft Technology Corp",
+      "dallas": [
+        "CARAHSOFT",
+        "CARAHSOFT TECHNOLOGY CORP"
+      ],
+      "fort_worth": "CARAHSOFT TECHNOLOGY CORPORATION",
+      "georgetown": "Carahsoft Technology Corporation",
+      "houston": "CARAHSOFT TECHNOLOGY CORPORATION",
+      "midland": "CARAHSOFT TECHNOLOGY CORPORATION",
+      "monahans": "Carahsoft Technology Corp.",
+      "new_braunfels": "CARAHSOFT TECHNOLOGY CORPORATION",
+      "pampa": "CARAHSOFT TECHNOLOGY CORPORATI",
+      "round_rock": "CARAHSOFT TECHNOLOGY CORP.",
+      "south_padre_island": "CARAHSOFT TECHNOLOGY CORP.",
+      "waco": "CARAHSOFT TECHNOLOGY CORPORATION"
+    },
+    "reason": "Company named in city payee fields, reviewed December 2026. Spellings differ only in case, punctuation, business form, cut-off endings or city notes.",
+    "source": "https://www.carahsoft.com/about",
+    "aliases": [],
+    "match": "^CARAHSOFT"
+  },
+  "Oncor Electric Delivery": {
+    "members": {
+      "arlington": "Oncor Electric Delivery Company LLC",
+      "austin": "ONCOR ELECTRIC DELIVERY COMPANY",
+      "belton": "Oncor Electric Delivery",
+      "dallas": [
+        "ONCOR ELECTRIC",
+        "ONCOR ELECTRIC DELIVERY",
+        "ONCOR ELECTRIC DELIVERY FILE #106941",
+        "ONCOR ELECTRIC DELIVERY FILE #107117",
+        "ONCOR ELECTRIC DELIVERY FILE #108412"
+      ],
+      "desoto": [
+        "ONCOR ELECTRIC DELIVERY COMPAN",
+        "ONCOR ELECTRIC DELIVERY COMPANY, LLC"
+      ],
+      "fort_worth": "ONCOR ELECTRIC DELIVERY COMPANY LLC",
+      "georgetown": [
+        "Oncor Electric",
+        "Oncor Electric Delivery Company"
+      ],
+      "lufkin": "ONCOR ELECTRIC DELIVERY",
+      "midland": "ONCOR ELECTRIC DELIVERY COMPANY LLC",
+      "monahans": "Oncor Electric Delivery Co.",
+      "round_rock": "ONCOR ELECTRIC DELIVERY COMPANY LLC",
+      "troup": "ONCOR ELECTRIC DELIVERY",
+      "waco": "ONCOR ELECTRIC DELIVERY COMPANY LLC"
+    },
+    "reason": "Company named in city payee fields, reviewed December 2026. Spellings differ only in case, punctuation, business form, cut-off endings or city notes.",
+    "source": "https://www.oncor.com/content/oncorwww/us/en/home/about-us.html",
+    "aliases": [
+      "Oncor"
+    ],
+    "match": "^ONCOR\\b",
+    "excluded": {
+      "ONCOR CITIES STEERING COMMITTEE": "Group of cities, not the utility",
+      "ONCOR CITIES STEERNG COMMITTEE": "Group of cities, not the utility",
+      "Oncor...#1352": "College Station cuts names to five characters"
+    }
+  },
+  "Atmos Energy": {
+    "members": {
+      "abilene": "ATMOS ENERGY",
+      "amarillo": "ATMOS ENERGY",
+      "arlington": "ATMOS ENERGY",
+      "austin": "ATMOS ENERGY CORPORATION",
+      "belton": "Atmos Energy, Inc.",
+      "dallas": [
+        "ATMOS",
+        "ATMOS ENERGY CORP - FILE 000200057557",
+        "ATMOS ENERGY CORP FILE #000200040155",
+        "ATMOS ENERGY CORP FILE #000200042058",
+        "ATMOS ENERGY CORP FILE #000200043074",
+        "ATMOS ENERGY CORP FILE #200052090",
+        "ATMOS ENERGY CORP FILE #200053142",
+        "ATMOS ENERGY CORP FILE #200053380",
+        "ATMOS ENERGY CORP FILE #200058425",
+        "ATMOS ENERGY CORP FILE 000200054846",
+        "ATMOS ENERGY CORP FILE 000200055456",
+        "ATMOS ENERGY CORP FILE 000200056460",
+        "ATMOS ENERGY CORP FILE 000200058043",
+        "ATMOS ENERGY CORP FILE 000200061485",
+        "ATMOS ENERGY CORP FILE 000200063575",
+        "ATMOS ENERGY CORP FILE 000200069184",
+        "ATMOS ENERGY CORP FILE 200053253",
+        "ATMOS ENERGY CORP FILE# 000200040594",
+        "ATMOS ENERGY CORP FILE# 000200040799",
+        "ATMOS ENERGY CORP FILE#000200040013",
+        "ATMOS ENERGY CORPORATION"
+      ],
+      "desoto": "ATMOS ENERGY",
+      "fort_worth": "ATMOS ENERGY CORPORATION",
+      "fredericksburg": "Atmos Energy",
+      "georgetown": "Atmos Energy",
+      "midland": "ATMOS ENERGY CORPORATION INC & SUBSIDIARIES",
+      "pampa": "ATMOS ENERGY",
+      "round_rock": "ATMOS ENERGY CORPORATION",
+      "waco": "ATMOS ENERGY CORPORATION"
+    },
+    "reason": "Company named in city payee fields, reviewed December 2026. Spellings differ only in case, punctuation, business form, cut-off endings or city notes. Dallas adds claim file numbers to some names.",
+    "source": "https://www.atmosenergy.com/",
+    "aliases": [],
+    "match": "^ATMOS (ENERGY|PIPELINE|CITIES)|^ATMOS$|^ATMOS \\d",
+    "excluded": {
+      "ATMOS PIPELINE-TEXAS DIVISION": "Pipeline division, billed under its own name",
+      "ATMOS CITIES STEERING COMMITTEE": "Group of cities, not the utility",
+      "ATMOS ENERGY GROUP": "Different name, not confirmed",
+      "ATMOS ENERGY CORP C/O JNR ADJUSTMENT COMPANY INC": "Paid to a collection agency",
+      "Atmos...#1587": "College Station cuts names to five characters"
+    }
+  },
+  "Polydyne": {
+    "members": {
+      "abilene": "POLYDYNE INC",
+      "amarillo": [
+        "POLYDYNE INC",
+        "POLYDYNE INC (R)"
+      ],
+      "arlington": "POLYDYNE INC",
+      "austin": "POLYDYNE INC",
+      "corpus_christi": "Polydyne Inc",
+      "dallas": "POLYDYNE INC",
+      "el_campo": "POLYDYNE INC.",
+      "fort_worth": "POLYDYNE INC",
+      "fredericksburg": "Polydyne Inc.",
+      "georgetown": "Polydyne Inc",
+      "granbury": "POLYDYNE INC.",
+      "houston": "POLYDYNE INC",
+      "lufkin": "POLYDYNE INC",
+      "midland": "POLYDYNE INC",
+      "pampa": "POLYDYNE, INC.",
+      "round_rock": "POLYDYNE INC",
+      "van": "Polydyne Inc.",
+      "waco": "POLYDYNE, INC."
+    },
+    "reason": "Company named in city payee fields, reviewed December 2026. Spellings differ only in case, punctuation, business form, cut-off endings or city notes.",
+    "source": "https://www.snf.com/locations/us/polydyne-municipal-water-treatment/",
+    "aliases": [],
+    "match": "^POLYDYNE"
+  },
+  "Siddons-Martin Emergency Group": {
+    "members": {
+      "abilene": "SIDDONS-MARTIN EMERGENCY GROUP LLC",
+      "amarillo": "SIDDONS MARTIN EMERGENCY GROUP LLC",
+      "arlington": "SIDDONS MARTIN EMERGENCY GROUP LLC",
+      "austin": "Siddons-Martin Emergency Group, LLC",
+      "belton": "Siddons-Martin Emergency Group, LLC",
+      "corpus_christi": [
+        "Siddons Martin",
+        "Siddons Martin Emergency Group LLC",
+        "Siddons Martin Emergency Grp"
+      ],
+      "dallas": "Siddons Martin Emergency Group, LLC",
+      "desoto": [
+        "SIDDONS MARTIN EMERGENCY GRP",
+        "SIDDONS MARTIN EMERGENCY GRP I",
+        "SIDDONS-MARTIN EMERGENCY GROUP, LLC"
+      ],
+      "el_campo": [
+        "SIDDONS MARTIN EMERGENCY GROUP, LLC",
+        "SIDDONS-MARTIN APPARATU",
+        "SIDDONS-MARTIN APPARATUS E",
+        "SIDDONS-MARTIN APPARATUS EMERGENCY GROUP"
+      ],
+      "fort_worth": "Siddons Martin Emergency Group LLC",
+      "georgetown": "Siddons-Martin Emergency Group Llc",
+      "granbury": "SIDDONS-MARTIN EMERGENCY GROUP",
+      "houston": "SIDDONS MARTIN EMERGENCY GROUP LLC",
+      "liberty": "SIDDONS-MARTIN EMERGENCY GROUP",
+      "midland": "SIDDONS MARTIN EMERGENCY GROUP LLC",
+      "new_braunfels": "SIDDONS MARTIN EMERGENCY GROUP LLC",
+      "pampa": "SIDDONS-MARTIN EMERGENCY GROUP",
+      "richwood": "Siddons-Martin Emergency Group",
+      "round_rock": "SIDDONS-MARTIN EMERGENCY GROUP",
+      "san_antonio": "SIDDONS MARTIN EMERG",
+      "south_padre_island": "SIDDONS MARTIN EMERGENCY GROUP LLC",
+      "van": "Siddons Martin Emergency Gr…",
+      "waco": "SIDDONS MARTIN EMERGENCY GROUP LLC"
+    },
+    "reason": "Company named in city payee fields, reviewed December 2026. Spellings differ only in case, punctuation, business form, cut-off endings or city notes.",
+    "source": "https://www.siddons-martin.com/about/",
+    "aliases": [],
+    "match": "^SIDDONS",
+    "excluded": {
+      "Siddons Fire Apparatus Inc": "Different company name, relationship not reviewed",
+      "Siddons Fire Apparatus Inc.": "Different company name, relationship not reviewed"
+    }
+  },
+  "Silsbee Ford": {
+    "members": {
+      "amarillo": "SILSBEE FORD INC",
+      "arlington": "SILSBEE FORD INC",
+      "austin": "SILSBEE FORD INC",
+      "belton": "Silsbee Ford Inc",
+      "corpus_christi": "Silsbee Ford",
+      "dallas": "Silsbee Ford Inc",
+      "desoto": "SILSBEE FORD INC",
+      "el_campo": "SILSBEE FORD INC",
+      "fort_worth": "SILSBEE FORD INC",
+      "fredericksburg": "Silsbee Ford Inc",
+      "georgetown": "Silsbee Ford Inc",
+      "houston": "SILSBEE FORD INC",
+      "lufkin": "SILSBEE FORD INC",
+      "monahans": "Silsbee Ford",
+      "new_braunfels": "SILSBEE FORD INC",
+      "pampa": "SILSBEE FORD INC",
+      "richwood": "SILSBEE FORD INC",
+      "round_rock": "SILSBEE FORD INC",
+      "san_antonio": "SILSBEE FORD INC",
+      "troup": "SILSBEE FORD",
+      "waco": "SILSBEE FORD INC"
+    },
+    "reason": "Company named in city payee fields, reviewed December 2026. Spellings differ only in case, punctuation, business form, cut-off endings or city notes.",
+    "source": "https://public.destinyhosted.com/wilcodocs/2025/COM/20250923_1932/38008%5FGS%5FAgreement%5FSilsbee%5FYF26%5F%2D%5FGC%5Fstamp%5F9%2E10%2E2025%5FRedacted%2Epdf",
+    "aliases": [],
+    "match": "^SILSBEE",
+    "excluded": {
+      "SILSBEE TOYOTA": "Separate dealership",
+      "Silsbee Toyota": "Separate dealership"
+    }
+  },
+  "Core & Main": {
+    "members": {
+      "abilene": "CORE & MAIN",
+      "amarillo": [
+        "CORE & MAIN LP",
+        "CORE & MAIN LP (R)"
+      ],
+      "arlington": [
+        "CORE & MAIN LP",
+        "CORE AND MAIN LP"
+      ],
+      "austin": "Core & Main LP",
+      "belton": "Core & Main LP",
+      "corpus_christi": [
+        "Core & Main LP",
+        "Core & Main LP dba Green Equipment Company"
+      ],
+      "dallas": "Core & Main LP",
+      "desoto": "CORE & MAIN LP",
+      "el_campo": "CORE & MAIN LP",
+      "fort_worth": "CORE & MAIN LP",
+      "fredericksburg": "Core & Main LP",
+      "granbury": "CORE & MAIN LP",
+      "houston": "CORE & MAIN LP",
+      "liberty": "CORE & MAIN LP",
+      "lufkin": "CORE & MAIN LP",
+      "midland": "CORE & MAIN LP",
+      "monahans": "Core & Main",
+      "pampa": "CORE & MAIN",
+      "richwood": "CORE & MAIN",
+      "round_rock": "CORE & MAIN LP",
+      "san_antonio": "CORE & MAIN LP",
+      "south_padre_island": "CORE & MAIN LP",
+      "van": "Core & Main",
+      "waco": "CORE AND MAIN LP"
+    },
+    "reason": "Company named in city payee fields, reviewed December 2026. Spellings differ only in case, punctuation, business form, cut-off endings or city notes.",
+    "source": "https://coreandmain.com/who-we-are/vision-mission-values/",
+    "aliases": [],
+    "match": "^CORE (&|AND) MAIN"
+  },
+  "Texas Materials Group": {
+    "members": {
+      "arlington": "TEXAS MATERIALS GROUP INC",
+      "austin": "Texas Materials Group, Inc.",
+      "belton": "Texas Materials Group Inc",
+      "corpus_christi": "Texas Materials",
+      "dallas": "TEXAS MATERIALS GROUP, INC.",
+      "desoto": "TEXAS MATERIALS GROUP, INC.",
+      "fort_worth": "Texas Materials Group, Inc",
+      "fredericksburg": "Texas Materials Group, Inc.",
+      "georgetown": [
+        "Texas Materials",
+        "Texas Materials Group"
+      ],
+      "granbury": "TEXAS MATERIALS GROUP, INC",
+      "houston": "TEXAS MATERIALS GROUP",
+      "liberty": "TEXAS MATERIALS GROUP, INC",
+      "lufkin": "TEXAS MATERIALS GROUP",
+      "round_rock": "TEXAS MATERIALS GROUP INC",
+      "troup": "TEXAS MATERIALS GROUP INC..",
+      "van": "Texas Materials Group, Inc",
+      "waco": "TEXAS MATERIALS GROUP INC"
+    },
+    "reason": "Company named in city payee fields, reviewed December 2026. Spellings differ only in case, punctuation, business form, cut-off endings or city notes.",
+    "source": "https://www.tceq.texas.gov/downloads/agency/decisions/agendas/backup/2018/2018-1115-air-e.pdf",
+    "aliases": [],
+    "match": "^TEXAS MATERIALS"
+  },
+  "Granicus": {
+    "members": {
+      "abilene": "GRANICUS",
+      "amarillo": [
+        "GRANICUS INC(R)",
+        "Granicus LLC"
+      ],
+      "arlington": "GRANICUS LLC",
+      "austin": "Granicus, LLC",
+      "belton": "Granicus LLC",
+      "corpus_christi": "Granicus LLC",
+      "dallas": "Granicus LLC",
+      "desoto": "GRANICUS LLC",
+      "el_campo": "GRANICUS, LLC",
+      "fort_worth": "Granicus, LLC",
+      "fredericksburg": "Granicus LLC",
+      "georgetown": "Granicus Llc",
+      "granbury": "GRANICUS, LLC",
+      "houston": "GRANICUS LLC",
+      "lufkin": "GRANICUS INC.",
+      "midland": "GRANICUS, LLC",
+      "new_braunfels": "GRANICUS INC",
+      "round_rock": "GRANICUS, LLC",
+      "san_antonio": "GRANICUS LLC",
+      "south_padre_island": "GRANICUS INC.",
+      "waco": "GRANICUS LLC"
+    },
+    "reason": "Company named in city payee fields, reviewed December 2026. Spellings differ only in case, punctuation, business form, cut-off endings or city notes.",
+    "source": "https://granicus.com/company/",
+    "aliases": [],
+    "match": "^GRANICUS"
+  },
+  "HDR Engineering": {
+    "members": {
+      "amarillo": [
+        "HDR ENGINEERING INC (R)",
+        "HDR Engineering, Inc"
+      ],
+      "arlington": "HDR ENGINEERING INC",
+      "austin": "HDR ENGINEERING INC",
+      "corpus_christi": "HDR ENGINEERING INC",
+      "dallas": "HDR ENGINEERING INC",
+      "fort_worth": "HDR ENGINEERING INC",
+      "fredericksburg": "HDR Engineering Inc",
+      "georgetown": "HDR Engineering Inc",
+      "houston": "HDR ENGINEERING INC",
+      "midland": "HDR ENGINEERING INC",
+      "round_rock": "HDR ENGINEERING INC",
+      "san_antonio": "HDR ENGINEERING INC",
+      "south_padre_island": "HDR ENGINEERING INC.",
+      "waco": "HDR ENGINEERING INC"
+    },
+    "reason": "Company named in city payee fields, reviewed December 2026. Spellings differ only in case, punctuation, business form, cut-off endings or city notes.",
+    "source": "https://dir.texas.gov/contracts/DIR-CPO-6019",
+    "aliases": [],
+    "match": "^HDR\\b",
+    "excluded": {
+      "HDR Inc": "Parent company name",
+      "HDR Architecture, Inc": "Separate architecture company",
+      "HDR SYSTEMS LLC": "Different company name, relationship not reviewed",
+      "HDR/Shiner Moseley & Assc., Inc.": "Different company name, relationship not reviewed"
+    }
+  },
+  "Terracon Consultants": {
+    "members": {
+      "amarillo": "TERRACON CONSULTANTS INC (R)",
+      "arlington": "TERRACON CONSULTANTS, INC.",
+      "austin": "TERRACON CONSULTANTS INC",
+      "belton": "Terracon Consultants, Inc.",
+      "corpus_christi": "Terracon Consultants Inc",
+      "dallas": "TERRACON CONSULTANTS, INC",
+      "desoto": "TERRACON CONSULTANTS INC",
+      "el_campo": "TERRACON CONSULTANTS INC",
+      "fort_worth": "TERRACON CONSULTANTS INC",
+      "fredericksburg": "Terracon Consultants Inc",
+      "georgetown": "Terracon Consultants Inc",
+      "granbury": "TERRACON CONSULTANTS INC",
+      "houston": "TERRACON CONSULTANTS INC",
+      "midland": "TERRACON CONSULTANTS INC",
+      "new_braunfels": "TERRACON CONSULTANTS INC",
+      "richwood": "TERRACON CONSULTANTS, INC",
+      "round_rock": "TERRACON CONSULTANTS INC",
+      "south_padre_island": "TERRACON CONSULTANTS INC.",
+      "waco": "TERRACON CONSULTANTS INC"
+    },
+    "reason": "Company named in city payee fields, reviewed December 2026. Spellings differ only in case, punctuation, business form, cut-off endings or city notes.",
+    "source": "https://www.terracon.com/about/",
+    "aliases": [],
+    "match": "^TERRACON"
   }
 }

@@ -112,7 +112,7 @@ Not used yet: Abilene's [check registers before October 2023](https://www.abilen
 `core.build` regenerates the directory after writing city outputs. For a directory-only change with current outputs for every city, run these commands from the repository root.
 
 ```sh
-uv run python -m core.vendors
+uv run python -m core.vendors check   # also lists new spellings of reviewed organizations
 uv run pytest tests/test_vendors.py
 npm --prefix site run build
 npm --prefix site test

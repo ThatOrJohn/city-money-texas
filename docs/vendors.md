@@ -4,11 +4,23 @@
 
 ## What counts
 
-Only payees in the city’s public investigation table enter this directory. This carries forward organization eligibility, anonymous and withheld exclusions, redaction checks and city rules. Vendors without a recognizable organization term may be omitted. A published identifier embedded in a city name field remains local to that source. College Station’s shortened names and numbers are particularly hard to match elsewhere. City profiles include published spellings and retain links back to the city’s own payee record. A city may have grouped spellings before this comparison.
+Payees in the city’s public investigation table enter this directory, plus reviewed names (below) that its conservative name check misses, such as TMRS. Those come from the same public payee table, never from redacted rows. The investigation table carries forward organization eligibility, anonymous and withheld exclusions, redaction checks and city rules. Vendors without a recognizable organization term may be omitted. A published identifier embedded in a city name field remains local to that source. College Station’s shortened names and numbers are particularly hard to match elsewhere. City profiles include published spellings and retain links back to the city’s own payee record. A city may have grouped spellings before this comparison.
 
 The directory places identical city display names side by side without pooling dollars. Exact published matches ignore letter case. Search also ignores periods, replaces other punctuation with spaces and strips trailing business forms such as LLC, Inc. or Company. Partial matches use substrings. For queries longer than four characters we also suggest names beginning with the query minus its final character. Suggestions never establish a relationship.
 
-Only explicit city and payee pairs in [the review registry](../core/vendor-links.json) can contribute to a combined cross-city figure. It begins with three public bodies whose full names appear in the registers. Their own publications confirm the search abbreviations [LCRA](https://www.lcra.org/about/overview/), [TxDOT](https://www.txdot.gov/content/dam/docs/division/fin/pafr/2025-popular-annual-financial-report.pdf#page=4) and [TxDMV](https://www.txdmv.gov/about-us). Short labels alone do not qualify for inclusion. For corrections, inspect every published spelling, change the affected city member and record the source and reasoning. A changed city display name drops out of the reviewed set until rechecked. Each reviewed identity supports one display name per city.
+Only explicit city and payee pairs in [the review registry](../core/vendor-links.json) can contribute to a combined cross-city figure. In December 2026 it covered 35 organizations (16 public bodies and 19 companies) under 782 city payee names, each organization with a source. The all-years total for a reviewed organization depends on how many years each city publishes. For corrections, inspect every published spelling, change the affected city member and record the source and reasoning. A changed city display name drops out of the reviewed set until rechecked. A city can have several reviewed names for one organization. The page adds them into one record per city, so city counts, first years and shares count that city once.
+
+### Reviewing names
+
+Each registry entry has `members` (city to a payee name or a list), `reason`, `source`, `aliases` for search, `match` and `excluded`. `match` is a regular expression that finds likely spellings. It never links anything. `excluded` records names that match but are something else, with the reason, such as TXDOT SALES LLC, LCRA’s separate transmission corporation and Silsbee Toyota. College Station cuts names to five characters, so its payees stay unlinked.
+
+Every build prints how many names match an entry but have not been reviewed, and which linked names a city no longer publishes. After adding or refreshing a city run
+
+    uv run python -m core.vendors check
+
+and put each listed name in `members` or `excluded`. The same command lists widely shared names with no entry yet, as leads for the next review. A build never fails on these, so a monthly refresh is not held up by a new spelling.
+
+Left out on purpose: the Texas Municipal League (cities use its name for the league, its risk pool and its health pool), and Dell, CDW, Ferguson, Galls, Vulcan, Stryker, United Rentals and Republic Services, whose names cover several companies that need sorting out first.
 
 ## Reading the figures
 
