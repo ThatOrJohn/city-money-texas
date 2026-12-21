@@ -88,6 +88,8 @@ def test_fy2024_second_pass_is_counted_once(meta):
     assert 26 <= len(payroll) <= 30
 
 
+@pytest.mark.skipif(not (RAW / "FY24-Check-Register.xlsx").exists(),
+                    reason="the registers name residents, so they are saved by hand and not committed")
 def test_repeated_lines_must_match_rules(rules, tmp_path):
     bad = dict(rules, listed_twice=[dict(rules["listed_twice"][0], lines=229)])
     with pytest.raises(ValueError, match="lines listed twice"):
