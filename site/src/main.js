@@ -2,6 +2,8 @@ import { renderBeat } from "./beat.js";
 import { flowPreview, networkPreview, recordLinks } from "./city-explore.js";
 import { renderReceipt } from "./receipt.js";
 import { pinButton } from "./workspace.js";
+import { followButton } from "./watch.js";
+import { payeeShard } from "./payee-shard.js";
 import { columnChart, legend, lineChart, monthGrid, sparkline } from "./charts.js";
 import { h, sourceLine, table, loadError } from "./dom.js";
 import { cityDirectory } from "./shell.js";
@@ -1235,13 +1237,6 @@ function renderSearch(payees, city, summary) {
   return { openByName: (name, returnTo) => detail.open(byName.get(name), { returnTo: returnTo ?? input }) };
 }
 
-/** Same FNV-1a hash as core.publish.payee_shard: which transactions file holds a payee. */
-function payeeShard(name, shards) {
-  let h = 0x811c9dc5;
-  for (const byte of new TextEncoder().encode(name)) h = Math.imul(h ^ byte, 0x01000193) >>> 0;
-  return h % shards;
-}
-
 /** "Paid $X in N payment lines, FY–FY", counting lines with no published amount once. */
 function paidSentence(r, years, monthlyAggregates) {
   const published = r.lines - r.redacted;
@@ -1619,6 +1614,7 @@ function payeeDetail({ city, summary, payees, labels }) {
     panel.replaceChildren(...h("div", {},
       h("div", { class: "payee-detail-head" }, heading, closeButton),
       pinButton({kind:"Vendor",city,title:r.name,history:years.join(" · "),url:"./?"+new URLSearchParams({city,payee:r.name})+"#search"}),
+      " · ", followButton({kind:"vendor",city,target:r.name,title:r.name,url:"./?"+new URLSearchParams({city,payee:r.name})+"#search"}),
       h("p", {}, paidSentence(r, `${labels[0]}–${labels.at(-1)}`, src.monthly_aggregates)),
       years.length ? h("p", { class: "cell-note" }, years.join(" · ")) : null,
       r.category ? h("p", { class: "cell-note" }, `Category on this page: ${r.category}.`) : null,
@@ -1750,6 +1746,7 @@ async function main() {
     $("record-dates").replaceChildren(h("a", { href: summary.sources.payments.url }, summary.sources.payments.name),
       ` · Records through ${f.date(summary.payments.as_of)}`,
       updates ? ` · ${updates[0].toUpperCase()}${updates.slice(1)}` : "");
+    $("follow-city").replaceChildren(followButton({kind:"city",city,target:"",title:summary.name,url:"./?city="+city}));
     for (const id of ["overview", "spending", "sales-tax", "debt", "gaps", "search"]) $(id).hidden = false;
 
     const cats = stackedCategories(summary.payments);

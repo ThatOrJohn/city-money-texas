@@ -953,3 +953,6 @@ html:not(.city-view) body:has(#start) .site-footer :is(.footer-title, #sources-l
 .beat-months li { padding: .6rem; background: var(--callout); font: .78rem/1.6 var(--mono); }
 .beat-months strong { display: block; }
 .beat-months li:nth-child(n+7) { color: var(--accent); }
+.watch-count { margin-inline-start: .35rem; font-variant-numeric: tabular-nums; color: var(--link); }
+.watch-count::before { content: "· "; }
+@media (max-width:48rem) { .page-nav .jump-trigger { grid-column: 1 / -1; } }

@@ -184,7 +184,7 @@ def test_site_json_carries_search_example(site_json):
 
 
 def test_payee_shard_matches_the_site():
-    """site/src/main.js payeeShard() gives these (checked in the browser)."""
+    """site/src/payee-shard.js gives these (checked in site/tests/watch.test.js)."""
     from core.publish import payee_shard
 
     assert payee_shard("DELL COMPUTER TAX DEPARTMENT") == 8

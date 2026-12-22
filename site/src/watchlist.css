@@ -1,0 +1,9 @@
+.watch-item { border-block-start: 1px solid var(--border); padding-block: 1.25rem; overflow-wrap: anywhere; }
+.watch-item h2 { font-size: 1.375rem; margin-block: .2rem; }
+.watch-item h3 { font: 600 .95rem/1.35 var(--sans); margin-block: .9rem .2rem; }
+.watch-item :is(p, ul), .watch-notes p { max-inline-size: var(--measure); }
+.watch-item ul { margin-block: .2rem .8rem; padding-inline-start: 1.2rem; }
+.watch-item .actions .text-button, .watch-item .actions a, #watch-files .text-button { min-block-size: 2.75rem; display: inline-flex; align-items: center; }
+#watchlist > .actions { margin-block-end: 1rem; }
+#watchlist:focus { outline: none; }
+.watch-notes { border-block-start: 2px solid var(--ink); }

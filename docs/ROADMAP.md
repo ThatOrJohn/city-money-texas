@@ -11,6 +11,7 @@ Assume most visitors arrive with a city in mind. Keep the Texas map and city pic
 5. **City Receipt** groups a complete fiscal year's payments by category, with shareable links and downloadable images.
 6. **[Vendor Universe](vendors.md#vendor-universe)** shows how payments to reviewed organizations change across cities and fiscal years, with playback and links to city evidence.
 7. **[Automated City Beat](city-beat.md)** compares top-ten organizations and flags interruptions in monthly payments on city overviews.
+8. **[Watchlists](watchlist.md)** follow cities, payees, statewide vendors, council references and saved searches in this browser, and separate newly dated records from changes to earlier ones.
 
 ## City exploration
 
@@ -24,9 +25,8 @@ Assume most visitors arrive with a city in mind. Keep the Texas map and city pic
 
 ## Next work in priority order
 
-### 1. Help people return and share
+### 1. Help people share
 
-- **Watchlists.** Let readers follow cities, vendors, projects and saved searches in this browser. Compare their last visit against published refresh summaries to show new or revised records without requiring an account.
 - **Investigation trails.** Turn selected Workspace evidence into an ordered walkthrough from a change in payments to individual lines, council records and open questions. Preview exactly what will be shared, keep private notes out and flag changed evidence.
 
 ### Later experiment — findings before city selection

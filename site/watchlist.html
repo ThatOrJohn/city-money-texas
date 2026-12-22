@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Your watchlist · City Money Texas</title>
+  <meta name="description" content="Follow Texas cities, payees, council references and saved searches, and see what changed in the payment records since you last looked.">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/watchlist.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="masthead" data-page="watchlist"></header>
+  <main id="main" class="wrap workbench">
+    <header class="work-heading">
+      <p class="kicker">Saved in this browser</p>
+      <h1>Your watchlist</h1>
+      <p class="lede">See which records are new or revised since you last reviewed them.</p>
+    </header>
+    <p id="watch-status" class="note" role="status"></p>
+    <div id="watchlist" aria-busy="true"><p>Loading your watchlist…</p></div>
+    <section class="watch-notes" aria-labelledby="watch-notes-title">
+      <h2 id="watch-notes-title">How this works</h2>
+      <p>When you follow something, this browser saves its line counts, totals and records-through date. After a city’s records are updated here, we compare the two. A line dated after the records you last reviewed counts as new. A line that was posted late, corrected or removed shows as a change to earlier records.</p>
+      <p>A change can come from the city, or from a correction or renamed payee on this site. It doesn’t mean anyone did anything wrong. Cities that publish only yearly totals can’t show which payments are new.</p>
+      <p>Your list never leaves this browser, and there is no account or email. Anyone using this browser profile can see it. Clearing site data erases it, and some browsers, including Safari, may do that after a week or so without a visit. Download a copy to keep it.</p>
+      <div class="actions" id="watch-files"></div>
+    </section>
+  </main>
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+</body>
+</html>

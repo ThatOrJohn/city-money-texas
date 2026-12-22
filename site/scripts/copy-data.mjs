@@ -43,7 +43,7 @@ if (!existsSync(index)) {
 }
 cpSync(index, join(dest, "cities.json"));
 cpSync(join(src, "availability.json"), join(dest, "availability.json"));
-for (const optional of ["compare.json", "walkthrough.json"]) {
+for (const optional of ["compare.json", "walkthrough.json", "refresh.json"]) {
   if (existsSync(join(src, optional))) cpSync(join(src, optional), join(dest, optional));
 }
 console.log(`Copied site data for: ${cities.join(", ")}`);
