@@ -1,11 +1,11 @@
 import "./workspace.css";
 import { h } from "./dom.js";
-import { key, identity, pinIdentity, restore, snapshot, net, combine, evidenceCSV } from "./workspace-model.js";
+import { emptyTrail, key, identity, pinIdentity, restore, snapshot, net, combine, evidenceCSV } from "./workspace-model.js";
 import { moneyCents } from "./format.js";
 import { requestLetter, requestBox } from "./toolkit.js";
 
 const storageKey = "city-money-texas:workspace:v1";
-const empty = name => ({version:1,name,items:[]});
+const empty = name => ({version:2,name,items:[],trail:emptyTrail()});
 let books = [empty("My investigation")], active = 0, warning = "";
 function read() {
   try {
@@ -41,6 +41,7 @@ function count() {
   tray.textContent = "Workspace · " + book().items.length;
   pinned = new Set(book().items.map(identify));
   for (const node of document.querySelectorAll("[data-pin]")) pins.get(node)?.();
+  dispatchEvent(new Event("workspace"));
 }
 count();
 addEventListener("storage",event => {
@@ -66,6 +67,23 @@ function save(refresh=true) {
   }
   notice.textContent = warning;
   if (refresh) render();
+}
+/** The current investigation, for the trail page. Change it only through edit() and move(). */
+export const investigation = () => book();
+/** Sets one field of the investigation or something in it. False, and unchanged, when it no longer fits. */
+export function edit(target,field,value) {
+  const previous = target[field];
+  target[field] = value;
+  if (!fits()) {
+    target[field] = previous;
+    return false;
+  }
+  save(false);
+  return true;
+}
+export function reorder(items) {
+  book().items = items;
+  save(false);
 }
 const summaries = new Map();
 function summary(city) {
@@ -157,15 +175,7 @@ function editor(i) {
   function field(key,label) {
     const input = h(key==="note"?"textarea":"input",{maxlength:20000});
     input.value = item[key];
-    input.oninput = () => {
-      const previous = item[key];
-      item[key] = input.value;
-      if (!fits()) {
-        input.value = item[key] = previous;
-        return;
-      }
-      save(false);
-    };
+    input.oninput = () => { if (!edit(item,key,input.value)) input.value = item[key]; };
     input.onchange = report;
     return h("label",{},label,input);
   }
@@ -243,7 +253,8 @@ function report() {
       : "Separate views only. Totals can overlap or lack comparable line identities."),
     group, h("p",{},shared.length ? "Shared across line selections · "+shared.join(", ") : ""),
     controls(button("Evidence CSV",()=>exportEvidence(items)),
-      button("Print / PDF",()=>window.print())),appendix,
+      button("Print / PDF",()=>window.print()),
+      h("a",{href:"./trail.html"},"Make a trail to share")),appendix,
     h("details",{class:"ws-share"},h("summary",{},"Preview public links"),
       h("p",{},"Only these view addresses are included. Check search terms before sharing. Notes are private. JSON backups include notes."),
       items.map(i=>h("p",{},new URL(i.path,location.href).href))));

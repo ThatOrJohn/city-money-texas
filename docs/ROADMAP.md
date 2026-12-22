@@ -12,6 +12,7 @@ Assume most visitors arrive with a city in mind. Keep the Texas map and city pic
 6. **[Vendor Universe](vendors.md#vendor-universe)** shows how payments to reviewed organizations change across cities and fiscal years, with playback and links to city evidence.
 7. **[Automated City Beat](city-beat.md)** compares top-ten organizations and flags interruptions in monthly payments on city overviews.
 8. **[Watchlists](watchlist.md)** follow cities, payees, statewide vendors, council references and saved searches in this browser, and separate newly dated records from changes to earlier ones.
+9. **[Investigation trails](trails.md)** share Workspace evidence as an ordered walkthrough in a link or file. Readers see current records and which steps changed. Private notes stay out.
 
 ## City exploration
 
@@ -24,10 +25,6 @@ Assume most visitors arrive with a city in mind. Keep the Texas map and city pic
 **Remaining checks.** Verify the grouped menus and Workspace on a narrow phone, and test scroll restoration after Back with delayed data loads and browser caching disabled. Test a Round Rock reference, an Austin aggregate and a reviewed payee across multiple fiscal years.
 
 ## Next work in priority order
-
-### 1. Help people share
-
-- **Investigation trails.** Turn selected Workspace evidence into an ordered walkthrough from a change in payments to individual lines, council records and open questions. Preview exactly what will be shared, keep private notes out and flag changed evidence.
 
 ### Later experiment — findings before city selection
 

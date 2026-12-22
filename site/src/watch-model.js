@@ -18,7 +18,7 @@ export function searchTarget(filters) {
 // ---------- Payment lines ----------
 
 // cyrb53: a short fingerprint to notice an edit, not a security measure.
-function hash(text) {
+export function hash(text) {
   let a = 0xdeadbeef, b = 0x41c6ce57;
   for (let i = 0; i < text.length; i++) {
     const c = text.charCodeAt(i);
@@ -196,7 +196,7 @@ const entries = (v, key, read) => {
 const yearly = b => ({ through: day(b.through), complete: list(b.complete, int),
   years: entries(b.years, /^\d{4}$/, cell => { check(Array.isArray(cell)); return [int(cell[0]), optional(cell[1])]; }) });
 
-function readBase(kind, b) {
+export function readBase(kind, b) {
   check(b && typeof b === "object");
   if (kind === "organization") return { places: entries(b.places, /^[a-z_]+$/, p => ({ name: text(p.name), ...yearly(p) })) };
   if (kind === "city") {

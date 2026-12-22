@@ -8,13 +8,21 @@ const records = decodeYear(2026,[["Company",[],[
   ["2026-06-26",null,"redacted"],["2026-06-25",-0.01]]]]);
 const pin = (rows,city="round_rock") => snapshot({city,kind:"History",title:"Company",records:rows,
   url:"./?payee=Company#search"},"2026-07-01","https://example.org/city-money-texas/");
-const book = {version:1,name:"Review",items:[{...pin(records),note:"private",group:"Meeting"},pin(records.slice(0,7)),pin([records[1]])]};
+const book = {version:2,name:"Review",trail:{title:"T",intro:"",questions:"Why?"},items:[{...pin(records),note:"private",group:"Meeting"},pin(records.slice(0,7)),pin([records[1]])]};
 
 test("local versioned JSON preserves order and notes without sharing them",()=>{
   const saved = restore(JSON.stringify(book));
   assert.deepEqual(saved,book);
   assert.equal(saved.items[0].path,"./?payee=Company&city=round_rock#search");
   assert.ok(!evidenceCSV(saved.items).includes("private"));
+});
+test("version 1 investigations gain empty public text, never their private notes",()=>{
+  const {trail,...old} = structuredClone({...book,version:1});
+  for (const item of old.items) delete item.caption;
+  const saved = restore(JSON.stringify(old));
+  assert.equal(saved.version,2);
+  assert.deepEqual(saved.trail,{title:"",intro:"",questions:""});
+  assert.deepEqual(saved.items.map(i=>[i.caption,i.note]),[["","private"],["",""],["",""]]);
 });
 test("identical lines remain distinct across cities and within one check, overlapping pins count once",()=>{
   assert.equal(net(records.slice(0,7)),340101.44);
@@ -32,7 +40,7 @@ test("imports reject unsafe paths, nested values and unsupported versions",()=>{
   for (const path of ["javascript:alert(1)","//example.com/","./../bad","./\\bad","./%2e%2e/bad"]) {
     assert.throws(()=>restore(JSON.stringify({...book,items:[{...book.items[0],path}]})));
   }
-  assert.throws(()=>restore(JSON.stringify({...book,version:2})));
+  assert.throws(()=>restore(JSON.stringify({...book,version:3})));
   assert.throws(()=>restore(JSON.stringify({...book,items:[{...book.items[0],amount:{}}]})));
   assert.throws(()=>pin([{...records[7],amount:0}]));
   const row = pin([{...records[1],description:" =SUM(1)"}]);

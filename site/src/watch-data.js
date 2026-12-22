@@ -9,7 +9,7 @@ import { directory } from "./vendors-model.js";
 
 const cache = new Map();
 /** Revalidated with the server, so a baseline never mixes a cached file with a newer revision. */
-function load(path) {
+export function load(path) {
   if (!cache.has(path)) cache.set(path, fetch("./data/" + path + ".json", { cache: "no-cache" }).then(r => {
     if (!r.ok) throw Error("Records unavailable: " + path);
     return r.json();
@@ -17,7 +17,7 @@ function load(path) {
   return cache.get(path);
 }
 const decoded = new Map();
-function loadYear(city, fy) {
+export function loadYear(city, fy) {
   const key = city + "/" + fy;
   if (!decoded.has(key)) decoded.set(key, load(`${city}/search-lines/${fy}`).then(entries => decodeYear(fy, entries))
     .catch(error => { decoded.delete(key); throw error; }));
@@ -35,6 +35,12 @@ async function vendor(city, name, row) {
     return { through: row.through, records: (shard[name] ?? []).map(([date, amount, status, description, paymentId, reference]) =>
       ({ payee: name, date, amount, status, description, paymentId, reference })) };
   }
+  return { through: row.through, complete: row.complete, years: await payeeYears(city, name) };
+}
+
+/** A payee's published totals, `{ year: [cents, status] }`. Empty when no current payee has this name. */
+export async function payeeYears(city, name) {
+  const payees = await load(city + "/payees");
   const found = payees.rows.find(r => r[0] === name);
   const status = payees.year_amount_status[name] ?? {};
   const years = {};
@@ -42,7 +48,7 @@ async function vendor(city, name, row) {
     const amount = found?.[1][i];
     if (amount || status[fy]) years[fy] = [Math.round((amount || 0) * 100), status[fy] ?? null];
   });
-  return { through: row.through, complete: row.complete, years };
+  return years;
 }
 
 async function search(city, target, row) {

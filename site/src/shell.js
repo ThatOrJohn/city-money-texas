@@ -21,6 +21,7 @@ const groups = [
     ["investigate", "Payee changes", "./investigate.html"],
     ["investigate", "Concentration", "./investigate.html?lens=concentration"],
     ["patterns", "Payment patterns", "./patterns.html"],
+    ["trail", "Investigation trails", "./trail.html"],
   ]],
   ["Across Texas", [
     ["universe", "Vendor Universe", "./vendors.html?universe=auto"],
