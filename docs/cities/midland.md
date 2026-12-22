@@ -7,4 +7,4 @@ https://www.midlandtexas.gov/Archive/71: one Excel workbook per **calendar** yea
 - Account codes have no published key, so everything is one category (`Register payments`). The chart of accounts is a records ask. No payroll, bonds or pension payments found.
 - **Privacy:** a payee is withheld unless it has an organization word (Inc., Bank, District, City of …).
 - Annual totals only on the site: no payment lines, departments or months.
-- Totals on 2026-12-21 (lines / total): FY2023 27,768 / $195,680,125.33; FY2024 29,195 / $261,021,029.20; FY2025 31,035 / $320,978,726.82. The import checks each workbook's printed total, but `tests/test_midland.py` does **not** pin these yearly figures yet.
+- Reconciliation targets (lines / total): FY2023 27,768 / $195,680,125.33; FY2024 29,195 / $261,021,029.20; FY2025 31,035 / $320,978,726.82 (all in `tests/test_midland.py`). The import also checks each workbook's printed total.
