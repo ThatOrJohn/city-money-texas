@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from core import beat
 from core.availability import write_availability
 from core.categorize import load_rules
 from core.publish import write_city_index, write_compare, write_site_json, write_walkthroughs
@@ -116,9 +117,12 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--city", choices=sorted(CITIES), action="append")
     parser.add_argument("--refresh", action="store_true", help="re-download statewide and automatic city sources")
+    parser.add_argument("--record-beat", action="store_true", help="save findings after a manual data update")
     args = parser.parse_args()
     for jurisdiction in args.city or sorted(CITIES):
         build_city(jurisdiction, refresh=args.refresh)
+        rules = load_rules(CITIES[jurisdiction].RULES_PATH)
+        beat.publish(OUT / jurisdiction, rules.get("missing_months", []), record=args.refresh or args.record_beat)
     write_city_index(OUT, city_index())
     summaries = [json.loads((OUT / c["jurisdiction"] / "summary.json").read_text()) for c in city_index()]
     write_compare(OUT, summaries)

@@ -1,3 +1,4 @@
+import { renderBeat } from "./beat.js";
 import { flowPreview, networkPreview, recordLinks } from "./city-explore.js";
 import { renderReceipt } from "./receipt.js";
 import { pinButton } from "./workspace.js";
@@ -1761,6 +1762,8 @@ async function main() {
     year.replaceChildren(...yearOptions());
     flowYear.replaceChildren(...yearOptions());
     const flowLink = (name) => payeeLink(city, name, openPayee);
+    renderBeat($("beat"), summary, flowLink);
+    $("nav-beat").hidden = $("beat").hidden;
     const updateReport = () => {
       const requested = fys.indexOf(Number(new URLSearchParams(location.search).get("year")));
       const index = comparable[requested] ? requested : last;

@@ -10,6 +10,7 @@ Assume most visitors arrive with a city in mind. Keep the Texas map and city pic
 4. **Phase 7** — [Projects](projects.md) links references to public payment lines. Reviewed events are experimental. The register works without them.
 5. **City Receipt** groups a complete fiscal year's payments by category, with shareable links and downloadable images.
 6. **[Vendor Universe](vendors.md#vendor-universe)** shows how payments to reviewed organizations change across cities and fiscal years, with playback and links to city evidence.
+7. **[Automated City Beat](city-beat.md)** compares top-ten organizations and flags interruptions in monthly payments on city overviews.
 
 ## City exploration
 
@@ -23,13 +24,7 @@ Assume most visitors arrive with a city in mind. Keep the Texas map and city pic
 
 ## Next work in priority order
 
-### 1. Publish Automated City Beat
-
-Generate a short **What's changed in my city?** feed during data refreshes. Put it on the selected city's overview. Start with a new top-ten payee and an interruption in a recurring payment series. Replay past refreshes to check for false alarms before publishing. Later, add large changes, first appearances across cities and newly available records.
-
-Link each finding to its calculation, comparison periods, evidence and caveats. Show the refresh date separately from the period covered. Check for missing months, late postings, renamed payees and revisions. Link corrections back to earlier findings.
-
-### 2. Help people return and share
+### 1. Help people return and share
 
 - **Watchlists.** Let readers follow cities, vendors, projects and saved searches in this browser. Compare their last visit against published refresh summaries to show new or revised records without requiring an account.
 - **Investigation trails.** Turn selected Workspace evidence into an ordered walkthrough from a change in payments to individual lines, council records and open questions. Preview exactly what will be shared, keep private notes out and flag changed evidence.
@@ -47,4 +42,4 @@ Revisit a small set of statewide examples for visitors who want to browse once C
 
 ## Feature ideas
 
-The [original six moonshots](moonshots.md) include a Round Rock pilot pairing dated aerial imagery with project payments. City Receipt and Vendor Universe have shipped. Automated City Beat is next after the city navigation improvements.
+The [original six moonshots](moonshots.md) include a Round Rock pilot pairing dated aerial imagery with project payments. City Receipt and Vendor Universe have shipped alongside Automated City Beat. Future rules could cover large changes, first appearances across cities and newly available records.
