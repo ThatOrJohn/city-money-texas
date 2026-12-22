@@ -1,4 +1,5 @@
 import "./workspace.js";
+import { jumpSearch } from "./jump-search.js";
 // Shared city context, navigation and reading preferences on every static entry point.
 import { h } from "./dom.js";
 import { CITY_KEY, chooseCityText, navAddress, resolveCity } from "./city-model.js";
@@ -8,16 +9,28 @@ const page = masthead.dataset.page;
 // The site root without a city is the front door: no city is chosen yet.
 const frontDoor = page === "overview" && !new URLSearchParams(location.search).has("city");
 const cityPages = ["overview", "investigate", "payments", "patterns", "projects", "sources"];
-const pages = [
-  ["overview", "Overview", "./"],
-  ["investigate", "Investigate", "./investigate.html"],
-  ["payees", "Payees", "./#search"],
-  ["payments", "Payment search", "./payment-search.html"],
-  ["patterns", "Patterns", "./patterns.html"],
-  ["projects", "Projects", "./projects.html"],
-  ["vendors", "Statewide vendors", "./vendors.html"],
-  ["compare", "Compare cities", "./compare.html"],
-  ["sources", "Sources", "./sources.html"],
+const groups = [
+  ["Overview", [["overview", "Overview", "./"]]],
+  ["Explore", [
+    ["payees", "Payees", "./#search"],
+    ["payments", "Payment search", "./payment-search.html"],
+    ["projects", "Projects", "./projects.html"],
+  ]],
+  ["Investigate", [
+    ["investigate", "Payee changes", "./investigate.html"],
+    ["investigate", "Concentration", "./investigate.html?lens=concentration"],
+    ["patterns", "Payment patterns", "./patterns.html"],
+  ]],
+  ["Across Texas", [
+    ["universe", "Vendor Universe", "./vendors.html?universe=auto"],
+    ["vendors", "Statewide vendors", "./vendors.html"],
+    ["compare", "Compare cities", "./compare.html"],
+  ]],
+  ["Sources", [
+    ["sources", "Data coverage", "./sources.html"],
+    ["method", "Methodology", "https://github.com/ThatOrJohn/city-money-texas/blob/main/docs/METHODOLOGY.md"],
+    ["guide", "Reading guide", "./guide.html"],
+  ]],
 ];
 
 export const cityDirectory = fetch("./data/cities.json").then((response) => {
@@ -44,7 +57,17 @@ let directory = null;
 // document.baseURI is location.href except on the 404 page, which the host serves at any
 // missing address and which sets <base> to the site root.
 function address(id, path) {
-  return navAddress(path, document.baseURI, page, id, choice.city);
+  if (id === "method") return path;
+  const current = new URL(document.baseURI);
+  const year = document.getElementById("report-year")?.value;
+  if (year) current.searchParams.set("year", year);
+  const place = page === "vendors" && !current.searchParams.has("city") && directory?.find(c => c.jurisdiction === current.searchParams.get("place"));
+  const target = navAddress(path, current, page, id, place?.jurisdiction || choice.city);
+  if (["sources","guide","projects","compare"].includes(id)) {
+    const fy = current.searchParams.get("fy") || current.searchParams.get("year") || current.searchParams.get("reportYear");
+    if (/^\d{4}$/.test(fy)) target.searchParams.set("reportYear", fy);
+  }
+  return target;
 }
 
 const theme = h("select", { id: "site-theme" },
@@ -75,25 +98,56 @@ function updateNavigation() {
     choice = resolveCity(location.search, savedCity(), directory);
     if (!select.disabled) select.value = choice.city ?? "";
   }
-  const active = page === "overview" && location.hash === "#search" ? "payees" : page;
-  pages.forEach(([id, , path], i) => {
-    nav.children[i].href = address(id, path);
-    if (id === active) nav.children[i].setAttribute("aria-current", "page");
-    else nav.children[i].removeAttribute("aria-current");
-  });
+  const params = new URLSearchParams(location.search);
+  const active = page === "overview" && location.hash === "#search" ? "payees"
+    : page === "vendors" && params.has("universe") ? "universe" : page;
+  for (const {id, path, link} of tools) {
+    link.href = address(id, path);
+    if (id === active && (id !== "investigate" || path.includes("concentration") === (params.get("lens") === "concentration")))
+      link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
 }
-for (const [, label] of pages) nav.append(h("a", {}, label));
+const tools = [];
+function dismiss(except) {
+  for (const menu of nav.querySelectorAll("details[open]")) if (menu !== except) menu.open = false;
+}
+for (const [title, entries] of groups) {
+  const links = entries.map(([id,label,path]) => {
+    const link = h("a", {}, label);
+    tools.push({id,label,path,link});
+    return link;
+  });
+  if (links.length === 1) nav.append(...links);
+  else {
+    const menu = h("details", {}, h("summary", {}, title), h("div", {}, links));
+    menu.addEventListener("toggle", () => { if (menu.open) dismiss(menu); });
+    nav.append(menu);
+  }
+}
+document.addEventListener("click", e => dismiss(e.target.closest(".page-nav summary")?.parentElement));
+document.addEventListener("focusin", e => dismiss(e.target.closest(".page-nav details")));
+nav.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  e.target.closest("details")?.querySelector("summary").focus();
+  dismiss();
+});
+nav.append(jumpSearch(() => {
+  updateNavigation();
+  return { tools, cities: directory || [], city: new URL(tools[0].link.href).searchParams.get("city") };
+}));
 updateNavigation();
+window.addEventListener("pageshow", updateNavigation);
+window.addEventListener("citycontext", updateNavigation);
+nav.addEventListener("pointerdown", updateNavigation);
 window.addEventListener("hashchange", updateNavigation);
 window.addEventListener("popstate", updateNavigation);
 document.addEventListener("change", () => queueMicrotask(updateNavigation));
 document.addEventListener("submit", () => queueMicrotask(updateNavigation));
 
-const guide = h("a", { class: "reading-guide", href: address("guide", "./guide.html"),
-  "aria-current": page === "guide" ? "page" : null }, "Reading guide");
 masthead.replaceChildren(
   h("div", { class: "wrap masthead-row" }, wordmark,
-    h("div", { class: "shell-controls" }, guide, chooseCity,
+    h("div", { class: "shell-controls" }, chooseCity,
       h("label", { class: "shell-control" }, "Theme", theme))),
   h("div", { class: "primary-strip" }, h("div", { class: "wrap" }, nav)));
 

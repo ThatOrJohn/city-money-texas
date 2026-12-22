@@ -53,6 +53,7 @@
           <a class="payee-jump" href="#search">Look up a payee</a>
         </div>
         <p class="byline" id="record-dates"></p>
+        <div id="record-links"></div>
       </div>
       <figure class="texas-map" id="texas-map" hidden></figure>
     </div>
@@ -87,9 +88,13 @@
           <h2 id="overview-title" class="overview-heading">Key figures</h2>
           <label class="year-control">Complete fiscal year <select id="report-year"></select></label>
         </div>
+        <p id="period-change" class="note" hidden></p>
         <div class="tiles" id="overview-tiles"></div>
         <p class="headline" id="overview-headline"></p>
-        <details id="receipt" hidden><summary></summary><div></div></details>
+        <div class="year-previews">
+          <details id="receipt" hidden><summary></summary><div></div></details>
+          <a id="flow-preview" href="#flow" hidden></a>
+        </div>
         <div class="overview-context">
         <figure class="hundred" id="hundred" aria-labelledby="hundred-title" hidden>
           <h3 class="chart-title" id="hundred-title"></h3>

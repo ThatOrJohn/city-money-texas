@@ -112,17 +112,21 @@ function discovery(reviewed, cities, threshold) {
 
 export function universe(root, groups, cities, fields, evidence) {
   const reviewed = [...groups.values()].filter(g=>g.evidence).sort((a,b)=>a.name.localeCompare(b.name));
-  const group = reviewed.find(g=>g.name===fields.universe);
+  // Start with a widely shared organization recorded locally in the requested year.
+  const local = g => g.records.some(r => r.city === fields.city && (!fields.fy || r.years.includes(+fields.fy)));
+  const group = fields.universe === "auto"
+    ? reviewed.slice().sort((a,b) => Number(local(b)) - Number(local(a)) || b.records.length - a.records.length)[0]
+    : reviewed.find(g=>g.name===fields.universe);
   if (!group) return root.append(note("Reviewed organization unavailable. ",link("?","Return to directory")));
   const frames = timeline(group);
   const records = group.records.slice().sort((a,b)=>a.info.name.localeCompare(b.info.name));
   const peak = frames.reduce((a,b)=>(b.total ?? -Infinity) > (a.total ?? -Infinity) ? b : a);
   let frame = frames.find(f=>f.year===+fields.fy) || frames.filter(f=>f.active.length && !f.partial).at(-1) || peak;
-  let selected = records.find(r=>r.city===fields.place) || frame.active[0]?.record || records[0];
+  let selected = records.find(r=>r.city===(fields.place || fields.city)) || frame.active[0]?.record || records[0];
   let timer;
   const vendor = h("select",{"aria-label":"Reviewed organization"},reviewed.map(g=>option(g.name,g.name)));
   vendor.value = group.name;
-  vendor.onchange = () => location.search = url({universe:vendor.value});
+  vendor.onchange = () => location.search = url({universe:vendor.value,fy:frame.year,city:fields.city || selected.city});
   const city = h("select",{"aria-label":"Inspect city"},records.map(r=>option(r.city,r.info.name)));
   city.onchange = () => choose(city.value);
   const {map,draw} = atlas(records,choose);
@@ -130,7 +134,7 @@ export function universe(root, groups, cities, fields, evidence) {
   const inspector = h("div",{class:"vu-inspect"});
   const evidenceSlot = h("div");
   const share = h("div");
-  let follow = !fields.place;
+  let follow = !fields.place && selected.city !== fields.city;
   let started = false;
   const play = button("▶ Play history",()=>{
     if (timer) return stop();
@@ -173,7 +177,7 @@ export function universe(root, groups, cities, fields, evidence) {
   const ranking = h("div",{class:"vu-rank"});
   const threshold = [1e9,1e8,1e7].includes(+fields.threshold) ? +fields.threshold : 1e7;
   const discover = discovery(reviewed,cities,threshold);
-  const state = {universe:group.name};
+  const state = {universe:group.name, ...(cities.some(c => c.jurisdiction === fields.city) && {city:fields.city})};
   share.append(shareView(state));
   discover.addEventListener("change",e=>state.threshold=e.target.value);
   let lastCity;
@@ -186,6 +190,7 @@ export function universe(root, groups, cities, fields, evidence) {
     bars.forEach((bar,i)=>bar.setAttribute("aria-pressed",String(frames[i]===frame)));
     Object.assign(state,{fy:year,place:selected.city,threshold:state.threshold || threshold});
     history.replaceState(null,"",url(state));
+    window.dispatchEvent(new Event("citycontext"));
     const first = active.filter(r=>r.first);
     const boundary = first.filter(r=>r.record.info.years[0]===year);
     metrics.replaceChildren(h("b",{},"FY",year),h("strong",{},short(total)),h("span",{},active.length,active.length===1?" city · ":" cities · ",first.length," first seen"));
@@ -215,11 +220,24 @@ export function universe(root, groups, cities, fields, evidence) {
       evidenceSlot.replaceChildren(connections(group,selected,evidence),
         h("details",{class:"vu-history"},h("summary",{},info.name," annual payments · ",cash(all)," net"),history));
     }
+    for (const anchor of evidenceSlot.querySelectorAll('a[href*="payee="]')) {
+      const target = new URL(anchor.href);
+      target.searchParams.set("year", year);
+      anchor.href = target;
+    }
     evidenceSlot.querySelectorAll(".vu-annual").forEach((b,i)=>b.setAttribute("aria-pressed",String(frames[i]===frame)));
     lastCity = selected;
+
   }
   document.title = group.name+" · Vendor Universe | City Money Texas";
   root.className = "vu";
+  const origin = cities.find(c => c.jurisdiction === fields.city);
+  if (origin && !records.some(r => r.city === fields.city)) {
+    root.append(note("No reviewed match for " + group.name + " in " + origin.name + ". Showing statewide records."));
+  }
+  if (fields.fy && frame.year !== +fields.fy) {
+    root.append(note("The requested year is outside this organization’s recorded history. Showing FY" + frame.year + "."));
+  }
   root.append(h("div",{class:"vu-controls"},vendor,link(url({profile:group.key}),"Full profile & CSV"),share),
     h("div",{class:"vu-stage"},h("div",{class:"vu-sky"},metrics,map,
       h("div",{class:"vu-key"},h("span",{},"✦ First seen"),"　● Repeat　○ Earlier only")),

@@ -39,3 +39,15 @@ export function breakouts(groups, cities, threshold = 1_000_000_000) {
   }
   return results.sort((a,b) => b.year-a.year || b.amount-a.amount);
 }
+
+// Only exact, city-specific reviewed labels can establish a connection.
+export function localNetwork(groups, cities, city, name, year) {
+  const group = [...groups.values()].find(g => g.evidence &&
+    g.records.some(r => r.city === city && r.names.includes(name)));
+  if (!group) return null;
+  const others = cities.filter(c => c.jurisdiction !== city);
+  const active = group.records.filter(r => r.city !== city && annualAmount(r, year) != null);
+  const complete = others.filter(c => c.complete.includes(year)).length;
+  const partial = active.filter(r => !r.info.complete.includes(year)).length;
+  return {group, active, complete, partial, incomplete: others.length - complete};
+}

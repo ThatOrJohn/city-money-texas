@@ -12,7 +12,7 @@ const {city} = await cityChoice;
 const pageSize = 40;
 const pct = n => n === null ? "Unavailable" : n.toLocaleString("en-US", {maximumFractionDigits: 1}) + "%";
 const option = (value, label) => h("option", {value}, label);
-const payeeLink = name => h("a", {href: `./?${new URLSearchParams({city, payee: name})}#search`}, name);
+const payeeLink = (name, year) => h("a", {href: `./?${new URLSearchParams({city, year, payee: name})}#search`}, name);
 const fy = year => `FY${year}`;
 
 const guide = {
@@ -124,6 +124,9 @@ function render(summary, index, focus) {
   const p = summary.payments;
   const filters = readFilters(params, p, index);
   const {lens, year} = filters;
+  const context = new URLSearchParams({city});
+  if (year) context.set("fy", year);
+  if (filters.category) context.set("category", filters.category);
   const concentrationLens = lens === "concentration";
   const years = comparableYears(p, filters).filter(y => y <= year);
   const first = lens === "first";
@@ -131,9 +134,10 @@ function render(summary, index, focus) {
   const links = Object.entries(lenses).map(([value, label]) => {
     const query = new URLSearchParams({city, lens: value});
     if (year) query.set("year", year);
+    if (filters.category) query.set("category", filters.category);
     return h("a", {href: `?${query}`, "aria-current": lens === value ? "page" : null}, label);
   });
-  if (summary.payment_search?.available) links.push(h("a", {href: "./patterns.html?city="+city}, "Payment patterns"));
+  if (summary.payment_search?.available) links.push(h("a", {href: "./patterns.html?"+context}, "Payment patterns"));
   if (summary.payment_search?.fields?.reference) links.push(h("a", {href: "./projects.html?city="+city}, "Follow a resolution"));
   links.push(h("a", {href: "./vendors.html"}, "Vendors across cities"));
   $("lenses").replaceChildren(...links);
@@ -144,7 +148,7 @@ function render(summary, index, focus) {
   $("explanation").textContent = guide[lens][2] + " Contracts, dated invoices and approval records can help verify the explanation.";
   $("source").replaceChildren(...sourceLine(summary.sources.payments, `Records through ${date(p.as_of)}`));
   $("next-steps").replaceChildren(h("a", {href: `./?city=${city}#ask`}, `Request records from ${summary.name}`), " · ",
-    h("a", {href: `./payment-search.html?city=${city}`}, "Search payment lines"), " · ",
+    h("a", {href: `./payment-search.html?${context}`}, "Search payment lines"), " · ",
     h("a", {href: `./?city=${city}#spending`}, "See citywide payment, revenue and debt context"));
   renderFilters(p, index, filters, refresh);
   const skipped = p.fiscal_years.filter(y => !comparableYears(p, filters).includes(y));
@@ -152,6 +156,7 @@ function render(summary, index, focus) {
     !index.categories.length ? "These totals do not link individual payees to categories." : null,
     "Only organizations are ranked, not people paid as individuals, and only when every amount was published."];
   if ((filters.category || filters.excludePass) && p.category_compare_from) notes.push(`Comparable category data begins in ${fy(p.category_compare_from)}.`);
+  if (year && params.has("year") && +params.get("year") !== year) notes.unshift("The requested year is unavailable for this comparison. Showing " + fy(year) + ".");
   if (first) notes.push("Earlier observations in partial years also count.");
   $("period-note").textContent = notes.filter(Boolean).join(" ");
   const empty = message => {
@@ -197,8 +202,8 @@ function render(summary, index, focus) {
     pinButton({kind:"Search",city,title:lenses[lens]+" · "+fy(year)}));
   const display = sorted.slice(start, start + pageSize).map(r => concentrationLens
     ? [fy(r.year), r.recipients.length ? moneyCents(r.amount) : "No eligible recipients", r.denominator === null ? "No published amount" : moneyCents(r.denominator), {text: pct(r.share), note: r.redacted ? `${count(r.redacted)} redacted lines excluded from dollars` : null},
-      r.recipients.length ? h("ol", {class: "recipient-list"}, r.recipients.map(v => h("li", {}, payeeLink(v.name), " · ", money(v.amount)))) : "No eligible recipients"]
-    : [payeeLink(r.name), r.currentObserved ? moneyCents(r.current) : "Not paid",
+      r.recipients.length ? h("ol", {class: "recipient-list"}, r.recipients.map(v => h("li", {}, payeeLink(v.name, r.year), " · ", money(v.amount)))) : "No eligible recipients"]
+    : [payeeLink(r.name, year), r.currentObserved ? moneyCents(r.current) : "Not paid",
       ...(first ? [fy(r.first)] : [r.baseObserved ? moneyCents(r.base) : "Not paid", moneyCents(r.delta),
         r.percent === null ? (r.base < 0 ? "Refunds exceeded payments" : "Not paid before") : pct(r.percent)]), trendCell(years, r.history)]);
   const region = table({caption: `${lenses[lens]} in ${summary.name} · ${fy(year)}`,

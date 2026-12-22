@@ -60,3 +60,19 @@ test("city pages no longer fall back to Round Rock", () => {
     assert.doesNotMatch(source, /round_rock/, file);
   }
 });
+
+test("moving between line tools retains compatible filters only for the same city", () => {
+  const url = "https://example.org/site/payment-search.html?city=waco&fy=2025&category=Roads&department=Works&from=2025-01-01&to=2025-02-01&expr=amount&page=4";
+  const next = (id, city = "waco") => navAddress("./next", url, "payments", id, city).search;
+  assert.equal(next("patterns"), "?city=waco&fy=2025&category=Roads&department=Works&from=2025-01-01&to=2025-02-01");
+  assert.equal(next("investigate"), "?city=waco&year=2025&category=Roads");
+  assert.equal(next("payees"), "?city=waco&year=2025");
+  assert.equal(next("patterns", "dallas"), "?city=dallas&fy=2025");
+});
+
+test("returning from projects or a vendor timeline restores the report year", () => {
+  for (const query of ["reportYear=2024", "universe=Firm&fy=2024"]) {
+    const url = navAddress("./", "https://example.org/site/?"+query, "vendors", "overview", "waco");
+    assert.equal(url.href, "https://example.org/site/?city=waco&year=2024");
+  }
+});

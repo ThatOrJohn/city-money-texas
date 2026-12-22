@@ -11,24 +11,25 @@ Assume most visitors arrive with a city in mind. Keep the Texas map and city pic
 5. **City Receipt** groups a complete fiscal year's payments by category, with shareable links and downloadable images.
 6. **[Vendor Universe](vendors.md#vendor-universe)** shows how payments to reviewed organizations change across cities and fiscal years, with playback and links to city evidence.
 
+## City exploration
+
+- **Navigation.** Overview, Explore, Investigate, Across Texas and Sources group the tools. The city picker stays in the masthead and Workspace stays accessible from its floating button.
+- **Search.** Press `/` or choose Search to find a city, tool, local payee or council reference. Across Texas searches directory organizations and references from all covered cities. Matches are suggestions. Only reviewed identities connect local payees to Vendor Universe.
+- **Local records.** The overview links to available payment lines, department data, council references and source notes beside the records-through date. Where lines are unavailable, start with payee totals. Key figures previews the receipt length and the selected year’s flow.
+- **Vendor history.** Reviewed payees show other cities with records in the selected fiscal year, including net-zero records. The preview separates incomplete coverage from missing matches and links to that organization, city and year. The general Vendor Universe link favors a widely shared organization recorded locally that year.
+- **Context.** Navigation carries the city and fiscal year. Payment search and Patterns share category, department and date filters. Investigate accepts compatible categories. Projects explains its full-history view. Back from payee details restores the prior search.
+
+**Remaining checks.** Verify the grouped menus and Workspace on a narrow phone, and test scroll restoration after Back with delayed data loads and browser caching disabled. Test a Round Rock reference, an Austin aggregate and a reviewed payee across multiple fiscal years.
+
 ## Next work in priority order
 
-### 1. Make the city easier to explore
-
-- **Simplify navigation.** Group the nine links under Overview, Explore (payees, payment search, projects), Investigate (changes, concentration, patterns), Across Texas (Vendor Universe, statewide vendors, comparisons) and Sources (coverage, methodology, reading guide). Keep Workspace and the city picker easy to reach on mobile.
-- **Connect payees to Vendor Universe.** On a reviewed match, show how many other covered cities paid the organization in the selected year. Link straight to that organization, city and year. Distinguish missing coverage from zero payments.
-- **Preview the interactive views.** Show a torn edge and estimated receipt length beside Key figures, a small network on matching payee pages and a preview of the annual money flow. Keep the full views one click away.
-- **Show what each city publishes.** Surface the records-through date and availability of payment lines, departments and council references. Offer relevant alternatives when a tool requires detail the city lacks.
-- **Preserve context.** Carry the city, fiscal year and compatible filters between tools. Back should restore the previous results and scroll position. Explain when the destination needs a different period.
-- **Add universal search.** Let people jump to a city, payee, project reference or tool by typing. Default to the selected city, with an explicit statewide option and a keyboard shortcut.
-
-### 2. Publish Automated City Beat
+### 1. Publish Automated City Beat
 
 Generate a short **What's changed in my city?** feed during data refreshes. Put it on the selected city's overview. Start with a new top-ten payee and an interruption in a recurring payment series. Replay past refreshes to check for false alarms before publishing. Later, add large changes, first appearances across cities and newly available records.
 
 Link each finding to its calculation, comparison periods, evidence and caveats. Show the refresh date separately from the period covered. Check for missing months, late postings, renamed payees and revisions. Link corrections back to earlier findings.
 
-### 3. Help people return and share
+### 2. Help people return and share
 
 - **Watchlists.** Let readers follow cities, vendors, projects and saved searches in this browser. Compare their last visit against published refresh summaries to show new or revised records without requiring an account.
 - **Investigation trails.** Turn selected Workspace evidence into an ordered walkthrough from a change in payments to individual lines, council records and open questions. Preview exactly what will be shared, keep private notes out and flag changed evidence.
