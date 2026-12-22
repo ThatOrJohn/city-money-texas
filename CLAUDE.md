@@ -25,6 +25,7 @@ sources/
   state/
     comptroller_sales_tax/   # monthly sales-tax payments to every city (revenue)
     brb_local_debt/          # Bond Review Board local debt outstanding (debt, population)
+    ethics_disclosures/      # Form 1295 contract disclosures (people counted by role, never named)
   cities/
     __init__.py              # CITIES: every registered adapter
     <city>/
@@ -41,6 +42,7 @@ core/
   publish.py                 # site JSON (summary.json, payees.json, transactions/, cities.json)
   payment_search.py          # public payment lines by fiscal year (search-lines/)
   availability.py            # availability.json for the Sources page and front door
+  disclosures.py             # matches Form 1295 certificates to payees by company name
   vendors.py                 # cross-city directory; vendor-links.json is the reviewed registry
   updates.py                 # when each city was last retrieved, and what's due
   build.py                   # runs all sources, writes outputs
@@ -94,6 +96,15 @@ Debt outstanding for local governments, including cities: tax rate, taxable valu
 - **`totaldebtserviceoutstanding` is principal plus interest still owed over the life of the bonds**, not one year's payment. Never present it as annual debt service; the yearly figure comes from the payments data.
 - Population drops from 133,372 (FY2020) to 119,468 (FY2021) for Round Rock, most likely when the source switched to 2020 Census figures. Note it wherever per-resident trends cross 2021.
 - The many `href` BRB entries on data.texas.gov (e.g. `xdwx-843n`, `n57h-vgqb`) are 2017 link stubs, not data.
+
+### Texas Ethics Commission Form 1295 (statewide, shown for Round Rock, Waco and Dallas)
+
+Certificates of interested parties: who controls a company contracting with a government, and any paid intermediary. Three CSV files (about 220 MB) at [ethics.texas.gov](https://www.ethics.texas.gov/data-reports/1295-cert/), 2016 on. A city gets the "Disclosed contracts" part of its payee details by adding a `disclosures` block to `rules.yaml` (`also_filed_as`, `named_organizations`), then `uv run python -m sources.state.ethics_disclosures`.
+
+- **Individuals are shown by role only** (decided with the user on 2026-12-21): "2 people with a controlling interest". Partial names like "Lisa S." were rejected because the company and certificate number identify the person anyway, and initials can suggest false links. `disclosures.clean` drops names before the cache is written; the state's files go to a temporary folder and must never be saved in the repository.
+- Names also hide in other fields, so the cleaning covers those too: family trusts and people entered as entities, filers that are people, "Requested by" and contact names in descriptions, and people suing the city. After adding a city, read the withheld and published names before committing its cache.
+- **Matching is by company name within one city.** Certificates rarely carry a number the payment records use, so never say a payment was made under a certificate, and never present an unmatched payee as missing a form.
+- Don't link one person across companies without a reviewed registry like `vendor-links.json`.
 
 ### City adapters
 

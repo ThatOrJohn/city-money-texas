@@ -180,3 +180,12 @@ purposes:
 # automatic, the day they were last retrieved. Steps: docs/DATA_UPDATES.md.
 updates:
   method: automatic
+
+# State contract disclosures (Form 1295) shown in payee details. named_organizations:
+# filers that read like a person's name but aren't one, so their certificates can be matched.
+disclosures:
+  also_filed_as: [Dallas Water Utilities]
+  named_organizations: [Austin Armature Works, Dallas Black Dance Theatre, "Dallas Children's Theater",
+    Dallas Heritage Village, Dallas Innovation Alliance, Dallas Morning News, Dallas Museum of Art, Dallas Opera,
+    Dallas Winds Symphony, Garland Steel, Henry Schein, Houston Freightliner, Junior Players Guild,
+    Lamar Advertising, Love Field DCJR, Odessa Pumps, Stanley Convergent Security, Stanley Security]

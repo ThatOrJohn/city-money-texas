@@ -25,6 +25,7 @@ from core.updates import record_refresh, state_info, update_info
 from sources.cities import CITIES
 from sources.state.brb_local_debt import debt
 from sources.state.comptroller_sales_tax import sales_tax
+from sources.state.ethics_disclosures import disclosures
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
@@ -35,6 +36,8 @@ STATE_SOURCES = {
     "revenue": (sales_tax, RAW / "state" / "comptroller_sales_tax", REVENUE_COLUMNS),
     "debt": (debt, RAW / "state" / "brb_local_debt", DEBT_COLUMNS),
 }
+# Form 1295 certificates, for cities with a `disclosures` block in rules.yaml.
+DISCLOSURES_RAW = RAW / "state" / "ethics_disclosures"
 
 
 def load_state(table: str, city_name: str, jurisdiction: str, refresh: bool) -> tuple[pd.DataFrame, str]:
@@ -59,6 +62,9 @@ def build_city(jurisdiction: str, refresh: bool = False, out_dir: Path = OUT) ->
     names = {table: rules.get("state_names", {}).get(table, city_name) for table in ("revenue", "debt")}
     revenue, revenue_status = load_state("revenue", names["revenue"], jurisdiction, refresh)
     debt_df, debt_status = load_state("debt", names["debt"], jurisdiction, refresh)
+    certificates = None
+    if "disclosures" in rules:
+        certificates = disclosures.load(city_name, jurisdiction, rules["disclosures"] or {}, DISCLOSURES_RAW, refresh)
     if refresh:
         # Date what this run re-downloaded (statewide data, and the city if automatic), before
         # the dates are published below.
@@ -95,8 +101,12 @@ def build_city(jurisdiction: str, refresh: bool = False, out_dir: Path = OUT) ->
                  "updates": state_info(),
                  "as_of": debt_df["as_of"].max().date().isoformat() if len(debt_df) else None},
     }
+    if certificates is not None:
+        sources["disclosures"] = {"name": disclosures.SOURCE_NAME, "url": disclosures.SOURCE_URL,
+                                  "as_of": certificates["through"],
+                                  "updates": {"method": "automatic", "retrieved": certificates["retrieved"]}}
     for path in write_site_json(dest, rules=rules, city=city, revenue=revenue,
-                                debt=debt_df, sources=sources):
+                                debt=debt_df, sources=sources, certificates=certificates):
         written[path.stem] = path
         print(f"{jurisdiction}: {path.name:<14} {path.stat().st_size / 1024:>6.0f} KB -> {path.relative_to(ROOT)}")
     return written

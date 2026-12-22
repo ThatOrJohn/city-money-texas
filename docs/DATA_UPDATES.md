@@ -38,6 +38,7 @@ source changed or was revised: look at the failing reconciliation test before ch
 | Source | What's fetched | Run it locally |
 |---|---|---|
 | Comptroller sales tax (`vfba-b57j`) and BRB debt (`3qmf-seku`), every city | Monthly allocations; yearly debt | `uv run python -m core.build --refresh` |
+| Texas Ethics Commission Form 1295, cities with a `disclosures` block | Three CSV files (about 220 MB) read from a temporary folder; only certificates with individuals' names removed are saved, in `data/raw/state/ethics_disclosures/` | `uv run python -m sources.state.ethics_disclosures` (`--from DIR` for files already downloaded) |
 | Austin eCheckbook (`8c6z-qnmj`) | Three grouped queries | `uv run python -m core.build --city austin --refresh` |
 | Houston checkbook (CKAN) | Four SQL queries per fiscal-year resource | `uv run python -m sources.cities.houston fetch` |
 | Dallas vendor payments (`x5ih-idh7`) | Three grouped queries | `uv run python -m sources.cities.dallas fetch` |
