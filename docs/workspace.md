@@ -1,6 +1,6 @@
 # Local investigations
 
-Open **Workspace** on any page. Create or switch investigations before pinning. Use **Pin vendor** on a city payee for a fiscal-year summary or **Pin history** for underlying public lines where available. A payment pinned in filtered search includes only matching lines. Remove filters and check the register before treating those lines as an entire check.
+Open **Workspace** on any page. Create or switch investigations before pinning. Use **Pin vendor** on a city payee for a fiscal-year summary or **Pin history** for underlying public lines where available. The same button then reads **Unpin** and removes the item from the current investigation, asking first if it has a group or note. A payment pinned in filtered search includes only matching lines. Remove filters and check the register before treating those lines as an entire check.
 
 Check items to compare, print, download evidence or draft a request. Use **Group and notes** to label related evidence and **Move up** or **Move down** to arrange it. The comparison shows common categories, departments and references across line selections that include those fields. Payee-detail shards have fewer fields than search. A blank comparison can mean those fields are unavailable. Monthly and fiscal histories show observed periods only. Opening a saved view runs the current version of that page and can return different results after updates.
 

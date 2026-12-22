@@ -45,12 +45,15 @@ export function restore(text) {
   check(Number.isSafeInteger(cents));
   return {version:1,name:book.name,items};
 }
-export function snapshot({title,kind,city,url,records=[],amount=null,history=""}, through, base) {
+function viewPath(city, url, base) {
   const target = new URL(url, base);
   const root = new URL("./", base).href;
   check(target.href.startsWith(root));
   if (city !== "Statewide") target.searchParams.set("city",city);
-  return validate({title,kind,city,path:"./"+target.href.slice(root.length),through,
+  return "./"+target.href.slice(root.length);
+}
+export function snapshot({title,kind,city,url,records=[],amount=null,history=""}, through, base) {
+  return validate({title,kind,city,path:viewPath(city,url,base),through,
     note:"",group:"",selected:true,records,amount,history});
 }
 export function net(rows) {
@@ -63,6 +66,17 @@ export function net(rows) {
 }
 export function key(city,r) {
   return JSON.stringify([city,r.payee,r.date,r.dayIndex]);
+}
+/** What makes two pins the same, so a Pin button can find and remove what it saved.
+ * Line selections match by their lines, whichever search they were found in; other views by address. */
+export function identity({kind,city,title,path,records=[]}) {
+  return JSON.stringify(records.length
+    ? [kind,city,kind === "Line" ? "" : title,records.map(r => [key(city,r),r.amount ?? null])]
+    : [kind,city,title,path.split("#")[0]]);
+}
+/** The identity a view would have once pinned. */
+export function pinIdentity(data, base) {
+  return identity({...data,path:viewPath(data.city,data.url,base)});
 }
 export function combine(items) {
   const lines = new Map(), dates = new Map();

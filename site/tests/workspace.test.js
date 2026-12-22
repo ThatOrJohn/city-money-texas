@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { snapshot, combine, net, restore, evidenceCSV } from "../src/workspace-model.js";
+import { identity, pinIdentity, snapshot, combine, net, restore, evidenceCSV } from "../src/workspace-model.js";
 import { decodeYear } from "../src/payment-query.js";
 
 const records = decodeYear(2026,[["Company",[],[
@@ -39,4 +39,19 @@ test("imports reject unsafe paths, nested values and unsupported versions",()=>{
   const restored = restore(JSON.stringify({...book,items:[{...row,title:"@input"}]}));
   const csv = evidenceCSV(restored.items);
   assert.ok(csv.includes("'@input") && csv.includes("' =SUM(1)"));
+});
+test("a pin button recognizes what it saved, and only that",()=>{
+  const base = "https://example.org/city-money-texas/payments.html";
+  const line = (r,url="./payments.html?q=suv",title="Company") => ({kind:"Line",city:"round_rock",title,url,records:[r]});
+  const saved = snapshot(line(records[0]),"2026-07-01",base);
+  const id = identity(restore(JSON.stringify({...book,items:[saved]})).items[0]);
+  assert.equal(pinIdentity(line(records[0]),base),id);
+  // The same line found through another search or page is the same pin.
+  assert.equal(pinIdentity(line(records[0],"./?payee=Company#search","Other title"),base),id);
+  // An identical-looking line in the same check is not.
+  assert.notEqual(pinIdentity(line(records[1]),base),id);
+  assert.notEqual(pinIdentity({...line(records[0]),kind:"Payment"},base),id);
+  const search = q => ({kind:"Search",city:"round_rock",title:"Search",url:"./payments.html?q="+q});
+  assert.equal(pinIdentity(search("a"),base),identity(snapshot(search("a"),"",base)));
+  assert.notEqual(pinIdentity(search("a"),base),pinIdentity(search("b"),base));
 });

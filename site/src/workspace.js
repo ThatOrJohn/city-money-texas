@@ -1,6 +1,6 @@
 import "./workspace.css";
 import { h } from "./dom.js";
-import { key, restore, snapshot, net, combine, evidenceCSV } from "./workspace-model.js";
+import { key, identity, pinIdentity, restore, snapshot, net, combine, evidenceCSV } from "./workspace-model.js";
 import { moneyCents } from "./format.js";
 import { requestLetter, requestBox } from "./toolkit.js";
 
@@ -30,7 +30,18 @@ tray.className = "workspace-tray";
 const dialog = h("dialog",{class:"workspace-panel","aria-label":"Investigations"});
 const notice = h("p",{role:"alert"});
 document.body.append(tray,dialog);
-function count() { tray.textContent = "Workspace · " + book().items.length; }
+const identities = new WeakMap(); // saved item → identity; its records never change
+function identify(item) {
+  if (!identities.has(item)) identities.set(item,identity(item));
+  return identities.get(item);
+}
+const pins = new WeakMap(); // Pin button → function that updates its label
+let pinned = new Set();
+function count() {
+  tray.textContent = "Workspace · " + book().items.length;
+  pinned = new Set(book().items.map(identify));
+  for (const node of document.querySelectorAll("[data-pin]")) pins.get(node)?.();
+}
 count();
 addEventListener("storage",event => {
   if (event.key === storageKey) {
@@ -63,21 +74,38 @@ function summary(city) {
     .then(r => r.json()).catch(() => null));
   return summaries.get(city);
 }
+/** Pins a view to the current investigation; once pinned, the same button removes it. */
 export function pinButton(data) {
   const url = data.url || location.href;
-  const pin = button("Pin "+data.kind.toLowerCase(), async () => {
-    pin.disabled = true;
+  const id = pinIdentity({...data,url},location.href);
+  let busy = false;
+  const pin = button("", async () => {
+    if (busy) return;
+    if (pinned.has(id)) {
+      const same = item => identify(item) === id;
+      if (book().items.some(i => same(i) && (i.note || i.group))
+        && !confirm("Unpin this item? Its group and private note will be deleted.")) return;
+      book().items = book().items.filter(i => !same(i));
+      save(false);
+      return;
+    }
+    busy = true;
     try {
       const source = (await summary(data.city))?.sources.payments;
       const item = snapshot({...data,url}, data.through ?? source?.as_of ?? "",location.href);
       if (!fits({items:[...book().items,item]})) throw Error("Too large for a portable investigation. Narrow the view or export a CSV.");
       book().items.push(item);
       save(false);
-      pin.textContent = "Pinned ✓";
     } catch (error) { alert(error.message); }
-    finally { pin.disabled = false; }
+    finally { busy = false; }
   });
-  pin.setAttribute("aria-label",pin.textContent+" · "+data.title);
+  function sync() {
+    pin.textContent = (pinned.has(id) ? "Unpin " : "Pin ")+data.kind.toLowerCase();
+    pin.setAttribute("aria-label",pin.textContent+" · "+data.title);
+  }
+  pin.dataset.pin = "";
+  pins.set(pin,sync);
+  sync();
   return pin;
 }
 
