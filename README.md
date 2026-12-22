@@ -126,6 +126,7 @@ See [the explorer architecture and measured asset sizes](docs/explorer.md) and [
 - [Statewide vendors](docs/vendors.md) searches participating cities. Try `vendors.html?q=LCRA`. Only reviewed identities support pooled totals.
 - [Watchlist](docs/watchlist.md) follows cities, payees, council references and searches in this browser and shows what changed since the last review.
 - [Workspace](docs/workspace.md) keeps selections in this browser. Export a JSON backup before clearing site data. It includes private notes.
+- [Investigation trails](docs/trails.md) share Workspace evidence as an ordered walkthrough. The link holds the trail, and readers see current records with changes flagged.
 - [Projects](docs/projects.md) follows payment references. Try `projects.html?city=round_rock&ref=R2024-199`. A reference alone cannot establish contract scope.
 
 Run the data build before `npm --prefix site test` and `npm --prefix site run build`. Browser features require HTTP serving. No account or request submission service is involved.

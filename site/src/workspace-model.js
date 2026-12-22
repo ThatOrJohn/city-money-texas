@@ -24,18 +24,21 @@ function line(row) {
   }));
 }
 function validate(item) {
-  const {title,kind,city,path,through,note,group,selected,records,amount,history} = item;
+  const {title,kind,city,path,through,note,group,selected,records,amount,history,caption=""} = item;
   check(string(title) && string(kind) && /^[a-z_]+$/i.test(string(city)));
   check(/^\.\/(?:[a-z-]+\.html)?(?:[?#].*)?$/.test(string(path)) && !/[\\\x00-\x1f]/.test(path));
   check(typeof selected === "boolean" && Array.isArray(records));
   net(records);
   return {title,kind,city,path,through:string(through),note:string(note),group:string(group),
-    selected,records:records.map(line),amount:dollars(amount),history:string(history)};
+    caption:string(caption),    selected,records:records.map(line),amount:dollars(amount),history:string(history)};
 }
+/** Public text for a trail. Private notes and group labels never go here. */
+export const emptyTrail = () => ({title:"",intro:"",questions:""});
+/** Reads version 2, or version 1 from before trails, which gets empty trail text. */
 export function restore(text) {
   check(text.length <= 4000000);
   const book = JSON.parse(text);
-  check(book.version === 1 && string(book.name).trim() && Array.isArray(book.items));
+  check([1,2].includes(book.version) && string(book.name).trim() && Array.isArray(book.items));
   const items = book.items.map(validate);
   // Bound even adversarial combinations, including a selected subset after import.
   let cents = 0;
@@ -43,7 +46,8 @@ export function restore(text) {
     if (row.amount !== null) cents += Math.abs(Math.round(row.amount*100));
   }
   check(Number.isSafeInteger(cents));
-  return {version:1,name:book.name,items};
+  const {title,intro,questions} = book.trail ?? emptyTrail();
+  return {version:2,name:book.name,items,trail:{title:string(title),intro:string(intro),questions:string(questions)}};
 }
 function viewPath(city, url, base) {
   const target = new URL(url, base);
@@ -54,7 +58,7 @@ function viewPath(city, url, base) {
 }
 export function snapshot({title,kind,city,url,records=[],amount=null,history=""}, through, base) {
   return validate({title,kind,city,path:viewPath(city,url,base),through,
-    note:"",group:"",selected:true,records,amount,history});
+    note:"",group:"",caption:"",selected:true,records,amount,history});
 }
 export function net(rows) {
   let value = null;

@@ -1,0 +1,29 @@
+.trail-words { border-inline-start: 3px solid var(--accent); padding-inline-start: 1rem; white-space: pre-line; max-inline-size: var(--measure); margin: .8rem 0; }
+.trail-steps { list-style: none; padding: 0; margin: 1.5rem 0 0; }
+.trail-steps > li { border-block-start: 1px solid var(--border); padding-block: 1.25rem; overflow-wrap: anywhere; }
+.trail-steps :is(h3, h4) { margin-block: .2rem .4rem; }
+.trail-steps h3 { font: 540 1.5rem/1.25 var(--serif); }
+.trail-check { border-block-start: 2px solid var(--ink); padding-block-start: .6rem; }
+.trail-changed { font-weight: 600; }
+.trail-questions li { margin-block: .5rem; max-inline-size: var(--measure); }
+.trail-edit { border-block-start: 1px solid var(--border); padding-block: 1rem; overflow-wrap: anywhere; }
+.trail-edit > label { font-weight: 600; }
+.trail-field { display: grid; gap: .25rem; max-inline-size: 48rem; margin-block: .8rem; font-size: .88rem; font-weight: 600; }
+.trail-field textarea {
+  field-sizing: content; inline-size: 100%; min-block-size: 3lh; max-block-size: 16lh; resize: vertical;
+  padding: .55rem; font: 400 1rem/1.5 var(--sans); color: var(--ink); background: var(--plane); border: 1px solid var(--ink-2); border-radius: 0;
+}
+.trail-edit .text-button, .trail-share .text-button { min-block-size: 2.75rem; }
+.trail-preview { border: 1px solid var(--border); padding: clamp(.8rem, 3vw, 2rem); }
+.trail-raw { max-block-size: 24rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: .78rem/1.5 var(--mono); background: var(--callout); padding: 1rem; }
+#trail :focus-visible { scroll-margin-block: 6rem; }
+@media print {
+  .trail-builder, .trail-open { display: none !important; }
+  .trail-preview { border: 0; padding: 0; }
+  .trail-steps > li { break-inside: avoid-page; }
+  .trail-steps .table-wrapper { max-block-size: none; overflow: visible; }
+}
+#trail section { padding-block-start: 1.4rem; }
+#trail section + section { margin-block-start: 1.7rem; }
+.trail-years { max-inline-size: 30rem; }
+#trail > div > h2:first-child { margin-block-start: 1.5rem; }
