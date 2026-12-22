@@ -204,3 +204,8 @@ records_asks:
 updates:
   method: download
   retrieved: 2026-12-09
+
+# State contract disclosures (Form 1295) shown in payee details. named_organizations:
+# filers that read like a person's name but aren't one, so their certificates can be matched.
+disclosures:
+  named_organizations: [Austin Traffic Signal, Austin Underground, Austin Wood Recycling, Sheridan Environmental]

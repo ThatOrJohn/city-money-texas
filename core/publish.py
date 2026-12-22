@@ -24,6 +24,7 @@ import pandas as pd
 
 from core.normalize import fiscal_year
 from core.categorize import pass_through_categories
+from core.disclosures import disclosures_table, gaps_note
 from core.totals import CityPayments
 from core.payment_search import PublicLine, public_lines, write_year_partitions
 
@@ -822,7 +823,8 @@ def purposes_table(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any] 
 
 
 def write_site_json(out_dir: Path, *, rules: dict[str, Any], city: CityPayments,
-                    revenue: pd.DataFrame, debt: pd.DataFrame, sources: dict[str, dict[str, Any]]) -> list[Path]:
+                    revenue: pd.DataFrame, debt: pd.DataFrame, sources: dict[str, dict[str, Any]],
+                    certificates: dict[str, Any] | None = None) -> list[Path]:
     """Write summary.json and payees.json into out_dir."""
     eligible = investigative_payees(city.payee_totals, rules)
     summary = {
@@ -866,11 +868,20 @@ def write_site_json(out_dir: Path, *, rules: dict[str, Any], city: CityPayments,
     purposes = purposes_table(city, rules)
     summary["purposes"] = {"available": purposes is not None,
                            **({k: purposes[k] for k in ("purpose_label", "detail_label")} if purposes else {})}
-    (out_dir / "purposes.json").unlink(missing_ok=True)
+    disclosed = None
+    if certificates is not None:
+        published = city.payee_totals.groupby("payee")["payee_raw"].agg(set).to_dict()
+        disclosed = disclosures_table(certificates, published, {n for n in published if unnamed_label(n, rules)})
+        summary["gaps"]["caveats"].append(gaps_note(disclosed))
+    summary["disclosures"] = {"available": disclosed is not None}
+    for optional in ("purposes.json", "disclosures.json"):
+        (out_dir / optional).unlink(missing_ok=True)
     paths = []
     outputs = [("summary.json", summary), ("payees.json", payees), ("investigation.json", investigation)]
     if purposes is not None:
         outputs.append(("purposes.json", purposes))
+    if disclosed is not None:
+        outputs.append(("disclosures.json", disclosed))
     for name, obj in outputs:
         path = out_dir / name
         path.write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False, allow_nan=False))

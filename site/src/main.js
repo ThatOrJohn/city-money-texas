@@ -4,6 +4,7 @@ import { h, sourceLine, table, loadError } from "./dom.js";
 import { cityDirectory } from "./shell.js";
 import { texasMap } from "./texasmap.js";
 import { citeText } from "./cite.js";
+import { DISCLOSURES_SHOWN, disclosureIntro, interestWords } from "./disclosures-model.js";
 import { renderStory } from "./story.js";
 import { renderFlow } from "./flow.js";
 import { csvButton, requestBox, requestLetter, slug } from "./toolkit.js";
@@ -1525,6 +1526,51 @@ function payeeDetail({ city, summary, payees, labels }) {
       h("p", { class: "request-actions" }, copyText, copyLink, print, status));
   }
 
+  let disclosures = null;
+  /** Form 1295 certificates matched to this payee by name: roles, never people's names. */
+  function disclosureSection(r, isCurrent) {
+    if (!summary.disclosures?.available || hidden.has(r.name) || /withheld|not named/i.test(r.name)) return null;
+    const source = summary.sources.disclosures;
+    const slot = h("div", {}, h("p", { class: "search-status" }, "Loading contract disclosures…"));
+    disclosures ??= getJSON(`./data/${city}/disclosures.json`).catch((err) => { disclosures = null; throw err; });
+    disclosures.then((data) => {
+      if (!isCurrent()) return;
+      const rows = data.payees[r.name] ?? [];
+      const show = (all) => {
+        const shown = all ? rows : rows.slice(0, DISCLOSURES_SHOWN);
+        const list = table({
+          caption: rows.length > shown.length
+            ? `The ${f.count(shown.length)} most recent of ${f.plural(rows.length, "certificate")}`
+            : `${f.plural(rows.length, "certificate")}, newest first`,
+          columns: [{ label: "Acknowledged" }, { label: "Contract" }, { label: "Who has an interest" }, { label: "Certificate no." }],
+          rows: shown.map(([date, certificate, contract, description, people, organizations]) => [
+            h("span", { class: "nowrap" }, f.date(date)),
+            // One element, so the note stays under the description in the stacked phone layout.
+            h("div", {}, description ?? "No description",
+              contract ? h("span", { class: "cell-note" }, `Contract no. as filed: ${contract}`) : null),
+            interestWords(people, organizations),
+            h("span", { class: "nowrap" }, certificate),
+          ]),
+        });
+        if (rows.length === shown.length) return [list];
+        const more = h("button", { type: "button", class: "text-button" }, `Show all ${f.plural(rows.length, "certificate")}`);
+        more.addEventListener("click", () => {
+          slot.replaceChildren(...intro, ...show(true), src1295);
+          slot.querySelector(".table-wrapper").focus();
+        });
+        return [list, h("p", {}, more)];
+      };
+      const intro = [h("p", { class: "note" }, disclosureIntro(rows.length, summary.name))];
+      const src1295 = h("p", { class: "note" }, "Source: ", h("a", { href: source.url, rel: "noopener" }, source.name),
+        `, through ${f.date(source.as_of)}.` + (rows.length ? " Search there by certificate number to read the names." : ""));
+      slot.replaceChildren(...intro, ...(rows.length ? show(false) : []), src1295);
+    }).catch((err) => {
+      console.error(err);
+      if (isCurrent()) loadError(slot, "The contract disclosures didn’t load.");
+    });
+    return h("div", {}, h("h4", { class: "subhead" }, "Disclosed contracts"), slot);
+  }
+
   function open(r, opts = {}) {
     if (!r) return;
     returnTo = opts.returnTo ?? null;
@@ -1536,6 +1582,7 @@ function payeeDetail({ city, summary, payees, labels }) {
     const years = payees.fiscal_years.flatMap((fy, i) => r.byFy[i] || r.yearStatus[fy]
       ? [`${labels[i]} ${annualPayeeAmount(r, fy, i).label}`] : []);
     const linesSlot = h("div", {});
+    const contracts = disclosureSection(r, () => mine === token);
     const ask = askAbout(r);
     const jump = h("button", { type: "button", class: "text-button" }, "Draft a records request");
     jump.onclick = () => {
@@ -1554,6 +1601,7 @@ function payeeDetail({ city, summary, payees, labels }) {
       r.others.length ? h("p", { class: "cell-note" }, `Also listed as ${r.others.join(", ")}.`) : null,
       ask ? jump : null,
       linesSlot,
+      contracts,
       h("h4", { class: "subhead" }, "Check the original records"),
       sourceHelp(r),
       citeBox(r),
@@ -1602,6 +1650,7 @@ function renderSources(s) {
     [s.sources.payments, `${s.sources.payments.records ?? "payments"} through ${f.date(s.sources.payments.as_of)}`],
     [s.sources.sales_tax, s.sources.sales_tax.as_of ? `monthly payments through ${f.month(s.sources.sales_tax.as_of)}` : "none reported for this city"],
     [s.sources.debt, s.sources.debt.as_of ? `as of ${f.date(s.sources.debt.as_of)}` : "none reported for this city"],
+    ...(s.sources.disclosures ? [[s.sources.disclosures, `certificates through ${f.date(s.sources.disclosures.as_of)}`]] : []),
   ];
   $("sources-list").replaceChildren(...items.map(([src, detail]) => {
     const updates = f.updated(src.updates);
