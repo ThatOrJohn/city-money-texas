@@ -32,8 +32,7 @@ Each city's `rules.yaml` has an `updates` block that drives this:
 pytest. If the tests pass it commits `data/raw/state`, `data/raw/austin`, `data/raw/houston`,
 `data/raw/dallas`, College Station's `lines.parquet` and `meta.json`, Granbury's and South Padre Island's
 `lines.parquet`, San Antonio's `disbursement_totals.parquet` and `data/raw/refreshed.json`,
-and starts the deploy. It doesn't run the site tests or redraw the share cards (step 4 of
-[After any update](#after-any-update)). A failed run means a
+and starts the deploy. It doesn't run the site tests; the deploy redraws the share cards. A failed run means a
 source changed or was revised: look at the failing reconciliation test before changing targets.
 
 | Source | What's fetched | Run it locally |
@@ -64,10 +63,7 @@ These sites allow scripts, but each new file has to be listed first.
 | Amarillo | [Financial Transparency](https://www.amarillo.gov/finance/financial-transparency/), monthly pool-fund workbooks | Add `"YYYY-MM": "<file path>"` to `sources/cities/amarillo/registers.json`, then `uv run python -m sources.cities.amarillo fetch` |
 | Belton | [Check Register](https://www.beltontexas.gov/departments/finance/check_register/index.php), quarterly Excel files | Set `through` in `sources/cities/belton/rules.yaml` to the latest fiscal quarter (e.g. `2026Q4`). Run `uv run python -m sources.cities.belton fetch`. It discovers links and skips existing workbooks, so move a revised quarter's old file out of `data/raw/belton/` first. Check withheld names and update annual totals in `tests/test_belton.py`. Use `seed` to rebuild from local files. |
 | Midland | [Check Register Archive](https://www.midlandtexas.gov/Archive/71), calendar-year workbooks | Add the archive item ID and the printed report period to `registers:` in `sources/cities/midland/rules.yaml`, then `uv run python -m sources.cities.midland fetch` |
-| Troup | [Traditional Finances](https://trouptx.com/city-government/transparency-traditional-finances/) | Run `uv run python -m sources.cities.troup fetch` with curl installed. Verify the annual Check Amount totals, overlapping periods and paired voids. Add only verified business and public agency names to `organizations.txt`, then refresh again and update `tests/test_troup.py` and the retrieval date. |
 | DeSoto | [Transparency](https://www.desototexas.gov/971/Transparency), AP check registers | Add the new archive item ID (`Archive.aspx?ADID=<item>`) and the dates it prints to `registers:` in `sources/cities/desoto/rules.yaml` (PDFs need `pdf: true`; remove the `missing:` entry if the city posts October 2025–March 2026), then run `uv run --group dev python -m sources.cities.desoto fetch`. Review new name-shaped payees paid $2,000+ for `named_organizations`, update `tests/test_desoto.py` and the retrieval date. |
-| Kerrville | [Accounts Payable Register](https://tx-kerrville4.civicplus.com/DocumentCenter/Index/1025) | Run `uv run python -m sources.cities.kerrville fetch`. Verify quarterly payables, monthly wages and separate wires. FY2022 Q1 repeats FY2021 Q2 payables and FY2026 Q3 omits 11 rows from its sum. Review any revisions, then update `tests/test_kerrville.py` and the retrieval date. |
-| Fredericksburg | [Check Registers](https://www.fbgtx.org/768/Check-Registers), annual PDFs | Install Poppler (`pdftotext`); add the year's DocumentCenter path to `registers:` in `sources/cities/fredericksburg/rules.yaml`, then `uv run python -m sources.cities.fredericksburg fetch` |
 
 ## Download: save the files by hand, then seed
 
@@ -95,6 +91,9 @@ Round Rock is the exception: its workbooks are committed and read directly by th
 | Liberty | [Traditional Finances](https://www.cityofliberty.org/finance-department/page/traditional-finances) (the site answers scripts with 403) | The newest check register (six months at a time; PDF since April 2025) into `data/raw/liberty/`, keeping the site's name | Add it under `files:` in `rules.yaml` with its first and last month (`check_register_4_1_2026_-_9_30_2026.pdf: [2026-04, 2026-09]`); `uv run python -m sources.cities.liberty seed` (it pairs each PDF page of payees with its page of amounts, checks every section against its printed total, that the files cover consecutive months and that no check number repeats; known differences go in `summary_differences`, a file without bank drafts or electronic payments in `missing_types`). If a new payee reads like a person's name but is an organization, add it to `named_organizations` (without commas) and reseed. Add the new year's target to `tests/test_liberty.py` |
 | Pampa | [Check Registers](https://www.cityofpampa.org/departments/finance/financial_services/check_registers.php) (scripts are allowed; files are served from cms3.revize.com) | The new month's register (PDF, "Check Register - <Month> <YY>.pdf"; names vary, so check the month printed in it) into `data/raw/pampa/`, keeping the site's name | Add it under `files:` in `rules.yaml` with the month it covers (`"Check Register - September 26.pdf": 2026-09`); `uv run --group dev python -m sources.cities.pampa seed` (it checks the check-date range each register prints against its listed month, that months run on except those in `missing_months`, every line's date, every type's printed total, and that no check number repeats; a register printing a shorter range goes in `short_months`). If a missing month (September 2018, June 2025) is posted later, add it and take it out of `missing_months`. If a new payee reads like a person's name but is an organization, add it to `named_organizations` (without commas) and reseed. Add the new year's target to `tests/test_pampa.py` |
 | Corpus Christi | [Archived check registers](https://www.corpuschristitx.gov/department-directory/finance-procurement/financial-transparency-reports/archived-check-registers/) | The new monthly workbook into a local folder | Add the file, sheet and months to `sources/cities/corpus_christi/registers.json`; `uv run python -m sources.cities.corpus_christi seed <folder>` |
+| Troup | [Traditional Finances](https://trouptx.com/city-government/transparency-traditional-finances/) (the site answers scripts with 403) | The check register for every fiscal year from FY2015 (`.xlsx`) into `data/raw/troup/`, keeping the site's names (each must contain its years, such as `2025-2026`). The current year's file grows: replace it | `uv run python -m sources.cities.troup seed`. Verify the annual Check Amount totals, overlapping periods and paired voids. Add only verified business and public agency names to `organizations.txt`, reseed, then update `tests/test_troup.py` |
+| Kerrville | [Accounts Payable Register](https://tx-kerrville4.civicplus.com/DocumentCenter/Index/1025) (the site's `robots.txt` disallows scripts) | Every quarterly register from FY2021 Q1 (`.xlsx`) into `data/raw/kerrville/`, named `FY2026 Q3 Check Register.xlsx` | `uv run python -m sources.cities.kerrville seed`. Verify quarterly payables, monthly wages and separate wires. FY2022 Q1 repeats FY2021 Q2 payables and FY2026 Q3 omits 11 rows from its sum. Review any revisions, then update `tests/test_kerrville.py` |
+| Fredericksburg | [Check Registers](https://www.fbgtx.org/768/Check-Registers) (the site refuses scripts) | Every annual PDF from FY2014 into `data/raw/fredericksburg/`, named `<fiscal year>.pdf` | Add the new year's DocumentCenter path to `registers:` in `rules.yaml`; `uv run python -m sources.cities.fredericksburg seed` with Poppler (`pdftotext`) on PATH. Add the year to `tests/test_fredericksburg.py` |
 
 Login-only sources (ask the city to make them public, and the city could move to `automatic`):
 Waco `whz3-7hph`/`v88a-f7ua` on wacotexas.data.socrata.com; Abilene `92yh-b2cp`/`5qdq-v4ad` on
@@ -103,14 +102,19 @@ cityofabilenetx.data.socrata.com.
 Not used yet: Abilene's [check registers before October 2023](https://www.abilenetx.gov/Archive.aspx?AMID=42)
 (one workbook for Oct 2018 – Sep 2023, checks only, with no fund, expense type or description).
 
+Troup, Kerrville and Fredericksburg were fetched by script until 2026-12-21, and the files weren't kept. The first
+manual update of each needs its whole archive downloaded; after that, only new or revised files.
+
 ## After any update
 
 1. Set `updates.retrieved` in the city's `rules.yaml` to the day you downloaded or fetched (skip for `automatic`).
 2. When a fiscal year closes, add its reconciliation target (rows and total) to `tests/test_<city>.py`.
 3. `uv run python -m core.build --city <city>`, then `uv run pytest` and `npm --prefix site test`.
-4. Redraw the share cards: `uv run python scripts/og_image.py --cities-only` (needs a local Chrome). They print dollar figures,
-   and the site tests only check that a card exists for each city, so nothing warns you about stale ones. Do this after an
-   automatic refresh too, especially when a fiscal year closes.
+4. For a new city, draw its share cards: `uv run python scripts/og_image.py --cities-only` (needs a local Chrome), and commit
+   that city's two files. After that there is nothing to redraw: every deploy, including the one after the monthly refresh,
+   draws all the city and flow cards from the data it publishes. The committed cards are the fallback if that step fails
+   (it shows as an error on the deploy run without stopping it). Mac and Linux Chrome render text slightly differently, so
+   a local redraw changes most files even when no figure did.
 5. If the source's layout, gaps or targets changed, update the city's page in `docs/cities/`.
 6. Commit the cache files (`data/raw/<city>/…`; the raw downloads are gitignored, except Round Rock's workbooks), `rules.yaml` and the cards in `site/public/og/`. Pushing to main deploys.
 

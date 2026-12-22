@@ -28,6 +28,12 @@ jobs:
       - run: uv sync --locked
       - run: uv run pytest -q
       - run: uv run python -m core.build
+      # Share cards print dollar figures, so draw them from the data being deployed (runner's Chrome).
+      # If drawing fails, the deploy goes on with the committed cards.
+      - name: Draw the share cards
+        run: uv run python scripts/og_image.py --cities-only
+        timeout-minutes: 5
+        continue-on-error: true
       - uses: actions/setup-node@v4
         with:
           node-version: 24
