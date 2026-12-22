@@ -16,6 +16,7 @@ const { city } = await cityChoice;
 const profile = (anchor, payee) => {
   const url = new URL("./", location.href);
   url.searchParams.set("city", city);
+  if (params().get("fy")) url.searchParams.set("year", params().get("fy"));
   if (payee) url.searchParams.set("payee", payee);
   url.hash = anchor;
   return url;

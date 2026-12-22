@@ -31,7 +31,7 @@ export function resolveCity(search, saved, cities) {
   return { city: null, from: null };
 }
 
-const YEAR_PAGES = ["overview", "investigate", "payments"];
+const YEAR_PAGES = ["overview", "payees", "investigate", "payments", "patterns", "vendors", "universe"];
 
 /**
  * A masthead link from `page` (at `href`) to page `id` at `path`. It carries the city in
@@ -40,11 +40,26 @@ const YEAR_PAGES = ["overview", "investigate", "payments"];
  */
 export function navAddress(path, href, page, id, city) {
   const target = new URL(path, href);
-  const year = new URL(href).searchParams.get(page === "payments" ? "fy" : "year");
+  const params = new URL(href).searchParams;
+  const usesFY = key => ["payments", "patterns", "universe"].includes(key);
+  const year = params.get(usesFY(page) || params.has("universe") ? "fy" : "year")
+    || params.get("reportYear");
   if (city) target.searchParams.set("city", city);
   else target.searchParams.delete("city");
   if (/^\d{4}$/.test(year) && YEAR_PAGES.includes(id)) {
-    target.searchParams.set(id === "payments" ? "fy" : "year", year);
+    target.searchParams.set(usesFY(id) ? "fy" : "year", year);
+  }
+  const lines = key => ["payments", "patterns"].includes(key);
+  const categorized = key => lines(key) || key === "investigate";
+  if (city && city === params.get("city")) {
+    if (categorized(page) && categorized(id) && params.get("category"))
+      target.searchParams.set("category", params.get("category"));
+    if (lines(page) && lines(id)) {
+      for (const key of ["department", "from", "to"]) {
+        if (params.get(key)) target.searchParams.set(key, params.get(key));
+      }
+    }
+    if (id === "payees" && page === "overview" && params.get("q")) target.searchParams.set("q", params.get("q"));
   }
   return target;
 }

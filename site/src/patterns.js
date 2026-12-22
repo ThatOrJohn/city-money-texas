@@ -23,7 +23,7 @@ const mode=Object.hasOwn(modes,params.get("mode"))?params.get("mode"):"repeat";
 const {city}=await cityChoice;
 const message=$("message"), tools=$("tools"), results=$("matches");
 const route=m=>"?"+new URLSearchParams({city,mode:m});
-const vendor=name=>"./?"+new URLSearchParams({city,payee:name})+"#search";
+const vendor=name=>"./?"+new URLSearchParams({city,...(params.get("fy") && {year:params.get("fy")}),payee:name})+"#search";
 const fail=()=>message.textContent="Couldn’t load these records. Reload to try again.";
 if(!city){
   tools.append(cityPrompt());

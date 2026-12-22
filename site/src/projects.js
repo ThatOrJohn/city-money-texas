@@ -12,7 +12,8 @@ const root = document.getElementById("projects");
 const params = new URLSearchParams(location.search);
 const ref = normalizeRef(params.get("ref") || "");
 const query = params.get("q")?.trim() || "";
-const url = fields => "./projects.html?" + new URLSearchParams({ city, ...fields });
+const reportYear = /^\d{4}$/.test(params.get("reportYear")) ? params.get("reportYear") : null;
+const url = fields => "./projects.html?" + new URLSearchParams({ city, ...(reportYear && {reportYear}), ...fields });
 const link = (href, label) => h("a", { href }, label);
 const project = id => link(url({ ref: id }), id);
 const amount = n => n == null ? "Unavailable" : f.moneyCents(n);
@@ -163,12 +164,13 @@ async function init() {
   const index = projectIndex(chunks.flat());
   root.replaceChildren(h("form", { class: "actions", method: "get" },
     h("input", { type:"hidden", name:"city", value:city }),
+    reportYear && h("input", {type:"hidden", name:"reportYear", value:reportYear}),
     h("label", { for:"q" }, "Resolution, project description or payee"),
     h("input", { id:"q", name:"q", type:"search", value:query, size:20 }),
     h("button", { type:"submit" }, "Search"), link(url({}),"Reset")));
   const p = summary.payments;
   const partial = p.fiscal_years.filter((_,i) => !p.complete[i]);
-  root.append(h("p", { class:"note" }, summary.name, " · ", f.fy(p.fiscal_years[0]), "–", f.fy(p.fiscal_years.at(-1)),
+  root.append(h("p", { class:"note" }, reportYear ? "Projects can span several years. Showing all available years. " : "", summary.name, " · ", f.fy(p.fiscal_years[0]), "–", f.fy(p.fiscal_years.at(-1)),
     partial.length ? " · Partial coverage in " + partial.map(f.fy).join(", ") : "", " · Through ", f.date(source.as_of)));
   if (archive) document.getElementById("provenance").prepend(actions(link(archive.url, archive.name), link(archive.agendas_url, archive.agendas_name)));
   if (ref) detail(index, events, summary);

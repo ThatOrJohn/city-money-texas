@@ -1,3 +1,4 @@
+import { flowPreview, networkPreview, recordLinks } from "./city-explore.js";
 import { renderReceipt } from "./receipt.js";
 import { pinButton } from "./workspace.js";
 import { columnChart, legend, lineChart, monthGrid, sparkline } from "./charts.js";
@@ -1219,6 +1220,17 @@ function renderSearch(payees, city, summary) {
   const shared = new URLSearchParams(location.search).get("payee");
   if (shared && byName.has(shared)) detail.open(byName.get(shared), { returnTo: input });
 
+  window.addEventListener("popstate", () => {
+    const params = new URLSearchParams(location.search);
+    const query = params.get("q") || "";
+    if (input.value !== query) {
+      input.value = query;
+      show(query);
+    }
+    const row = byName.get(params.get("payee"));
+    if (row) detail.open(row, {returnTo:input, restoring:true});
+    else detail.hide();
+  });
   return { openByName: (name, returnTo) => detail.open(byName.get(name), { returnTo: returnTo ?? input }) };
 }
 
@@ -1252,14 +1264,22 @@ function payeeDetail({ city, summary, payees, labels }) {
 
   const setURL = (name) => {
     const url = new URL(location.href);
+    if (name === url.searchParams.get("payee")) return;
     if (name) url.searchParams.set("payee", name);
     else url.searchParams.delete("payee");
-    history.replaceState(null, "", url);
+    if (url.href !== location.href) {
+      if (name) history.pushState(null, "", url);
+      else history.replaceState(null, "", url);
+    }
   };
 
-  const close = () => {
+  const hide = () => {
+    token++;
     panel.hidden = true;
     panel.replaceChildren();
+  };
+  const close = () => {
+    hide();
     setURL(null);
     (returnTo?.isConnected ? returnTo : $("search-input")).focus();
   };
@@ -1583,6 +1603,8 @@ function payeeDetail({ city, summary, payees, labels }) {
     const years = payees.fiscal_years.flatMap((fy, i) => r.byFy[i] || r.yearStatus[fy]
       ? [`${labels[i]} ${annualPayeeAmount(r, fy, i).label}`] : []);
     const linesSlot = h("div", {});
+    const network = h("div", {id:"payee-network"});
+    networkPreview(network, city, r.name, Number($("report-year").value));
     const contracts = disclosureSection(r, () => mine === token);
     const ask = askAbout(r);
     const jump = h("button", { type: "button", class: "text-button" }, "Draft a records request");
@@ -1600,6 +1622,7 @@ function payeeDetail({ city, summary, payees, labels }) {
       years.length ? h("p", { class: "cell-note" }, years.join(" · ")) : null,
       r.category ? h("p", { class: "cell-note" }, `Category on this page: ${r.category}.`) : null,
       r.others.length ? h("p", { class: "cell-note" }, `Also listed as ${r.others.join(", ")}.`) : null,
+      network,
       ask ? jump : null,
       linesSlot,
       contracts,
@@ -1608,8 +1631,10 @@ function payeeDetail({ city, summary, payees, labels }) {
       citeBox(r),
       askSlot).childNodes);
     panel.hidden = false;
-    heading.focus();
-    panel.scrollIntoView({ block: "start" });
+    if (!opts.restoring) {
+      heading.focus();
+      panel.scrollIntoView({ block: "start" });
+    }
 
     if (!tx) {
       linesSlot.append(h("p", { class: "note" },
@@ -1641,7 +1666,7 @@ function payeeDetail({ city, summary, payees, labels }) {
   }
 
   panel.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
-  return { open };
+  return { open, hide };
 }
 
 // ---------- Footer ----------
@@ -1739,6 +1764,7 @@ async function main() {
     const updateReport = () => {
       const requested = fys.indexOf(Number(new URLSearchParams(location.search).get("year")));
       const index = comparable[requested] ? requested : last;
+      $("record-links").replaceChildren(...recordLinks(summary, fys[index]));
       if (index === undefined) {
         year.disabled = true;
         $("hero-finding").textContent = "These records cover partial years. See the reporting periods below.";
@@ -1747,12 +1773,18 @@ async function main() {
       }
       year.value = String(fys[index]);
       flowYear.value = year.value;
+      $("period-change").hidden = !new URLSearchParams(location.search).has("year") || requested === index;
+      $("period-change").textContent = "The requested year isn’t complete and comparable here. Showing FY" + year.value + ".";
+      window.dispatchEvent(new Event("citycontext"));
+      const network = $("payee-network");
+      if (network) networkPreview(network, city, $("payee-detail-title").textContent, fys[index]);
       renderOverview(summary, cats, index);
       renderReceipt($("receipt"), summary, index);
       // Shown before drawing, so the chart is measured at its real width.
       $("flow").hidden = false;
       $("flow").hidden = !renderFlow(summary, cats, index, { payeeLink: flowLink, city, cardIndex: last });
       $("nav-flow").hidden = $("flow").hidden;
+      flowPreview(year.value);
       $("hundred").hidden = !renderHundred(summary, cats, index);
       $("investigate-link").href = `./investigate.html?${new URLSearchParams({ city, year: year.value })}`;
     };
