@@ -1,0 +1,971 @@
+{
+ "abilene": {
+  "beat-e873631cbb471d16": {
+   "first": "2026-12-15",
+   "original": {
+    "cents": 1232787990,
+    "id": "beat-e873631cbb471d16",
+    "kind": "rank",
+    "members": [
+     "PATE GARVER LP"
+    ],
+    "name": "PATE GARVER LP",
+    "period": 2026,
+    "previous": null,
+    "prior": null,
+    "rank": 8
+   }
+  },
+  "beat-ec513b0d7ced9126": {
+   "first": "2026-12-15",
+   "original": {
+    "cents": 783147596,
+    "id": "beat-ec513b0d7ced9126",
+    "kind": "rank",
+    "members": [
+     "SCHNEIDER ELECTRIC"
+    ],
+    "name": "SCHNEIDER ELECTRIC",
+    "period": 2026,
+    "previous": 13,
+    "prior": 347206522,
+    "rank": 10
+   }
+  }
+ },
+ "amarillo": {
+  "beat-5262514a785d17bf": {
+   "first": "2026-12-11",
+   "original": {
+    "cents": 832105000,
+    "id": "beat-5262514a785d17bf",
+    "kind": "rank",
+    "members": [
+     "Stolz Mechanical Contractors LLC"
+    ],
+    "name": "Stolz Mechanical Contractors LLC",
+    "period": 2026,
+    "previous": null,
+    "prior": null,
+    "rank": 4
+   }
+  },
+  "beat-d744da7daaf1e8dd": {
+   "first": "2026-12-11",
+   "original": {
+    "cents": 948781726,
+    "id": "beat-d744da7daaf1e8dd",
+    "kind": "rank",
+    "members": [
+     "LA Fuller & Sons Construction, LTD"
+    ],
+    "name": "LA Fuller & Sons Construction, LTD",
+    "period": 2026,
+    "previous": 13,
+    "prior": 418878027,
+    "rank": 3
+   }
+  }
+ },
+ "arlington": {
+  "beat-28d6fb37addbc690": {
+   "first": "2026-12-15",
+   "original": {
+    "cents": 1946812378,
+    "id": "beat-28d6fb37addbc690",
+    "kind": "rank",
+    "members": [
+     "SYB CONSTRUCTION COMPANY INC"
+    ],
+    "name": "SYB CONSTRUCTION COMPANY INC",
+    "period": 2024,
+    "previous": 56,
+    "prior": 137843767,
+    "rank": 10
+   }
+  }
+ },
+ "austin": {
+  "beat-56a9cc9dabd8a997": {
+   "first": "2026-12-16",
+   "original": {
+    "cents": 4406049695,
+    "id": "beat-56a9cc9dabd8a997",
+    "kind": "rank",
+    "members": [
+     "MUNIZ CONCRETE & CONTRACTING INC"
+    ],
+    "name": "MUNIZ CONCRETE & CONTRACTING INC",
+    "period": 2026,
+    "previous": 19,
+    "prior": 2315637062,
+    "rank": 7
+   }
+  },
+  "beat-f8df390d4dfb4726": {
+   "first": "2026-12-16",
+   "original": {
+    "cents": 4118473612,
+    "id": "beat-f8df390d4dfb4726",
+    "kind": "rank",
+    "members": [
+     "MOTOROLA SOLUTIONS INC"
+    ],
+    "name": "Motorola Solutions",
+    "period": 2026,
+    "previous": 21,
+    "prior": 2091079998,
+    "rank": 8
+   }
+  }
+ },
+ "belton": {
+  "beat-5b80d963332d05bb": {
+   "first": "2026-12-17",
+   "original": {
+    "cents": 233378833,
+    "id": "beat-5b80d963332d05bb",
+    "kind": "rank",
+    "members": [
+     "Gage & Cade Construction LLC"
+    ],
+    "name": "Gage & Cade Construction LLC",
+    "period": 2025,
+    "previous": null,
+    "prior": null,
+    "rank": 5
+   }
+  },
+  "beat-e71960d3092ba7ee": {
+   "first": "2026-12-17",
+   "original": {
+    "cents": 265548757,
+    "id": "beat-e71960d3092ba7ee",
+    "kind": "rank",
+    "members": [
+     "Bell Contractors, Inc."
+    ],
+    "name": "Bell Contractors, Inc.",
+    "period": 2025,
+    "previous": 83,
+    "prior": 1695165,
+    "rank": 4
+   }
+  }
+ },
+ "college_station": {
+  "beat-469c924f463a1082": {
+   "first": "2026-12-16",
+   "original": {
+    "id": "beat-469c924f463a1082",
+    "kind": "gap",
+    "members": [
+     "Rava ...#6903"
+    ],
+    "months": [
+     "2026-02",
+     "2026-03",
+     "2026-04",
+     "2026-05",
+     "2026-06",
+     "2026-07",
+     "2026-08",
+     "2026-09",
+     "2026-10",
+     "2026-11"
+    ],
+    "name": "Rava ...#6903",
+    "period": "2026-11",
+    "values": [
+     1208300,
+     1208300,
+     1208300,
+     1208300,
+     1208300,
+     1208300
+    ]
+   }
+  },
+  "beat-b22fbd71cd0bc99c": {
+   "first": "2026-12-16",
+   "original": {
+    "cents": 919419069,
+    "id": "beat-b22fbd71cd0bc99c",
+    "kind": "rank",
+    "members": [
+     "Lott ...#6550"
+    ],
+    "name": "Lott ...#6550",
+    "period": 2026,
+    "previous": 27,
+    "prior": 146744957,
+    "rank": 7
+   }
+  },
+  "beat-cc56e59af3aae17e": {
+   "first": "2026-12-16",
+   "original": {
+    "cents": 1091738243,
+    "id": "beat-cc56e59af3aae17e",
+    "kind": "rank",
+    "members": [
+     "Garne...#4098"
+    ],
+    "name": "Garne...#4098",
+    "period": 2026,
+    "previous": 50,
+    "prior": 82567811,
+    "rank": 4
+   }
+  }
+ },
+ "corpus_christi": {
+  "beat-b7360c10d5656c59": {
+   "first": "2026-12-11",
+   "original": {
+    "cents": 3060420086,
+    "id": "beat-b7360c10d5656c59",
+    "kind": "rank",
+    "members": [
+     "RAVA Construction LLC"
+    ],
+    "name": "RAVA Construction LLC",
+    "period": 2026,
+    "previous": 69,
+    "prior": 129788977,
+    "rank": 4
+   }
+  },
+  "beat-bd04bc20126d4697": {
+   "first": "2026-12-11",
+   "original": {
+    "cents": 8034614467,
+    "id": "beat-bd04bc20126d4697",
+    "kind": "rank",
+    "members": [
+     "Garney Company Inc"
+    ],
+    "name": "Garney Company Inc",
+    "period": 2026,
+    "previous": null,
+    "prior": null,
+    "rank": 2
+   }
+  }
+ },
+ "dallas": {
+  "beat-22e7a5d60900f452": {
+   "first": "2026-12-16",
+   "original": {
+    "cents": 4405840550,
+    "id": "beat-22e7a5d60900f452",
+    "kind": "rank",
+    "members": [
+     "COUNTY CLERK OF DALLAS COUNTY"
+    ],
+    "name": "COUNTY CLERK OF DALLAS COUNTY",
+    "period": 2026,
+    "previous": 81,
+    "prior": 533561697,
+    "rank": 4
+   }
+  },
+  "beat-38d7f922f8ed0b60": {
+   "first": "2026-12-16",
+   "original": {
+    "cents": 12881902979,
+    "id": "beat-38d7f922f8ed0b60",
+    "kind": "rank",
+    "members": [
+     "Trinity Alliance Ventures LLC"
+    ],
+    "name": "Trinity Alliance Ventures LLC",
+    "period": 2026,
+    "previous": 77,
+    "prior": 546125000,
+    "rank": 1
+   }
+  }
+ },
+ "desoto": {
+  "beat-0478d8095fb21f62": {
+   "first": "2026-12-19",
+   "original": {
+    "cents": 3044880363,
+    "id": "beat-0478d8095fb21f62",
+    "kind": "rank",
+    "members": [
+     "MANHATTAN- POST L GROUP"
+    ],
+    "name": "MANHATTAN- POST L GROUP",
+    "period": 2025,
+    "previous": 12,
+    "prior": 102003608,
+    "rank": 1
+   }
+  },
+  "beat-4a0f7e4595f1a8d3": {
+   "first": "2026-12-19",
+   "original": {
+    "cents": 375606717,
+    "id": "beat-4a0f7e4595f1a8d3",
+    "kind": "rank",
+    "members": [
+     "REPUBLIC SERVICES INC"
+    ],
+    "name": "REPUBLIC SERVICES INC",
+    "period": 2025,
+    "previous": null,
+    "prior": null,
+    "rank": 4
+   }
+  }
+ },
+ "el_campo": {
+  "beat-1088800142aeed48": {
+   "first": "2026-12-16",
+   "original": {
+    "cents": 133735774,
+    "id": "beat-1088800142aeed48",
+    "kind": "rank",
+    "members": [
+     "BCI WATER RESOURCES GROUP INC."
+    ],
+    "name": "BCI WATER RESOURCES GROUP INC.",
+    "period": 2026,
+    "previous": null,
+    "prior": null,
+    "rank": 3
+   }
+  },
+  "beat-fcd0f5ca8dd38ec5": {
+   "first": "2026-12-16",
+   "original": {
+    "cents": 42816885,
+    "id": "beat-fcd0f5ca8dd38ec5",
+    "kind": "rank",
+    "members": [
+     "FRAZER , LTD."
+    ],
+    "name": "FRAZER , LTD.",
+    "period": 2026,
+    "previous": 13,
+    "prior": 20495130,
+    "rank": 6
+   }
+  }
+ },
+ "fort_worth": {
+  "beat-b32236bd8ff1957b": {
+   "first": "2026-12-09",
+   "original": {
+    "cents": 3977161749,
+    "id": "beat-b32236bd8ff1957b",
+    "kind": "rank",
+    "members": [
+     "Siddons Martin Emergency Group LLC"
+    ],
+    "name": "Siddons-Martin Emergency Group",
+    "period": 2026,
+    "previous": 18,
+    "prior": 1470653981,
+    "rank": 6
+   }
+  },
+  "beat-ed135d20e918219b": {
+   "first": "2026-12-09",
+   "original": {
+    "cents": 5236122818,
+    "id": "beat-ed135d20e918219b",
+    "kind": "rank",
+    "members": [
+     "Webber Waterworks, LLC"
+    ],
+    "name": "Webber Waterworks, LLC",
+    "period": 2026,
+    "previous": null,
+    "prior": null,
+    "rank": 3
+   }
+  }
+ },
+ "fredericksburg": {
+  "beat-2720a812eb46dc39": {
+   "first": "2026-12-11",
+   "original": {
+    "cents": 41292628,
+    "id": "beat-2720a812eb46dc39",
+    "kind": "rank",
+    "members": [
+     "Environmental Improvements Inc"
+    ],
+    "name": "Environmental Improvements Inc",
+    "period": 2026,
+    "previous": 35,
+    "prior": 7782340,
+    "rank": 9
+   }
+  },
+  "beat-b2ee5445099d0b8d": {
+   "first": "2026-12-11",
+   "original": {
+    "cents": 72231031,
+    "id": "beat-b2ee5445099d0b8d",
+    "kind": "rank",
+    "members": [
+     "Geo-Synthetics Systems, LLC"
+    ],
+    "name": "Geo-Synthetics Systems, LLC",
+    "period": 2026,
+    "previous": null,
+    "prior": null,
+    "rank": 4
+   }
+  }
+ },
+ "georgetown": {
+  "beat-aad18e64eb6e60c6": {
+   "first": "2026-12-16",
+   "original": {
+    "cents": 2559761210,
+    "id": "beat-aad18e64eb6e60c6",
+    "kind": "rank",
+    "members": [
+     "Cash Construction Company, Inc"
+    ],
+    "name": "Cash Construction Company, Inc",
+    "period": 2025,
+    "previous": 15,
+    "prior": 648937331,
+    "rank": 4
+   }
+  },
+  "beat-f23b5a6e518e0631": {
+   "first": "2026-12-16",
+   "original": {
+    "cents": 3492702511,
+    "id": "beat-f23b5a6e518e0631",
+    "kind": "rank",
+    "members": [
+     "Webber Waterworks, LLC"
+    ],
+    "name": "Webber Waterworks, LLC",
+    "period": 2025,
+    "previous": null,
+    "prior": null,
+    "rank": 2
+   }
+  }
+ },
+ "granbury": {
+  "beat-149667111029eb26": {
+   "first": "2026-12-20",
+   "original": {
+    "cents": 57472503,
+    "id": "beat-149667111029eb26",
+    "kind": "rank",
+    "members": [
+     "L3HARRIS TECHNOLOGIES, INC"
+    ],
+    "name": "L3HARRIS TECHNOLOGIES, INC",
+    "period": 2026,
+    "previous": 13,
+    "prior": 28851625,
+    "rank": 3
+   }
+  },
+  "beat-448ec44cd57ada6c": {
+   "first": "2026-12-20",
+   "original": {
+    "cents": 50352876,
+    "id": "beat-448ec44cd57ada6c",
+    "kind": "rank",
+    "members": [
+     "REVOLUTION POWER LLC"
+    ],
+    "name": "REVOLUTION POWER LLC",
+    "period": 2026,
+    "previous": null,
+    "prior": null,
+    "rank": 4
+   }
+  }
+ },
+ "houston": {
+  "beat-0f60efaed776b690": {
+   "first": "2026-12-16",
+   "original": {
+    "cents": 22291348574,
+    "id": "beat-0f60efaed776b690",
+    "kind": "rank",
+    "members": [
+     "HOUSTON FIRST CORPORATION"
+    ],
+    "name": "HOUSTON FIRST CORPORATION",
+    "period": 2026,
+    "previous": 14,
+    "prior": 4357257706,
+    "rank": 5
+   }
+  },
+  "beat-1cf0bf30eefb09e5": {
+   "first": "2026-12-16",
+   "original": {
+    "cents": 16063427788,
+    "id": "beat-1cf0bf30eefb09e5",
+    "kind": "rank",
+    "members": [
+     "SOUTHWEST AIRLINES CO"
+    ],
+    "name": "SOUTHWEST AIRLINES CO",
+    "period": 2026,
+    "previous": 12,
+    "prior": 5344839659,
+    "rank": 6
+   }
+  }
+ },
+ "kerrville": {},
+ "liberty": {
+  "beat-003f1daee05f2878": {
+   "first": "2026-12-16",
+   "original": {
+    "cents": 101899000,
+    "id": "beat-003f1daee05f2878",
+    "kind": "rank",
+    "members": [
+     "MUSCO CORPORATION"
+    ],
+    "name": "MUSCO CORPORATION",
+    "period": 2025,
+    "previous": null,
+    "prior": null,
+    "rank": 3
+   }
+  },
+  "beat-a191b23687780849": {
+   "first": "2026-12-16",
+   "original": {
+    "cents": 51905000,
+    "id": "beat-a191b23687780849",
+    "kind": "rank",
+    "members": [
+     "BULL-G CONSTRUCTION, LLC"
+    ],
+    "name": "BULL-G CONSTRUCTION, LLC",
+    "period": 2025,
+    "previous": 11,
+    "prior": 26997025,
+    "rank": 5
+   }
+  }
+ },
+ "lufkin": {
+  "beat-8b705ed9ff47d1e2": {
+   "first": "2026-12-20",
+   "original": {
+    "cents": 138216403,
+    "id": "beat-8b705ed9ff47d1e2",
+    "kind": "rank",
+    "members": [
+     "CMST, LLC"
+    ],
+    "name": "CMST, LLC",
+    "period": 2025,
+    "previous": null,
+    "prior": null,
+    "rank": 6
+   }
+  },
+  "beat-e68471b3d68f49b4": {
+   "first": "2026-12-20",
+   "original": {
+    "cents": 99688325,
+    "id": "beat-e68471b3d68f49b4",
+    "kind": "rank",
+    "members": [
+     "LAKEY INC."
+    ],
+    "name": "LAKEY INC.",
+    "period": 2025,
+    "previous": null,
+    "prior": null,
+    "rank": 9
+   }
+  }
+ },
+ "midland": {
+  "beat-47fc96735fc551df": {
+   "first": "2026-12-11",
+   "original": {
+    "cents": 1254100100,
+    "id": "beat-47fc96735fc551df",
+    "kind": "rank",
+    "members": [
+     "REECE ALBERT INC"
+    ],
+    "name": "REECE ALBERT INC",
+    "period": 2025,
+    "previous": 15,
+    "prior": 276608879,
+    "rank": 6
+   }
+  },
+  "beat-6c93c17992342fc6": {
+   "first": "2026-12-11",
+   "original": {
+    "cents": 853436587,
+    "id": "beat-6c93c17992342fc6",
+    "kind": "rank",
+    "members": [
+     "DELTA SPECIALTY CONTRACTORS, LLC"
+    ],
+    "name": "DELTA SPECIALTY CONTRACTORS, LLC",
+    "period": 2025,
+    "previous": 31,
+    "prior": 131693400,
+    "rank": 8
+   }
+  }
+ },
+ "monahans": {
+  "beat-6f0cf1aff708fc2b": {
+   "first": "2026-12-16",
+   "original": {
+    "cents": 23899958,
+    "id": "beat-6f0cf1aff708fc2b",
+    "kind": "rank",
+    "members": [
+     "Sun Coast Resources, LLC"
+    ],
+    "name": "Sun Coast Resources, LLC",
+    "period": 2026,
+    "previous": null,
+    "prior": null,
+    "rank": 4
+   }
+  },
+  "beat-b505bb2afaddfe1f": {
+   "first": "2026-12-16",
+   "original": {
+    "cents": 16350155,
+    "id": "beat-b505bb2afaddfe1f",
+    "kind": "rank",
+    "members": [
+     "Southwest Bank Factoring"
+    ],
+    "name": "Southwest Bank Factoring",
+    "period": 2026,
+    "previous": null,
+    "prior": null,
+    "rank": 6
+   }
+  }
+ },
+ "new_braunfels": {
+  "beat-62400c876af0336a": {
+   "first": "2026-12-16",
+   "original": {
+    "cents": 613119345,
+    "id": "beat-62400c876af0336a",
+    "kind": "rank",
+    "members": [
+     "T F HARPER & ASSOCIATES LP"
+    ],
+    "name": "T F HARPER & ASSOCIATES LP",
+    "period": 2026,
+    "previous": 30,
+    "prior": 90536871,
+    "rank": 6
+   }
+  },
+  "beat-fa116c2eff452747": {
+   "first": "2026-12-16",
+   "original": {
+    "cents": 340615086,
+    "id": "beat-fa116c2eff452747",
+    "kind": "rank",
+    "members": [
+     "HD Supply Facilities Maintenance, LTD"
+    ],
+    "name": "HD Supply Facilities Maintenance, LTD",
+    "period": 2026,
+    "previous": 598,
+    "prior": 138095,
+    "rank": 7
+   }
+  }
+ },
+ "pampa": {
+  "beat-ab72a0a0abf5e180": {
+   "first": "2026-12-16",
+   "original": {
+    "cents": 133642611,
+    "id": "beat-ab72a0a0abf5e180",
+    "kind": "rank",
+    "members": [
+     "WARREN POWER & MACHINERY, INC."
+    ],
+    "name": "WARREN POWER & MACHINERY, INC.",
+    "period": 2024,
+    "previous": 16,
+    "prior": 11573076,
+    "rank": 5
+   }
+  },
+  "beat-ba14768ba77c28df": {
+   "first": "2026-12-16",
+   "original": {
+    "cents": 99564409,
+    "id": "beat-ba14768ba77c28df",
+    "kind": "rank",
+    "members": [
+     "UDELHOVEN OILFIELD SYSTEM SERV"
+    ],
+    "name": "UDELHOVEN OILFIELD SYSTEM SERV",
+    "period": 2024,
+    "previous": 13,
+    "prior": 15897750,
+    "rank": 7
+   }
+  }
+ },
+ "richwood": {
+  "beat-07904fb71a5701d5": {
+   "first": "2026-12-20",
+   "original": {
+    "cents": 12457052,
+    "id": "beat-07904fb71a5701d5",
+    "kind": "rank",
+    "members": [
+     "US BANK"
+    ],
+    "name": "US BANK",
+    "period": 2026,
+    "previous": 98,
+    "prior": 92883,
+    "rank": 7
+   }
+  },
+  "beat-83ea103954a02b9d": {
+   "first": "2026-12-20",
+   "original": {
+    "cents": 12296869,
+    "id": "beat-83ea103954a02b9d",
+    "kind": "rank",
+    "members": [
+     "AQUA METRIC SALES, CO."
+    ],
+    "name": "AQUA METRIC SALES, CO.",
+    "period": 2026,
+    "previous": 11,
+    "prior": 7245523,
+    "rank": 8
+   }
+  }
+ },
+ "round_rock": {
+  "beat-64931e45cc7a9378": {
+   "first": "2026-12-09",
+   "original": {
+    "cents": 1921751700,
+    "id": "beat-64931e45cc7a9378",
+    "kind": "rank",
+    "members": [
+     "MARK IV CAPITAL INC"
+    ],
+    "name": "MARK IV CAPITAL INC",
+    "period": 2026,
+    "previous": 28,
+    "prior": 282522000,
+    "rank": 7
+   }
+  },
+  "beat-8554e85046c4d5ee": {
+   "first": "2026-12-09",
+   "original": {
+    "cents": 2713943200,
+    "id": "beat-8554e85046c4d5ee",
+    "kind": "rank",
+    "members": [
+     "HENSEL PHELPS CONSTRUCTION COMPANY"
+    ],
+    "name": "HENSEL PHELPS CONSTRUCTION COMPANY",
+    "period": 2026,
+    "previous": 116,
+    "prior": 22018400,
+    "rank": 4
+   }
+  }
+ },
+ "san_antonio": {
+  "beat-18c020d6bbe9d514": {
+   "first": "2026-12-20",
+   "original": {
+    "cents": 3113907953,
+    "id": "beat-18c020d6bbe9d514",
+    "kind": "rank",
+    "members": [
+     "CORGAN ASSOCIATES IN"
+    ],
+    "name": "CORGAN ASSOCIATES IN",
+    "period": 2026,
+    "previous": 11,
+    "prior": 2378647985,
+    "rank": 7
+   }
+  },
+  "beat-344fdd9a76db427a": {
+   "first": "2026-12-20",
+   "original": {
+    "cents": 1912587601,
+    "id": "beat-344fdd9a76db427a",
+    "kind": "rank",
+    "members": [
+     "ALAMO COMMUNITY COLL"
+    ],
+    "name": "ALAMO COMMUNITY COLL",
+    "period": 2026,
+    "previous": 14,
+    "prior": 1649550117,
+    "rank": 10
+   }
+  }
+ },
+ "south_padre_island": {
+  "beat-a9bdd5d63873254f": {
+   "first": "2026-12-20",
+   "original": {
+    "cents": 66831689,
+    "id": "beat-a9bdd5d63873254f",
+    "kind": "rank",
+    "members": [
+     "2GS LLC"
+    ],
+    "name": "2GS LLC",
+    "period": 2026,
+    "previous": null,
+    "prior": null,
+    "rank": 6
+   }
+  },
+  "beat-aca1fec0c603c491": {
+   "first": "2026-12-20",
+   "original": {
+    "cents": 61485129,
+    "id": "beat-aca1fec0c603c491",
+    "kind": "rank",
+    "members": [
+     "U.S. BANK NATIONAL ASSOCIATION"
+    ],
+    "name": "U.S. BANK NATIONAL ASSOCIATION",
+    "period": 2026,
+    "previous": null,
+    "prior": null,
+    "rank": 8
+   }
+  }
+ },
+ "troup": {
+  "beat-206b22a2ed5b22f7": {
+   "first": "2026-12-18",
+   "original": {
+    "cents": 21129700,
+    "id": "beat-206b22a2ed5b22f7",
+    "kind": "rank",
+    "members": [
+     "WEISINGER INC"
+    ],
+    "name": "WEISINGER INC",
+    "period": 2026,
+    "previous": null,
+    "prior": null,
+    "rank": 3
+   }
+  },
+  "beat-33ade384592bc791": {
+   "first": "2026-12-18",
+   "original": {
+    "cents": 8966700,
+    "id": "beat-33ade384592bc791",
+    "kind": "rank",
+    "members": [
+     "SMITH COUNTY ROAD DEPARTMENT"
+    ],
+    "name": "SMITH COUNTY ROAD DEPARTMENT",
+    "period": 2026,
+    "previous": null,
+    "prior": null,
+    "rank": 7
+   }
+  }
+ },
+ "van": {
+  "beat-ac8a8900599cfef7": {
+   "first": "2026-12-16",
+   "original": {
+    "cents": 14791047,
+    "id": "beat-ac8a8900599cfef7",
+    "kind": "rank",
+    "members": [
+     "Van Zandt County Abstract"
+    ],
+    "name": "Van Zandt County Abstract",
+    "period": 2026,
+    "previous": null,
+    "prior": null,
+    "rank": 4
+   }
+  },
+  "beat-c55884858122d55b": {
+   "first": "2026-12-16",
+   "original": {
+    "cents": 7769867,
+    "id": "beat-c55884858122d55b",
+    "kind": "rank",
+    "members": [
+     "Texas Materials Group, Inc"
+    ],
+    "name": "Texas Materials Group",
+    "period": 2026,
+    "previous": 30,
+    "prior": 996188,
+    "rank": 8
+   }
+  }
+ },
+ "waco": {
+  "beat-3a452bf07b11409c": {
+   "first": "2026-12-09",
+   "original": {
+    "cents": 2500000000,
+    "id": "beat-3a452bf07b11409c",
+    "kind": "rank",
+    "members": [
+     "WACO INDUSTRIAL FOUNDATION"
+    ],
+    "name": "WACO INDUSTRIAL FOUNDATION",
+    "period": 2026,
+    "previous": null,
+    "prior": null,
+    "rank": 3
+   }
+  },
+  "beat-474e45ba3b4b7ca7": {
+   "first": "2026-12-09",
+   "original": {
+    "cents": 3621923844,
+    "id": "beat-474e45ba3b4b7ca7",
+    "kind": "rank",
+    "members": [
+     "HOME ABSTRACT & TITLE CO INC"
+    ],
+    "name": "HOME ABSTRACT & TITLE CO INC",
+    "period": 2026,
+    "previous": 298,
+    "prior": 6816281,
+    "rank": 1
+   }
+  }
+ }
+}

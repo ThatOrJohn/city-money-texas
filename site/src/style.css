@@ -942,3 +942,14 @@ html:not(.city-view) body:has(#start) .site-footer :is(.footer-title, #sources-l
 .network-preview strong + span { color:var(--ink-2); font-weight:400; margin-top:.3rem; }
 .peer-branches { border-left:2px solid var(--accent); font-size:.8rem; }
 .peer-branches span::before { content:""; display:inline-block; width:1.5rem; border-top:2px solid var(--accent); vertical-align:middle; margin-right:.45rem; }
+
+#beat { overflow-wrap: anywhere; }
+#beat details { border-top: 1px solid var(--border); scroll-margin-top: 6rem; }
+#beat summary { cursor: pointer; padding: 1rem 0; font: 540 1.22rem/1.35 var(--serif); }
+#beat summary span { display: inline-block; margin-right: 1rem; font: .85rem var(--mono); color: var(--accent); }
+#beat summary:hover, #beat details[open] summary { color: var(--link); }
+.beat-proof { max-width: 72ch; font-size: .95rem; }
+.beat-months { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 2px; list-style: none; padding: 0; }
+.beat-months li { padding: .6rem; background: var(--callout); font: .78rem/1.6 var(--mono); }
+.beat-months strong { display: block; }
+.beat-months li:nth-child(n+7) { color: var(--accent); }
