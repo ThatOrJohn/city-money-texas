@@ -24,6 +24,10 @@ async function get(name) {
   return res.json();
 }
 
+function explore(group) {
+  return link({universe:group.name,fy:fields.year || ""},"Vendor Universe →");
+}
+
 function actions(matches) {
   return h("div", {class:"actions"}, shareView(fields),
     csvButton("Export city histories", "organizations.csv",
@@ -47,7 +51,7 @@ function listing(groups) {
       share: (share*100).toFixed(1) + "% from " + leader.info.name,
       starts: score + " cities first seen together",
     }[fields.order];
-    return [{text:link({...fields,profile:group.key},group.name),note:how},
+    return [{text:link({...fields,profile:group.key},group.name),note:group.evidence ? explore(group) : how},
       {text:records.length,note:metric}, {text:cash(leader.amount),note:leader.info.name},
       h("details", {}, h("summary", {}, "City records"), records.map(r =>
         h("p", {}, r.info.name, " · ", span(r), " · ", cash(r.amount),
@@ -79,6 +83,7 @@ async function profile(group) {
     history:records.map(r => r.info.name+" · "+span(r)+" · "+cash(r.amount)+" · records through "+r.info.through).join("\n"),
     ...(combined === null ? {} : {amount:combined/100})});
   if (pin) toolbar.append(pin);
+  if (group.evidence) toolbar.prepend(explore(group));
   const years = [...new Set(group.records.flatMap(r => r.years))].sort();
   const max = Math.max(1,records[0].amount);
   const rows = records.map(r => {
@@ -123,13 +128,23 @@ try {
   performance.mark("vendors-grouped");
   document.getElementById("coverage").textContent = "Based on registers from "+cities.length+
     " participating cities, a subset of Texas. Open a name for sources and dates.";
-  if (fields.profile) await profile(groups.get(fields.profile));
+  if (fields.universe) {
+    const [{universe}, evidence] = await Promise.all([import("./universe.js"), get("evidence").catch(()=>null)]);
+    document.querySelector("main h1").textContent = "Vendor Universe";
+    document.querySelector("main .kicker").replaceChildren(link({},"← Statewide vendors"));
+    document.querySelector("main .lede").hidden = true;
+    status.textContent = "";
+    universe(results,groups,cities,fields,evidence);
+  } else if (fields.profile) await profile(groups.get(fields.profile));
   else {
     const years = [...new Set(cities.flatMap(c => c.years))].sort().reverse();
     for (const y of years) form.elements.year.add(new Option("FY"+y,y));
     for (const c of cities) form.elements.local.add(new Option(c.name,c.jurisdiction));
     for (const input of form.elements) if (input.name && params.has(input.name)) input.value = fields[input.name];
     form.querySelector("details").open = Boolean(fields.minimum || fields.local || fields.cities || fields.history);
+    form.before(h("div",{class:"actions"},
+      h("a",{class:"primary-button",href:"?universe=Axon+Enterprise"},"Vendor Universe →"),
+      "Watch a supplier’s payments spread across Texas, year by year."));
     form.hidden = false;
     listing(groups);
   }

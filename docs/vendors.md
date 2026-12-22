@@ -2,6 +2,14 @@
 
 [Browse the directory](https://thatorjohn.github.io/city-money-texas/vendors.html) after publication. Locally open `vendors.html?q=LCRA`. A profile link keeps the fiscal year and search filters for the return trip. A profile always includes the matching cities for its selected period, even if discovery filters change.
 
+## Vendor Universe
+
+Open **Statewide vendors → Vendor Universe** or use `vendors.html?universe=Axon+Enterprise`. Every organization in the review registry with records gets a timeline. The default frame is the latest year in which all contributing city records are complete, falling back to the highest observed net. Other cities may have no coverage that year. Play starts at the first observation and follows the largest payer. Select a city to hold it while stepping through years. Restart follows the leader again. Copy link preserves organization, fiscal year, city and search threshold (in cents).
+
+- Gold markers show a first observation, green markers show a repeat and hollow circles show past observations without a current match. The city list also works where markers overlap. A city’s share uses that year’s observed net across reviewed names and is omitted if any subtotal is negative or the total is nonpositive.
+- Evidence covers all years. The data copy step builds `vendors/evidence.json` from public disclosure and search files. It exposes certificate dates and numbers for reviewed payee names and links council references to their source lines. Other names must appear in the same city’s directory and cite the same reference. Shared references can be truncated or ambiguous. The identity source explains reviewed aliases and name changes. No ownership or contractual relationship is inferred.
+- The threshold search checks every four-year window using all cities with complete coverage throughout that window. A recorded zero disqualifies the baseline. Subsequent years count missing matches as zero and preserve signed payments. Each result opens the first crossing within that window. The expanded calculation uses the fixed panel, while the linked map includes all observed cities. The default is $100K, with $1M and $10M alternatives.
+
 ## What counts
 
 Payees in the city’s public investigation table enter this directory, plus reviewed names (below) that its conservative name check misses, such as TMRS. Those come from the same public payee table, never from redacted rows. The investigation table carries forward organization eligibility, anonymous and withheld exclusions, redaction checks and city rules. Vendors without a recognizable organization term may be omitted. A published identifier embedded in a city name field remains local to that source. College Station’s shortened names and numbers are particularly hard to match elsewhere. City profiles include published spellings and retain links back to the city’s own payee record. A city may have grouped spellings before this comparison.

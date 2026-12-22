@@ -1,3 +1,4 @@
+import { vendorEvidence } from "./vendor-evidence.mjs";
 // Copy each city's site JSON from data/out/<city>/ into public/data/<city>/.
 // Run `uv run python -m core.build` first; this script only copies.
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
@@ -47,3 +48,4 @@ for (const optional of ["compare.json", "walkthrough.json"]) {
 }
 console.log(`Copied site data for: ${cities.join(", ")}`);
 if (existsSync(join(src, "vendors"))) cpSync(join(src, "vendors"), join(dest, "vendors"), { recursive: true });
+if (existsSync(join(dest, "vendors/index.json"))) vendorEvidence(dest);
