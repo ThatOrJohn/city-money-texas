@@ -6,8 +6,8 @@ payees), drawn with the page's own layout (site/src/flow-model.js, run in the br
 static share pages (/city/<id>/flow/) use it, and the flow section links it for download.
 site/public/og/<city>.png is one card per city: what it paid out in its latest complete year,
 the change since the first compared year, its payments by category (the site's colors), and
-its dot on the outline. The static city pages (/city/<id>/) use these, so rerun this when a
-city is added or its data is refreshed:
+its dot on the outline. The static city pages (/city/<id>/) use these. The deploy workflow
+redraws the city and flow cards from the data it publishes; run this by hand for a new city:
 
   uv run python scripts/og_image.py                 # needs data/out (core.build)
   uv run python scripts/og_image.py --cities-only   # only the city and flow cards
@@ -24,6 +24,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from html import escape
 from pathlib import Path
 
@@ -365,15 +366,26 @@ def main() -> None:
         if "--cities-only" not in sys.argv:  # og.png uses system fonts: draw it where it was drawn
             shoot(page(cities), OUT, Path(tmp))
             print(f"wrote {OUT.relative_to(ROOT)}")
+        jobs = []
         for city in cities:
             summary = json.loads((out_dir / city["jurisdiction"] / "summary.json").read_text())
             facts = city_facts(summary)
             if facts is None:
                 continue
-            target = CITY_OUT / f"{city['jurisdiction']}.png"
-            shoot(city_page(summary, city, facts), target, Path(tmp))
+            name = f"{city['jurisdiction']}.png"
+            jobs.append((city_page(summary, city, facts), CITY_OUT / name))
             if "--no-flow" not in sys.argv:
-                shoot(flow_page(summary, city, facts), FLOW_OUT / f"{city['jurisdiction']}.png", Path(tmp))
+                jobs.append((flow_page(summary, city, facts), FLOW_OUT / name))
+
+        def draw(numbered: tuple[int, tuple[str, Path]]) -> None:
+            # A folder per card: Chrome locks its profile, and the page file must not be shared.
+            n, (html, target) = numbered
+            folder = Path(tmp) / str(n)
+            folder.mkdir()
+            shoot(html, target, folder)
+
+        with ThreadPoolExecutor(4) as pool:
+            list(pool.map(draw, enumerate(jobs)))
         print(f"wrote {len(list(CITY_OUT.glob('*.png')))} city cards in {CITY_OUT.relative_to(ROOT)}"
               f" and {len(list(FLOW_OUT.glob('*.png')))} flow cards in {FLOW_OUT.relative_to(ROOT)}")
 

@@ -49,3 +49,19 @@ def test_cached_payments_mark_both_ends_of_the_fiscal_year_series():
     assert summary["complete"][0] is False
     assert complete_years[:3] == [2023, 2024, 2025]
     assert round(city.payee_totals["amount"].sum(), 2) == round(city.category_totals["amount"].sum(), 2)
+
+
+# Lines and dollars after voids, for fiscal years the archive covers in full. Checked 2026-12-21.
+TARGETS = {
+    2023: (27_768, 195_680_125.33),
+    2024: (29_195, 261_021_029.20),
+    2025: (31_035, 320_978_726.82),
+}
+
+
+@pytest.mark.parametrize("fiscal_year", TARGETS)
+def test_yearly_totals_reconcile(fiscal_year):
+    city = load_city()
+    for totals in (city.category_totals, city.payee_totals):
+        year = totals[totals["fiscal_year"] == fiscal_year]
+        assert (int(year["lines"].sum()), round(year["amount"].sum(), 2)) == TARGETS[fiscal_year]

@@ -3,7 +3,6 @@
 import re
 from datetime import datetime
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 import openpyxl
 import pandas as pd
@@ -11,7 +10,6 @@ import pandas as pd
 from core.categorize import enrich_payments, load_rules
 from core.schema import PAYMENTS_COLUMNS, conform, validate_payments
 from core.totals import CityPayments, totals_from_payments
-from sources.cities.kerrville.download import download
 
 RULES_PATH = Path(__file__).with_name("rules.yaml")
 RAW_DIR = Path(__file__).resolve().parents[3] / "data/raw/kerrville"
@@ -114,7 +112,7 @@ def quarter(path, previous):
             yield period.end_time.normalize(), bank, label, cents(amount)
 
 
-def seed(directory, raw_dir=RAW_DIR):
+def seed(directory=RAW_DIR, raw_dir=RAW_DIR):
     records, previous = [], {}
     files = sorted(directory.glob("FY* Q* Check Register.xlsx"))
     periods = [p.stem[2:9].replace(" ", "") for p in files]
@@ -128,12 +126,6 @@ def seed(directory, raw_dir=RAW_DIR):
     temp = raw_dir / "lines.tmp"
     df.to_parquet(temp, index=False, compression="zstd")
     temp.replace(raw_dir / "lines.parquet")
-
-
-def fetch():
-    with TemporaryDirectory() as directory:
-        download(Path(directory))
-        seed(Path(directory))
 
 
 def load_city(raw_dir=RAW_DIR, rules=None, refresh=False):

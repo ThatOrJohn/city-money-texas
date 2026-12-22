@@ -63,3 +63,7 @@ data/raw/lufkin/*.xlsx
 
 # Richwood registers name residents and employees. Only the sanitized cache is committed.
 data/raw/richwood/*.xlsx
+
+# Troup and Kerrville registers name residents. Only the sanitized caches are committed.
+data/raw/troup/*.xlsx
+data/raw/kerrville/*.xlsx

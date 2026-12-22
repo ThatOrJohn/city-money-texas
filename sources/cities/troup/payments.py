@@ -1,11 +1,9 @@
 """One payment per check in Troup's annual Excel registers."""
 
 import re
-import subprocess
 from collections import defaultdict
 from datetime import date, datetime
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 import openpyxl
 import pandas as pd
@@ -22,22 +20,6 @@ TOPICS = ["Bond", "Debt service", "Backhoe", "Storm siren", "Vacuum excavator", 
           "Water line", "Sewer", "Sidewalk", "Street repair", "Asphalt", "Fuel", "Diesel",
           "Insurance", "Retirement", "Withholding", "Reimb", "Refund", "Travel", "Training",
           "Office supplies", "Maintenance", "Repair", "Audit"]
-
-
-def download(url):
-    # Troup returns HTTP 403 to Python requests. Use the system curl client.
-    return subprocess.check_output(["curl", "-fsSL", "--max-time", "60", "--retry", "2", url])
-
-
-def fetch():
-    page = download(load_rules(RULES_PATH)["source"]["url"]).decode()
-    urls = re.findall(r'href="(https://trouptx\.com/wp-content/uploads/[^"]+\.xlsx)"', page, re.I)
-    with TemporaryDirectory() as tmp:
-        for url in sorted(set(urls)):
-            name = url.rsplit("/", 1)[1]
-            if re.fullmatch(r"[\w-]*check[-_]register[\w-]*\.xlsx", name, re.I):
-                (Path(tmp) / name).write_bytes(download(url))
-        seed(Path(tmp))
 
 
 def checks(path):
@@ -64,7 +46,7 @@ def checks(path):
         raise ValueError(f"Check amounts do not reconcile in {path.name}")
 
 
-def seed(directory, raw_dir=RAW_DIR):
+def seed(directory=RAW_DIR, raw_dir=RAW_DIR):
     files = sorted(directory.glob("*.xlsx"), key=lambda p: re.search(r"20\d\d", p.name)[0])
     years = [int(re.search(r"20\d\d[-_](20\d\d)", p.name)[1]) for p in files]
     if len(years) < 12 or years != list(range(2015, years[-1] + 1)):

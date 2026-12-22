@@ -9,7 +9,7 @@ source:
   records: annual check registers
   payee_field: Name
 updates:
-  method: script
+  method: download
   retrieved: 2026-12-18
 coverage: >-
   Includes checks to vendors, payments to the community development corporation and bond payments.
