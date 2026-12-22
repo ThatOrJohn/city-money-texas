@@ -1,3 +1,4 @@
+import { renderReceipt } from "./receipt.js";
 import { pinButton } from "./workspace.js";
 import { columnChart, legend, lineChart, monthGrid, sparkline } from "./charts.js";
 import { h, sourceLine, table, loadError } from "./dom.js";
@@ -1747,6 +1748,7 @@ async function main() {
       year.value = String(fys[index]);
       flowYear.value = year.value;
       renderOverview(summary, cats, index);
+      renderReceipt($("receipt"), summary, index);
       // Shown before drawing, so the chart is measured at its real width.
       $("flow").hidden = false;
       $("flow").hidden = !renderFlow(summary, cats, index, { payeeLink: flowLink, city, cardIndex: last });

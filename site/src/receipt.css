@@ -1,0 +1,17 @@
+#receipt { margin: 1rem 0; border-block: 1px solid var(--border); }
+#receipt summary { padding: .85rem 0; cursor: pointer; color: var(--link); font-weight: 650; }
+#receipt[open] > div { background: var(--callout); text-align: center; padding: 1rem .6rem 2rem; }
+#receipt .receipt-tools { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:1rem; margin:1rem auto; }
+#receipt button { background:transparent; color:inherit; border:1px solid currentColor; border-radius:4px; padding:.4rem .65rem; cursor:pointer; }
+#receipt button:hover { text-decoration:underline; }
+#receipt .receipt-slot { max-width:32rem; margin:auto; overflow:hidden; padding:0 4% 1rem; background:linear-gradient(#121d18 0 10px, transparent 10px); border-top:7px solid #46564d; border-radius:7px; }
+#receipt .receipt-paper { margin:5px auto 0; padding:2rem 5%; background:linear-gradient(#aca994,#fffced 24px); color:#20332a; font: .88rem/1.55 "IBM Plex Mono",monospace; overflow-wrap:anywhere; box-shadow:0 6px 14px #0002; position:relative; }
+.receipt-paper::after { content:""; position:absolute; inset:100% 0 auto; height:8px; background:linear-gradient(135deg,#fffced 50%,transparent 51%) 0 0/12px 12px,linear-gradient(225deg,#fffced 50%,transparent 51%) 0 0/12px 12px; }
+#receipt .receipt-paper :is(h3,a,p) { color:inherit; font:inherit; margin:.45rem 0; }
+#receipt .receipt-paper h3, #receipt .receipt-total { font-size:clamp(1rem,4vw,1.4rem); font-weight:bold; }
+.receipt-item { border-top:1px dashed #76786c; margin-top:1rem; padding-top:1rem; }
+.receipt-pair { display:flex; justify-content:space-between; flex-wrap:wrap; text-align:left; gap:.3rem; align-items:baseline; }
+.receipt-pair b { margin-left:auto; }
+#receipt .receipt-example { text-align:left; margin:.65rem 0; padding-left:.75rem; border-left:2px solid #a2977e; font-size:.8rem; color:#425044; }
+#receipt .receipt-item button { display:block; margin:.5rem auto 0 0; font:inherit; font-size:.8rem; border:none; padding:.25rem 0; text-decoration:underline; }
+.receipt-bars { margin:1.5rem auto .4rem; width:65%; height:38px; background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px,currentColor 5px 6px,transparent 6px 8px,currentColor 8px 13px,transparent 13px 15px); }
