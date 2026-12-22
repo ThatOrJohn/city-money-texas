@@ -124,6 +124,7 @@ See [the explorer architecture and measured asset sizes](docs/explorer.md) and [
 
 - [Patterns](docs/METHODOLOGY.md) groups published lines or identifiable payments. Try `patterns.html?city=round_rock&mode=repeat&vendor=Chevrolet&from=2026-06-26&to=2026-06-26`.
 - [Statewide vendors](docs/vendors.md) searches participating cities. Try `vendors.html?q=LCRA`. Only reviewed identities support pooled totals.
+- [Watchlist](docs/watchlist.md) follows cities, payees, council references and searches in this browser and shows what changed since the last review.
 - [Workspace](docs/workspace.md) keeps selections in this browser. Export a JSON backup before clearing site data. It includes private notes.
 - [Projects](docs/projects.md) follows payment references. Try `projects.html?city=round_rock&ref=R2024-199`. A reference alone cannot establish contract scope.
 

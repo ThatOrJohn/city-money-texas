@@ -630,7 +630,7 @@ TRANSACTION_COLUMNS = ["date", "amount", "amount_status", "description", "paymen
 
 
 def payee_shard(name: str, shards: int = TRANSACTION_SHARDS) -> int:
-    """FNV-1a (32-bit) of the UTF-8 payee name, mod shards. payeeShard() in site/src/main.js
+    """FNV-1a (32-bit) of the UTF-8 payee name, mod shards. payeeShard() in site/src/payee-shard.js
     repeats it, so the page knows which file holds a payee's lines."""
     h = 0x811C9DC5
     for byte in name.encode("utf-8"):

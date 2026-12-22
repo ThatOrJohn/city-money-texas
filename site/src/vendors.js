@@ -4,6 +4,7 @@ import {annualAmount, combineDetails, directory, search, summarize} from "./vend
 import {texasMap} from "./texasmap.js";
 import {csvButton} from "./toolkit.js";
 import {pinButton} from "./workspace.js";
+import {followButton} from "./watch.js";
 
 const form = document.querySelector("main form");
 const params = new URLSearchParams(location.search);
@@ -83,6 +84,8 @@ async function profile(group) {
     history:records.map(r => r.info.name+" · "+span(r)+" · "+cash(r.amount)+" · records through "+r.info.through).join("\n"),
     ...(combined === null ? {} : {amount:combined/100})});
   if (pin) toolbar.append(pin);
+  toolbar.append(followButton({kind:"organization",city:"",target:group.key,title:group.name,
+    url:"./vendors.html?"+new URLSearchParams({profile:group.key})}));
   if (group.evidence) toolbar.prepend(explore(group));
   const years = [...new Set(group.records.flatMap(r => r.years))].sort();
   const max = Math.max(1,records[0].amount);

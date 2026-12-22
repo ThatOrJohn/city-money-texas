@@ -1,5 +1,6 @@
 import "./workspace.js";
 import { jumpSearch } from "./jump-search.js";
+import { watchBadge } from "./watch.js";
 // Shared city context, navigation and reading preferences on every static entry point.
 import { h } from "./dom.js";
 import { CITY_KEY, chooseCityText, navAddress, resolveCity } from "./city-model.js";
@@ -31,6 +32,7 @@ const groups = [
     ["method", "Methodology", "https://github.com/ThatOrJohn/city-money-texas/blob/main/docs/METHODOLOGY.md"],
     ["guide", "Reading guide", "./guide.html"],
   ]],
+  ["Watchlist", [["watchlist", "Watchlist", "./watchlist.html"]]],
 ];
 
 export const cityDirectory = fetch("./data/cities.json").then((response) => {
@@ -136,6 +138,7 @@ nav.append(jumpSearch(() => {
   updateNavigation();
   return { tools, cities: directory || [], city: new URL(tools[0].link.href).searchParams.get("city") };
 }));
+watchBadge(tools.find(t => t.id === "watchlist").link);
 updateNavigation();
 window.addEventListener("pageshow", updateNavigation);
 window.addEventListener("citycontext", updateNavigation);

@@ -1,4 +1,6 @@
 import { pinButton } from "./workspace.js";
+import { followButton } from "./watch.js";
+import { searchTarget } from "./watch-model.js";
 import { flagSettings } from "./payment-flags.js";
 import "./payment-search.css";
 import "../vendor/rich-input/index.js";
@@ -295,6 +297,13 @@ function refresh() {
     years: manifest.years, base: new URL(`./data/${city}/search-lines/`, location.href).href });
 }
 
+/** Follow the filters, not the page, sorting or grouping: those don't change which lines match. */
+function followSearch(kind, filters, label) {
+  const target = searchTarget(filters);
+  return followButton({ kind, city, target, title: label || "All payments",
+    url: "./payment-search.html?" + new URLSearchParams([["city", city], ...new URLSearchParams(target || "fy=all")]) });
+}
+
 function groupOptions() {
   return [["", "Individual lines"], ...(manifest.fields.payment_id ? [["payment", "Payment (check or transfer)"]] : []),
     ["repeated", "Repeated amounts"], ["reversals", "Charges with matching credits"], ["payee", "Payee"], ["fy", "Fiscal year"],
@@ -381,15 +390,17 @@ function display({ rows, summary: counts, page, lastPage, rowCount }) {
   if (currentState.settings.flags.length) {
     results.append(h("p", { class: "note" }, "Flags highlight payment lines for review. Routine purchases and accounting splits can match. See Investigative flags for the criteria."));
   }
+  const follow = followSearch("search", currentState.filters, formatSearch(currentState.filters));
   if (!counts.lines) {
-    results.append(h("p", {}, "No lines match these filters. Try fewer words, widen the dates or choose all available years."));
+    results.append(h("p", {}, "No lines match these filters. Try fewer words, widen the dates or choose all available years."),
+      h("p", {}, follow, " to hear about it on your Watchlist if a matching line is published."));
   } else {
     results.append(h("p", { class: "payment-totals" }, meta),
       h("div", { class: "result-bar" }, h("label", {}, "Group results ", groupMenu), h("label", {class: "payment-order"}, "Sort ", order), exportButton,
         pinButton({kind:"Search",city,title:"Payment search · "+params(),amount:counts.amount}),
         ...["category","department"].filter(k=>currentState.filters[k]).map(k=>pinButton({
           kind:k,city,title:currentState.filters[k]+" · matching lines",amount:counts.amount})),
-        shareView({ city, ...currentState.filters, group, sort, dir, page })));
+        follow, shareView({ city, ...currentState.filters, group, sort, dir, page })));
     if (!rowCount) {
       results.append(h("p", {}, group === "repeated" ? "No payee received the same exact amount on more than one of these lines."
         : group === "reversals" ? "No charge among these lines has a credit of the same size to the same payee."
@@ -553,10 +564,11 @@ async function refreshPurposes() {
     ...(state.by === "purpose" ? ["Payees"] : []), `Amount ${years}`];
   const csvRows = () => found.rows.map((r) => [...(showPayee ? [r.payee] : []),
     ...(showPurpose ? [r.purpose, r.detail ?? ""] : []), ...(state.by === "purpose" ? [r.payees] : []), r.amount.toFixed(2)]);
+  const follow = followSearch("purpose", { q: state.q, fy: state.fy }, state.q && state.fy !== "all" ? `${state.q} · FY${state.fy}` : state.q);
   const parts = [title, h("p", { class: "search-summary" }, meta)];
   if (!found.rows.length) {
     parts.push(h("p", {}, "Nothing matched. Try a shorter or more general word (“pipe” rather than “water pipes”)."),
-      purposeExamples(data));
+      h("p", {}, follow, " to see on your Watchlist if a match is published."), purposeExamples(data));
   } else {
     const region = table({ caption: GROUPS[state.by], columns, rows: shown.map(cells), sortable: true });
     const grid = region.querySelector("table");
@@ -577,7 +589,7 @@ async function refreshPurposes() {
       actions.append(more);
     }
     actions.append(csvButton("Download CSV", `${city}-${slug(state.q || "payments")}-${state.fy}.csv`, header, csvRows));
-    actions.append(pinButton({kind:"Search",city,title:"Spending purposes · "+params()}),shareView({
+    actions.append(pinButton({kind:"Search",city,title:"Spending purposes · "+params()}),follow,shareView({
       ...view,
       get column() { return grid.querySelector("[aria-sort]")?.cellIndex; },
       get dir() { return grid.querySelector("[aria-sort]")?.getAttribute("aria-sort"); },

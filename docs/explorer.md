@@ -32,6 +32,8 @@ A second orientation of the public data keeps payee lookup and line search indep
 
 Every page resolves its city the same way (`resolveCity` in `site/src/city-model.js`): a listed `?city=`, then the city saved in this browser, then none. Pages that need a city show a "Choose your city" prompt instead of picking one.
 
+`refresh.json` holds each city’s coverage dates, totals by period and a revision of its published files, for the [Watchlist](watchlist.md). It names no payees and loads only for readers who follow something.
+
 See [the roadmap](ROADMAP.md) for payment identity, cross-city aliases, local workspaces and project attribution.
 
 ## Investigative capabilities (December 2026 snapshot)

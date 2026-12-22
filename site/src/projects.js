@@ -2,6 +2,7 @@ import { cityChoice, cityPrompt } from "./shell.js";
 import { h, table, sourceLine, shareView, loadError } from "./dom.js";
 import { csvButton, requestBox, requestLetter } from "./toolkit.js";
 import { pinButton } from "./workspace.js";
+import { followButton } from "./watch.js";
 import { lineChart } from "./charts.js";
 import * as f from "./format.js";
 import { decodeYear } from "./payment-query.js";
@@ -97,6 +98,7 @@ function detail(index, events, summary) {
       history.payments == null ? " · distinct payment count unavailable" : " · " + f.plural(history.payments, "distinct payment")),
     paragraph(range, history.unpublished ? " · " + f.plural(history.unpublished, "amount") + " withheld" : ""),
     actions(pin("Resolution", ref, rows),
+      followButton({ kind: "project", city, target: ref, title: ref, url: url({ ref }) }),
       ...docs.map(e => pin("Project", ref + " · " + e.event, rows)), shareView({ city, ref }),
       link("#provenance", "Source documents"),
       link("./payment-search.html?" + new URLSearchParams({ city, ref, fy:"all" }), "Filter these lines"),
