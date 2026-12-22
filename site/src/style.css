@@ -161,7 +161,8 @@ select, input, textarea, button { font-family: inherit; }
 .page-nav :focus-visible { outline-color: var(--link); outline-offset: -2px; }
 @media (min-width: 64rem) {
   .masthead { position: sticky; inset-block-start: -4.94rem; z-index: 12; }
-  .masthead:focus-within { inset-block-start: 0; }
+  /* Only focus in the hidden row reveals it: moving the strip on mousedown would lose the click. */
+  .masthead:has(.masthead-row:focus-within) { inset-block-start: 0; }
 }
 @media (max-width: 56rem) {
   .masthead-row { flex-wrap: wrap; gap: .55rem; padding-block: .75rem; }
