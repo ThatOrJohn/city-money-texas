@@ -16,7 +16,7 @@ Round Rock’s June 26, 2026 register lists seven SUV lines at $48,585.92 each. 
 
 One. Check 140672 totaled $340,101.44. Group the lines by payment to see how they fit together.
 
-https://thatorjohn.github.io/city-money-texas/payment-search.html?city=round_rock&q=140672&fy=2026&group=payment&sort=date&dir=desc&page=1
+https://thatorjohn.github.io/city-money-texas/payment-search.html?city=round_rock&q=140672&fy=2026&sort=date&dir=desc&page=1
 
 **3/4**
 
@@ -30,7 +30,7 @@ Each city publishes different records, so I add them by hand. The guide explains
 
 https://thatorjohn.github.io/city-money-texas/guide.html
 
-Spot an error or want your city added? Please send a source link.
+Spot an error or want your city added? Reply here with a source link, or open an issue on GitHub.
 
 https://github.com/ThatOrJohn/city-money-texas/issues/new
 
@@ -42,7 +42,7 @@ https://thatorjohn.github.io/city-money-texas/investigate.html?city=fredericksbu
 
 ## Verification notes
 
-Checked against the local production build on December 12, 2026. Shared views use the latest published records, so recheck the links after a data refresh.
+Checked against the live site on December 21, 2026. Shared views use the latest published records, so recheck the links after a data refresh.
 
 | Example | What to show in a screenshot |
 | --- | --- |
