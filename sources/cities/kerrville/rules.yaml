@@ -10,7 +10,7 @@ source:
   records: quarterly check registers with monthly wages and separate debt wires
   payee_field: Vendor (usually the first three characters)
 updates:
-  method: script
+  method: download
   retrieved: 2026-12-18
 coverage: >-
   Includes payables, retirement contributions, monthly wages and, starting in FY2023, separate
