@@ -67,3 +67,5 @@ data/raw/richwood/*.xlsx
 # Troup and Kerrville registers name residents. Only the sanitized caches are committed.
 data/raw/troup/*.xlsx
 data/raw/kerrville/*.xlsx
+# Brady check registers: name residents, only the cleaned lines.parquet is committed
+data/raw/brady/*.xlsx

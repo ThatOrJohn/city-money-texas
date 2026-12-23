@@ -1,0 +1,34 @@
+# Words that aren't people's names in Brady's descriptions, for scrub_descriptions (payments.py).
+# Everything else shaped like a name is removed, so a missing word costs a little detail, never
+# a name. Don't list a word here that could be a surname in the registers.
+
+[after a letter]
+Additive Adapt Air Alkaline Annual Assembly Assy Audit Ball Bar Bat Batt Batteries Battery Bearing
+Belt Bit Bits Board Bolt Bolts Boot Box Breaker Brush Bugwash Bulb Bulbs Cap Capital Channel
+Cleaner Clear Clip Coat Compactor Compressor Condenser Conf Cone Cones Connector Controller Cordless Couplings Cover
+Cutoff Debt Delivered Double Drum Dual Dusk Eyeball Female Fiber Filter Flange Flashlight Flat Foam Frame Freon Front
+Fuel Full Fungicide Gauge Gloss Gloves Grease Hazmat Hook Hooks Hose Hut Input Insecticide Joint Knob Lamp
+Laptop Laser Lead License Light Lights Linear Lithium Maint Media Membership Metal Monitor Nipple Notice Nut Onboard Paper
+Parts Pay Piston Plate Pole Port Power Pump Rate Recept Refill Refrigerant Renewal Repair Ring Rings Safety Scraper Seal
+Section Series Service Shipping Sided Single Siren Skeet Skt Socket Space Steel Strainer Strap Sub Submersible Substation
+Switch Tape Tire Tissue Toner Tools Trap Tray Trays Trimmer Truck Tube Unit Usb Vacuum Valve Vent Vinyl Washer Washers
+Accident Amber Automatic Base Bend Blk Blower Brake Cab Calf Can Card Case Cert Certification Chg Circle Class Clamp Clf Close Commere
+Compact Comnmerce Court Course Coup Crk Day Dirt Driver Engineering Engraving Envelopes Equipment Exam Field Fit Flt Foamy Frnt Fungus Gas Generator Gls Gourmet
+Handy Hats Hoist Hwy Index Insp Inspection Inv Kits Lic Lid Lght Lghts Link Liners Manila Medic Micro Mouthpiece Nasal
+Off Pallet Park Part Pin Plastic Plug Polo Poly Post Print Quick Rebar Recharge Rechargeable Rectangular Roof Sales Sanitary
+School Screen Septic Septics Shake Sheath Shine Shirts Smartpoint Snap Sports Spring Stylet Surge Sweatshirts Targets Target Torque Towels Trailer Training Trans
+Trial Trk Vac Wax Weld Wshr Yellow Yoplait Zebra Wash Water Welder Wheel Wire Wrench
+
+[not given names]
+Al An Angle Ann April Art August Austin Bee Bell Bev Brady Buddy Candy Cherry China Cole Dawn Del Dell Dia
+Diamond Dee Dolly Earnest Echo Emery Era Eva Fanny Flo Genesis Golden Graham Guy Hal Hang Houston In Irish
+Ivory Jack January June Kati King Kit Lean Len Liberty Lien Lin Loan Long Mac Manual Marine Marvel Max May Min Monroe
+Olive Page Queen Rich Rochelle Rod Royal Santa Season September So Sol Sparkle Spring Star Summer
+Sun Tad Tran Tyler Un Van Wade Wan Winter Mackenzie Lucas Barb Dexter Hydro Mason Darnell Bradley Reed Carson Heath
+
+[streets]
+Ave Blackburn Bridge Brdg Brdge Bri Bridg Cherry China Church College Commerce Cypress Elm Elms Grant
+High Lockhart Lockhrt Main Marshall Marshal Marshl Oak Pecan Pine Richards Side Victoria Walker Willow Sub Substation Walnut Washington Base Creek
+
+[surnames only after a letter]
+Brown Cole Cook King Keys Manville Moore Smith White

@@ -1,0 +1,320 @@
+# Brady: city-specific knowledge used by the adapter and core/categorize.py.
+jurisdiction: brady
+display_name: Brady
+search_example: Lower Colorado River Authority
+# Where the city sits on the site's Texas map (city hall), and which side of the dot to try first.
+map: {lon: -99.3351, lat: 31.1352, label: left}
+fiscal_year_start_month: 10   # the registers' titles run 10/01 to 09/30
+compare_from: 2023            # payroll is gross pay in FY2019 and FY2022, take-home pay in other years (see caveats)
+
+source:
+  name: City of Brady, Check Registers
+  url: https://www.bradytx.us/Archive.aspx?AMID=82
+  records: check registers
+  payee_field: Vendor Name
+
+# How these records are updated (automatic: the monthly refresh workflow; script: run the
+# adapter's fetch command; download: save the files by hand, then seed) and, unless
+# automatic, the day they were last retrieved. Steps: docs/DATA_UPDATES.md.
+updates:
+  method: script
+  retrieved: 2026-12-22
+
+# Archive items (https://www.bradytx.us/Archive.aspx?ADID=<item>) and the dates each register
+# prints. `fetch` saves them as data/raw/brady/<item>.xlsx (gitignored: they name residents).
+# When the city posts a full-year register, it replaces that year's monthly ones here.
+registers:
+  - {item: 2058, from: 2018-10-01, to: 2019-09-30}
+  - {item: 2220, from: 2019-10-01, to: 2020-09-30}
+  - {item: 2353, from: 2020-10-01, to: 2021-09-30}
+  - {item: 2497, from: 2021-10-01, to: 2022-09-30}
+  - {item: 2644, from: 2022-10-01, to: 2023-09-30}
+  - {item: 2787, from: 2023-10-01, to: 2024-09-30}
+  - {item: 2922, from: 2024-10-01, to: 2025-09-30}
+  - {item: 3045, from: 2025-10-01, to: 2026-09-30}
+  - {item: 3046, from: 2026-10-01, to: 2026-10-31}
+  - {item: 3052, from: 2026-11-01, to: 2026-11-30}
+
+# FY2021 rows 794-842: 49 health-insurance lines whose amounts were replaced by a series rising
+# $1.07 a row (1262.400091, 1263.470370, ...), as when a cell is dragged down in a spreadsheet.
+# The register's printed total was taken before that, so it gives what the 49 lines came to.
+overwritten_amounts:
+  item: 2353
+  rows: [794, 842]
+  lines: 49
+  cents: 919290
+  description: Employee health insurance, 49 lines combined
+  note: >-
+    The amounts of these 49 lines were overwritten in the city's file. This is their total, worked
+    out from the register's printed total.
+  gap_note: >-
+    In the FY2021 register, the amounts of 49 employee health-insurance lines (October 2, 2020, Aetna)
+    were overwritten by a rising series of numbers, probably a spreadsheet slip. We replaced them with one
+    line of $9,192.90, the amount the register's own printed total leaves for them.
+
+# Register lines minus the printed total, in cents (checked at seed).
+summary_differences:
+  - item: 3045   # FY2026: the gas fund's lines come to $911.39 less than its printed total
+    cents: -91139
+
+# Money that stays with the city: left out of payments, counted in the gaps panel.
+own_transfers:
+  - name: Deposits into the city's own debt accounts
+    payee_starts_with: ["SINKING FUND", "COB SINKING FUND", "COB - SINKING FUND", "SF CO"]
+    note: >-
+      The city sets money aside each month to repay its bonds. The payments to bondholders are listed
+      separately and are counted.
+  - name: Departments' payments into the city's employee benefits trust
+    payee_starts_with: ["COB EMPLOYEE'S BENEFIT TRUST"]
+    note: >-
+      Since October 2023 the trust pays the health insurers, and those payments are listed and counted.
+  - name: The city's own utility bills and other charges between its departments
+    payee_equals: ["CITY OF BRADY", "CITY OF BRADY UTILITIES", "EDC- CITY OF BRADY", "EDC B - CITY OF BRADY"]
+    note: >-
+      Brady runs its own electric, water, sewer and trash services, and bills its own buildings,
+      wells and parks for them. The money moves from one city fund to another.
+
+coverage: >-
+  Includes payments to vendors, wholesale electricity and gas the city resells, payroll (one total
+  per department for each register), pension and health contributions, payroll taxes, bond and
+  equipment loan payments, and construction.
+# What these records include, for the reading guide's table (site/guide.html#coverage):
+# true, false or partial, optionally with a note (partial needs one). Keep in line with
+# `coverage`; tests/test_records_include.py checks both against the published payees.
+records_include:
+  payroll: {value: true, note: "One total per department for the whole year, not by pay day"}
+  pensions: true
+  bonds: true
+  purpose: {value: true, note: "A short description, fund and department on each line; descriptions are cut off at 26 characters"}
+
+category_basis: >-
+  Each line has a fund, a department and a short description but no ledger account, so
+  payments are sorted by payee and, for construction, by fund.
+
+# One-time payees are typed in quotation marks in the registers. All of them are withheld as
+# "One-time payments and refunds" (payments.py) except the organizations listed here, which were
+# read by hand on 2026-12-22. Unquoted payees shaped like a person's name keep their name:
+# they are contractors (inspectors, consultants, caterers), except on refund, reimbursement and
+# election lines and court cases.
+named_organizations:
+  - "The Retail Coach"
+  - "Premier Silica"
+  - "Holiday Inn Express"
+  - "Chamber of Commerce"
+  - "San Angelo Chamber of"
+  - "ZMJ Dba Chicken Expre"
+  - "Cap Fleet UpFitters,"
+  - "Heartland Rebuilders"
+  - "Duke's Root Control,"
+  - "Razorback Contractors"
+  - "Cherco Investments"
+  - "Texas State Universit"
+  - "Texas Economic Dev Co"
+  - "McKesson Medical-Surg"
+  - "Blue360' Media"
+  - "Skyline Equipment"
+  - "Trace Analytics"
+  - "Trace Analytics LLC"
+  - "The Knox Company"
+  - "Card Service Center"
+  - "Klassic Designs"
+  - "Huffman Pest Control"
+  - "Vermeer TX-LA"
+  - "Brady Standard-Herald"
+  - "Brady ISD"
+  - "BISD"
+  - "Brady High School"
+  - "McCulloch County Cler"
+  - "McCulloch Co Dist Clk"
+  - "Pioneer Sands"
+  - "KNEL AM-FM"
+  - "TWS Outfitters,Inc."
+  - "TWS Outiffers, Inc"
+  - "NIGP"
+  - "PRI Management Group"
+  # Not in quotation marks, but shaped like a name on a refund or membership line.
+  - "Air Evac"
+  - "Snap Fitness"
+  - "IAFC Membership"
+  - "International Code Council"
+  - "National Air Transportation Assoc."
+  - "Concho Valley RAC TSA-K"
+  - "Verizon Select Service"
+  - "Moore's Automotive"
+
+# Labels for payees whose names are withheld (all counted).
+withhold_payees:
+  - name: One-time payments and refunds (names withheld)
+    payee_equals: ["One-time payments and refunds (names withheld)"]
+
+unnamed_payee_pattern: 'names withheld|one total per department|^\(no payee listed\)$'
+
+transactions:
+  payment_ids: false   # no check numbers; payment ids are the archive item and row
+  # Descriptions that tie someone to their health, family, home or a dispute.
+  hide_descriptions_where:
+    - description_contains: [COBRA, PSYCH, OUTPATIENT, "HOSPITAL INS", FUNERAL, "DRUG TEST", "DRUG SCREEN", "LAB TEST",
+                             UDS, "PRE EMP", "PRE-EMP", PREEMP, PHYSICAL, ALCOHOL, "RANDOM", "UNCLAIMED", "-OWED", "OWED EMP",
+                             "OVER PMT", OVERPMT, OVRPMT, "CASE#", "CASE #", LAWSUIT, " VS", "MURDER"]
+    # Homes: cleanups of cited properties, closings and title work for buyers, permit inspections.
+    - description_contains: ["CC CLEAN", "CC-CLEAN", "FUND CLOSING", "SALE-TITLE", "-FINAL", "- FINAL", "ROUGH"]
+    - payee_starts_with: ["CALIFORNIA STATE DISB", "FAMILY SUPPORT REG", "OFFICE OF ATTY", "WILLIAM A. MONTGOMERY",
+                          "SOCIAL SECURITY ADM", "TERRY R. NORMAN", "TERRY NORMAN"]
+
+# Insurers and benefit administrators: a description used on only a few lines may be one
+# employee's coverage or correction, so it is removed.
+rare_descriptions:
+  fewer_than: 10
+  payees: [AETNA, "BLUE CROSS", BLUECROSS, "UNITED HEALTH", CURATIVE, "MUTUAL OF OMAHA", RENAISSANCE, COLONIAL, AFLAC,
+           "GLOBE LIFE", "FAMILY HERITAGE", "MEDICAL AIR", "PRE-PAID LEGAL", TMRS, MISSIONSQUARE, VANTAGEPOINT,
+           "FLORES & ASSOC", SURENCY, HIGGINBOTHAM COBRA, "INTERNAL REVENUE", "TEXAS WORKFORCE", "TX COMP", "AIR EVAC"]
+
+department_aliases:
+  ADMINISTRATIVE SERVICE: ADMINISTRATIVE SERVICES
+  PUCHASING: PURCHASING
+  EMERGENCY OP CENTER: EMERGENCY OPERATIONS CENTER
+  PUBLIC PROPERTY MAIN: PUBLIC PROPERTY MAINTENANCE
+
+# First match wins.
+categories:
+  - name: Payroll
+    payee_starts_with: ["Payroll (one total"]
+    description: >-
+      Pay for city employees, one total per department for each register. It looks like take-home pay in
+      most years and pay before deductions in FY2019 and FY2022 (see the gaps panel).
+  - name: Pensions, health & payroll deductions
+    pass_through: true
+    payee_starts_with: [TMRS, "INTERNAL REVENUE", AETNA, "BLUE CROSS", BLUECROSS, "UNITED HEALTH", CURATIVE,
+                        "MUTUAL OF OMAHA", RENAISSANCE, COLONIAL, AFLAC, "GLOBE LIFE", "FAMILY HERITAGE", "MEDICAL AIR",
+                        "PRE-PAID LEGAL", MISSIONSQUARE, VANTAGEPOINT, "FLORES & ASSOC", SURENCY, "HIGGINBOTHAM COBRA",
+                        "OFFICE OF ATTY", "CALIFORNIA STATE DISB", "FAMILY SUPPORT REG", "TEXAS WORKFORCE",
+                        "SOCIAL SECURITY ADM", "BACK ON YOUR FEET", "AIR EVAC"]
+    description: >-
+      Contributions to the Texas Municipal Retirement System, health, dental and life insurance, income and
+      Social Security taxes withheld from paychecks and sent to the IRS, child support, and
+      unemployment tax.
+  - name: Debt service
+    pass_through: true
+    payee_starts_with: ["BOKF", "BANK OF NEW YORK", "THE BANK OF NEW YORK", "US BANK CORP TRUST", "UMB BANK", "TEXAS BANK",
+                        "FIRST FINANCIAL BANK", "CATERPILLAR FINANCIAL", "SOUTHSIDE BANK", "SIMMONS BANK", "SPIRIT OF TEXAS BANK",
+                        "CITIZENS 1ST BANK", "BRADY NATIONAL BANK", "MASON BANK", "NATIONAL UNITED", BANCORPSOUTH, BOM,
+                        "STRYKER FLEX FINANCIAL", "YAMAHA MOTOR FINANCE", "KUBOTA TRACTOR CORP", "GREAT AMERICAN FINANCIAL", "MARLIN LEASING",
+                        "EDC - CNB"]
+    description: >-
+      Principal and interest on the city's bonds, mostly for the water and sewer plants, and payments on bank
+      loans and leases for trash trucks, ambulances, a fire engine and heavy equipment.
+  - name: Other governments & agencies
+    pass_through: true
+    payee_equals: ["MCCULLOCH COUNTY"]
+    payee_starts_with: ["ECONOMIC DEVELOPMENT CORP", "CHAMBER OF COMMERCE", "STATE COMPTROLLER", "TX COMP", "UNITED STATES TREASURY",
+                        "TEXAS WATER DEVELOPMENT", "MCCULLOCH CO APPRAISAL", "MCCULLOCH CO.", "MCCULLOCH COUNTY CLER",
+                        "MCCULLOCH CO DIST", "MCCULLOCH COUNTY CHILD", "TEXAS COMMISSION ON", "TX COMMISSION ON", TCEQ, "TEXAS DEPARTMENT",
+                        "TEXAS DEPT", "RAILROAD COMMISSION", "CONCHO VALLEY COUNCIL", "CITY OF BROWNWOOD", "BRADY ISD", BISD,
+                        "HEALTH RESOURCES", "ERS - TEXAS SOCIAL"]
+    description: >-
+      The Brady Economic Development Corporation's share of the sales tax, the Chamber of Commerce's share of the hotel
+      tax, state court costs, permits, the county appraisal district, funds returned to the state in
+      FY2022 and FY2023, and bond earnings returned to the IRS and the Texas Water Development Board.
+  - name: Electricity & gas for resale
+    payee_starts_with: ["LCRA", "RELIANT ENERGY", "AEP ENG", "AEP ENERGY", MUNIGAS, "WTG GAS MARKETING", "WTG ENERGY", ERCOT]
+    description: >-
+      Wholesale electricity, its delivery over the grid, and natural gas, which the city buys and
+      resells to residents and businesses through its own utilities.
+  - name: Construction, land & equipment
+    fund_contains: [CONSTRUCTION]
+    payee_starts_with: ["PLW WATERWORKS", "INTEGRATED WATER", "FREESE & NICHOLS", "ENPROTEC", "BO SIMON", "HUBAND-MANTOR",
+                        "ATTORNEY'S ABSTRACT", "HEART OF TEXAS TITLE", "MCCULLOCH COUNTY ABSTRACT", "GLOBAL RENTAL", "GRAPEVINE DODGE", "BOND EQUIPMENT",
+                        "FREIGHTLINER", "DOGGETT", "MHC KENWORTH", "MAC HAIK", "KNAPP CHEV", "CENTRAL TEXAS EQUIPMENT",
+                        "KSA ENGINEERS", "EIKON", "JACOB & MARTIN", "SKG ENGINEERING", "RL HICKS", "MUSCO", "ALLEN & COMPANY",
+                        "AXON", "FRAZER", "CALDWELL COUNTRY", "CAVENDER", "SAM PACK", "SILSBEE", "CHASTANG", "BASSCO", "LARRY BAXTER",
+                        "PRIDE DIRTWORK", "DOWTECH", "HARRIS ROAD", "OMEGA AVIATION", "PREMIER COURTS", "OLATHE FLEET", "CENTURION PLANNING"]
+    payee_contains: ["CONSTRUCTION", "PAVING", "ENGINEERING"]
+    description: >-
+      The new water and sewer plants and lines (PLW Waterworks, Integrated Water Services and their
+      engineers), electric line work, streets, land, and trucks, police cars and
+      equipment bought outright.
+
+# Spending chart: categories bottom to top, each with its palette slot (1-7). The default
+# category goes on top in gray. Neighbors must not be a pair that fails the palette check.
+chart_stack:
+  Construction, land & equipment: 1
+  Debt service: 2
+  Pensions, health & payroll deductions: 3
+  Payroll: 7
+  Other governments & agencies: 5
+  Electricity & gas for resale: 6
+
+default_category: Everything else
+default_category_description: >-
+  All other payments: insurance, fuel (including aviation fuel sold at the airport), parts and
+  repairs, water-treatment chemicals and testing, electric supplies and meters, software and
+  computer support, legal and audit fees, golf course and lake supplies, and small one-time
+  payments and refunds listed without names.
+
+# Spellings of one payee over time.
+payee_aliases:
+  Lower Colorado River Authority (LCRA): ["LCRA - Lower Colorado River Authority"]
+  Texas Municipal Retirement System (TMRS): ["TMRS - Texas Municipal Retirement Syst"]
+  Blue Cross Blue Shield of Texas: ["Blue Cross/Blue Shield of Texas", "BlueCross BlueShield of Texas"]
+  Bank of New York Mellon: ["The Bank of New York Mellon"]
+  AEP Energy Partners, Inc.: ["AEP Engergy Partners, Inc."]
+  Reliant Energy Retail Services, LLC: ["Reliant Energy"]
+  McLane Intelligent Solutions, LLC: ["McLane Intelligent Solutions"]
+  Texas Commission on Environmental Quality: ["Texas Commission on Environmental Qual", "Texas Commission on Enviromental Quali",
+                                              "TX Commission on Environmental Quality", "TCEQ-Texas Commission on", "TCEQ, MC-214"]
+  EIKON Consulting Group, LLC: ["EIKON Consultant Group, LLC"]
+  MissionSquare: ["MissionSquare-307399", "Vantagepoint Transfer Agents-307399"]
+  Economic Development Corporation - B: ["Economic Development Corporation"]
+  Office of the Attorney General (child support): ["Office of Atty General"]
+  Hilltop Securities, Inc.: ["Hilltop Securities Inc."]
+  UniFirst Holdings, Inc.: ["Unifirst Holdings, Inc."]
+  Wal-Mart Community: ["Wal-Mart Community BRC"]
+
+# City-specific notes shown in the site's gaps panel.
+caveats:
+  - >-
+    Payroll is printed as one total per department for the whole year, so the monthly chart shows a
+    year's pay in September. From October 2026 the city posts a register each month, and pay is shown by month.
+  - >-
+    The registers don't say whether payroll is before or after deductions. Compared with the Social
+    Security tax paid, it looks like take-home pay in FY2020, FY2021 and from FY2023, and like full pay before
+    deductions in FY2019 and FY2022. Taxes and pension contributions withheld from paychecks are listed separately, so
+    those two years count them twice and run too high, by about $1 million or more each. Comparisons start in FY2023.
+  - >-
+    Brady runs its own electric utility, and bought natural gas to resell until October 2025. Buying power and gas is
+    one of the city's largest costs, and customers' bills pay it back. FY2021 includes $3.2 million to the Lower
+    Colorado River Authority in April 2021, described as "Reliant Pass Thru Credit".
+  - >-
+    Construction from FY2021 on is mostly water and sewer projects, charged to the city's construction funds, so
+    yearly totals rise and fall with that work.
+  - >-
+    The FY2026 register's printed total is $911.39 more than its lines, all in the gas fund. We count the lines.
+  - >-
+    Credit card purchases are listed under VISA or Card Service Center with a short description, not the store.
+    The registers give no check numbers.
+
+records_request:
+  name: City of Brady, Requesting Records and Information
+  url: https://www.bradytx.us/161/Requesting-Records-and-Information
+records_asks:
+  - title: Whether payroll is before or after deductions
+    why: >-
+      The payroll totals look like take-home pay in most years and pay before deductions in FY2019 and
+      FY2022, so the years can't be compared.
+    ask: >-
+      The City of Brady's total payroll for each fiscal year from 2019 through 2026, showing gross pay,
+      employee deductions and net pay as separate totals by department, not by employee.
+  - title: The 49 overwritten insurance lines
+    why: >-
+      The amounts of 49 Aetna lines dated October 2, 2020 were overwritten in the FY2021 register.
+    ask: >-
+      A corrected copy of the City of Brady's FY 2020/2021 check register, or the amounts paid to Aetna Life
+      Insurance Company on October 2, 2020 by fund and department. This request does not seek the names of
+      employees or any information about their coverage.
+  - title: Contracts and approving votes for the water and sewer plants
+    why: >-
+      Contractors were paid tens of millions, but the registers don't cite a contract or council action.
+    ask: >-
+      The contracts, change orders, and council minutes or resolutions approving them, for payments to PLW
+      Waterworks, Integrated Water Services, Freese & Nichols and Enprotec/Hibbs & Todd from October 1, 2018
+      through the present.

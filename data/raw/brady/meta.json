@@ -1,0 +1,130 @@
+{
+ "rows": 155813,
+ "payments": 132170,
+ "total": 208824990.08,
+ "from": "2018-10-01",
+ "to": "2026-11-30",
+ "rules": "c4f4b8aaf7f882d2",
+ "registers": [
+  {
+   "item": 2058,
+   "from": "2018-10-01",
+   "to": "2019-09-30",
+   "rows": 19211,
+   "printed_payables": 16347808.21,
+   "printed_payroll": 4667384.56,
+   "difference": 0.0,
+   "total": 21015192.77,
+   "payments": 17882,
+   "payments_total": 19744078.12
+  },
+  {
+   "item": 2220,
+   "from": "2019-10-01",
+   "to": "2020-09-30",
+   "rows": 19568,
+   "printed_payables": 14455439.57,
+   "printed_payroll": 3322152.55,
+   "difference": 0.0,
+   "total": 17777592.12,
+   "payments": 18235,
+   "payments_total": 16347794.39
+  },
+  {
+   "item": 2353,
+   "from": "2020-10-01",
+   "to": "2021-09-30",
+   "rows": 18860,
+   "printed_payables": 28858696.14,
+   "printed_payroll": 3531344.67,
+   "difference": 0.0,
+   "total": 32390040.81,
+   "payments": 17526,
+   "payments_total": 30560290.21
+  },
+  {
+   "item": 2497,
+   "from": "2021-10-01",
+   "to": "2022-09-30",
+   "rows": 19065,
+   "printed_payables": 33945084.44,
+   "printed_payroll": 5132688.34,
+   "difference": 0.0,
+   "total": 39077772.78,
+   "payments": 17708,
+   "payments_total": 37101285.13
+  },
+  {
+   "item": 2644,
+   "from": "2022-10-01",
+   "to": "2023-09-30",
+   "rows": 19128,
+   "printed_payables": 28551542.31,
+   "printed_payroll": 3956947.65,
+   "difference": 0.0,
+   "total": 32508489.96,
+   "payments": 17791,
+   "payments_total": 30763473.68
+  },
+  {
+   "item": 2787,
+   "from": "2023-10-01",
+   "to": "2024-09-30",
+   "rows": 19548,
+   "printed_payables": 22880007.09,
+   "printed_payroll": 4104699.28,
+   "difference": 0.0,
+   "total": 26984706.37,
+   "payments": 14360,
+   "payments_total": 24339584.11
+  },
+  {
+   "item": 2922,
+   "from": "2024-10-01",
+   "to": "2025-09-30",
+   "rows": 19173,
+   "printed_payables": 22150212.24,
+   "printed_payroll": 4161909.67,
+   "difference": 0.0,
+   "total": 26312121.91,
+   "payments": 13880,
+   "payments_total": 22910942.32
+  },
+  {
+   "item": 3045,
+   "from": "2025-10-01",
+   "to": "2026-09-30",
+   "rows": 18395,
+   "printed_payables": 22157025.73,
+   "printed_payroll": 3982649.67,
+   "difference": -911.39,
+   "total": 26138764.01,
+   "payments": 12827,
+   "payments_total": 23167179.57
+  },
+  {
+   "item": 3046,
+   "from": "2026-10-01",
+   "to": "2026-10-31",
+   "rows": 1395,
+   "printed_payables": 1571413.15,
+   "printed_payroll": 335727.06,
+   "difference": 0.0,
+   "total": 1907140.21,
+   "payments": 941,
+   "payments_total": 1674640.84
+  },
+  {
+   "item": 3052,
+   "from": "2026-11-01",
+   "to": "2026-11-30",
+   "rows": 1470,
+   "printed_payables": 2131216.93,
+   "printed_payroll": 302970.86,
+   "difference": 0.0,
+   "total": 2434187.79,
+   "payments": 1020,
+   "payments_total": 2215721.71
+  }
+ ]
+}

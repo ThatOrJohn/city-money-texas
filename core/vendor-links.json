@@ -8,6 +8,7 @@
         "LCRA",
         "LOWER COLORADO RIVER AUTHORITY"
       ],
+      "brady": "Lower Colorado River Authority (LCRA)",
       "corpus_christi": "LOWER COLORADO RIVER AUTHORITY",
       "dallas": "LOWER COLORADO RIVER AUTHORITY/ ENVIRONMENTAL LABORATORY SER",
       "desoto": "LOWER COLORADO RIVER AUTHORITY",
@@ -61,6 +62,7 @@
         "TEXAS DEPT OF TRANSPORTATION"
       ],
       "belton": "Texas Department of Transportation",
+      "brady": "Texas Department of Transportation",
       "corpus_christi": [
         "TEXAS DEPARTMENT OF TRANSPORTATION",
         "TX Dept of Transport Finance",
@@ -118,6 +120,7 @@
         "Texas Department of Motor Vehicles",
         "Texas Department of Motor Vehicles - Waco Regional Office"
       ],
+      "brady": "Texas Department of Motor Vehicles",
       "corpus_christi": "Texas Dept of Motor Vehicles",
       "dallas": "Texas Department of Motor Vehicles",
       "fort_worth": "TEXAS DEPARTMENT OF MOTOR VEHICLES",
@@ -156,6 +159,10 @@
       ],
       "austin": "TEXAS COMPTROLLER OF PUBLIC ACCOUNTS",
       "belton": [
+        "State Comptroller",
+        "Texas Comptroller of Public Accounts"
+      ],
+      "brady": [
         "State Comptroller",
         "Texas Comptroller of Public Accounts"
       ],
@@ -235,6 +242,7 @@
         "Texas Municipal Retirement System"
       ],
       "belton": "TMRS",
+      "brady": "Texas Municipal Retirement System (TMRS)",
       "corpus_christi": [
         "TMRS",
         "TX TEXAS MUNICIPAL RETIREMENT SYSTEM TMRS"
@@ -373,6 +381,10 @@
         "Texas DSHS Region 7",
         "Texas Department of State Health Svcs."
       ],
+      "brady": [
+        "Texas Department Of State Health Servi",
+        "Texas Dept. of Health Services (DSHS)"
+      ],
       "corpus_christi": [
         "DEPARTMENT OF STATE HEALTH SERVICES",
         "DSHS Central Lab Mc2004",
@@ -454,6 +466,7 @@
       ],
       "austin": "TEXAS COMMISSION ON ENVIRONMENTAL QUALITY",
       "belton": "Texas Commission on Environmental Quality",
+      "brady": "Texas Commission on Environmental Quality",
       "corpus_christi": [
         "TCEQ",
         "TCEQ TEXAS COMMISSION ON ENVIRONMENTAL QUALITY"
@@ -522,6 +535,7 @@
         "Texas Workforce Commission (unemployment insurance)"
       ],
       "austin": "TEXAS WORKFORCE COMMISSION",
+      "brady": "Texas Workforce Commission",
       "corpus_christi": [
         "TEXAS WORKFORCE COMMISSION",
         "TX Workforce Commission"
@@ -551,6 +565,7 @@
   "Texas Water Development Board": {
     "members": {
       "austin": "TEXAS WATER DEVELOPMENT BOARD",
+      "brady": "Texas Water Development Board",
       "corpus_christi": "Texas Water Development Board",
       "houston": "TEXAS WATER DEVELOPMENT BOARD",
       "waco": "TEXAS WATER DEVELOPMENT BOARD"
@@ -575,6 +590,10 @@
       "austin": [
         "TEXAS DEPARTMENT OF LICENSING & REGULATION",
         "TEXAS DEPARTMENT OF LICENSING AND REGULATION"
+      ],
+      "brady": [
+        "Texas Department of Licensing & Reg.",
+        "Texas Department of Licensing and Regu"
       ],
       "corpus_christi": [
         "TX Dept of Licensing & Reg",
@@ -651,6 +670,10 @@
         "TEXAS ENGINEERING EXTENSION SERVICE",
         "Texas A&M Engineering Extension Service"
       ],
+      "brady": [
+        "TEEX",
+        "TEEX- ITSI"
+      ],
       "corpus_christi": [
         "TEEX",
         "TEXAS A&M ENGINEERING EXTENSION SERVICE-TEEX",
@@ -705,6 +728,7 @@
       "arlington": "Motorola Solutions, Inc.",
       "austin": "MOTOROLA SOLUTIONS INC",
       "belton": "Motorola Solutions Inc",
+      "brady": "Motorola Solutions, Inc.",
       "corpus_christi": "Motorola Solutions Inc",
       "dallas": "MOTOROLA SOLUTIONS, INC.",
       "desoto": "MOTOROLA SOLUTIONS INC",
@@ -754,6 +778,7 @@
       "arlington": "AXON ENTERPRISE INC",
       "austin": "Axon Enterprise, Inc.",
       "belton": "Axon Enterprise Inc",
+      "brady": "Axon Enterprise, Inc.",
       "corpus_christi": [
         "Axon Enterprise Inc",
         "Taser International"
@@ -814,6 +839,7 @@
       "arlington": "TYLER TECHNOLOGIES, INC",
       "austin": "TYLER TECHNOLOGIES INC",
       "belton": "Tyler Technologies",
+      "brady": "Tyler Technologies",
       "corpus_christi": "Tyler Technologies Inc",
       "dallas": [
         "TYLER TECHNOLOGIES, INC.",
@@ -936,6 +962,7 @@
       ],
       "arlington": "FREESE & NICHOLS, INC",
       "austin": "FREESE AND NICHOLS INC",
+      "brady": "Freese & Nichols Inc.",
       "corpus_christi": [
         "Freese & Nichols Inc",
         "Freese and Nichols Inc"
@@ -1120,6 +1147,7 @@
       ],
       "arlington": "POLYDYNE INC",
       "austin": "POLYDYNE INC",
+      "brady": "Polydyne Inc.",
       "corpus_christi": "Polydyne Inc",
       "dallas": "POLYDYNE INC",
       "el_campo": "POLYDYNE INC.",
@@ -1147,6 +1175,7 @@
       "arlington": "SIDDONS MARTIN EMERGENCY GROUP LLC",
       "austin": "Siddons-Martin Emergency Group, LLC",
       "belton": "Siddons-Martin Emergency Group, LLC",
+      "brady": "Siddons-Martin Emergency Group",
       "corpus_christi": [
         "Siddons Martin",
         "Siddons Martin Emergency Group LLC",
@@ -1194,6 +1223,7 @@
       "arlington": "SILSBEE FORD INC",
       "austin": "SILSBEE FORD INC",
       "belton": "Silsbee Ford Inc",
+      "brady": "Silsbee Ford",
       "corpus_christi": "Silsbee Ford",
       "dallas": "Silsbee Ford Inc",
       "desoto": "SILSBEE FORD INC",
@@ -1234,6 +1264,7 @@
       ],
       "austin": "Core & Main LP",
       "belton": "Core & Main LP",
+      "brady": "Core & Main",
       "corpus_christi": [
         "Core & Main LP",
         "Core & Main LP dba Green Equipment Company"
@@ -1267,6 +1298,7 @@
       "arlington": "TEXAS MATERIALS GROUP INC",
       "austin": "Texas Materials Group, Inc.",
       "belton": "Texas Materials Group Inc",
+      "brady": "Texas Materials",
       "corpus_christi": "Texas Materials",
       "dallas": "TEXAS MATERIALS GROUP, INC.",
       "desoto": "TEXAS MATERIALS GROUP, INC.",

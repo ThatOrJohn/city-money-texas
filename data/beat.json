@@ -153,6 +153,40 @@
    }
   }
  },
+ "brady": {
+  "beat-e640361a651c9eba": {
+   "first": "2026-12-22",
+   "original": {
+    "cents": 35340905,
+    "id": "beat-e640361a651c9eba",
+    "kind": "rank",
+    "members": [
+     "Aqua-Metric Sales, Co."
+    ],
+    "name": "Aqua-Metric Sales, Co.",
+    "period": 2026,
+    "previous": 22,
+    "prior": 10728968,
+    "rank": 7
+   }
+  },
+  "beat-f3a982e35f1204f9": {
+   "first": "2026-12-22",
+   "original": {
+    "cents": 62423476,
+    "id": "beat-f3a982e35f1204f9",
+    "kind": "rank",
+    "members": [
+     "Heart of Texas Title Company"
+    ],
+    "name": "Heart of Texas Title Company",
+    "period": 2026,
+    "previous": null,
+    "prior": null,
+    "rank": 5
+   }
+  }
+ },
  "college_station": {
   "beat-469c924f463a1082": {
    "first": "2026-12-16",
