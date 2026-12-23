@@ -18,7 +18,7 @@ Handy Hats Hoist Hwy Index Insp Inspection Inv Kits Lic Lid Lght Lghts Link Line
 Off Pallet Park Part Pin Plastic Plug Polo Poly Post Print Quick Rebar Recharge Rechargeable Rectangular Roof Sales Sanitary
 School Screen Septic Septics Shake Sheath Shine Shirts Smartpoint Snap Sports Spring Stylet Surge Sweatshirts Targets Target Torque Towels Trailer Training Trans
 Trial Trk Vac Wax Weld Wshr Yellow Yoplait Zebra Wash Water Welder Wheel Wire Wrench
-Led Cgi Srml Prst Ltx Pvc Atf Housing Avesiren Thumb Neo
+Led Cgi Srml Prst Ltx Pvc Atf Housing Avesiren Thumb Neo LW LH RA MR WP QO FP OB MX SG LC WW PL KW WB XL RV RH
 
 [not given names]
 Al An Angle Ann April Art August Austin Bee Bell Bev Brady Buddy Candy Cherry China Cole Dawn Del Dell Dia
@@ -38,3 +38,9 @@ Brown Cole Hole Cook King Keys Manville Moore Smith White
 Center_Lane Time_Mark Board_Bill Replace_Lady State_Dot Warren_CAT Center_Lan Gauge_Chuck Int_Man Santa_Barbara
 Infield_Clay Rope_Brad Saf_Val Sales_Ta Blk_Wilson John_Manville San_Angelo Kendra_KR Pink_Pearl Lamp_Amber
 Utility_Bill Util_Bill Centr_Lane Ctr_Lane Zone_Mark Gold_Dot Air_Chuck Turf_Mark Fluid_Dot
+
+[last words]
+Bandages CPLG Cle Con Conn EMS Emai Email Enroflox Euthanasia Food Freight Glutose Grapes HTH Labo Labor Meds Receptacle
+Registration SCADA Shampoo Shed Stryke Suppo Support TCEQ Tests Train Travel VetKem Wipers
+Annual Exam Fire Fuel Hotel Lodging Lunch Maint Meals Mileage Shipping Test Training Renewal
+RACR Distribution Battery Freig Postag Certificatio

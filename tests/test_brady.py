@@ -146,11 +146,11 @@ def test_descriptions_name_nobody(cache):
     for word in ("COBRA", "OUTPATIENT", "PSYCH", "DRUG TEST", "UDS", "PRE EMP", "FUNERAL", "CASE#", "CC CLEANUP"):
         assert not text.str.upper().str.contains(word, regex=False).any(), word
     # An initial and a word, other than the listed ordinary words and streets.
-    words, _, streets, _, _ = brady.ordinary_words()
+    words, _, streets, *_ = brady.ordinary_words()
     known = words | streets
     for t in text:
         for m in brady.INITIAL.finditer(t):
-            assert any(w.startswith(m[3].title()) for w in known) or (m[3].isupper() and len(m[3]) < 3), t
+            assert m[3] in known or (len(m[3]) > 2 and any(w.startswith(m[3].title()) for w in known)), t
     # Scrubbing again finds nothing it missed because of the words around it.
     unique = pd.Series(text.unique())
     again = brady.scrub_descriptions(unique, set())
@@ -180,6 +180,11 @@ def test_scrub_descriptions():
     ("Class C Lic Renew-Zyzzwick", "Class C Lic Renew-[name]"),  # a surname alone
     ("EMS Conf-Q Zyzzwick/Xylo/Wy", "EMS Conf-[name]"),  # joined to a name
     ("Fire Inv Cert Course-Q Hol", "Fire Inv Cert Course-[name]"),  # cut off, like "Hole"
+    ("Judges Seminar-Q WY", "Judges Seminar-[name]"),  # a two-letter surname
+    ("Chem Spill Resp-Q Ra", "Chem Spill Resp-[name]"),  # not the abbreviation RA
+    ("Board Bill Robert Zyzzwick", "Board Bill [name]"),  # a name right after an ordinary pair
+    ("Chem Spill Resp-Zyzzwick/McXy", "Chem Spill Resp-[name]"),
+    ("Training-Travel", "Training-Travel"),
     ("Hole Saw/Bits", "Hole Saw/Bits"),
     ("Class C Board Bill Feb 19", "Class C Board Bill Feb 19"),
     ("State DOT Inspection", "State DOT Inspection"),
@@ -202,3 +207,14 @@ def test_cache_must_be_reseeded_after_rule_change(rules, tmp_path):
                     {**rules, "overwritten_amounts": {}}):
         with pytest.raises(ValueError, match="reseed"):
             brady.load_payments(tmp_path, changed)
+
+
+def test_scrub_surname_alone_keeps_inner_capitals():
+    out = brady.scrub_descriptions(pd.Series(["Lic-Q McZyzzwick", "Shirts/McZyzzwick", "Shirts/MCZYZZWICK"]), set())
+    assert out.tolist() == ["Lic-[name]", "Shirts/[name]", "Shirts/[name]"]
+
+
+def test_scrub_common_last_word_is_not_proof():
+    """A surname on many lines is still a surname."""
+    lines = [f"Class {c} Lic Renew-Zyzzwick" for c in "ABCDEFG"]
+    assert brady.scrub_descriptions(pd.Series(lines), set()).str.endswith("-[name]").all()
