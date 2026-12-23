@@ -92,6 +92,8 @@
           <label class="year-control">Complete fiscal year <select id="report-year"></select></label>
         </div>
         <p id="period-change" class="note" hidden></p>
+        <div class="inflation-switch" hidden></div>
+        <p class="note" id="inflation-note" hidden></p>
         <div class="tiles" id="overview-tiles"></div>
         <p class="headline" id="overview-headline"></p>
         <div class="year-previews">
@@ -174,6 +176,7 @@
         <figure class="chart-card" aria-labelledby="spending-chart-title">
           <h3 id="spending-chart-title" class="chart-title">Payments by category and fiscal year</h3>
           <p class="chart-subtitle" id="spending-chart-subtitle"></p>
+          <div class="inflation-switch" hidden></div>
           <fieldset class="view-toggle" id="spending-view">
             <legend class="visually-hidden">Show the chart as</legend>
             <label><input type="radio" name="spending-view" value="stacked" checked> All categories stacked</label>
@@ -240,6 +243,7 @@
         <figure class="chart-card" aria-labelledby="sales-tax-chart-title">
           <h3 id="sales-tax-chart-title" class="chart-title">Sales tax paid to the city by the state, by fiscal year</h3>
           <p class="chart-subtitle" id="sales-tax-chart-subtitle"></p>
+          <div class="inflation-switch" hidden></div>
           <div class="legend" id="sales-tax-legend"></div>
           <div class="chart" id="sales-tax-chart"></div>
           <details class="table-view">
@@ -268,6 +272,7 @@
         <figure class="chart-card" aria-labelledby="property-tax-chart-title" id="property-tax-figure">
           <h3 id="property-tax-chart-title" class="chart-title">Estimated property tax billed, by fiscal year</h3>
           <p class="chart-subtitle" id="property-tax-chart-subtitle"></p>
+          <div class="inflation-switch" hidden></div>
           <div class="legend" id="property-tax-legend"></div>
           <div class="chart" id="property-tax-chart"></div>
           <details class="table-view">
@@ -286,6 +291,7 @@
         <figure class="chart-card" aria-labelledby="debt-chart-title" id="debt-figure">
           <h3 id="debt-chart-title" class="chart-title">Bond principal still owed, by state fiscal year</h3>
           <p class="chart-subtitle" id="debt-chart-subtitle"></p>
+          <div class="inflation-switch" hidden></div>
           <div class="legend" id="debt-legend"></div>
           <div class="chart" id="debt-chart"></div>
           <details class="table-view">

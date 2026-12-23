@@ -22,6 +22,7 @@ from typing import Any
 
 import pandas as pd
 
+from core import inflation
 from core.normalize import fiscal_year
 from core.categorize import pass_through_categories
 from core.disclosures import disclosures_table, gaps_note
@@ -887,7 +888,8 @@ def purposes_table(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any] 
 
 def write_site_json(out_dir: Path, *, rules: dict[str, Any], city: CityPayments,
                     revenue: pd.DataFrame, debt: pd.DataFrame, sources: dict[str, dict[str, Any]],
-                    certificates: dict[str, Any] | None = None) -> list[Path]:
+                    certificates: dict[str, Any] | None = None,
+                    prices: dict[str, float] | None = None) -> list[Path]:
     """Write summary.json and payees.json into out_dir."""
     eligible = investigative_payees(city.payee_totals, rules)
     debts = debt_summary(debt, rules)
@@ -911,6 +913,8 @@ def write_site_json(out_dir: Path, *, rules: dict[str, Any], city: CityPayments,
         "toolkit": toolkit_summary(rules),
         "walkthrough": walkthrough_summary(city, rules, eligible),
     }
+    summary["inflation"] = (inflation.factors(prices, summary["payments"], summary["sales_tax"], debts)
+                            if prices else {"available": False})
     payees = payees_table(city)
     investigation = investigation_table(city, eligible)
     check_search_example(summary["search_example"], payees)

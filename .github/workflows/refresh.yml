@@ -1,6 +1,6 @@
 name: refresh API data
 
-# Monthly: re-download the Comptroller sales-tax and Bond Review Board debt data and the
+# Monthly: re-download the Comptroller sales-tax, Bond Review Board debt and consumer price data and the
 # Austin eCheckbook, Houston checkbook, Dallas totals and the College Station, Granbury,
 # San Antonio and South Padre Island checkbooks,
 # run every test (reconciliation included) against it, and commit the new cache files and

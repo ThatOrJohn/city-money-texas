@@ -14,6 +14,7 @@ import { renderStory } from "./story.js";
 import { renderFlow } from "./flow.js";
 import { csvButton, requestBox, requestLetter, slug } from "./toolkit.js";
 import { changeSentence, rateText, splitText } from "./property-tax-model.js";
+import { afterInflation, dollarsOf, inConstantDollars, inDollars } from "./inflation-model.js";
 import * as f from "./format.js";
 
 const $ = (id) => document.getElementById(id);
@@ -106,11 +107,12 @@ function fyRangeText(startMonth) {
  *  category keeps its color across years, refreshes and cities. The default category is gray. */
 /** Active chart titles state the change rather than describe the chart (Schwabish): "up 76%
  *  from FY2023 to FY2026". Rounds like the rest of the page; "about the same" under 1%. */
-function changeTitle(what, from, to, fromLabel, toLabel) {
+function changeTitle(what, from, to, fromLabel, toLabel, real = null) {
   const words = f.pctChangeWords(from, to);
+  const adjusted = real ? " after inflation" : "";
   return words === "unchanged" || / 0%$/.test(words)
-    ? `${what} about the same in ${toLabel} as in ${fromLabel}`
-    : `${what} ${words} from ${fromLabel} to ${toLabel}`;
+    ? `${what} about the same in ${toLabel} as in ${fromLabel}${adjusted}`
+    : `${what} ${words}${adjusted} from ${fromLabel} to ${toLabel}`;
 }
 
 function stackedCategories(p) {
@@ -126,7 +128,7 @@ function renderOverview(s, cats, last) {
   // Trends cover comparable (complete) years only, so a partial year doesn't look like a drop.
   const paidTrend = trend(fyNames, total.map((v, i) => (comparable[i] && i <= last ? v : null)));
   const tiles = [tile(`Paid out in ${f.fy(fys[last])}`, f.money(total[last]),
-    last > first ? `${f.pctChange(total[first], total[last])} since ${f.fy(fys[first])} (${f.money(total[first])})` : "First comparable year", paidTrend)];
+    last > first ? `${f.pctChange(total[first], total[last])} since ${f.fy(fys[first])} (${f.money(total[first])})${afterInflation(s)}` : "First comparable year", paidTrend)];
 
   let sales = null;
   if (s.sales_tax.status === "ok") {
@@ -136,7 +138,7 @@ function renderOverview(s, cats, last) {
     if (cur?.months === 12) {
       const full = s.sales_tax.by_fiscal_year.filter((r) => r.months === 12 && r.fiscal_year >= fys[first] && r.fiscal_year <= fys[last]);
       tiles.push(tile(`Sales tax received in ${f.fy(fys[last])}`, f.money(cur.amount),
-        last > first && base?.months === 12 ? `${f.pctChange(base.amount, cur.amount)} since ${f.fy(fys[first])} (${f.money(base.amount)})` : null,
+        last > first && base?.months === 12 ? `${f.pctChange(base.amount, cur.amount)} since ${f.fy(fys[first])} (${f.money(base.amount)})${afterInflation(s)}` : null,
         trend(full.map((r) => f.fy(r.fiscal_year)), full.map((r) => r.amount))));
       if (last > first && base?.months === 12) sales = { from: base.amount, to: cur.amount };
     }
@@ -151,7 +153,8 @@ function renderOverview(s, cats, last) {
       `${f.count(pop.population)} residents (state figure, ${f.date(pop.as_of)})`));
   }
   if (debtYears.length) {
-    const d = debtYears.at(-1);
+    // What is owed stays in the dollars owed; only the trend line is adjusted.
+    const d = (s.nominal ?? s).debt.years.find((y) => y.fiscal_year === debtYears.at(-1).fiscal_year);
     const recent = debtYears.slice(-8);
     tiles.push(tile("Bond principal owed", f.money(d.principal),
       `${d.principal_per_resident ? `${f.moneyFull(d.principal_per_resident)} per resident · ` : ""}as of ${f.date(d.as_of)}`,
@@ -169,9 +172,10 @@ function renderOverview(s, cats, last) {
   const passed = cats.filter((c) => c.pass_through).reduce((a, c) => a + c.amount[last], 0);
   const headline = `The city paid out ${f.money(total[last])} in ${f.fy(fys[last])}`;
   $("hero-finding").textContent = headline + (last === first ? "." : pct === 0
-    ? `, about the same as in ${f.fy(fys[first])}.`
-    : `, ${pct}% ${change > 0 ? "more" : "less"} than in ${f.fy(fys[first])}.`);
+    ? `, about the same as in ${f.fy(fys[first])}${afterInflation(s)}.`
+    : `, ${pct}% ${change > 0 ? "more" : "less"} than in ${f.fy(fys[first])}${afterInflation(s)}.`);
   const sentences = [];
+  if (s.real) sentences.push(`These figures are in ${s.real} dollars.`);
   if (sales) {
     const sp = Math.round(Math.abs((sales.to - sales.from) / sales.from) * 100);
     sentences.push(sp === 0 ? "Sales tax was about the same over those years."
@@ -205,16 +209,16 @@ function renderSpending(s, cats, select) {
   const change = total[last] - total[first];
   const lead = [...cats].sort((a, b) => Math.sign(change) * ((b.amount[last] - b.amount[first]) - (a.amount[last] - a.amount[first])))[0];
   const leadDelta = lead ? lead.amount[last] - lead.amount[first] : 0;
-  let title = changeTitle("Payments", total[first], total[last], f.fy(fys[first]), f.fy(fys[last]));
+  let title = changeTitle("Payments", total[first], total[last], f.fy(fys[first]), f.fy(fys[last]), s.real);
   if (!/about the same/.test(title) && Math.sign(leadDelta) === Math.sign(change) && lead.cls !== "other") {
     title += `, led by ${lead.name.toLowerCase()}`;
   }
   $("spending-chart-title").textContent = title;
   $("spending-chart-subtitle").textContent = [
-    "Payments by category and fiscal year.",
+    `Payments by category and fiscal year.${inDollars(s)}`,
     partialNote(p),
     redacted ? `Totals leave out ${f.plural(redacted, "payment")} whose amounts weren't published (see Gaps).` : "",
-    select ? "Select a column or a colored segment to see who was paid." : "",
+    select ? `Select a column or a colored segment to see who was paid${s.real ? ", in the dollars actually paid" : ""}.` : "",
   ].filter(Boolean).join(" ");
 
   legend($("spending-legend"), readingOrder.map((c) => ({ name: c.name, cls: c.cls })));
@@ -240,7 +244,7 @@ function renderSpending(s, cats, select) {
   renderSpendingMultiples(s, cats, select);
 
   $("spending-table").replaceChildren(table({
-    caption: "Payments by category (dollars)",
+    caption: `Payments by category (${dollarsOf(s)})`,
     columns: [{ label: "Category" }, ...names.map((l) => ({ label: l, num: true })),
       { label: `Change ${names[first]}–${names[last]}`, num: true }],
     rows: readingOrder.map((c) => {
@@ -775,6 +779,7 @@ function renderDepartments(s) {
 
 function renderSalesTax(s) {
   const st = s.sales_tax;
+  const actual = (s.nominal ?? s).sales_tax; // the part-year note compares months as paid
   const src = s.sources.sales_tax;
   if (st.status !== "ok") {
     $("sales-tax-intro").textContent = "The Texas Comptroller reports no sales-tax payments to this city.";
@@ -790,7 +795,7 @@ function renderSalesTax(s) {
   $("sales-tax-intro").textContent =
     `Each month the Texas Comptroller sends ${s.name} its share of the local sales tax collected in the city. ` +
     `In ${f.fy(lastFull.fiscal_year)} that came to ${f.money(lastFull.amount)}` +
-    (prevFull ? `, ${f.pctChangeWords(prevFull.amount, lastFull.amount)} from ${f.fy(prevFull.fiscal_year)} (${f.money(prevFull.amount)}).` : ".") +
+    (prevFull ? `, ${f.pctChangeWords(prevFull.amount, lastFull.amount)} from ${f.fy(prevFull.fiscal_year)} (${f.money(prevFull.amount)})${afterInflation(s)}.` : ".") +
     " Sales tax is one source of city revenue. Property tax is estimated in the next section; utility charges and fees aren't shown here yet.";
   // Title over the years the payments are compared on (complete, from compare_from), as in the headline.
   const { comparable } = yearSpan(s.payments);
@@ -798,9 +803,9 @@ function renderSalesTax(s) {
   const covered = full.filter((r) => compared.has(r.fiscal_year));
   const [from, to] = covered.length >= 2 ? [covered[0], covered.at(-1)] : [full[0], lastFull];
   $("sales-tax-chart-title").textContent =
-    changeTitle("Sales tax", from.amount, to.amount, f.fy(from.fiscal_year), f.fy(to.fiscal_year));
+    changeTitle("Sales tax", from.amount, to.amount, f.fy(from.fiscal_year), f.fy(to.fiscal_year), s.real);
   $("sales-tax-chart-subtitle").textContent =
-    `Sales tax paid to the city by the state, by fiscal year. Full fiscal years only (${fyRangeText(s.payments.fiscal_year_start_month)}).`;
+    `Sales tax paid to the city by the state, by fiscal year. Full fiscal years only (${fyRangeText(s.payments.fiscal_year_start_month)}).${inDollars(s)}`;
 
   legend($("sales-tax-legend"), [
     { name: "Years covered by the payment records above", cls: "s1" },
@@ -821,7 +826,7 @@ function renderSalesTax(s) {
     }),
   });
   $("sales-tax-table").replaceChildren(table({
-    caption: "Sales tax paid to the city by fiscal year (dollars)",
+    caption: `Sales tax paid to the city by fiscal year (${dollarsOf(s)})`,
     columns: [{ label: "Fiscal year" }, { label: "Months" }, { label: "Sales tax", num: true }],
     rows: st.by_fiscal_year.map((r) => [
       { text: f.fy(r.fiscal_year), note: r.months < 12 ? "Partial year" : null },
@@ -832,18 +837,18 @@ function renderSalesTax(s) {
   $("sales-tax-source").replaceChildren(...sourceLine(src, `Payments through ${f.month(st.last_period)}`));
 
   // Partial current year vs the same months a year earlier.
-  const current = st.by_fiscal_year.at(-1);
+  const current = actual.by_fiscal_year.at(-1);
   const notes = [];
   if (current.months < 12) {
-    const monthly = new Map(st.monthly.map((m) => [m.period, m.amount]));
+    const monthly = new Map(actual.monthly.map((m) => [m.period, m.amount]));
     const shift = (period) => `${Number(period.slice(0, 4)) - 1}${period.slice(4)}`;
-    const periods = st.monthly.filter((m) => m.period >= current.first_period).map((m) => m.period);
+    const periods = actual.monthly.filter((m) => m.period >= current.first_period).map((m) => m.period);
     const before = periods.map((p) => monthly.get(shift(p)));
     if (before.every((v) => v !== undefined)) {
       const prior = before.reduce((a, b) => a + b, 0);
       notes.push(`${f.fy(current.fiscal_year)} so far (${f.month(current.first_period)} – ${f.month(current.last_period)}): ` +
         `${f.money(current.amount)}, compared with ${f.money(prior)} in the same months a year earlier ` +
-        `(${f.pctChangeWords(prior, current.amount)}).`);
+        `(${f.pctChangeWords(prior, current.amount)}${s.real ? ", not adjusted for inflation" : ""}).`);
     }
   }
   notes.push("Each payment is counted in the month the state paid the city. It reflects sales from about two months earlier.");
@@ -883,10 +888,10 @@ function renderGrowth(s) {
     series: series[0].values[split] >= series[1].values[split] ? 0 : 1, // the upper line: the leader crosses neither
     lines: [`${labels[split]}, from the year before:`, `payments ${pct(yoy[split].paid)}, sales tax ${pct(yoy[split].tax)}`],
   } : null;
-  $("growth-chart-title").textContent = `Payments and sales tax, change since ${labels[0]}`;
+  $("growth-chart-title").textContent = `Payments and sales tax, change since ${labels[0]}${afterInflation(s)}`;
   $("growth-chart-subtitle").textContent =
     `Each line is the percent change from its own ${labels[0]} amount (${f.money(base.paid)} in payments, ` +
-    `${f.money(base.tax)} in sales tax), so two amounts of very different size share one scale. ` +
+    `${f.money(base.tax)} in sales tax), so two amounts of very different size share one scale.${inDollars(s)} ` +
     "Sales tax is one source of revenue among several; payments include borrowed money and pass-throughs.";
   // Shown only when the end labels are shortened or collide (see .legend:has in style.css).
   legend($("growth-legend"), series.map(({ name, cls }) => ({ name, cls })));
@@ -911,7 +916,7 @@ function renderGrowth(s) {
     }),
   });
   $("growth-table").replaceChildren(table({
-    caption: `Payments and sales tax by fiscal year, with change since ${labels[0]}`,
+    caption: `Payments and sales tax by fiscal year (${dollarsOf(s)}), with change since ${labels[0]}`,
     columns: [{ label: "Fiscal year" }, { label: "Payments", num: true }, { label: `Since ${labels[0]}`, num: true },
       { label: "From year before", num: true }, { label: "Sales tax", num: true }, { label: `Since ${labels[0]}`, num: true },
       { label: "From year before", num: true }],
@@ -923,6 +928,45 @@ function renderGrowth(s) {
   $("growth-source").replaceChildren("Sources: ", h("a", { href: pay.url, rel: "noopener" }, pay.name),
     ` (payments through ${f.date(pay.as_of)}) and `, h("a", { href: st.url, rel: "noopener" }, st.name),
     ` (sales tax through ${f.month(s.sales_tax.last_period)}).`);
+}
+
+// ---------- Adjust for inflation ----------
+
+/** One switch, repeated in every section it changes and kept in step (`?dollars=real`).
+ *  Returns a function that sets it, for the Back button. */
+function initInflation(s, isReal, redraw) {
+  const slots = [...document.querySelectorAll(".inflation-switch")];
+  if (!s.inflation?.available) return () => {};
+  const base = f.fy(s.inflation.base_fiscal_year);
+  const boxes = slots.map((slot) => {
+    const box = h("input", { type: "checkbox" });
+    slot.replaceChildren(h("label", {}, box, ` Adjust for inflation (${base} dollars)`));
+    slot.hidden = false;
+    return box;
+  });
+  const sync = () => {
+    for (const box of boxes) box.checked = isReal();
+    $("inflation-note").hidden = !isReal();
+  };
+  $("inflation-note").replaceChildren(
+    `Other years are restated in ${base} dollars, using the average price level of each fiscal year ` +
+    "(for debt, of the month it was reported). Key figures, spending, sales tax, property tax and debt change; everything " +
+    "else on this page shows dollars as paid. This uses national consumer prices, which can rise faster or slower than " +
+    "what cities buy, such as construction and labor. Source: ",
+    h("a", { href: s.sources.prices.url, rel: "noopener" }, s.sources.prices.name),
+    `, through ${f.month(s.inflation.through)}. No index was published for October 2025.`);
+  const set = (real) => { redraw(real); sync(); };
+  boxes.forEach((box) => box.addEventListener("change", () => {
+    const before = box.getBoundingClientRect().top;
+    const url = new URL(location.href);
+    if (box.checked) url.searchParams.set("dollars", "real"); else url.searchParams.delete("dollars");
+    history.replaceState(history.state, "", url);
+    set(box.checked);
+    // Text above may have changed length: keep the switch under the reader's pointer.
+    scrollBy({ top: box.getBoundingClientRect().top - before, behavior: "instant" });
+  }));
+  sync();
+  return set;
 }
 
 // ---------- Property tax (estimated) ----------
@@ -949,12 +993,12 @@ function renderPropertyTax(s) {
   $("property-tax-intro").textContent =
     "Owners of homes, land and business property pay the city a tax based on what the property is worth. " +
     `The city's payment records don't show it, so this is our estimate of the tax billed: the city's tax rate times ` +
-    `its total taxable value. ${changeSentence(pt)}`;
+    `its total taxable value. ${changeSentence(pt)}${s.real ? ` These amounts are in ${s.real} dollars.` : ""}`;
   $("property-tax-chart-title").textContent = from === to
     ? `About ${f.money(to.billed)} in property tax billed in ${f.fy(to.fiscal_year)}`
-    : changeTitle("Estimated property tax", from.billed, to.billed, f.fy(from.fiscal_year), f.fy(to.fiscal_year));
+    : changeTitle("Estimated property tax", from.billed, to.billed, f.fy(from.fiscal_year), f.fy(to.fiscal_year), s.real);
   $("property-tax-chart-subtitle").textContent =
-    "Estimated property tax billed by fiscal year, split by what the rate was set to pay for." +
+    "Estimated property tax billed by fiscal year, split by what the rate was set to pay for." + inDollars(s) +
     (usable.length < years.length
       ? ` No estimate for ${years.filter((y) => y.billed == null).map((y) => f.fy(y.fiscal_year)).join(", ")}; see the notes below.` : "");
 
@@ -984,7 +1028,7 @@ function renderPropertyTax(s) {
   });
   const orGap = (v, format) => (v == null ? "not published" : format(v));
   $("property-tax-table").replaceChildren(table({
-    caption: "Estimated property tax billed by fiscal year",
+    caption: `Estimated property tax billed by fiscal year (${dollarsOf(s)})`,
     columns: [{ label: "Fiscal year" }, { label: "Rate per $100", num: true }, { label: "Taxable value", num: true },
       { label: "Estimated tax", num: true }, { label: "Operations", num: true }, { label: "Debt payments", num: true },
       { label: "Per resident", num: true }],
@@ -1018,6 +1062,7 @@ function renderPropertyTax(s) {
 
 function renderDebt(s) {
   const d = s.debt;
+  const actual = s.nominal ?? s; // what is owed stays in the dollars owed
   const src = s.sources.debt;
   if (d.status !== "ok") {
     $("debt-intro").textContent = "The Texas Bond Review Board reports no bond debt for this city.";
@@ -1034,13 +1079,14 @@ function renderDebt(s) {
     "them with interest over many years. Some bonds are repaid from property taxes; others from a " +
     "revenue stream such as water and sewer charges.";
 
+  const owed = actual.debt.years.at(-1);
   const tiles = [
-    tile("Bond principal owed", f.money(latest.principal), `as of ${f.date(latest.as_of)}`),
-    tile("Still owed including future interest", f.money(latest.total_debt_service),
+    tile("Bond principal owed", f.money(owed.principal), `as of ${f.date(owed.as_of)}`),
+    tile("Still owed including future interest", f.money(owed.total_debt_service),
       "All remaining payments over the life of the bonds"),
   ];
   if (latest.principal_per_resident) {
-    tiles.push(tile("Principal per resident", f.moneyFull(latest.principal_per_resident),
+    tiles.push(tile("Principal per resident", f.moneyFull(owed.principal_per_resident),
       `Population ${f.count(latest.population)} (state figure)`));
   }
   if (latest.tax_rate) {
@@ -1051,10 +1097,13 @@ function renderDebt(s) {
 
   const firstYear = years.find((y) => y.principal > 0) ?? years[0];
   const debtWords = f.pctChangeWords(firstYear.principal, latest.principal).replace(/^(up|down) 0%$/, "unchanged");
-  $("debt-chart-title").textContent = `${s.name} owes ${f.money(latest.principal)} in bond principal, ` +
+  $("debt-chart-title").textContent = s.real && firstYear !== latest
+    ? changeTitle("Bond principal", firstYear.principal, latest.principal, f.fy(firstYear.fiscal_year), f.fy(latest.fiscal_year), s.real)
+    : `${s.name} owes ${f.money(latest.principal)} in bond principal, ` +
     (firstYear === latest ? `as of ${f.date(latest.as_of)}` : `${debtWords} since state ${f.fy(firstYear.fiscal_year)}`);
   $("debt-chart-subtitle").textContent =
-    "Bond principal still owed, by state fiscal year (ending August 31). Principal only; interest still to be paid is in the table.";
+    "Bond principal still owed, by state fiscal year (ending August 31). Principal only; interest still to be paid is in the table." +
+    (s.real ? ` Each year is restated in ${s.real} dollars.` : "");
   const series = [
     { name: "Repaid from property taxes", cls: "s1", values: years.map((y) => y.principal_go ?? 0) },
     { name: "Repaid from utility or other revenue", cls: "s2", values: years.map((y) => y.principal_rev ?? 0) },
@@ -1075,7 +1124,7 @@ function renderDebt(s) {
     }),
   });
   $("debt-table").replaceChildren(table({
-    caption: "Bond debt by state fiscal year (dollars)",
+    caption: `Bond debt by state fiscal year (${dollarsOf(s)})`,
     columns: [{ label: "Year" }, { label: "Principal owed", num: true }, { label: "Interest still owed", num: true },
       { label: "Total still owed", num: true }, { label: "Population", num: true },
       { label: "Principal per resident", num: true }, { label: "Tax rate per $100", num: true }],
@@ -1093,7 +1142,7 @@ function renderDebt(s) {
     "The state reports debt as of August 31, the end of the state's fiscal year, so these years don't line up exactly with the city's fiscal year.",
     "“Still owed including future interest” adds up every remaining payment over the life of the bonds. It is not one year's payment.",
   ];
-  const debtService = s.payments.categories.find((c) => c.name === "Debt service");
+  const debtService = actual.payments.categories.find((c) => c.name === "Debt service");
   if (debtService) {
     const { last } = yearSpan(s.payments);
     notes.push(`The city's yearly bond payments show up under Debt service in the payments above: ${f.money(debtService.amount[last])} in ${f.fy(s.payments.fiscal_years[last])}.`);
@@ -1763,6 +1812,7 @@ function renderSources(s) {
     [s.sources.payments, `${s.sources.payments.records ?? "payments"} through ${f.date(s.sources.payments.as_of)}`],
     [s.sources.sales_tax, s.sources.sales_tax.as_of ? `monthly payments through ${f.month(s.sources.sales_tax.as_of)}` : "none reported for this city"],
     [s.sources.debt, s.sources.debt.as_of ? `as of ${f.date(s.sources.debt.as_of)}` : "none reported for this city"],
+    ...(s.inflation?.available ? [[s.sources.prices, `used only to adjust for inflation, through ${f.month(s.inflation.through)}`]] : []),
     ...(s.sources.disclosures ? [[s.sources.disclosures, `certificates through ${f.date(s.sources.disclosures.as_of)}`]] : []),
   ];
   $("sources-list").replaceChildren(...items.map(([src, detail]) => {
@@ -1851,6 +1901,15 @@ async function main() {
     const flowLink = (name) => payeeLink(city, name, openPayee);
     renderBeat($("beat"), summary, flowLink);
     $("nav-beat").hidden = $("beat").hidden;
+    // "Adjust for inflation" redraws the sections that compare years; the rest shows dollars as paid.
+    let shown = summary;
+    let shownCats = cats;
+    const useDollars = (real) => {
+      shown = real && summary.inflation?.available ? inConstantDollars(summary) : summary;
+      shownCats = stackedCategories(shown.payments);
+    };
+    const wantsReal = () => new URLSearchParams(location.search).get("dollars") === "real";
+    useDollars(wantsReal());
     const updateReport = () => {
       const requested = fys.indexOf(Number(new URLSearchParams(location.search).get("year")));
       const index = comparable[requested] ? requested : last;
@@ -1868,7 +1927,7 @@ async function main() {
       window.dispatchEvent(new Event("citycontext"));
       const network = $("payee-network");
       if (network) networkPreview(network, city, $("payee-detail-title").textContent, fys[index]);
-      renderOverview(summary, cats, index);
+      renderOverview(shown, shownCats, index);
       renderReceipt($("receipt"), summary, index);
       // Shown before drawing, so the chart is measured at its real width.
       $("flow").hidden = false;
@@ -1887,17 +1946,26 @@ async function main() {
     };
     year.addEventListener("change", () => chooseYear(year.value));
     flowYear.addEventListener("change", () => chooseYear(flowYear.value));
-    window.addEventListener("popstate", updateReport);
-    renderSpending(summary, cats, renderCategoryDetail(summary, cats, city, openPayee));
+    const openCategory = renderCategoryDetail(summary, cats, city, openPayee);
+    const renderYears = () => {
+      renderSpending(shown, shownCats, openCategory);
+      renderSalesTax(shown);
+      renderGrowth(shown);
+      renderPropertyTax(shown);
+      renderDebt(shown);
+    };
+    renderYears();
+    const setDollars = initInflation(summary, () => shown !== summary, (real) => {
+      useDollars(real);
+      updateReport();
+      renderYears();
+    });
+    window.addEventListener("popstate", () => (wantsReal() === (shown !== summary) ? updateReport() : setDollars(wantsReal())));
     $("monthly").hidden = !renderMonthly(summary, cats, city, openPayee);
     $("nav-monthly").hidden = $("monthly").hidden;
     renderBreakdowns(summary);
     $("departments").hidden = !renderDepartments(summary);
     $("nav-departments").hidden = $("departments").hidden;
-    renderSalesTax(summary);
-    renderGrowth(summary);
-    renderPropertyTax(summary);
-    renderDebt(summary);
     renderGaps(summary);
     $("ask").hidden = !renderAsk(summary);
     $("nav-ask").hidden = $("ask").hidden;
