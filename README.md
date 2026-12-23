@@ -41,6 +41,7 @@ Payments are cash going out, not the budget. Some payments are pass-throughs (he
 | Payments, College Station | [Open Checkbook](https://data.cstx.gov/d/y2v6-fvti) (portal API, refreshed monthly; repeated card lines and invoice numbers shared by several vendors counted once; vendor names cut to five characters by the city) | Oct 2020 to date (Oct–Sep fiscal year) |
 | Sales-tax revenue | Texas Comptroller, data.texas.gov [`vfba-b57j`](https://data.texas.gov/d/vfba-b57j) | Monthly, 2013 on, every Texas city |
 | Debt outstanding, population, tax rate, taxable value (used to estimate property tax) | Texas Bond Review Board, data.texas.gov [`3qmf-seku`](https://data.texas.gov/d/3qmf-seku) | Yearly (as of Aug 31), FY2016 on, every Texas city |
+| Consumer prices (for "Adjust for inflation") | Bureau of Labor Statistics [CPI-U](https://data.bls.gov/timeseries/CUUR0000SA0) | Monthly, 2012 on, national |
 | Contract disclosures (Form 1295) | [Texas Ethics Commission](https://www.ethics.texas.gov/data-reports/1295-cert/) (people counted by role, not named; matched to payees by company name) | 2016 to date, shown for Round Rock, Waco and Dallas |
 
 Known data problems (redacted amounts, date typos, truncated descriptions) are shown as gaps or corrections, never dropped. They are documented per city in [docs/cities](docs/cities) and covered by tests.

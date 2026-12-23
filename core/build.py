@@ -25,6 +25,7 @@ from core.vendors import report as report_vendors, write_vendors
 from core.watch import write_refresh
 from core.updates import record_refresh, state_info, update_info
 from sources.cities import CITIES
+from sources.state.bls_cpi import cpi
 from sources.state.brb_local_debt import debt
 from sources.state.comptroller_sales_tax import sales_tax
 from sources.state.ethics_disclosures import disclosures
@@ -40,6 +41,7 @@ STATE_SOURCES = {
 }
 # Form 1295 certificates, for cities with a `disclosures` block in rules.yaml.
 DISCLOSURES_RAW = RAW / "state" / "ethics_disclosures"
+CPI_RAW = RAW / "state" / "bls_cpi"
 
 
 def load_state(table: str, city_name: str, jurisdiction: str, refresh: bool) -> tuple[pd.DataFrame, str]:
@@ -52,7 +54,10 @@ def load_state(table: str, city_name: str, jurisdiction: str, refresh: bool) -> 
         return conform(pd.DataFrame(), columns), "none_reported"
 
 
-def build_city(jurisdiction: str, refresh: bool = False, out_dir: Path = OUT) -> dict[str, Path]:
+def build_city(jurisdiction: str, refresh: bool = False, out_dir: Path = OUT,
+               prices: dict[str, float] | None = None) -> dict[str, Path]:
+    if prices is None:
+        prices = cpi.load(CPI_RAW)
     adapter = CITIES[jurisdiction]
     rules = load_rules(adapter.RULES_PATH)
     city_name = rules["display_name"]
@@ -103,12 +108,14 @@ def build_city(jurisdiction: str, refresh: bool = False, out_dir: Path = OUT) ->
                  "updates": state_info(),
                  "as_of": debt_df["as_of"].max().date().isoformat() if len(debt_df) else None},
     }
+    sources["prices"] = {"name": cpi.SOURCE_NAME, "url": cpi.SOURCE_URL, "as_of": max(prices),
+                         "updates": state_info()}
     if certificates is not None:
         sources["disclosures"] = {"name": disclosures.SOURCE_NAME, "url": disclosures.SOURCE_URL,
                                   "as_of": certificates["through"],
                                   "updates": {"method": "automatic", "retrieved": certificates["retrieved"]}}
     for path in write_site_json(dest, rules=rules, city=city, revenue=revenue,
-                                debt=debt_df, sources=sources, certificates=certificates):
+                                debt=debt_df, sources=sources, certificates=certificates, prices=prices):
         written[path.stem] = path
         print(f"{jurisdiction}: {path.name:<14} {path.stat().st_size / 1024:>6.0f} KB -> {path.relative_to(ROOT)}")
     return written
@@ -120,8 +127,9 @@ def main() -> None:
     parser.add_argument("--refresh", action="store_true", help="re-download statewide and automatic city sources")
     parser.add_argument("--record-beat", action="store_true", help="save findings after a manual data update")
     args = parser.parse_args()
+    prices = cpi.load(CPI_RAW, refresh=args.refresh)  # one national series, fetched once
     for jurisdiction in args.city or sorted(CITIES):
-        build_city(jurisdiction, refresh=args.refresh)
+        build_city(jurisdiction, refresh=args.refresh, prices=prices)
         rules = load_rules(CITIES[jurisdiction].RULES_PATH)
         beat.publish(OUT / jurisdiction, rules.get("missing_months", []), record=args.refresh or args.record_beat)
     write_city_index(OUT, city_index())

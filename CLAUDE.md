@@ -25,6 +25,7 @@ sources/
   state/
     comptroller_sales_tax/   # monthly sales-tax payments to every city (revenue)
     brb_local_debt/          # Bond Review Board local debt outstanding (debt, population)
+    bls_cpi/                 # national consumer prices, for "Adjust for inflation"
     ethics_disclosures/      # Form 1295 contract disclosures (people counted by role, never named)
   cities/
     __init__.py              # CITIES: every registered adapter
@@ -98,6 +99,10 @@ Debt outstanding for local governments, including cities: tax rate, taxable valu
 - **Estimated property tax** = `taxratetotal` × `taxablevalue` ÷ 100, published as `property_tax` in summary.json and shown in `#property-tax` and on the comparison page. Always "estimated" and "billed", never revenue or collections. Read "Estimated property tax" in [docs/METHODOLOGY.md](docs/METHODOLOGY.md) before changing it; wrong state rates go in a city's `tax_rate_corrections`.
 - Population drops from 133,372 (FY2020) to 119,468 (FY2021) for Round Rock, most likely when the source switched to 2020 Census figures. Note it wherever per-resident trends cross 2021.
 - The many `href` BRB entries on data.texas.gov (e.g. `xdwx-843n`, `n57h-vgqb`) are 2017 link stubs, not data.
+
+### Consumer prices (national)
+
+BLS series `CUUR0000SA0`, fetched once per refresh. City pages have an "Adjust for inflation" switch (`?dollars=real`, off by default). `core/inflation.py` publishes factors and `site/src/inflation-model.js` applies them. Read "Adjusting for inflation" in [docs/METHODOLOGY.md](docs/METHODOLOGY.md) before changing it or adding a yearly dollar figure to an adjusted section.
 
 ### Texas Ethics Commission Form 1295 (statewide, shown for Round Rock, Waco and Dallas)
 

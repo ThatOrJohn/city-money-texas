@@ -138,19 +138,31 @@ export function columnChart(container, opts) {
   const draw = () => render(container, opts);
   draw();
   enterOnce(container);
+  redrawOnResize(container, draw);
+  return { redraw: (changes = {}) => { Object.assign(opts, changes); draw(); } };
+}
+
+const resizeObservers = new WeakMap(); // container -> its observer
+
+/** Redraw at the new width. Drawing another chart in the same container (the inflation switch)
+ *  replaces the old chart's observer, so the old one can't draw over it. */
+function redrawOnResize(container, draw) {
+  resizeObservers.get(container)?.disconnect();
   let lastWidth = container.clientWidth;
-  new ResizeObserver(() => {
+  const observer = new ResizeObserver(() => {
     if (container.clientWidth !== lastWidth) {
       lastWidth = container.clientWidth;
       draw();
     }
-  }).observe(container);
-  return { redraw: (changes = {}) => { Object.assign(opts, changes); draw(); } };
+  });
+  observer.observe(container);
+  resizeObservers.set(container, observer);
 }
 
 /** Columns grow from the baseline the first time a chart scrolls into view. Motion is opt-in:
  *  without a no-preference setting (or IntersectionObserver) the chart is simply drawn. */
 function enterOnce(container) {
+  if (container.classList.contains("will-enter")) return; // drawn here before
   if (!matchMedia("(prefers-reduced-motion: no-preference)").matches || !("IntersectionObserver" in window)) return;
   const box = container.getBoundingClientRect();
   if (box.top < innerHeight && box.bottom > 0) return; // already on screen: no pop-in
@@ -337,13 +349,7 @@ export function niceRange(min, max, count = 4) {
 export function lineChart(container, opts) {
   const draw = () => renderLines(container, opts);
   draw();
-  let lastWidth = container.clientWidth;
-  new ResizeObserver(() => {
-    if (container.clientWidth !== lastWidth) {
-      lastWidth = container.clientWidth;
-      draw();
-    }
-  }).observe(container);
+  redrawOnResize(container, draw);
 }
 
 function renderLines(container, opts) {
@@ -477,13 +483,7 @@ function renderLines(container, opts) {
 export function barChart(container, opts) {
   const draw = () => renderBars(container, opts);
   draw();
-  let lastWidth = container.clientWidth;
-  new ResizeObserver(() => {
-    if (container.clientWidth !== lastWidth) {
-      lastWidth = container.clientWidth;
-      draw();
-    }
-  }).observe(container);
+  redrawOnResize(container, draw);
 }
 
 function renderBars(container, { rows, format, ariaLabel }) {
@@ -530,13 +530,7 @@ function roundedRight(x, y, w, h, r) {
 export function dumbbellChart(container, opts) {
   const draw = () => renderDumbbell(container, opts);
   draw();
-  let lastWidth = container.clientWidth;
-  new ResizeObserver(() => {
-    if (container.clientWidth !== lastWidth) {
-      lastWidth = container.clientWidth;
-      draw();
-    }
-  }).observe(container);
+  redrawOnResize(container, draw);
 }
 
 function renderDumbbell(container, { rows, format, ariaLabel }) {
@@ -616,13 +610,7 @@ export function sparkline(values, { ariaLabel, height = 28, breakAtGaps = false 
 export function monthGrid(container, opts) {
   const draw = () => renderGrid(container, opts);
   draw();
-  let lastWidth = container.clientWidth;
-  new ResizeObserver(() => {
-    if (container.clientWidth !== lastWidth) {
-      lastWidth = container.clientWidth;
-      draw();
-    }
-  }).observe(container);
+  redrawOnResize(container, draw);
   return { redraw: (changes = {}) => { Object.assign(opts, changes); draw(); } };
 }
 

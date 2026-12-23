@@ -37,3 +37,14 @@ City pages and the comparison page estimate the property tax each city billed: t
 * **What drove a change.** Value part = change in value × average rate; rate part = change in rate × average value, using the first and last usable years. The two add up exactly. Value growth includes new construction.
 * **Split not published.** A debt rate of zero or blank while tax-backed bonds are owed (Corpus Christi and Granbury FY2020, Van FY2017) is a missing split, not zero.
 * **Wrong state rates** are fixed in the city's `rules.yaml` under `tax_rate_corrections`, which needs the state's figure, a note and, for a replacement rate, its source. Without a replacement the year has no estimate. The build fails if the state's figure changes, and a test fails on any year-to-year rate change of 25% or more that hasn't been reviewed.
+
+# Adjusting for inflation
+
+The "Adjust for inflation" switch on city pages (`?dollars=real`) restates earlier years in the dollars of the city's latest complete, comparable fiscal year. That year's factor is 1, so its figures still match the records. It is off by default.
+
+* **Index:** Bureau of Labor Statistics [CPI-U, U.S. city average, all items, not seasonally adjusted](https://data.bls.gov/timeseries/CUUR0000SA0) (`sources/state/bls_cpi`). BLS published no figure for October 2025, so FY2026 averages the other months.
+* **Fiscal-year amounts** use the average index over the city's own fiscal year. A year still under way uses the months published so far. **Debt** is owed on a date, so it uses the index for that month (August).
+* **What changes:** key figures, spending, sales tax, payments and sales tax growth, property tax and debt. Everything else on the page, including the largest payees and payment lines, stays in dollars as paid. The debt tiles stay in the dollars owed, and the part-year sales tax comparison isn't adjusted. Those sections say so.
+* **Limits:** consumer prices aren't what a city buys. Construction and labor costs can move differently, so say "after inflation", never "real cost of city services".
+* `core/inflation.py` publishes the factors (`inflation` in `summary.json`), and `site/src/inflation-model.js` multiplies. A new yearly dollar field in one of the adjusted sections must be added there.
+* If BLS can't be reached during a refresh, the saved months are kept and the page says how far they run. A changed or missing past month stops the build.
