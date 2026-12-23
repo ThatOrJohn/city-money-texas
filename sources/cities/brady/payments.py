@@ -161,7 +161,8 @@ def repair_overwritten(df: pd.DataFrame, item: int, printed: float, rules: dict[
 @cache
 def ordinary_words() -> tuple[frozenset[str], ...]:
     """ordinary_words.txt: words after a single letter, first words that are also given names,
-    street names (kept after N, S, E or W), and surnames that alone are ordinary words."""
+    street names (kept after N, S, E or W), surnames that alone are ordinary words, and pairs of
+    words (Board_Bill) in which a given name isn't one."""
     sections: dict[str, set[str]] = {}
     current: set[str] = set()
     for line in WORDS_PATH.read_text().splitlines():
@@ -170,14 +171,21 @@ def ordinary_words() -> tuple[frozenset[str], ...]:
         elif line and not line.startswith("#"):
             current |= set(line.split())
     return tuple(frozenset(sections[k]) for k in 
-                 ("after a letter", "not given names", "streets", "surnames only after a letter"))
+                 ("after a letter", "not given names", "streets", "surnames only after a letter", "ordinary pairs"))
 
 
 # "J Smith", "J. Smith", "J/Smith", "J Smith-Aetna"
-INITIAL = re.compile(r"(?<![A-Za-z&'.0-9])([A-Z])(\.\s?|\s|/)([A-Z][a-z]+)")
-GIVEN = re.compile(r"\b([A-Z][a-z]+)\s+([A-Z][a-z]*)\b")
+INITIAL = re.compile(r"(?<![A-Za-z&'.0-9])([A-Z])(\.\s?|\s|/)([A-Z][A-Za-z]+)")
 # "JSmith" run together; "FIlter" is a typo, told apart by the word "Filter" appearing elsewhere
 GLUED = re.compile(r"(?<![A-Za-z0-9])([A-Z])([A-Z][a-z]{2,})")
+
+# Lines that usually end with the employee they were for: "Class C Lic Renewal-Smith"
+ATTENDED = re.compile(r"\b(?:Class|Con|Conf\w*|Cnf|Lic\w*|Train\w*|Course|CE|CLE|Seminar|Workshop|School|Exam|Cert\w*"
+                      r"|Member\w*|Dues|Renew\w*|Ren|Lead\w*|TCFP|TCOLE|TCEQ|TEEX|GFOA\w*|EMS)\b", re.I)
+JOINED = re.compile(r"\[name\](?:\s?[/,&]\s?(?:[A-Z][A-Za-z']+|[A-Z]\s[A-Z]?[a-z]*|\[name\]))+")
+TWO_INITIALS = re.compile(r"(?<=[-/,])\s?[A-Z]{2}\s[A-Z][A-Za-z]{2,}$")
+LAST_WORD = re.compile(r"(?<=[-/,])\s?([A-Z][A-Za-z']{2,})$")
+RARE = 3  # a last word in fewer different descriptions than this is taken for a surname
 
 
 def scrub_descriptions(desc: pd.Series, people: set[str]) -> pd.Series:
@@ -187,15 +195,22 @@ def scrub_descriptions(desc: pd.Series, people: set[str]) -> pd.Series:
     than list them in a public file, anything shaped like a name goes unless its words are in
     ordinary_words.txt: a single letter and a capitalized word, or a common given name and a
     capitalized word. Surnames found after an initial are then removed where they stand alone, as
-    are the full names of `people`, the one-time payees.
+    are the full names of `people`, the one-time payees. On training and license lines, names
+    joined to a removed one and rare last words go too.
     """
-    words, not_given, streets, not_alone = ordinary_words()
+    words, not_given, streets, not_alone, pairs = ordinary_words()
     given = {n.title() for n in _names("given_names.txt")} - not_given
+    # Only a given name starts a match, so the word before one ("Uniforms Robert Smith") can't hide it.
+    given_name = re.compile(
+        r"(?<![A-Za-z])(?:(" + "|".join(sorted(given, key=len, reverse=True)) + r")\s+([A-Z][A-Za-z]*)"
+        r"|(" + "|".join(sorted((n.upper() for n in given if len(n) > 2), key=len, reverse=True))
+        + r")\s+([A-Z]{2,}))(?![A-Za-z])")
     surnames: Counter[str] = Counter()
     vocabulary = {w.lower() for t in desc.dropna() for w in re.findall(r"\b[A-Z]?[a-z]+\b", t)}
 
     def ordinary(word: str, allowed: frozenset[str], last: bool) -> bool:
-        return word in allowed or (last and len(word) >= 3 and any(w.startswith(word) for w in allowed))
+        # A cut-off word counts only when long enough that it isn't just as likely a surname.
+        return word in allowed or (last and len(word) >= (3 if allowed is streets else 5) and any(w.startswith(word) for w in allowed))
 
     def scrub(text: object) -> object:
         if not isinstance(text, str):
@@ -204,14 +219,19 @@ def scrub_descriptions(desc: pd.Series, people: set[str]) -> pd.Series:
 
         def initial(m: re.Match) -> str:
             last = cut and m.end() == len(text)
-            if ordinary(m[3], words, last) or (m[1] in "NSEW" and ordinary(m[3], streets, last)):
+            word = m[3].title()  # "MILLER" and "MIller" are "Miller"
+            if m[3].isupper() and len(m[3]) < 3:  # "A/T RA", "W/LW": abbreviations
                 return m[0]
-            if not last and len(m[3]) >= 4:
-                surnames[m[3]] += 1
+            if ordinary(word, words, last) or (m[1] in "NSEW" and ordinary(word, streets, last)):
+                return m[0]
+            if not last and len(word) >= 4:
+                surnames[word] += 1
             return NAME
 
         def full(m: re.Match) -> str:
-            if m[1] not in given:
+            first, second = m[1] or m[3], m[2] or m[4]
+            before = re.search(r"([A-Za-z]+)\W+$", m.string[:m.start()])
+            if f"{first}_{second}" in pairs or (before and f"{before[1]}_{first}" in pairs):
                 return m[0]
             return NAME
 
@@ -223,15 +243,30 @@ def scrub_descriptions(desc: pd.Series, people: set[str]) -> pd.Series:
                 return m[0]
             return NAME
 
-        return GIVEN.sub(full, INITIAL.sub(initial, GLUED.sub(glued, text)))
+        return given_name.sub(full, GLUED.sub(glued, INITIAL.sub(initial, text)))
 
     out = desc.map(scrub)
     alone = {s for s in surnames if s not in words | streets | not_given | not_alone}
-    remove = sorted((re.escape(n) for n in alone | people), key=len, reverse=True)
-    if remove:
-        rx = re.compile(r"\b(?:" + "|".join(remove) + r")\b(?!'s)")
-        out = out.map(lambda t: rx.sub(NAME, t) if isinstance(t, str) else t)
-    return out
+    patterns = []
+    if people:
+        patterns.append(re.compile(r"\b(?:" + "|".join(sorted(map(re.escape, people), key=len, reverse=True))
+                                   + r")\b", re.I))
+    if alone:
+        spellings = sorted({x for n in alone for x in (n, n.upper())}, key=len, reverse=True)
+        patterns.append(re.compile(r"\b(?:" + "|".join(map(re.escape, spellings)) + r")\b(?!'s)"))
+    for rx in patterns:
+        out = out.map(lambda t, rx=rx: rx.sub(NAME, t) if isinstance(t, str) else t)
+
+    seen = Counter(w for t in set(desc.dropna()) for w in {x.lower() for x in re.findall(r"[A-Za-z']+", t)})
+
+    def attended(text: object) -> object:
+        if not isinstance(text, str) or not ATTENDED.search(text):
+            return text
+        text = TWO_INITIALS.sub(NAME, JOINED.sub(NAME, text))
+        email = len(text) >= CUT and text.endswith("Emai")
+        return text if email else LAST_WORD.sub(lambda m: NAME if seen[m[1].lower()] < RARE else m[0], text)
+
+    return out.map(attended)
 
 
 def withhold(df: pd.DataFrame, rules: dict[str, Any]) -> tuple[pd.DataFrame, pd.Series]:

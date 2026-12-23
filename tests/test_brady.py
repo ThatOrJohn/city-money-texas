@@ -146,11 +146,15 @@ def test_descriptions_name_nobody(cache):
     for word in ("COBRA", "OUTPATIENT", "PSYCH", "DRUG TEST", "UDS", "PRE EMP", "FUNERAL", "CASE#", "CC CLEANUP"):
         assert not text.str.upper().str.contains(word, regex=False).any(), word
     # An initial and a word, other than the listed ordinary words and streets.
-    words, _, streets, _ = brady.ordinary_words()
+    words, _, streets, _, _ = brady.ordinary_words()
     known = words | streets
     for t in text:
         for m in brady.INITIAL.finditer(t):
-            assert m[3] in known or any(w.startswith(m[3]) for w in known), t
+            assert any(w.startswith(m[3].title()) for w in known) or (m[3].isupper() and len(m[3]) < 3), t
+    # Scrubbing again finds nothing it missed because of the words around it.
+    unique = pd.Series(text.unique())
+    again = brady.scrub_descriptions(unique, set())
+    assert again[again != unique].empty
 
 
 def test_scrub_descriptions():
@@ -162,6 +166,26 @@ def test_scrub_descriptions():
         "Class D Lic- [name]", "Shirts/[name]", "Conference-[name]", "Cake- [name]",
         "209 S Elm-Station", "FIlter", "Filter", "V Belt", "Retirement-[name]"]
     assert re.search("Zyzzwick", " ".join(out.dropna())) is None
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Uniforms Robert Zyzzwick", "Uniforms [name]"),  # a capitalized word before the name
+    ("Travel Meals Robert Zyzzwick", "Travel Meals [name]"),
+    ("UNIFORMS ROBERT ZYZZWICK", "UNIFORMS [name]"),
+    ("Lic-Q ZYZZWICK", "Lic-[name]"),
+    ("Lic-Q ZYzzwick", "Lic-[name]"),
+    ("PAT QUILLFEATHER'S CAKE", "[name]'S CAKE"),
+    ("pat quillfeather", "[name]"),
+    ("Judges Seminar-QT Zyzzwick", "Judges Seminar-[name]"),  # two initials
+    ("Class C Lic Renew-Zyzzwick", "Class C Lic Renew-[name]"),  # a surname alone
+    ("EMS Conf-Q Zyzzwick/Xylo/Wy", "EMS Conf-[name]"),  # joined to a name
+    ("Fire Inv Cert Course-Q Hol", "Fire Inv Cert Course-[name]"),  # cut off, like "Hole"
+    ("Hole Saw/Bits", "Hole Saw/Bits"),
+    ("Class C Board Bill Feb 19", "Class C Board Bill Feb 19"),
+    ("State DOT Inspection", "State DOT Inspection"),
+])
+def test_scrub_ignores_position_and_case(text, expected):
+    assert brady.scrub_descriptions(pd.Series([text]), {"Pat Quillfeather"}).tolist() == [expected]
 
 
 def test_contractors_keep_their_names(cache):
