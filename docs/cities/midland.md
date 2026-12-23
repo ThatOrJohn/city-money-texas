@@ -8,3 +8,4 @@ https://www.midlandtexas.gov/Archive/71: one Excel workbook per **calendar** yea
 - **Privacy:** a payee is withheld unless it has an organization word (Inc., Bank, District, City of …).
 - Annual totals only on the site: no payment lines, departments or months.
 - Reconciliation targets (lines / total): FY2023 27,768 / $195,680,125.33; FY2024 29,195 / $261,021,029.20; FY2025 31,035 / $320,978,726.82 (all in `tests/test_midland.py`). The import also checks each workbook's printed total.
+- **Tax rate:** the Bond Review Board lists $0.877 for FY2024, between $0.355 and $0.3507. The city's FY24 approved budget says $0.350662, used instead (`tax_rate_corrections`).

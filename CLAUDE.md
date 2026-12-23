@@ -95,6 +95,7 @@ Debt outstanding for local governments, including cities: tax rate, taxable valu
 - Aggregate per fiscal year (and by `pledgetype`: `GO` = backed by property tax, `REV` = backed by a revenue stream such as utility fees). `population`, `taxratetotal`, `taxratemo`, `taxrateis`, `taxablevalue` repeat on every row of a year.
 - **As-of date:** BRB sorts on the *state* fiscal year (Sep 1 – Aug 31), so `as_of` = Aug 31 of `fiscalyear`. The report's glossary says "Debt-service adjustments have been made for local governments with different fiscal years."
 - **`totaldebtserviceoutstanding` is principal plus interest still owed over the life of the bonds**, not one year's payment. Never present it as annual debt service; the yearly figure comes from the payments data.
+- **Estimated property tax** = `taxratetotal` × `taxablevalue` ÷ 100, published as `property_tax` in summary.json and shown in `#property-tax` and on the comparison page. Always "estimated" and "billed", never revenue or collections. Read "Estimated property tax" in [docs/METHODOLOGY.md](docs/METHODOLOGY.md) before changing it; wrong state rates go in a city's `tax_rate_corrections`.
 - Population drops from 133,372 (FY2020) to 119,468 (FY2021) for Round Rock, most likely when the source switched to 2020 Census figures. Note it wherever per-resident trends cross 2021.
 - The many `href` BRB entries on data.texas.gov (e.g. `xdwx-843n`, `n57h-vgqb`) are 2017 link stubs, not data.
 

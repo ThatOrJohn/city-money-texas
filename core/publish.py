@@ -225,14 +225,34 @@ def revenue_summary(revenue: pd.DataFrame, rules: dict[str, Any]) -> dict[str, A
     }
 
 
-def debt_summary(debt: pd.DataFrame) -> dict[str, Any]:
+def _tax_rate_correction(rules: dict[str, Any], fy: int, published: float | None) -> dict[str, Any] | None:
+    """The `tax_rate_corrections` entry in rules.yaml for one year of the state's data. Each names
+    the rate it replaces, so a revised source stops the build and gets a human look."""
+    fix = (rules.get("tax_rate_corrections") or {}).get(fy)
+    if fix and (published is None or abs(published - fix["published"]) > 1e-6):
+        raise ValueError(f"{rules['jurisdiction']} FY{fy}: the state's tax rate is now {published}, not "
+                         f"{fix['published']}; review tax_rate_corrections in rules.yaml")
+    return fix
+
+
+def debt_summary(debt: pd.DataFrame, rules: dict[str, Any]) -> dict[str, Any]:
     if debt.empty:
         return {"status": "none_reported"}
     years = []
     for r in debt.sort_values("as_of").itertuples():
         pop = None if pd.isna(r.population) else int(r.population)
+        fy = None if pd.isna(r.fiscal_year) else int(r.fiscal_year)
+        # The state writes 0 for a rate it doesn't have (DeSoto FY2016).
+        rate = None if pd.isna(r.tax_rate) or not r.tax_rate else round(float(r.tax_rate), 4)
+        rate_is = None if pd.isna(r.tax_rate_is) else round(float(r.tax_rate_is), 4)
+        # A zero debt rate while tax-backed bonds are owed means the split wasn't reported.
+        if rate is None or (not rate_is and r.principal_go > 0):
+            rate_is = None
+        fix = _tax_rate_correction(rules, fy, rate)
+        if fix:
+            rate, rate_is = fix.get("tax_rate"), None  # a corrected total has no split
         years.append({
-            "fiscal_year": None if pd.isna(r.fiscal_year) else int(r.fiscal_year),
+            "fiscal_year": fy,
             "as_of": _date(r.as_of),
             "principal": _money(r.principal), "interest": _money(r.interest),
             "total_debt_service": _money(r.total_debt_service),
@@ -240,11 +260,48 @@ def debt_summary(debt: pd.DataFrame) -> dict[str, Any]:
             "issues": None if pd.isna(r.issues) else int(r.issues),
             "population": pop,
             "principal_per_resident": _money(r.principal / pop) if pop else None,
-            "tax_rate": None if pd.isna(r.tax_rate) else round(float(r.tax_rate), 4),
-            "tax_rate_is": None if pd.isna(r.tax_rate_is) else round(float(r.tax_rate_is), 4),
+            "tax_rate": rate,
+            "tax_rate_is": rate_is,
             "taxable_value": _money(r.taxable_value),
+            **({"tax_rate_note": _clean(fix["note"]), "tax_rate_source": fix.get("source"),
+                "tax_rate_published": fix["published"]} if fix else {}),
         })
     return {"status": "ok", "years": years, "as_of": years[-1]["as_of"]}
+
+
+def property_tax_summary(debt: dict[str, Any]) -> dict[str, Any]:
+    """Estimated property tax billed (tax rate x taxable value), from debt_summary's years.
+
+    An estimate, not collections: see "Estimated property tax" in docs/METHODOLOGY.md. `change`
+    splits first-to-last growth into a value part and a rate part, each measured at the average of
+    the other's first and last figure, so the two add up exactly."""
+    years = []
+    for y in debt.get("years", []):
+        rate, value, rate_is = y["tax_rate"], y["taxable_value"], y["tax_rate_is"]
+        billed = rate * value / 100 if rate and value else None
+        to_debt = rate_is * value / 100 if billed is not None and rate_is is not None else None
+        years.append({
+            "fiscal_year": y["fiscal_year"],
+            "billed": _money(billed),
+            "to_debt": _money(to_debt),
+            "to_operations": _money(billed - to_debt) if to_debt is not None else None,
+            "tax_rate": rate, "taxable_value": value,
+            "per_resident": _money(billed / y["population"]) if billed is not None and y["population"] else None,
+            **{k: y[k] for k in ("tax_rate_note", "tax_rate_source", "tax_rate_published") if k in y},
+        })
+    usable = [y for y in years if y["billed"] is not None]
+    if not usable:
+        return {"status": "none_reported"}
+    change = None
+    if len(usable) >= 2:
+        a, b = usable[0], usable[-1]
+        change = {
+            "from": a["fiscal_year"], "to": b["fiscal_year"],
+            "billed": _money(b["billed"] - a["billed"]),
+            "from_value": _money((b["taxable_value"] - a["taxable_value"]) * (a["tax_rate"] + b["tax_rate"]) / 200),
+            "from_rate": _money((b["tax_rate"] - a["tax_rate"]) * (a["taxable_value"] + b["taxable_value"]) / 200),
+        }
+    return {"status": "ok", "years": years, "change": change}
 
 
 def gaps_summary(city: CityPayments, rules: dict[str, Any]) -> dict[str, Any]:
@@ -566,8 +623,11 @@ def write_city_index(out_dir: Path, cities: list[dict[str, str]]) -> Path:
 def compare_summary(summaries: list[dict[str, Any]]) -> dict[str, Any]:
     """Per-resident figures for each city's latest complete fiscal year, from summary.json."""
     cities = []
+    left_out = []  # no state debt record, so no population to divide by
     for s in summaries:
         p = s["payments"]
+        if s["debt"].get("status") != "ok":
+            left_out.append({"jurisdiction": s["jurisdiction"], "name": s["name"]})
         complete = [i for i, ok in enumerate(p["complete"]) if ok]
         if not complete or s["debt"].get("status") != "ok":
             continue
@@ -584,6 +644,7 @@ def compare_summary(summaries: list[dict[str, Any]]) -> dict[str, Any]:
             sales = next((r["amount"] for r in s["sales_tax"]["by_fiscal_year"]
                           if r["fiscal_year"] == fy and r["months"] == 12), None)
         debt = s["debt"]["years"][-1]
+        property_tax = (s["property_tax"].get("years") or [{}])[-1]  # same year as `debt`
         cities.append({
             "jurisdiction": s["jurisdiction"],
             "name": s["name"],
@@ -601,6 +662,7 @@ def compare_summary(summaries: list[dict[str, Any]]) -> dict[str, Any]:
                 "paid": _money(paid / pop),
                 "paid_excluding_pass_through": _money((paid - passed) / pop),
                 "sales_tax": _money(sales / pop) if sales is not None else None,
+                "property_tax": property_tax.get("per_resident"),
                 "debt_principal": _money(debt["principal"] / pop) if debt["principal"] else None,
             },
             "pass_through_share": round(passed / paid, 3) if paid else None,
@@ -615,7 +677,8 @@ def compare_summary(summaries: list[dict[str, Any]]) -> dict[str, Any]:
                 for y in s["debt"]["years"]
             ],
         })
-    return {"version": SUMMARY_VERSION, "cities": sorted(cities, key=lambda c: -c["population"])}
+    return {"version": SUMMARY_VERSION, "cities": sorted(cities, key=lambda c: -c["population"]),
+            "left_out": sorted(left_out, key=lambda c: c["name"])}
 
 
 def write_compare(out_dir: Path, summaries: list[dict[str, Any]]) -> Path:
@@ -827,6 +890,7 @@ def write_site_json(out_dir: Path, *, rules: dict[str, Any], city: CityPayments,
                     certificates: dict[str, Any] | None = None) -> list[Path]:
     """Write summary.json and payees.json into out_dir."""
     eligible = investigative_payees(city.payee_totals, rules)
+    debts = debt_summary(debt, rules)
     summary = {
         "version": SUMMARY_VERSION,
         "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
@@ -838,7 +902,8 @@ def write_site_json(out_dir: Path, *, rules: dict[str, Any], city: CityPayments,
         "departments": departments_summary(city, rules),
         "breakdowns": breakdowns_summary(city, rules),
         "sales_tax": revenue_summary(revenue, rules),
-        "debt": debt_summary(debt),
+        "debt": debts,
+        "property_tax": property_tax_summary(debts),
         "gaps": gaps_summary(city, rules),
         "leads": leads_summary(city, rules, eligible),
         "category_detail": category_detail(city, rules),
