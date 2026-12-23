@@ -52,3 +52,14 @@ records_asks:
 updates:
   method: script
   retrieved: 2026-12-11
+
+# Bond Review Board tax rates that are wrong (core.publish.debt_summary). `published` is the
+# state's figure; the build fails if it changes, so the correction gets reviewed.
+tax_rate_corrections:
+  2024:
+    published: 0.877
+    tax_rate: 0.350662
+    source: https://www.midlandtexas.gov/DocumentCenter/View/7935/FY24-Approved-Budget-with-Updates-sheet-and-Amended-Cover-page
+    note: >-
+      The state lists a rate of $0.877 for FY2024. The city's approved budget says $0.350662,
+      which is used here.

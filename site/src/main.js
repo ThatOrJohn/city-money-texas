@@ -13,6 +13,7 @@ import { DISCLOSURES_SHOWN, disclosureIntro, interestWords } from "./disclosures
 import { renderStory } from "./story.js";
 import { renderFlow } from "./flow.js";
 import { csvButton, requestBox, requestLetter, slug } from "./toolkit.js";
+import { changeSentence, rateText, splitText } from "./property-tax-model.js";
 import * as f from "./format.js";
 
 const $ = (id) => document.getElementById(id);
@@ -790,7 +791,7 @@ function renderSalesTax(s) {
     `Each month the Texas Comptroller sends ${s.name} its share of the local sales tax collected in the city. ` +
     `In ${f.fy(lastFull.fiscal_year)} that came to ${f.money(lastFull.amount)}` +
     (prevFull ? `, ${f.pctChangeWords(prevFull.amount, lastFull.amount)} from ${f.fy(prevFull.fiscal_year)} (${f.money(prevFull.amount)}).` : ".") +
-    " Sales tax is one source of city revenue; property taxes, utility charges and fees aren't shown here yet.";
+    " Sales tax is one source of city revenue. Property tax is estimated in the next section; utility charges and fees aren't shown here yet.";
   // Title over the years the payments are compared on (complete, from compare_from), as in the headline.
   const { comparable } = yearSpan(s.payments);
   const compared = new Set(s.payments.fiscal_years.filter((_, i) => comparable[i]));
@@ -924,6 +925,95 @@ function renderGrowth(s) {
     ` (sales tax through ${f.month(s.sales_tax.last_period)}).`);
 }
 
+// ---------- Property tax (estimated) ----------
+
+/** Marks a year whose state tax rate was corrected or set aside (rules.yaml tax_rate_corrections). */
+const rateFlag = (y) => (y.tax_rate_note ? (y.tax_rate ? "Rate corrected" : "State's rate not usable") : null);
+
+/** Tax rate x taxable value, from the state's debt records. An estimate of the tax billed, never
+ *  called revenue or collections (docs/METHODOLOGY.md, "Estimated property tax"). */
+function renderPropertyTax(s) {
+  const pt = s.property_tax;
+  if (pt.status !== "ok") {
+    $("property-tax-intro").textContent =
+      `Not published: the state records used for this estimate have no tax rate or taxable value for ${s.name}.`;
+    $("property-tax-figure").hidden = true;
+    $("property-tax-notes").hidden = true;
+    return;
+  }
+  const years = pt.years;
+  const labels = years.map((y) => f.fy(y.fiscal_year));
+  const usable = years.filter((y) => y.billed != null);
+  const [from, to] = [usable[0], usable.at(-1)];
+
+  $("property-tax-intro").textContent =
+    "Owners of homes, land and business property pay the city a tax based on what the property is worth. " +
+    `The city's payment records don't show it, so this is our estimate of the tax billed: the city's tax rate times ` +
+    `its total taxable value. ${changeSentence(pt)}`;
+  $("property-tax-chart-title").textContent = from === to
+    ? `About ${f.money(to.billed)} in property tax billed in ${f.fy(to.fiscal_year)}`
+    : changeTitle("Estimated property tax", from.billed, to.billed, f.fy(from.fiscal_year), f.fy(to.fiscal_year));
+  $("property-tax-chart-subtitle").textContent =
+    "Estimated property tax billed by fiscal year, split by what the rate was set to pay for." +
+    (usable.length < years.length
+      ? ` No estimate for ${years.filter((y) => y.billed == null).map((y) => f.fy(y.fiscal_year)).join(", ")}; see the notes below.` : "");
+
+  const series = [
+    { name: "City operations", cls: "s1", values: years.map((y) => y.to_operations ?? 0) },
+    { name: "Debt payments", cls: "s2", values: years.map((y) => y.to_debt ?? 0) },
+    { name: "Split not published", cls: "other", values: years.map((y) => (y.to_debt == null ? y.billed ?? 0 : 0)) },
+  ].filter((ser) => ser.values.some((v) => v > 0));
+  legend($("property-tax-legend"), [...series].reverse());
+  columnChart($("property-tax-chart"), {
+    labels,
+    series,
+    valueLabels: "last",
+    format: f.money,
+    tickFormat: f.moneyTick,
+    ariaLabel: "Stacked columns: estimated property tax billed each year, for operations and debt payments",
+    describe: (i) => (years[i].billed == null ? `${labels[i]}: no estimate`
+      : `${labels[i]}: about ${f.money(years[i].billed)}. ${splitText(years[i])}`),
+    tooltip: (i) => (years[i].billed == null
+      ? { title: labels[i], rows: [{ name: "No estimate", value: "see notes" }] }
+      : {
+        title: `${labels[i]}, estimated`,
+        rows: [...series].reverse().filter((ser) => ser.values[i] > 0)
+          .map((ser) => ({ cls: ser.cls, name: ser.name, value: f.money(ser.values[i]) })),
+        total: { name: "Total", value: f.money(years[i].billed) },
+      }),
+  });
+  const orGap = (v, format) => (v == null ? "not published" : format(v));
+  $("property-tax-table").replaceChildren(table({
+    caption: "Estimated property tax billed by fiscal year",
+    columns: [{ label: "Fiscal year" }, { label: "Rate per $100", num: true }, { label: "Taxable value", num: true },
+      { label: "Estimated tax", num: true }, { label: "Operations", num: true }, { label: "Debt payments", num: true },
+      { label: "Per resident", num: true }],
+    rows: years.map((y, i) => [
+      { text: labels[i], note: rateFlag(y) },
+      y.tax_rate == null && y.tax_rate_note ? "not usable" : orGap(y.tax_rate, rateText),
+      orGap(y.taxable_value, f.money), y.billed == null ? "no estimate" : f.money(y.billed),
+      ...(y.billed == null ? ["–", "–", "–"]
+        : [orGap(y.to_operations, f.money), orGap(y.to_debt, f.money), orGap(y.per_resident, f.moneyFull)]),
+    ]),
+  }));
+  $("property-tax-source").replaceChildren(
+    ...sourceLine(s.sources.debt, `Our estimate from data as of ${f.date(s.debt.as_of)}`));
+
+  const missing = years.filter((y) => y.billed == null && !y.tax_rate_note).map((y) => f.fy(y.fiscal_year));
+  $("property-tax-notes").replaceChildren(
+    h("li", {}, "This is tax billed, not money received. In the four cities we checked against their own financial reports " +
+      "(Round Rock, College Station, Houston and Granbury), the estimate was usually 0 to 5% above the tax the city " +
+      "reported billing, and at most 10%. Tax freezes for older or disabled homeowners may explain part of that."),
+    h("li", {}, "Taxable value grows with new construction as well as rising prices, so this doesn't show how much any " +
+      "one owner's bill changed. Part of the tax may go to special development zones instead of the city's general budget."),
+    h("li", {}, "These records don't show which payments the tax paid for."),
+    ...years.filter((y) => y.tax_rate_note).map((y) => h("li", {}, y.tax_rate_note,
+      ...(y.tax_rate_source ? [" ", h("a", { href: y.tax_rate_source, rel: "noopener" }, "See the city's budget"), "."] : []))),
+    ...(s.debt.years.some((y, i, all) => i && y.population && y.population < (all[i - 1].population ?? 0) * 0.95)
+      ? [h("li", {}, "Per-resident figures in the table shift where the state's population count drops; see the notes on debt below.")] : []),
+    ...(missing.length ? [h("li", {}, `The state published no rate or taxable value for ${missing.join(", ")}.`)] : []));
+}
+
 // ---------- Debt ----------
 
 function renderDebt(s) {
@@ -937,7 +1027,7 @@ function renderDebt(s) {
   const years = d.years;
   const latest = years.at(-1);
   const labels = years.map((y) => f.fy(y.fiscal_year));
-  const rate = (x) => `$${x.toFixed(4).replace(/0+$/, "").replace(/\.$/, "")}`;
+  const rate = rateText;
 
   $("debt-intro").textContent =
     "Cities borrow by selling bonds, mostly to pay for buildings, roads and utility systems, and repay " +
@@ -994,7 +1084,7 @@ function renderDebt(s) {
       f.moneyFull(y.principal), f.moneyFull(y.interest), f.moneyFull(y.total_debt_service),
       y.population ? f.count(y.population) : "not published",
       y.principal_per_resident ? f.moneyFull(y.principal_per_resident) : "not published",
-      y.tax_rate ? rate(y.tax_rate) : "not published",
+      { text: y.tax_rate ? rate(y.tax_rate) : y.tax_rate_note ? "not usable" : "not published", note: rateFlag(y) && y.tax_rate ? "corrected" : null },
     ]),
   }));
   $("debt-source").replaceChildren(...sourceLine(src, `Data as of ${f.date(d.as_of)}`));
@@ -1747,7 +1837,7 @@ async function main() {
       ` · Records through ${f.date(summary.payments.as_of)}`,
       updates ? ` · ${updates[0].toUpperCase()}${updates.slice(1)}` : "");
     $("follow-city").replaceChildren(followButton({kind:"city",city,target:"",title:summary.name,url:"./?city="+city}));
-    for (const id of ["overview", "spending", "sales-tax", "debt", "gaps", "search"]) $(id).hidden = false;
+    for (const id of ["overview", "spending", "sales-tax", "property-tax", "debt", "gaps", "search"]) $(id).hidden = false;
 
     const cats = stackedCategories(summary.payments);
     $("records-name").textContent = summary.sources.payments.records ?? "payment records";
@@ -1806,6 +1896,7 @@ async function main() {
     $("nav-departments").hidden = $("departments").hidden;
     renderSalesTax(summary);
     renderGrowth(summary);
+    renderPropertyTax(summary);
     renderDebt(summary);
     renderGaps(summary);
     $("ask").hidden = !renderAsk(summary);

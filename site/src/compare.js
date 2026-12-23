@@ -65,6 +65,14 @@ const MEASURES = [
     value: (c) => c.per_resident.sales_tax, format: f.moneyFull,
   },
   {
+    title: "Estimated property tax billed per resident",
+    short: "Property tax (est.)",
+    subtitle: "Our estimate: the city's tax rate times its taxable value, divided by its population. " +
+      "Businesses and owners who live elsewhere pay part of it, so it isn't what a typical resident pays.",
+    period: "snapshot",
+    value: (c) => c.per_resident.property_tax, format: f.moneyFull,
+  },
+  {
     title: "Bond principal owed per resident",
     short: "Bonds owed",
     subtitle: "Borrowed money still to be repaid, including utility bonds.",
@@ -80,7 +88,7 @@ const MEASURES = [
   },
 ];
 
-function render({ cities }) {
+function render({ cities, left_out: leftOut = [] }) {
   $("coverage").replaceChildren(...cities.map((c) => h("div", {},
     h("dt", {}, h("a", { href: `./?city=${c.jurisdiction}` }, c.name)),
     h("dd", {}, c.coverage))));
@@ -88,7 +96,9 @@ function render({ cities }) {
   const populationDates = datesByCity(cities, (c) => f.date(c.population_as_of));
   $("measures-intro").textContent =
     `Per-resident figures use the state's population counts as of ${populationDates}. ` +
-    "Property tax rates are measured in dollars per $100 of taxable value.";
+    "Property tax rates are measured in dollars per $100 of taxable value." +
+    (leftOut.length ? ` Not shown: ${list.format(leftOut.map((c) => c.name))}, because the state's bond records, ` +
+      "which supply the population, tax rate and debt, have no entry for it." : "");
 
   const chartPeriods = {
     fiscalYear: `Latest complete fiscal-year dates are ${datesByCity(cities, (c) => fyWindow(c))}.`,

@@ -17,3 +17,23 @@ Run `node scripts/audit-subscriptions.mjs > /tmp/subscriptions.json` from the re
 For FY2021–27 (including partial coverage), the default recurring line settings ($1 minimum, 5% tolerance, three dates, anonymous payees excluded) yielded 640 eligible Misc Subscriptions lines with 638 distinct payee-local references. The 37 qualifying groups had 379 lines and 379 distinct references. Timing estimates were monthly for 12 groups, quarterly for one and annual for three. The remaining 21 were irregular.
 
 Start invoice review with Emergency Operations, The P...#4617. Seven $99 charges in September 2024 and seven in September 2025 span seven dates. All 14 invoice fields are the letter P followed by the P-Card transaction ID. They identify transactions and provide no independent evidence of separate vendor invoices. See the [receipt request draft](records-requests/college-station-emergency-operations.md). Compare product, account and coverage dates across the invoices, including P-Card 149659 and 149826. Separate accounts would indicate a merged group. Check adjacent price bands for the same account to identify splits. The register alone cannot establish either outcome or confirm renewal.
+
+# Estimated property tax
+
+City pages and the comparison page estimate the property tax each city billed: the Bond Review Board's total tax rate × taxable value ÷ 100 (`core.publish.property_tax_summary`). Debt payments use the state's debt ("interest and sinking") rate; operations is the rest.
+
+**Check against reported levies (December 2026).** Compared with the "Property Tax Levies and Collections" tables in the cities' annual reports, 39 city-years. State and city fiscal-year labels line up; shifting either way fits worse in all four cities. The estimate was above the reported levy in 38 of 39.
+
+| City | Years | Average gap | Largest gap |
+|---|---|---|---|
+| [Round Rock](https://www.roundrocktexas.gov/wp-content/uploads/2026/02/FY25-CORR-Audit-Report.pdf) | FY2016–25 | 0.5% | −1.1% |
+| [Houston](https://houstontx.gov/controller/acfr/acfr2024.pdf) (FY2025 preliminary) | FY2016–25 | 2.0% | +3.1% |
+| [College Station](https://www.cstx.gov/media/krqbeajx/annual-report-2025.pdf) | FY2016–25 | 2.4% | +3.4% |
+| [Granbury](https://www.granbury.org/DocumentCenter/View/11689/Annual-Comprehensive-Financial-Report-2024_) | FY2016–24 | 4.1% | +9.9% |
+
+`tests/test_property_tax.py` holds the reported figures. The other cities haven't been checked.
+
+* Call it "estimated" and "billed", never revenue, collections or what a resident pays. Tax freezes, late payments and tax increment zones all separate it from cash received. Don't draw it flowing into payments.
+* **What drove a change.** Value part = change in value × average rate; rate part = change in rate × average value, using the first and last usable years. The two add up exactly. Value growth includes new construction.
+* **Split not published.** A debt rate of zero or blank while tax-backed bonds are owed (Corpus Christi and Granbury FY2020, Van FY2017) is a missing split, not zero.
+* **Wrong state rates** are fixed in the city's `rules.yaml` under `tax_rate_corrections`, which needs the state's figure, a note and, for a replacement rate, its source. Without a replacement the year has no estimate. The build fails if the state's figure changes, and a test fails on any year-to-year rate change of 25% or more that hasn't been reviewed.

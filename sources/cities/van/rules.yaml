@@ -275,3 +275,13 @@ records_asks:
 updates:
   method: download
   retrieved: 2026-12-16
+
+# Bond Review Board tax rates that can't be used (core.publish.debt_summary). `published` is the
+# state's figure; the build fails if it changes, so the correction gets reviewed.
+tax_rate_corrections:
+  2021:
+    published: 0.7684
+    note: >-
+      The state lists a rate of $0.7684 for FY2021, but its debt portion ($0.606) equals the
+      city's whole rate the year before, so the figures look mixed up. We found no other record
+      of that year's rate, so there is no estimate.
