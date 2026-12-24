@@ -1,0 +1,402 @@
+# Hutto: city-specific knowledge used by the adapter and core/categorize.py.
+jurisdiction: hutto
+display_name: Hutto
+search_example: Archer Western Construction
+# Where the city sits on the site's Texas map (city hall), and which side of the dot to try first.
+map: {lon: -97.5467, lat: 30.5427, label: right}
+fiscal_year_start_month: 10   # the reports run 10/01 to 09/30
+compare_from: 2022
+
+source:
+  name: City of Hutto, Check Reports
+  url: https://www.huttotx.gov/734/Traditional-Finances
+  records: check reports
+  payee_field: Vendor Name
+
+# How these records are updated (download: save the files by hand, then seed) and the day they
+# were last retrieved. Steps: docs/DATA_UPDATES.md.
+updates:
+  method: download
+  retrieved: 2026-12-23
+
+# The workbooks as the city names them, saved into data/raw/hutto/ (gitignored: they name
+# residents and employees), with the dates each report prints. The current year's file grows:
+# replace it and its end date. The seed checks the dates, that no day is skipped or repeated, and
+# every printed total.
+files:
+  Check Report 2022.xlsx: [2021-10-01, 2022-09-30]
+  11.01.2024_Check Report 10012022-09302023.xlsx: [2022-10-01, 2023-09-30]
+  11.01.2024_CheckReport 10012023-09302024.xlsx: [2023-10-01, 2024-09-30]
+  Check Report FY25.xlsx: [2024-10-01, 2025-09-30]
+  Check Report FY26.xlsx: [2025-10-01, 2026-03-31]
+
+# The two sets of accounts in each report, as its fund summary names them.
+fund_names:
+  City: Pooled Cash Fund
+  EDC: Economic Development Corporation
+
+# Money that moves between the city and its Economic Development Corporation, both of which are in
+# these reports. Checked on 2026-12-23: each of these payments equals, to the cent, one the EDC
+# made to Jordan Foster Construction for the same pay application (tests/test_hutto.py).
+own_transfers:
+  - name: City payments to its Economic Development Corporation for the East-West Spine Road
+    payee_starts_with: ["HUTTO ECONOMIC DEVELOPMENT COR"]
+    note: >-
+      The corporation paid the road's contractor, Jordan Foster Construction, and the city paid the
+      corporation back. The reports list both, so only the contractor's payments are counted.
+
+coverage: >-
+  Includes payments to vendors, construction, bond payments, payroll taxes, pension and health
+  contributions, and the Hutto Economic Development Corporation's own payments. Leaves out payroll
+  (employees' take-home pay).
+# What these records include, for the reading guide's table (site/guide.html#coverage):
+# true, false or partial, optionally with a note (partial needs one). Keep in line with
+# `coverage`; tests/test_records_include.py checks both against the published payees.
+records_include:
+  payroll: {value: false, note: "Payroll taxes and deductions are listed, take-home pay isn't"}
+  pensions: true
+  bonds: true
+  purpose: {value: true, note: "A description on many lines and, from FY2023, the account charged"}
+
+category_basis: >-
+  From fiscal year 2023 each line names the account it was charged to, and payments are sorted by that
+  account, or by payee for bonds and other governments. The FY2022 report gives no accounts, so
+  its payments are sorted by payee and are approximate.
+
+# FY2022 prints no accounts, and neither do voids of payments made before October 2021. For
+# sorting only, these payees' lines are treated as charged to the account they usually are in
+# later years, or that their descriptions point to (read by hand on 2026-12-23).
+accounts_by_payee:
+  6650:   # capital projects
+    - CASH CONSTRUCTION
+    - HNTB CORPORATION
+    - DCS ENGINEERING
+    - GARVER
+    - AUSTIN TRUCK & EQUIPMENT
+    - JOHNSON WHITESBORO FORD
+    - SILSBEE FORD
+    - ROUND ROCK NISSAN
+    - EWALD KUBOTA
+    - CHASCO CONSTRUCTORS
+    - BELL CONTRACTORS
+    - ATLAS CONSTRUCTION
+    - INTERGRATED ENVIRONMENTAL SOLUTIONS
+    - MUSCO SPORTS LIGHTING
+    - INLAND GEODE
+    - INDEPENDENCE TITLE
+    - K FRIESE
+    - CP&Y
+    - HALFF ASSOCIATES
+    - RESTROOM FACILITIES
+    - SALVADOR SANCHEZ LLC
+    - UNION PACIFIC RAILROAD
+    - AGH2O HOLDINGS
+  5004:   # rebates and agreements with developers, grants
+    - HUTTO OPTION MEZZ
+    - TEXAS STATE TECHNICAL COLLEGE
+    - CB TIBP
+    - AEND INDUSTRIES
+    - GREGORY GOODMAN
+    - YMCA OF GREATER WILLIAMSON
+    - HUTTO RESOURCE CENTER
+    - THE SANDBOX AT MADELINE
+    - WILLIAMSON COUNTY CHILDREN
+    - HUTTO LUTHERAN CHURCH
+    - HUTTO EDUCATION FOUNDATION
+    - YOUNG LIFE
+  6461:   # water, garbage and electricity
+    - BRAZOS RIVER AUTHORITY
+    - AL CLAWSON
+    - MANVILLE WATER
+    - CITY OF TAYLOR
+    - CAVALLO ENERGY
+    - BLUEBONNET ELECTRIC
+    - RECHARGE WATER
+    - JONAH SUD
+    - ATMOS ENERGY
+  2121:   # payroll taxes, insurance and deductions
+    - UNITED HEALTHCARE
+    - LIFE INSURANCE COMPANY OF NORTH AMERICA
+    - PROVIDENT LIFE
+    - A PLUS FEDERAL CREDIT UNION
+    - TEXAS STATE DISBURSEMENT
+    - VANTAGEPOINT
+    - INTERNAL REVENUE SERVICE
+    - DP FLORES
+
+# Every payee shaped like a person's name (or a couple, a list of people, or a family trust) is
+# withheld unless it is listed below.
+withheld_individuals:
+  # Lines withheld even for the individuals in named_contractors.
+  always: 'REIMB|REFUND|TRAVEL|PER DIEM|MILEAGE|PAYROLL|PAYCHECK|RESTITUTION'
+  labels:
+    - name: Refunds, returned deposits and court bonds (names withheld)
+      pattern: 'REFUND|DEPOSIT RETURN|PAVILION|PAVILLION|OVERPAY|RESTITUTION|BONDS?\b|RENTAL FEE|PERMIT|FINES|IMPACT|ROW FEES|REVIEW FEES'
+    - name: Landowners paid for water wells (names withheld)
+      pattern: 'WELL LEASE|WELL PAYMENT|WATER LEASE'
+    - name: Landowners paid for easements and land (names withheld)
+      pattern: 'EASE?MENT|PURCHASE OPTION|OPTION TO PURCHASE|PROPERTY PURCHASE|COMMISSION[EO]R'
+    - name: Individuals, such as employees, referees and performers (names withheld)
+
+# Individuals paid $5,000 or more for contract work or a business incentive, read by hand on
+# 2026-12-23. Employees, recreation referees, performers and landowners stay withheld.
+named_contractors:
+  - "HERRERA, ABRAHAM"
+  - "PEDRO HERRERA"
+  - "PATRICK IBARRA"
+  - "RONALD E. COX"
+  - "GALIA COHEN"
+  - "MARK R SANTELLA"
+  - "ROMERO, IVETTE"
+  - "GREGORY GOODMAN"
+
+# Organizations and public offices whose names read like a person's. Every name-shaped payee
+# was read by hand on 2026-12-23. Without commas.
+named_organizations:
+  - BOK FINANCIAL
+  - BNY MELLON
+  - FEDERAL RESERVE
+  - MCKEE UTILITY CONTRACTORS
+  - HUTTO ECONOMIC DEVELOPMENT COR
+  - TML INTERGOVERNMENTAL RISK POOL
+  - JONAH SUD
+  - VERIZON WIRELESS
+  - YELLOWSTONE LANDSCAPE
+  - CLARK CONDON
+  - DP FLORES
+  - RED TRUCKING
+  - UNION PACIFIC RAILROAD
+  - WILLIAMS SCOTSMAN
+  - PARADIGM MANUFACTURING INCORPORATED
+  - ILLINOIS TOOL WORKS
+  - BRIEN WATER WELLS
+  - TECHLINE PIPE L.P.
+  - SILSBEE TOYOTA
+  - LIBERTY FIREWORKS
+  - JG MEDIA
+  - PVS DX CHEMICALS
+  - SOUTHSIDE BBQ
+  - HUTTO FAST LUBE
+  - MAC HAIK BODY SHOP
+  - APPLIED CONCEPTS
+  - TASER INTERNATIONAL
+  - NORTH BY NORTHWEST LAWNS
+  - HUTTO WINE BAR
+  - HOLT CAT
+  - HAPPY PANINI
+  - ROUND ROCK NISSAN
+  - LARRY GADDES PCAC CTA
+  - MAGNUM TRAILER
+  - LOTT FENCE
+  - YOUNG LIFE
+  - GEHAN AUSTIN
+  - UNITED STATES TREASURY
+  - SIMPLIFILE LC
+  - TERRACON CONSULTANTS
+  - HUTTO CHAMBER OF COMMERCE
+  - ALPHA READY MIX
+  - SUN COAST
+  - MOSS TRUE VALUE
+  - DICKSON BROTHERS
+  - LONE OAK BARN
+  - ASHFORD TRS
+  - TITAN COMMERCIAL VALUATION
+  - RIVERWALK MASTER
+  - ONCOR CITIES STEERING COMMITTEE
+  - OPEN AIR CINEMA
+  - BLUEBONNETS SHAVED ICE
+  - HEARST AUSTIN MEDIA
+  - DUTY COIN
+  - AMERICAN FENCE REPAIR
+  - BANNER MAN
+  - FLASHER LIMITED
+  - ALL ABOARD FUN TRAIN
+  - AMERICAN WATER WORKS ASSOCIATI
+  - US LEGAL SUPPORT
+  - CONSTABLE PAUL L. LEAL
+  - MBTX MUSIC
+  - FJ PRODUCTIONS
+  - HENDERSON PROFESSIONAL ENGINEERS
+  - YWCA GREATER AUSTIN
+  - POINT EMBLEMS
+  - GREEN GLOVE TECHNOLOGY RECYCLING
+  - STARBEAM LIQUOR
+  - TRAFFIC SAFETY STORE
+  - DOWNTOWN HALL OF FAME
+  - LONE STAR DISC DOGS
+  - HUTTO LIQUOR
+  - MARGO'S LIQUOR
+  - JANITOR'S WAREHOUSE
+  - STOCKADE KITCHEN
+  - MOD PIZZA
+  - DOLLAR GENERAL
+  - CIRCLE K
+  - HUTTO GROCERY STORE
+  - WOODY'S COUNTRY MART
+  - CVS PHARMACY
+  # Start with a given name and carry no INC or LLC
+  - DR. TANIA GLENN & ASSOCIATES PA
+  - LARRY GADDES TAX ASSESSOR/COLLECTOR
+  - TRAVIS COUNTY CONSTABLE PRECINCT 2
+  - KEVIN COPELAND SAND AND GRAVEL
+  - ELLIOTT ELECTRIC SUPPLY
+  - CRAIG W. JOHNSON ENTERPRISES
+  - HUTTO VETERINARY CLINIC PA
+  - MARX PUMP SERVICE
+  - DANA SAFETY SUPPLY
+  - JOE BLAND CONSTRUCTION
+  - CONSTRUCTION SANTA CLARA
+  - JORDAN FOSTER CONSTRUCTION
+  - AUSTIN BUSINESS JOURNAL
+  - HOWARD INDUSTRIES
+  - TEMPLE COLLEGE
+
+unnamed_payee_pattern: 'names withheld'
+
+# Which descriptions are kept (see clean_descriptions in payments.py): none on lines about
+# people, at addresses, or with a word that could be someone's name.
+descriptions:
+  personal_accounts: >-
+    training|travel|clothing|uniform|insur|fica|withholding|tmrs|garnish|deferred|hsa|fsa|association dues|group
+    legal|unemploy|workers|membership|tuition|employee|food|tradeshow|mileage|direct deposit|salaries|seasonal|allowance|refund|rental
+    fee|program fee|permit|inspection fee|fines|court|restitution|unclaimed|advalorem|impact +fee|review fee|row
+    fee|investigat|crime|settlement|contract labor|disabil|deposit|damage|open record|recruit|medical
+  personal_words: 'train|travel|conf|seminar|per diem|reimb|refund|deposit|uniform|boots|shirt|pants|mileage|candidate|finger|drug|cobra|child|longevity|payroll|paycheck|restitution|week ending|interview|funeral|flowers|variance|badge|plate|business card|retire|arrest|warrant|physical|psych|well lease|easement'
+  addresses: '\b\d{2,6}\s+(?:[NSEW]\.?\s+)?[A-Z]+(?:\s+[A-Z]+){0,2}\s+(?:ST|STREET|DR|DRIVE|LN|LANE|CV|COVE|CT|COURT|TRL|TRAIL|WAY|PASS|PATH|CIR|LOOP|BEND|RD|ROAD|AVE|BLVD|PL|RUN)\b'
+  personal_payees: [GALLS, "EVINS PERSONNEL", "TEXAS STATE DISBURSEMENT", "UNITED HEALTHCARE", "HEALTH CARE SERVICE", "LIFE INSURANCE COMPANY", "PROVIDENT LIFE", "INTERNAL REVENUE", "CONSTABLE PAUL", "TRAVIS COUNTY CONST", "ST. DAVID"]
+  # Two-letter words and abbreviations that are kept, read in context on 2026-12-23. The rest are
+  # treated as possible names.
+  short_words: [of, to, at, on, in, up, it, no, us, st, re, id, my, by, or, as, be, pd, pw, fy, cr, co, op, th, go, ww, fm, po,
+                rd, ac, ls, ub, tx, tv, dc, hr, nw, se, sw, ne, dr, yr, pm, am, ft, sq, qt, oz, ln, lp, hp, uv, ip, rr]
+  # Words that are also given names or surnames, read in context on 2026-12-23. Never add a surname.
+  ordinary_words: [for, and, the, may, april, june, august, january, jan, september, summer, winter, spring, easter,
+                   bill, kit, hall, job, lock, wells, inc, dot, red, blue, green, white, gray, black, manual, family,
+                   shiloh, emory, fritz, jonah, austin, houston, florida, delta, brook, art, gala, ami, santa]
+
+transactions:
+  payment_ids: true   # the published check, transfer or draft number
+
+# First match wins. account_* is the last part of the account number (rules above for FY2022).
+categories:
+  - name: Debt service
+    pass_through: true
+    payee_starts_with: ["BOK FINANCIAL", "BANK OF NEW YORK", "BNY MELLON", "US BANK", "WILMINGTON TRUST", "AMERICAN NATIONAL LEASING"]
+    account_starts_with: ["6801", "6802", "6803", "6573"]
+    description: >-
+      Principal and interest on the city's bonds, paid through BOK Financial, The Bank of New York
+      and US Bank. It jumped in FY2025 when interest began on bonds sold in 2024, mostly for water and
+      wastewater projects.
+  - name: Pensions, health & payroll deductions
+    pass_through: true
+    payee_starts_with: ["FEDERAL RESERVE", "TEXAS MUNICIPAL RETIREMENT"]
+    account_starts_with: ["211", "212", "213", "6052", "6053", "6061", "6064"]
+    description: >-
+      The city's and employees' contributions to the Texas Municipal Retirement System, health, dental and
+      life insurance, savings plans, child support, and the income, Social Security and Medicare taxes
+      sent to the federal government (the payee is listed as "Federal Reserve").
+  - name: Other governments & agencies
+    payee_equals: ["WILLIAMSON COUNTY"]
+    payee_starts_with: ["WILLIAMSON COUNTY/", "WILLIAMSON COUNTY AUDITOR", "WILLIAMSON COUNTY CLERK", "WILLIAMSON COUNTY AND CITIES",
+                        "WILLIAMSON CENTRAL APPRAISAL", "WILLIAMSON COUNTY TAX", "STATE COMPTROLLER", "TEXAS COMPTROLLER",
+                        "TEXAS COMMISSION ON", "TEXAS DEPARTMENT", "DEPARTMENT OF STATE", "TEXAS WORKFORCE", "CAPITAL AREA COUNCIL",
+                        "CAPITAL AREA METRO", "LOWER COLORADO RIVER", "LOST PINES GROUNDWATER", "HUTTO INDEPENDENT SCHOOL",
+                        "UNITED STATES TREASURY", "INTERNAL REVENUE", "LARRY GADDES", "CONSTABLE", "TEXAS PARKS AND WILD", "TEXAS STATE LIBRARY"]
+    description: >-
+      Williamson County (shared road and wastewater projects, the health district, the animal
+      shelter, radios and the appraisal district), state garbage sales tax and court costs collected by
+      the city and sent to the Comptroller, and state permits.
+  - name: Grants & economic development
+    account_starts_with: ["5004", "5007", "2005", "2008", "6550", "6555", "6556", "6558", "6561", "6562", "6564", "6624"]
+    description: >-
+      Property and sales tax rebates and other payments promised to developers and businesses under
+      economic-development agreements (the largest to Hutto Option Mezz Holdings, H-E-B and Tack
+      Development), Texas State Technical College's yearly support, and grants to local nonprofits.
+  - name: Water, waste & energy
+    payee_starts_with: ["Landowners paid for water wells"]
+    account_starts_with: ["645", "646", "6521", "6522", "6523", "2003"]
+    description: >-
+      Wastewater treatment by the Brazos River Authority, water bought or reserved from Manville, Taylor and
+      others, garbage collection (Al Clawson), and electricity for city buildings, wells and
+      streetlights.
+  - name: Construction, land & equipment
+    payee_starts_with: ["Landowners paid for easements"]
+    account_starts_with: ["66", "67", "6805", "6569", "6559", "2022", "1298"]
+    description: >-
+      The South Wastewater Treatment Plant expansion (Archer Western), new water and sewer lines, pump
+      stations, roads, Fritz Park and other projects, their engineers, land, and vehicles and
+      equipment. Much of it is paid with borrowed money.
+
+# Spending chart: categories bottom to top, each with its palette slot (1-7). The default
+# category goes on top in gray. Neighbors must not be a pair that fails the palette check.
+chart_stack:
+  Construction, land & equipment: 1
+  Debt service: 2
+  Pensions, health & payroll deductions: 3
+  Grants & economic development: 4
+  Other governments & agencies: 5
+  Water, waste & energy: 6
+
+default_category: Everything else
+default_category_description: >-
+  All other payments: street, water-line and building repairs, legal and professional services,
+  mowing, insurance, software and phones, fuel and leased vehicles, chemicals and supplies, the city's
+  credit-card bill, events, and payments to individuals listed without names.
+
+# Spellings of one payee over time.
+payee_aliases:
+  Santa Clara Construction LTD: ["CONSTRUCTION, SANTA CLARA"]
+  Williamson County/County Auditor: ["Williamson County Auditor's Office"]
+  Inland Geodetics LP: ["INLAND GEODECTICS LP"]
+  Texas Department of Public Safety: ["Texas Department of Public Saftey"]
+  Texas Economic Development Council: ["Texas Ecomonic Development Council"]
+  Bank of New York Mellon: ["Bank of New York, The", "BNY Mellon"]
+
+# City-specific notes shown in the site's gaps panel.
+caveats:
+  - >-
+    Payroll isn't in these reports: the city pays employees another way. Payroll taxes,
+    pension and insurance payments are listed.
+  - >-
+    The FY2022 report gives no accounts, so that year's payments are sorted into categories by payee.
+    More of them may land in "Everything else" than in later years.
+  - >-
+    The newest report covers October 2025 through March 2026, so FY2026 is half a year.
+  - >-
+    The reports cover the Hutto Economic Development Corporation as well as the city. It is a separate
+    nonprofit funded by part of the sales tax. Its lines are marked "Economic Development Corporation".
+  - >-
+    The city's credit-card purchases appear as one monthly payment to JP Morgan Chase, so the stores
+    aren't named.
+
+records_request:
+  name: City of Hutto, Public Information Request
+  url: https://www.huttotx.gov/456/Request-Public-Records
+records_asks:
+  - title: Payroll
+    why: >-
+      The check reports list payroll taxes, pension and insurance payments but not employees'
+      pay, usually a city's largest running cost.
+    ask: >-
+      The City of Hutto's total gross payroll by department for each fiscal year from 2022 through 2026,
+      as totals, not by employee.
+  - title: What FY2022 payments were charged to
+    why: >-
+      From FY2023 the check reports show the account each payment was charged to. The FY2022 report doesn't.
+    ask: >-
+      The City of Hutto's check report for October 1, 2021 through September 30, 2022 with account
+      distributions (account number, account name, item description and distribution amount), in the
+      same format as the FY2023 through FY2026 reports.
+  - title: The city's credit-card purchases
+    why: >-
+      Card purchases are listed only as payments to JP Morgan Chase, about $2.5 million since October 2021.
+    ask: >-
+      The City of Hutto's purchasing-card transactions from October 1, 2021 to the present, with, for each
+      purchase, the date, merchant, amount, department and account charged. This request does not seek
+      card numbers.
+  - title: Wastewater plant contract
+    why: >-
+      Archer Western Construction is the largest payee in these reports, for the South Wastewater
+      Treatment Plant expansion. The reports don't show the contract amount or changes to it.
+    ask: >-
+      The contract, change orders, pay applications and approving council actions for Archer Western
+      Construction's work on the South Wastewater Treatment Plant expansion.

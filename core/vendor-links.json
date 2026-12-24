@@ -21,6 +21,7 @@
       "georgetown": "Lower Colorado River Authority",
       "granbury": "LOWER COLORADO RIVER AUTHORITY",
       "houston": "LOWER COLORADO RIVER AUTHORITY",
+      "hutto": "Lower Colorado River Authority",
       "liberty": "LOWER COLORADO RIVER AUTHORITY",
       "midland": "LOWER COLORADO RIVER AUTHORITY",
       "monahans": "Lower Colorado River Authority",
@@ -83,6 +84,7 @@
       "fort_worth": "TEXAS DEPARTMENT OF TRANSPORTATION",
       "georgetown": "Texas Department Of Transportation",
       "houston": "TEXAS DEPT OF TRANSPORTATION",
+      "hutto": "Texas Department of Transportation",
       "liberty": "TEXAS DEPARTMENT OF TRANSPORTA",
       "lufkin": "TEXAS DEPT OF TRANSPORT",
       "midland": "TEXAS DEPARTMENT OF TRANSPORTATION",
@@ -134,6 +136,7 @@
         "Texas Dept Of Motor Vehicles"
       ],
       "houston": "TEXAS DEPARTMENT OF MOTOR VEHICLES",
+      "hutto": "Texas Department of Motor Vehicles",
       "liberty": "TEXAS DEPARTMENT OF MOTOR VEHI",
       "midland": "TEXAS DEPARTMENT OF MOTOR VEHICLES",
       "monahans": "Texas Dept. of Motor Veh",
@@ -193,6 +196,10 @@
         "STATE COMPTROLLER OF PUBLIC",
         "TEXAS COMPTROLLER OF PUBLIC",
         "TEXAS STATE COMPTROLLER"
+      ],
+      "hutto": [
+        "State Comptroller",
+        "Texas Comptroller of Public Accounts"
       ],
       "liberty": [
         "COMPTROLLER OF PUBLIC ACCOUNTS",
@@ -265,6 +272,7 @@
       "fredericksburg": "Texas Municipal Retirement",
       "georgetown": "Texas Municipal Retirement System",
       "granbury": "TMRS",
+      "hutto": "Texas Municipal Retirement System",
       "monahans": "TMRS",
       "pampa": "TEXAS MUNICIPAL RETIREMENT SYSTEM (TMRS)",
       "pharr": "Texas Municipal Retirement System",
@@ -291,6 +299,7 @@
       "georgetown": "Brazos River Authority",
       "granbury": "BRAZOS RIVER AUTHORITY",
       "houston": "BRAZOS RIVER AUTHORITY",
+      "hutto": "Brazos River Authority",
       "round_rock": "BRAZOS RIVER AUTHORITY",
       "waco": "BRAZOS RIVER AUTHORITY"
     },
@@ -328,6 +337,7 @@
         "TEXAS DEPARTMENT OF PUBLIC SAFETY",
         "TEXAS DEPT OF PUBLIC SAFETY"
       ],
+      "hutto": "Texas Department of Public Safety",
       "midland": "TEXAS DEPARTMENT OF PUBLIC SAFETY",
       "monahans": [
         "Texas Dept. Public Safety",
@@ -426,6 +436,7 @@
         "TEXAS DEPT OF STATE HEALTH",
         "TEXAS DEPT OF STATE HEALTH SERVICES"
       ],
+      "hutto": "Department of State Health Services",
       "liberty": [
         "DEPARTMENT OF STATE HEALTH SER",
         "DSHS",
@@ -505,6 +516,7 @@
         "TCEQ",
         "TEXAS COMMISSION ON ENVIRONMENTAL"
       ],
+      "hutto": "Texas Commission on Environmental Quality",
       "liberty": "TEXAS COMMISSION ON ENVIRONMEN",
       "lufkin": [
         "TCEQ",
@@ -571,6 +583,7 @@
       "fort_worth": "TEXAS WORKFORCE COMMISSION",
       "georgetown": "Texas Workforce Commission",
       "houston": "TEXAS WORKFORCE COMMISSION",
+      "hutto": "Texas Workforce Commission",
       "lufkin": "TEXAS WORKFORCE COMMISS",
       "monahans": "Texas Workforce Commission",
       "new_braunfels": "TX WORKFORCE COMMISSION",
@@ -630,6 +643,7 @@
       "fort_worth": "TEXAS DEPARTMENT OF LICENSING & REGULAT",
       "georgetown": "Texas Department Of Licensing & Regulation",
       "houston": "TEXAS DEPT OF LICENSING & REG",
+      "hutto": "Texas Department of Licensing & Regulation",
       "liberty": "TEXAS DEPARTMENT OF LICENSING",
       "lufkin": "TX DEPT OF LICENSING AN",
       "midland": "TEXAS DEPARTMENT OF LICENSING AND REGULATION",
@@ -719,6 +733,7 @@
       "fort_worth": "TEXAS A&M ENGINEERING EXTENSION SERVICE",
       "georgetown": "Texas A&M Engineering Ext Ser",
       "houston": "TEXAS A&M ENGINEERING EXTENSION",
+      "hutto": "Texas A&M Engineering Extension Service",
       "liberty": [
         "TEEX",
         "TEXAS A&M ENGINEERING EXTENSIO"
@@ -774,6 +789,7 @@
       ],
       "granbury": "MOTOROLA SOLUTIONS",
       "houston": "MOTOROLA SOLUTIONS INC",
+      "hutto": "Motorola Solutions Inc.",
       "liberty": "MOTOROLA SOLUTIONS, INC.",
       "lufkin": "MOTOROLA SOLUTIONS INC",
       "midland": "MOTOROLA SOLUTIONS, INC.",
@@ -828,6 +844,7 @@
         "AXON ENTERPRISE INC",
         "TASER INTERNATIONAL"
       ],
+      "hutto": "Taser International",
       "liberty": "AXON ENTERPRISE, INC",
       "lufkin": "AXON ENTERPRISE, INC",
       "midland": "AXON ENTERPRISE INC",
@@ -887,6 +904,7 @@
       "georgetown": "Tyler Technologies, Inc",
       "granbury": "TYLER TECHNOLOGIES",
       "houston": "TYLER TECHNOLOGIES INC",
+      "hutto": "Tyler Technologies Inc",
       "liberty": "TYLER TECHNOLOGIES, INC",
       "lufkin": "TYLER TECHNOLOGIES, INC",
       "midland": "TYLER TECHNOLOGIES INC",
@@ -917,6 +935,7 @@
       "fort_worth": "INSIGHT PUBLIC SECTOR INC",
       "georgetown": "Insight Public Sector, Inc.",
       "houston": "INSIGHT PUBLIC SECTOR INC",
+      "hutto": "Insight Public Sector, Inc.",
       "new_braunfels": "INSIGHT PUBLIC SECTOR INC",
       "pharr": "INSIGHT PUBLIC SECTOR INC",
       "south_padre_island": "INSIGHT PUBLIC SECTOR INC",
@@ -941,6 +960,7 @@
       "georgetown": "Shi Government Solutions",
       "granbury": "SHI GOVERNMENT INC",
       "houston": "SHI-GOVERNMENT SOLUTIONS INC",
+      "hutto": "SHI-Government Solutions",
       "lufkin": "SHI-GOVERNMENT SOLUTION",
       "midland": "SHI-GOVERNMENT SOLUTIONS, INC",
       "new_braunfels": "SHI GOVERNMENT SOLUTIONS INC",
@@ -978,6 +998,7 @@
       ],
       "granbury": "KIMLEY-HORN & ASSOCIATES, INC",
       "houston": "KIMLEY-HORN AND ASSOCIATES INC",
+      "hutto": "Kimley-Horn and Associates Inc",
       "midland": "KIMLEY-HORN AND ASSOCIATES INC",
       "new_braunfels": "KIMLEY-HORN & ASSOCIATES INC",
       "round_rock": "KIMLEY-HORN AND ASSOCIATES INC",
@@ -1015,6 +1036,7 @@
       "georgetown": "Freese And Nichols Inc",
       "granbury": "FREESE AND NICHOLS, INC",
       "houston": "FREESE AND NICHOLS INC",
+      "hutto": "Freese and Nichols, Inc.",
       "midland": "FREESE AND NICHOLS INC",
       "new_braunfels": "FREESE & NICHOLS INC",
       "pharr": "FREESE AND NICHOLS, INC",
@@ -1043,6 +1065,7 @@
       "georgetown": "Halff Associates Inc",
       "granbury": "HALFF ASSOCIATES INC",
       "houston": "HALFF ASSOCIATES INC",
+      "hutto": "Halff Associates, Inc.",
       "midland": "HALFF ASSOCIATES INC",
       "pharr": "HALFF ASSOCIATES, INC.",
       "round_rock": "HALFF ASSOCIATES INC",
@@ -1074,6 +1097,7 @@
       "fort_worth": "CARAHSOFT TECHNOLOGY CORPORATION",
       "georgetown": "Carahsoft Technology Corporation",
       "houston": "CARAHSOFT TECHNOLOGY CORPORATION",
+      "hutto": "Carahsoft Technology Corporation",
       "midland": "CARAHSOFT TECHNOLOGY CORPORATION",
       "monahans": "Carahsoft Technology Corp.",
       "new_braunfels": "CARAHSOFT TECHNOLOGY CORPORATION",
@@ -1109,6 +1133,7 @@
         "Oncor Electric",
         "Oncor Electric Delivery Company"
       ],
+      "hutto": "Oncor Electric Delivery Company LLC",
       "lufkin": "ONCOR ELECTRIC DELIVERY",
       "midland": "ONCOR ELECTRIC DELIVERY COMPANY LLC",
       "monahans": "Oncor Electric Delivery Co.",
@@ -1125,7 +1150,8 @@
     "excluded": {
       "ONCOR CITIES STEERING COMMITTEE": "Group of cities, not the utility",
       "ONCOR CITIES STEERNG COMMITTEE": "Group of cities, not the utility",
-      "Oncor...#1352": "College Station cuts names to five characters"
+      "Oncor...#1352": "College Station cuts names to five characters",
+      "Oncor Cities Steering Committee": "A coalition of cities that Oncor serves, not the company"
     }
   },
   "Atmos Energy": {
@@ -1162,6 +1188,7 @@
       "fort_worth": "ATMOS ENERGY CORPORATION",
       "fredericksburg": "Atmos Energy",
       "georgetown": "Atmos Energy",
+      "hutto": "Atmos Energy",
       "midland": "ATMOS ENERGY CORPORATION INC & SUBSIDIARIES",
       "pampa": "ATMOS ENERGY",
       "round_rock": "ATMOS ENERGY CORPORATION",
@@ -1274,6 +1301,7 @@
       "fredericksburg": "Silsbee Ford Inc",
       "georgetown": "Silsbee Ford Inc",
       "houston": "SILSBEE FORD INC",
+      "hutto": "Silsbee Ford Inc",
       "lufkin": "SILSBEE FORD INC",
       "monahans": "Silsbee Ford",
       "new_braunfels": "SILSBEE FORD INC",
@@ -1318,6 +1346,7 @@
       "fredericksburg": "Core & Main LP",
       "granbury": "CORE & MAIN LP",
       "houston": "CORE & MAIN LP",
+      "hutto": "Core & Main LP",
       "liberty": "CORE & MAIN LP",
       "lufkin": "CORE & MAIN LP",
       "midland": "CORE & MAIN LP",
@@ -1353,6 +1382,7 @@
       ],
       "granbury": "TEXAS MATERIALS GROUP, INC",
       "houston": "TEXAS MATERIALS GROUP",
+      "hutto": "Texas Materials Group, Inc.",
       "liberty": "TEXAS MATERIALS GROUP, INC",
       "lufkin": "TEXAS MATERIALS GROUP",
       "round_rock": "TEXAS MATERIALS GROUP INC",
@@ -1384,6 +1414,7 @@
       "georgetown": "Granicus Llc",
       "granbury": "GRANICUS, LLC",
       "houston": "GRANICUS LLC",
+      "hutto": "Granicus LLC",
       "lufkin": "GRANICUS INC.",
       "midland": "GRANICUS, LLC",
       "new_braunfels": "GRANICUS INC",
@@ -1445,6 +1476,7 @@
       "georgetown": "Terracon Consultants Inc",
       "granbury": "TERRACON CONSULTANTS INC",
       "houston": "TERRACON CONSULTANTS INC",
+      "hutto": "Terracon Consultants Inc.",
       "midland": "TERRACON CONSULTANTS INC",
       "new_braunfels": "TERRACON CONSULTANTS INC",
       "pharr": "Terracon Consultants, Inc",

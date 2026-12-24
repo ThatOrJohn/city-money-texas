@@ -6,7 +6,7 @@
 
 A budget shows what a city plans to spend. Its payment records show who got paid.
 
-I built City Money Texas to help you explore those records for 31 cities. Independent, built from public records and unaffiliated with any city.
+I built City Money Texas to help you explore those records for 32 cities. Independent, built from public records and unaffiliated with any city.
 
 https://thatorjohn.github.io/city-money-texas/
 

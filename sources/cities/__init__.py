@@ -16,6 +16,7 @@ from sources.cities.fredericksburg import payments as fredericksburg
 from sources.cities.georgetown import payments as georgetown
 from sources.cities.granbury import payments as granbury
 from sources.cities.houston import payments as houston
+from sources.cities.hutto import payments as hutto
 from sources.cities.kerrville import payments as kerrville
 from sources.cities.liberty import payments as liberty
 from sources.cities.lufkin import payments as lufkin
@@ -44,4 +45,4 @@ CITIES = {"round_rock": round_rock, "austin": austin, "houston": houston, "dalla
           "monahans": monahans, "van": van, "pampa": pampa, "belton": belton,
           "south_padre_island": south_padre_island, "troup": troup,
           "desoto": desoto, "lufkin": lufkin, "richwood": richwood,
-          "brady": brady, "pharr": pharr}
+          "brady": brady, "pharr": pharr, "hutto": hutto}

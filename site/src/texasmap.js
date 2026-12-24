@@ -23,7 +23,7 @@ const REGIONS = {
   "East Texas": ["van", "troup", "lufkin"],
   "Central Texas": ["waco", "belton", "college_station"],
   "Hill Country": ["fredericksburg", "kerrville"],
-  Austin: ["austin", "round_rock", "georgetown"],
+  Austin: ["austin", "round_rock", "georgetown", "hutto"],
   "San Antonio": ["san_antonio", "new_braunfels"],
   Houston: ["houston", "liberty", "richwood"],
 };

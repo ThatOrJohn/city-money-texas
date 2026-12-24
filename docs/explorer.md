@@ -38,7 +38,7 @@ See [the roadmap](ROADMAP.md) for payment identity, cross-city aliases, local wo
 
 ## Investigative capabilities (December 2026 snapshot)
 
-Checked against `availability.json` on 2026-12-23. The 22 cities below publish payment lines, so they have payment search, Patterns and month-by-month views. Without payment numbers, Patterns groups lines rather than whole payments. College Station is the only city with invoice equality.
+Checked against `availability.json` on 2026-12-23. The 23 cities below publish payment lines, so they have payment search, Patterns and month-by-month views. Without payment numbers, Patterns groups lines rather than whole payments. College Station is the only city with invoice equality.
 
 | City | Payment numbers | Departments on lines | Descriptions | Council references |
 |---|---|---|---|---|
@@ -51,6 +51,7 @@ Checked against `availability.json` on 2026-12-23. The 22 cities below publish p
 | El Campo | Yes | No | Yes | No |
 | Georgetown | No | Yes | Yes | No |
 | Granbury | Yes | Yes | Yes | No |
+| Hutto | Yes | No | Yes | No |
 | Kerrville | No | No | Yes | No |
 | Liberty | Yes | No | No | No |
 | Lufkin | Yes | No | Yes | No |

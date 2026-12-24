@@ -71,3 +71,5 @@ data/raw/kerrville/*.xlsx
 data/raw/brady/*.xlsx
 # Pharr check registers: name residents and employees, only the cleaned lines.parquet is committed
 data/raw/pharr/*.xlsx
+# Hutto's check reports name residents; only the seeded cache is committed.
+data/raw/hutto/*.xlsx

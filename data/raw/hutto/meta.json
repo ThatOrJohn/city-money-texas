@@ -1,0 +1,55 @@
+{
+ "rows": 48778,
+ "lines": 48721,
+ "total": 545710708.25,
+ "from": "2021-10-01",
+ "to": "2026-03-31",
+ "rules": "774e873e91f80aaf",
+ "files": [
+  {
+   "file": "Check Report 2022.xlsx",
+   "from": "2021-10-01",
+   "to": "2022-09-30",
+   "payments_listed": 2998,
+   "printed_total": 44195330.96,
+   "lines": 6026,
+   "total": 44195330.96
+  },
+  {
+   "file": "11.01.2024_Check Report 10012022-09302023.xlsx",
+   "from": "2022-10-01",
+   "to": "2023-09-30",
+   "payments_listed": 3159,
+   "printed_total": 69311624.81,
+   "lines": 12077,
+   "total": 69311624.81
+  },
+  {
+   "file": "11.01.2024_CheckReport 10012023-09302024.xlsx",
+   "from": "2023-10-01",
+   "to": "2024-09-30",
+   "payments_listed": 3231,
+   "printed_total": 106189698.83,
+   "lines": 12212,
+   "total": 101399176.25
+  },
+  {
+   "file": "Check Report FY25.xlsx",
+   "from": "2024-10-01",
+   "to": "2025-09-30",
+   "payments_listed": 3445,
+   "printed_total": 244152708.28,
+   "lines": 12687,
+   "total": 232739535.03
+  },
+  {
+   "file": "Check Report FY26.xlsx",
+   "from": "2025-10-01",
+   "to": "2026-03-31",
+   "payments_listed": 1625,
+   "printed_total": 98065041.2,
+   "lines": 5719,
+   "total": 98065041.2
+  }
+ ]
+}
