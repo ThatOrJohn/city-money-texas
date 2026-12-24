@@ -1,0 +1,283 @@
+{
+ "rows": 24997,
+ "payments": 23278,
+ "total": 314177683.65,
+ "missing_months": [
+  "2024-08"
+ ],
+ "rules": "c20b7c03d19a02f0",
+ "registers": [
+  {
+   "month": "2024-01",
+   "rows": 682,
+   "total": 9611815.13,
+   "printed_total": null,
+   "payments": 635,
+   "payments_total": 8220014.9
+  },
+  {
+   "month": "2024-02",
+   "rows": 840,
+   "total": 7235970.59,
+   "printed_total": null,
+   "payments": 790,
+   "payments_total": 5838884.62
+  },
+  {
+   "month": "2024-03",
+   "rows": 665,
+   "total": 8476807.63,
+   "printed_total": null,
+   "payments": 621,
+   "payments_total": 7089937.83
+  },
+  {
+   "month": "2024-04",
+   "rows": 775,
+   "total": 5517716.06,
+   "printed_total": null,
+   "payments": 746,
+   "payments_total": 4140982.72
+  },
+  {
+   "month": "2024-05",
+   "rows": 910,
+   "total": 8175711.07,
+   "printed_total": null,
+   "payments": 882,
+   "payments_total": 6761313.43
+  },
+  {
+   "month": "2024-06",
+   "rows": 701,
+   "total": 5769006.48,
+   "printed_total": null,
+   "payments": 671,
+   "payments_total": 4383226.78
+  },
+  {
+   "month": "2024-07",
+   "rows": 635,
+   "total": 7460824.81,
+   "printed_total": null,
+   "payments": 602,
+   "payments_total": 6064345.75
+  },
+  {
+   "month": "2024-09",
+   "rows": 654,
+   "total": 6212056.83,
+   "printed_total": null,
+   "payments": 631,
+   "payments_total": 4835323.49
+  },
+  {
+   "month": "2024-10",
+   "rows": 765,
+   "total": 9803885.69,
+   "printed_total": 9803885.69,
+   "payments": 730,
+   "payments_total": 9756856.83
+  },
+  {
+   "month": "2024-11",
+   "rows": 689,
+   "total": 5987342.48,
+   "printed_total": 5987342.48,
+   "payments": 661,
+   "payments_total": 4109651.18
+  },
+  {
+   "month": "2024-12",
+   "rows": 562,
+   "total": 8173986.11,
+   "printed_total": 8173986.11,
+   "payments": 523,
+   "payments_total": 6372884.56
+  },
+  {
+   "month": "2025-01",
+   "rows": 709,
+   "total": 10622372.0,
+   "printed_total": 10622372.0,
+   "payments": 658,
+   "payments_total": 8847916.34
+  },
+  {
+   "month": "2025-02",
+   "rows": 670,
+   "total": 11191540.23,
+   "printed_total": 11191540.23,
+   "payments": 628,
+   "payments_total": 9381375.43
+  },
+  {
+   "month": "2025-03",
+   "rows": 805,
+   "total": 6693504.3,
+   "printed_total": 6693504.3,
+   "payments": 734,
+   "payments_total": 4895006.47
+  },
+  {
+   "month": "2025-04",
+   "rows": 746,
+   "total": 12753202.36,
+   "printed_total": 12753202.36,
+   "payments": 701,
+   "payments_total": 11013194.03
+  },
+  {
+   "month": "2025-05",
+   "rows": 831,
+   "total": 17256100.88,
+   "printed_total": 17256100.88,
+   "payments": 771,
+   "payments_total": 15487459.68
+  },
+  {
+   "month": "2025-06",
+   "rows": 646,
+   "total": 8581239.54,
+   "printed_total": 8581239.54,
+   "payments": 604,
+   "payments_total": 6814856.47
+  },
+  {
+   "month": "2025-07",
+   "rows": 627,
+   "total": 12254232.14,
+   "printed_total": 12254232.14,
+   "payments": 590,
+   "payments_total": 10483552.9
+  },
+  {
+   "month": "2025-08",
+   "rows": 719,
+   "total": 11180556.37,
+   "printed_total": 11180556.37,
+   "payments": 667,
+   "payments_total": 9416125.63
+  },
+  {
+   "month": "2025-09",
+   "rows": 746,
+   "total": 13902792.55,
+   "printed_total": 13902792.55,
+   "payments": 691,
+   "payments_total": 11990642.39
+  },
+  {
+   "month": "2025-10",
+   "rows": 880,
+   "total": 12416302.35,
+   "printed_total": 12416302.35,
+   "payments": 809,
+   "payments_total": 10319526.11
+  },
+  {
+   "month": "2025-11",
+   "rows": 614,
+   "total": 12490390.16,
+   "printed_total": 12490390.16,
+   "payments": 575,
+   "payments_total": 10507378.19
+  },
+  {
+   "month": "2025-12",
+   "rows": 712,
+   "total": 7665529.48,
+   "printed_total": 7665529.48,
+   "payments": 649,
+   "payments_total": 6300935.98
+  },
+  {
+   "month": "2026-01",
+   "rows": 735,
+   "total": 21898745.59,
+   "printed_total": 21898745.59,
+   "payments": 689,
+   "payments_total": 20734145.11
+  },
+  {
+   "month": "2026-02",
+   "rows": 688,
+   "total": 12307731.31,
+   "printed_total": 12307731.31,
+   "payments": 618,
+   "payments_total": 11143678.26
+  },
+  {
+   "month": "2026-03",
+   "rows": 754,
+   "total": 9836182.73,
+   "printed_total": 9836182.73,
+   "payments": 704,
+   "payments_total": 8673283.48
+  },
+  {
+   "month": "2026-04",
+   "rows": 685,
+   "total": 10493081.86,
+   "printed_total": 10493081.86,
+   "payments": 621,
+   "payments_total": 9120050.57
+  },
+  {
+   "month": "2026-05",
+   "rows": 922,
+   "total": 13456403.48,
+   "printed_total": 13456403.48,
+   "payments": 861,
+   "payments_total": 12284366.63
+  },
+  {
+   "month": "2026-06",
+   "rows": 801,
+   "total": 10554758.62,
+   "printed_total": 10554758.62,
+   "payments": 709,
+   "payments_total": 9353701.16
+  },
+  {
+   "month": "2026-07",
+   "rows": 835,
+   "total": 10070029.16,
+   "printed_total": 10070029.16,
+   "payments": 768,
+   "payments_total": 8906588.93
+  },
+  {
+   "month": "2026-08",
+   "rows": 662,
+   "total": 15748384.42,
+   "printed_total": 15748384.42,
+   "payments": 609,
+   "payments_total": 14405261.54
+  },
+  {
+   "month": "2026-09",
+   "rows": 739,
+   "total": 25335443.38,
+   "printed_total": 25335443.38,
+   "payments": 663,
+   "payments_total": 14877078.6
+  },
+  {
+   "month": "2026-10",
+   "rows": 885,
+   "total": 13712254.6,
+   "printed_total": 13712254.6,
+   "payments": 806,
+   "payments_total": 13670382.33
+  },
+  {
+   "month": "2026-11",
+   "rows": 708,
+   "total": 8284935.81,
+   "printed_total": 8284935.81,
+   "payments": 661,
+   "payments_total": 7977755.33
+  }
+ ]
+}

@@ -764,6 +764,40 @@
    }
   }
  },
+ "pharr": {
+  "beat-85beacd42cbca6d2": {
+   "first": "2026-12-23",
+   "original": {
+    "cents": 332272893,
+    "id": "beat-85beacd42cbca6d2",
+    "kind": "rank",
+    "members": [
+     "NM CONTRACTING, LLC"
+    ],
+    "name": "NM CONTRACTING, LLC",
+    "period": 2026,
+    "previous": 101,
+    "prior": 9056054,
+    "rank": 6
+   }
+  },
+  "beat-d5ec474f0e464525": {
+   "first": "2026-12-23",
+   "original": {
+    "cents": 323994587,
+    "id": "beat-d5ec474f0e464525",
+    "kind": "rank",
+    "members": [
+     "HIDALGO COUNTY IRRIGATION DISTRICT#2"
+    ],
+    "name": "HIDALGO COUNTY IRRIGATION DISTRICT#2",
+    "period": 2026,
+    "previous": 20,
+    "prior": 60639998,
+    "rank": 7
+   }
+  }
+ },
  "richwood": {
   "beat-07904fb71a5701d5": {
    "first": "2026-12-20",

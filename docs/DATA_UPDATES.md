@@ -31,7 +31,7 @@ Each city's `rules.yaml` has an `updates` block that drives this:
 `.github/workflows/refresh.yml` runs on the 15th of each month: `core.build --refresh`, then
 pytest. If the tests pass it commits `data/raw/state`, `data/raw/austin`, `data/raw/houston`,
 `data/raw/dallas`, College Station's `lines.parquet` and `meta.json`, Granbury's and South Padre Island's
-`lines.parquet`, San Antonio's `disbursement_totals.parquet` and `data/raw/refreshed.json`,
+`lines.parquet`, Pharr's `lines.parquet` and `meta.json`, San Antonio's `disbursement_totals.parquet` and `data/raw/refreshed.json`,
 and starts the deploy. It doesn't run the site tests; the deploy redraws the share cards. A failed run means a
 source changed or was revised: look at the failing reconciliation test before changing targets.
 
@@ -44,10 +44,19 @@ source changed or was revised: look at the failing reconciliation test before ch
 | Dallas vendor payments (`x5ih-idh7`) | Three grouped queries | `uv run python -m sources.cities.dallas fetch` |
 | College Station Open Checkbook (`y2v6-fvti` on data.cstx.gov) | Every line from FY2021 on (~650k rows, ~1 minute), cleaned into `lines.parquet` (P-card repeats and shared-invoice copies removed; see the adapter) | `uv run python -m sources.cities.college_station fetch` |
 | Granbury [Check Register](https://granburytx.opengov.com/data/#/20466) | Full register since October 2012. Check the row count, unique IDs and net amount against OpenGov before replacing the cache. Review historical revisions if reconciliation fails. | `uv run python -m core.build --city granbury --refresh` |
+| Pharr [Check Register Listings](https://pharr-tx.gov/government/departments/finance/check-register-listings/) | Every monthly Excel register, read from a temporary folder (about a minute); only the cache without private names is saved | `uv run python -m core.build --city pharr --refresh` |
 | San Antonio [Open Checkbook](https://sanantoniotx.opengov.com/data/#/42542), Check Disbursements report | Monthly totals by payee and service | `uv run python -m core.build --city san_antonio --refresh` |
 | South Padre Island [SPI Checkbook](https://myspi.opengov.com/data/#/26878) | All years, sanitized, with voids and apparent repeats flagged | `uv run python -m core.build --city south_padre_island --refresh` |
 
 New fiscal year for Houston: nothing to do (resources are listed with `package_show`). For each city, add the new year's reconciliation target to the city's test when the year closes.
+
+Pharr's refresh stops with an error if a month is skipped or August 2024 appears (edit `missing_months`
+in its `rules.yaml`), a posted register disappears, a printed total doesn't match or a payment is dated in another
+month. New people are withheld. In months after `reviewed_through`, so is any new payee without a clear
+business name, and descriptions that usually name an employee are left out. Every few months, run `uv run python -m sources.cities.pharr fetch` to
+review them: it prints withheld people paid $5,000 or more (add those paid for work to
+`named_contractors` and organizations to `named_organizations`). Read the new descriptions, move
+`reviewed_through`, then run `seed` again. Move an old file out of `data/raw/pharr/` first if the city revised it.
 
 College Station's fetch stops with an error if two vendors' checks sharing an invoice number
 ever carry different lines: the cleanup assumes identical copies, so look before changing it.

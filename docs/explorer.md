@@ -12,7 +12,7 @@ The overview and Investigate use the same build-time eligibility rules. Tests co
 
 The shared public-line projection in `core/payment_search.py` feeds the existing payee shards and the new fiscal-year search partitions. Each partition includes compact payee and alias entries, signed line amounts, dates, and source-supported fields. The partition directory in the city summary declares which fields exist and which dates each file covers. Withholding remains upstream of public assets. The shared projection also clears descriptions and derived references for hidden labels. Redacted amounts remain null, including in CSV. Check numbers and line identifiers are shown only for sources that publish payment identifiers.
 
-The search landing loads the city summary and directory. On submit or when opening a saved query, a Web Worker requests only the fiscal years overlapping the selected filters, caches decoded records for the tab, and returns one page at a time. The worker builds complete exports from the filtered records. Reference grouping keeps multi-reference lines together to avoid double counting. Reference links search across available years. Twenty-one cities support line search ([table](#investigative-capabilities-december-2026-snapshot)). Austin, Dallas and Houston also support spending-purpose search using a separate `purposes.json` asset. It groups reported amounts by payee, fiscal year and published expense or account labels, with commodity or project detail where available. These groups describe published totals. San Antonio's source report provides monthly totals. The other adapters publish annual aggregate data on this site.
+The search landing loads the city summary and directory. On submit or when opening a saved query, a Web Worker requests only the fiscal years overlapping the selected filters, caches decoded records for the tab, and returns one page at a time. The worker builds complete exports from the filtered records. Reference grouping keeps multi-reference lines together to avoid double counting. Reference links search across available years. Twenty-two cities support line search ([table](#investigative-capabilities-december-2026-snapshot)). Austin, Dallas and Houston also support spending-purpose search using a separate `purposes.json` asset. It groups reported amounts by payee, fiscal year and published expense or account labels, with commodity or project detail where available. These groups describe published totals. San Antonio's source report provides monthly totals. The other adapters publish annual aggregate data on this site.
 
 ## Measurements
 
@@ -38,7 +38,7 @@ See [the roadmap](ROADMAP.md) for payment identity, cross-city aliases, local wo
 
 ## Investigative capabilities (December 2026 snapshot)
 
-Checked against `availability.json` on 2026-12-22. The 21 cities below publish payment lines, so they have payment search, Patterns and month-by-month views. Without payment numbers, Patterns groups lines rather than whole payments. College Station is the only city with invoice equality.
+Checked against `availability.json` on 2026-12-23. The 22 cities below publish payment lines, so they have payment search, Patterns and month-by-month views. Without payment numbers, Patterns groups lines rather than whole payments. College Station is the only city with invoice equality.
 
 | City | Payment numbers | Departments on lines | Descriptions | Council references |
 |---|---|---|---|---|
@@ -57,6 +57,7 @@ Checked against `availability.json` on 2026-12-22. The 21 cities below publish p
 | Monahans | Yes | No | Yes | No |
 | New Braunfels | No | No | Yes | No |
 | Pampa | Yes | No | No | No |
+| Pharr | Yes | No | Yes | No |
 | Richwood | No | No | Yes | No |
 | Round Rock | Yes | No | Yes | Yes |
 | South Padre Island | Yes | No | Yes | No |
