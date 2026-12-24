@@ -57,12 +57,11 @@ New fiscal year for Houston: nothing to do (resources are listed with `package_s
 
 Pharr's refresh stops with an error if a month is skipped or August 2024 appears (edit `missing_months`
 in its `rules.yaml`), a posted register disappears, a printed total doesn't match or a payment is dated in another
-month. New people are withheld. In months after `reviewed_through`, so is any new payee without a clear
-business name, and descriptions that usually name an employee are left out. Every few months, run `uv run python -m sources.cities.pharr fetch` to
-review them: it prints withheld people paid $5,000 or more (add those paid for work to
-`named_contractors` and organizations to `named_organizations`). Read the new descriptions, move
-`reviewed_through`, then run `seed` again. Moving that date also publishes smaller new payees unless their names look like
-a person's, and `fetch` doesn't list those, so look for them in the new registers first. Move an old file out of `data/raw/pharr/` first if the city revised it.
+month. New people are withheld. So is any payee first seen after November 2026 without a clear
+business name, until it's listed. In months after `reviewed_through`, descriptions that usually name an employee are left out. Every few months, run `uv run python -m sources.cities.pharr fetch` to
+review them: it prints every new payee not listed yet, whatever the amount, and withheld people paid $5,000 or more (add those paid for
+work to `named_contractors` and organizations to `named_organizations`; leave private people out, and they stay withheld). Read the new descriptions, move
+`reviewed_through`, then run `seed` again. Moving that date never publishes a payee. Move an old file out of `data/raw/pharr/` first if the city revised it.
 
 College Station's fetch stops with an error if two vendors' checks sharing an invoice number
 ever carry different lines: the cleanup assumes identical copies, so look before changing it.

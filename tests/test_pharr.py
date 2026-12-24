@@ -231,6 +231,29 @@ def test_withheld_surname_on_the_ordinary_word_list(rules):
     assert out["description_raw"].isna().all()
 
 
+def test_moving_the_review_date_publishes_no_payee(rules):
+    lines = made_up_lines(("2099-01-05", "ZYZZWICK", "CATERING"), ("2099-01-05", "ACME PIPE LLC", "PIPE FOR WELL"))
+    out, _ = pharr.withhold(lines, {**rules, "reviewed_through": "2099-01"})
+    assert out["payee_raw"].tolist() == [rules["withheld_individuals"]["unreviewed"], "ACME PIPE LLC"]
+    listed = {**rules, "named_organizations": [*rules["named_organizations"], "ZYZZWICK"]}
+    assert pharr.withhold(lines, listed)[0]["payee_raw"].tolist() == ["ZYZZWICK", "ACME PIPE LLC"]
+
+
+def test_seed_prints_every_new_payee_only_when_asked(rules, tmp_path, capsys):
+    book = openpyxl.Workbook()
+    for row in (["CITY OF PHARR"], ["CHECK REGISTER JANUARY 2099"], list(pharr.HEADER),
+                ["01/05/2099", "1", "POOLED", "ZYZZWICK", "CATERING", 12.5],
+                ["01/05/2099", "2", "POOLED", "ACME PIPE LLC", "PIPE", 9000],
+                [None, None, None, None, "TOTAL", 9012.5]):
+        book.active.append(row)
+    book.save(tmp_path / "2099-01.xlsx")
+    one_month = {**rules, "first_month": "2099-01", "missing_months": []}
+    pharr.seed(tmp_path, one_month)
+    assert capsys.readouterr().out == ""
+    pharr.seed(tmp_path, one_month, show_withheld=True)
+    assert capsys.readouterr().out == "new, not listed: ZYZZWICK $12.50\n"
+
+
 def test_read_payees_and_businesses_stay_named(rules):
     names = ["ZYZZ & QUILL ASSOCIATES", "ZYZZ & QUILL ASSOCIATES", "BOB ZYZZWICK CONSTRUCTION LLC", "ZYZZ PAVING", "VICTOR T RIOS",
              "CITY OF SAN JUAN"]
