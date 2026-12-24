@@ -1,6 +1,6 @@
 # city-money-texas
 
-Plain-language views of how Texas cities' money moves: where it comes from, what was approved or borrowed, and where it actually goes. It covers 31 cities, listed under [City adapters](#city-adapters). Adding a city must stay a matter of writing one adapter, not restructuring.
+Plain-language views of how Texas cities' money moves: where it comes from, what was approved or borrowed, and where it actually goes. It covers 32 cities, listed under [City adapters](#city-adapters). Adding a city must stay a matter of writing one adapter, not restructuring.
 
 **Keeping data current:** [docs/DATA_UPDATES.md](docs/DATA_UPDATES.md) is the one place that
 says which cities update automatically and which need a manual download (where, how to name
@@ -137,6 +137,7 @@ Certificates of interested parties: who controls a company contracting with a go
 | [Georgetown](docs/cities/georgetown.md) | download | payment lines |
 | [Granbury](docs/cities/granbury.md) | automatic | payment lines |
 | [Houston](docs/cities/houston.md) | automatic | yearly totals, searchable by purpose |
+| [Hutto](docs/cities/hutto.md) | download | payment lines |
 | [Kerrville](docs/cities/kerrville.md) | download | payment lines |
 | [Liberty](docs/cities/liberty.md) | download | payment lines |
 | [Lufkin](docs/cities/lufkin.md) | download | payment lines |

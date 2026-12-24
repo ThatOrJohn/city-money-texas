@@ -559,6 +559,40 @@
    }
   }
  },
+ "hutto": {
+  "beat-63f17b579f99bbb7": {
+   "first": "2026-12-23",
+   "original": {
+    "cents": 1177718395,
+    "id": "beat-63f17b579f99bbb7",
+    "kind": "rank",
+    "members": [
+     "McKee Utility Contractors"
+    ],
+    "name": "McKee Utility Contractors",
+    "period": 2025,
+    "previous": null,
+    "prior": null,
+    "rank": 3
+   }
+  },
+  "beat-ab746a3ba3ca57e1": {
+   "first": "2026-12-23",
+   "original": {
+    "cents": 1335105878,
+    "id": "beat-ab746a3ba3ca57e1",
+    "kind": "rank",
+    "members": [
+     "Santa Clara Construction LTD"
+    ],
+    "name": "Santa Clara Construction LTD",
+    "period": 2025,
+    "previous": 384,
+    "prior": 18100,
+    "rank": 2
+   }
+  }
+ },
  "kerrville": {},
  "liberty": {
   "beat-003f1daee05f2878": {
