@@ -2,11 +2,12 @@
 second pass is counted once, and private names never reach the cache."""
 
 import json
+import re
 
 import pandas as pd
 import pytest
 
-from core.categorize import load_rules
+from core.categorize import load_rules, withhold_private
 from core.people import could_be_person
 from sources.cities.richwood import payments as rw
 from tests.conftest import ROOT
@@ -111,15 +112,39 @@ def test_no_residents_names_survive(city, rules):
     names = set(rules["named_organizations"])
     paid = raw[raw["not_payment"].isna() & raw["withheld"].isna()]
     shaped = {n for n in paid["payee_raw"].dropna().unique() if could_be_person(n.upper(), frozenset(names))}
-    assert shaped == set(), sorted(shaped)[:10]
+    shaped |= {n for n in paid["payee_raw"].dropna().unique() if re.match(rw.COUPLE, n.upper())}
+    if shaped:  # a count only: the test log is public
+        pytest.fail(f"{len(shaped)} name-shaped payees are published without review")
     withheld = raw[raw["withheld"].notna()]
     assert len(withheld) > 1_500
     assert withheld["payee_raw"].str.endswith("(names withheld)").all()
     assert withheld["description_raw"].isna().all()
-    # Individuals paid, as found in the registers by hand on 2026-12-20, never appear.
-    text = " ".join(raw["payee_raw"].dropna().unique()) + " " + " ".join(raw["description_raw"].dropna().unique())
-    for name in ("MALONE, DON", "SCHROM, KAREN", "KENNEDY WILLIAMS", "DENTON, STEPHEN", "JACE & AMANDA"):
-        assert name not in text.upper()
+
+
+@pytest.mark.parametrize("payee", ["ZYZZWICK, PAT", "PAT ZYZZWICK", "ZYZZWICK, PAT & QUILL"])
+def test_people_are_withheld(rules, payee):
+    """Made-up names, in the shapes the registers use."""
+    line = pd.DataFrame([{"payee_raw": payee, "description_raw": "SUPPLIES", "amount": 10.0}])
+    _, withheld = withhold_private(line, rules)
+    assert withheld.notna().all() or re.match(rw.COUPLE, payee)
+
+
+@pytest.mark.skipif(not (RAW / "FY24-Check-Register.xlsx").exists(),
+                    reason="the registers name residents, so they are saved by hand and not committed")
+def test_no_person_in_the_registers_reaches_the_cache(rules):
+    """Every person-shaped payee in the saved registers, not a list of names: this file is public."""
+    organizations = frozenset(rules["named_organizations"])
+    listed = {n.upper() for file, fy in rules["files"].items()
+              for n in rw.read_workbook(RAW / file, fy)[0]["payee_raw"].dropna().unique()}
+    # Shorter spellings of organizations that are published under a longer name.
+    organizations |= {"COMPTROLLER OF PUBLIC ACCOUNTS", "POLICE AND SHERIFFS PRESS", "GULF FENCE", "BLUE BOOK"}
+    people = {n for n in listed if could_be_person(n, organizations) or re.match(rw.COUPLE, n)}
+    assert len(people) > 500
+    raw = pd.read_parquet(RAW / "lines.parquet")
+    published = {t.upper() for c in ("payee_raw", "description_raw") for t in raw[c].dropna().unique()}
+    found = sum(any(n in t for t in published) for n in people)
+    if found:  # a count only: never print the names
+        pytest.fail(f"{found} people named in the registers appear in the cache")
 
 
 def test_descriptions_are_only_generic_words(city):
