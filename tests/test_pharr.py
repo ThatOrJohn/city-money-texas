@@ -233,10 +233,22 @@ def test_withheld_surname_on_the_ordinary_word_list(rules):
 
 def test_moving_the_review_date_publishes_no_payee(rules):
     lines = made_up_lines(("2099-01-05", "ZYZZWICK", "CATERING"), ("2099-01-05", "ACME PIPE LLC", "PIPE FOR WELL"))
+    cake = made_up_lines(*[(day, "ACME PIPE LLC", "CAKE - ZYZZWICK") for day in ("2099-01-05", "2099-02-05")])
+    out, _ = pharr.withhold(pd.concat([lines, cake], ignore_index=True), {**rules, "reviewed_through": "2099-01"})
+    assert out["description_raw"].fillna("").tolist() == ["", "PIPE FOR WELL", "", ""]
     out, _ = pharr.withhold(lines, {**rules, "reviewed_through": "2099-01"})
     assert out["payee_raw"].tolist() == [rules["withheld_individuals"]["unreviewed"], "ACME PIPE LLC"]
     listed = {**rules, "named_organizations": [*rules["named_organizations"], "ZYZZWICK"]}
     assert pharr.withhold(lines, listed)[0]["payee_raw"].tolist() == ["ZYZZWICK", "ACME PIPE LLC"]
+
+
+@pytest.mark.parametrize("payee", ["ROBERT ZYZZWICK", "ZYZZWICK, ROBERT", "ZYZZWICK"])
+def test_withheld_names_stay_out_of_descriptions_after_the_review_date_moves(rules, payee):
+    out, _ = pharr.withhold(made_up_lines(
+        ("2099-01-05", payee, "CATERING"), ("2099-01-05", "ACME PIPE LLC", "CAKE - ZYZZWICK"),
+        ("2099-02-05", "ACME PIPE LLC", "CAKE - ZYZZWICK"), ("2099-02-05", "ACME PIPE LLC", "PIPE FOR WELL")),
+        {**rules, "reviewed_through": "2099-01"})
+    assert out["description_raw"].fillna("").tolist() == ["", "", "", "PIPE FOR WELL"]
 
 
 def test_seed_prints_every_new_payee_only_when_asked(rules, tmp_path, capsys):
