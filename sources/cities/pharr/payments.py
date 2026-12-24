@@ -206,12 +206,16 @@ AMBIGUOUS = re.compile(r"\b(FORD|LAW|INN|DODGE|ESTATE|TRUST|STATE|FUND|BANK|CHUR
                        r"SCHOOL|COLLEGE|CENTER|TITLE|HOMES|SALES|PARTS|TOOLS|SHOES|FLOWERS|HEALTH|MEDICAL|PROGRAM|PC|DO)\b")
 
 
+def has_given_name(plain: str) -> bool:
+    return not _names("given_names.txt").isdisjoint(re.findall(r"[A-Z]{2,}", plain))
+
+
 def is_clearly_business(plain: str) -> bool:
     """A legal form (LLC), a public body, or an unambiguous business word with no common given name."""
     if LEGAL_FORM.search(plain) or PUBLIC_BODY.search(plain):
         return True
     return (_NOT_A_PERSON.search(AMBIGUOUS.sub(" ", plain)) is not None
-            and not set(re.findall(r"[A-Z]{3,}", plain)) & _names("given_names.txt"))
+            and not has_given_name(plain))
 
 
 def is_individual(name: object, organizations: frozenset[str]) -> bool:
@@ -320,11 +324,15 @@ def withhold(df: pd.DataFrame, rules: dict[str, Any]) -> tuple[pd.DataFrame, pd.
     label = label.fillna(by_rule.astype("object"))
     # In those registers, lines that usually name an employee also lose their description.
     out.loc[unread & text.str.contains(rules["description_names"]["attended"], regex=True), "description_raw"] = None
-    # So does any line with a word from a payee withheld in them ("CAKE FOR ZYZZWICK"), unless the
-    # word is common in descriptions already read and isn't one of the withheld people's names.
-    surnames = {w for p in people for w in re.findall(r"[A-Z]{3,}", p)[1:]}
+    # So does any line with a word from a payee withheld in them ("CAKE FOR ZYZZWICK"). Words from
+    # descriptions already read are ordinary only if the payee has no given name ("ZYZZ REPAIR").
+    held_back = {HELD_CASH.sub("", p).strip(" -") for p in plain[unread & label.notna()].unique()} - {""}
+    persons = {p for p in held_back if p in people or has_given_name(p)}
+    people |= persons
     seen = {w for t in text[~unread].unique() for w in re.findall(r"[A-Z]{3,}", _fold(t))}
-    private = {w for p in plain[unread & label.notna()].unique() for w in re.findall(r"[A-Z]{3,}", p)} - (seen - surnames)
+    ordinary = set(rules["description_names"]["not_given_names"])
+    private = ({w for p in persons for w in re.findall(r"[A-Z]{3,}", p)} - ordinary
+               | {w for p in held_back - persons for w in re.findall(r"[A-Z]{3,}", p)} - seen)
     if private:
         named = text.map(lambda t: not private.isdisjoint(re.findall(r"[A-Z]{3,}", _fold(t)))).astype(bool)
         out.loc[unread & named, "description_raw"] = None
