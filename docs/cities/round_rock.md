@@ -5,6 +5,7 @@
 - Round Rock's fiscal year runs Oct 1 – Sep 30 (FY26 = Oct 2025 – Sep 2026).
 - Layout: title in row 1, blank row 2, headers in row 3: `Check #`, `Check Date`, `Line Amount`, `Vendor`, `Description`. Some files have a stray 6th empty column. Read the first sheet with more than 5 rows; some workbooks have an extra one-cell sheet named `Acerno_Cache_XXXXX`.
 - One check can span many lines. `Check #` + line order identifies a line.
+- Why it's a manual download (checked 2026-12-09): the finance page can be fetched (no blocking), but it doesn't link the FY2026 annual file, and its newest monthly file is Feb 2026, so an automated fetch would be unreliable. Save new files into `data/raw/round_rock/` and list them in `rules.yaml`.
 
 Known issues (handle explicitly and cover with tests):
 1. **Monthly files duplicate the FY26 annual file exactly.** Use annual files only. Monthly files are useful only as a cross-check.

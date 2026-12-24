@@ -37,6 +37,10 @@ Revisit a small set of statewide examples for visitors who want to browse once C
 - Add persistent source-native line keys where available. Consider IndexedDB for investigations larger than browser storage and file limits.
 - Verify signed agreements, scopes, approved changes, retainage and funding splits. Add authorization comparisons only after reconciling the entire payment history. Review optional sources independently of the register pipeline.
 
+## Not planned yet
+
+Left out of the first milestone (finished 2026-12-09: Round Rock's payments, sales tax, debt, gaps panel and payee search, live on GitHub Pages) and not picked up since: council agenda scraping, budget PDFs, individual salaries and property appraisal data. A statewide-format `approvals` table (`jurisdiction`, `resolution_ref`, `date`, `title`, `approved_amount`) was sketched for council approvals but not built.
+
 ## Feature ideas
 
 The [original six moonshots](moonshots.md) include a Round Rock pilot pairing dated aerial imagery with project payments. City Receipt and Vendor Universe have shipped alongside Automated City Beat. Future rules could cover large changes, first appearances across cities and newly available records.

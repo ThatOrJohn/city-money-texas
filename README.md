@@ -106,7 +106,7 @@ tests/                pytest
 docs/                 guidance, with source notes for each city in docs/cities/
 ```
 
-Adding a city means writing one adapter (`load_city`, returning `core.totals.CityPayments`) and one `rules.yaml` under `sources/cities/`, registering it in `sources/cities/__init__.py`, and writing its source notes in `docs/cities/<city>.md`.
+Adding a city means writing one adapter (`load_city`, returning `core.totals.CityPayments`) and one `rules.yaml` under `sources/cities/`, registering it in `sources/cities/__init__.py`, and writing its source notes in `docs/cities/<city>.md`. See [Adding a city](docs/adding-a-city.md) for the full checklist.
 
 ## Investigating city payments
 

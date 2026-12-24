@@ -2,6 +2,16 @@
 
 The build publishes city summaries, a compact coverage directory, sparse annual payee histories and searchable payment lines. All assets are static JSON under `data/` and all routes work under the GitHub Pages project path.
 
+## Rules when changing these tools
+
+- Keep the decoded `dayIndex` assigned before filtering in both public layouts.
+- The worker groups priced public records in cents. Preserve the anonymous exclusions and the distinction between a line and a whole payment.
+- Invoice equality is opt-in per city and local to one payee. Never serialize free-form document references as invoices.
+- `core.vendors` reads the public investigation allowlist plus reviewed names from the public payee table. Registry joins require city and exact name, with a reason and source; see [Reviewing names](vendors.md#reviewing-names).
+- Keep optional council documents separate from payment partitions, and verify action dates before adding events ([projects.md](projects.md)).
+- Changes to data saved in the browser ([Workspace](workspace.md), [Watchlist](watchlist.md), [trails](trails.md)) require version validation and a migration path.
+- Exercise navigation and print as well as pytest, the site tests and the production build.
+
 ## Annual investigation
 
 `investigation.json` stores net cents by payee, fiscal year and attributable category. A recorded zero has a row. A missing row contributes zero to arithmetic only when the fiscal period is complete and comparable, and the table still labels it as absent. First observed checks the entire ingested history, including partial years, and applies a minimum count of earlier complete years. Percent change needs a positive baseline. The default comparison follows the city's fiscal calendar and any published comparison floor. For Amarillo, comparisons involving category filters start in FY2026 because the register format changed during FY2025.
