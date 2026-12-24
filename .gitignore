@@ -69,3 +69,5 @@ data/raw/troup/*.xlsx
 data/raw/kerrville/*.xlsx
 # Brady check registers: name residents, only the cleaned lines.parquet is committed
 data/raw/brady/*.xlsx
+# Pharr check registers: name residents and employees, only the cleaned lines.parquet is committed
+data/raw/pharr/*.xlsx

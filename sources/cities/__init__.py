@@ -23,6 +23,7 @@ from sources.cities.midland import payments as midland
 from sources.cities.monahans import payments as monahans
 from sources.cities.new_braunfels import payments as new_braunfels
 from sources.cities.pampa import payments as pampa
+from sources.cities.pharr import payments as pharr
 from sources.cities.richwood import payments as richwood
 from sources.cities.round_rock import payments as round_rock
 from sources.cities.san_antonio import payments as san_antonio
@@ -43,4 +44,4 @@ CITIES = {"round_rock": round_rock, "austin": austin, "houston": houston, "dalla
           "monahans": monahans, "van": van, "pampa": pampa, "belton": belton,
           "south_padre_island": south_padre_island, "troup": troup,
           "desoto": desoto, "lufkin": lufkin, "richwood": richwood,
-          "brady": brady}
+          "brady": brady, "pharr": pharr}

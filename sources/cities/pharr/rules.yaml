@@ -1,0 +1,602 @@
+# Pharr: city-specific knowledge used by the adapter and core/categorize.py.
+jurisdiction: pharr
+display_name: Pharr
+search_example: IOC Company
+# Where the city sits on the site's Texas map (city hall), and which side of the dot to try first.
+map: {lon: -98.1836, lat: 26.1948, label: left}
+fiscal_year_start_month: 10   # contracts are described by "FY 25-26", October to September
+compare_from: 2025            # first complete year: registers start in January 2024 and August 2024 is missing
+
+source:
+  name: City of Pharr, Check Register Listings
+  url: https://pharr-tx.gov/government/departments/finance/check-register-listings/
+  records: check registers
+  payee_field: RECIPIENT
+
+# How these records are updated (automatic: the monthly refresh workflow; script: run the
+# adapter's fetch command; download: save the files by hand, then seed) and, unless
+# automatic, the day they were last retrieved. Steps: docs/DATA_UPDATES.md.
+updates:
+  method: automatic
+
+# The months are read from the city's page. It lists August 2024 without a file.
+first_month: "2024-01"
+missing_months: ["2024-08"]
+# Last register whose names and descriptions were read by hand. In later ones, descriptions that
+# usually name an employee (training, licenses, memberships) are left out until this is moved.
+reviewed_through: "2026-11"
+
+# The register's spellings of its bank accounts.
+fund_aliases:
+  PAYROLL FUND: PAYROLL
+  PAYRROLL: PAYROLL
+  PD-21: PD 21
+# These number their checks in their own series, which overlaps the block grant account's.
+separate_check_numbers: [HCRMA]
+
+# Money that stays with the city: left out of payments, counted in the gaps panel.
+own_transfers:
+  - name: Transfers between the city's own funds
+    payee_equals: ["CITY OF PHARR POOLED CASH"]
+    note: >-
+      Bridge tolls moved to the general fund are the largest part. What the money was then spent on is
+      listed and counted.
+  - name: The city's own water bills and other payments to itself
+    payee_equals: ["CITY OF PHARR", "CITY OF PHARR - WATER FUND", "CITY OF PHARR WATER FUND", "CITY OF PHARR-WATER FUND"]
+    note: >-
+      Pharr runs its own water utility and bills its own buildings. This also includes what the Regional
+      Mobility Authority pays the city.
+
+coverage: >-
+  Includes payments to vendors, construction, payroll taxes, some pension contributions, and the bills of
+  the Pharr Economic Development Corporation, the Chamber of Commerce and the Hidalgo County Regional
+  Mobility Authority. Leaves out employees' take-home pay, and lists no bond payments.
+# What these records include, for the reading guide's table (site/guide.html#coverage):
+# true, false or partial, optionally with a note (partial needs one). Keep in line with
+# `coverage`; tests/test_records_include.py checks both against the published payees.
+records_include:
+  payroll: {value: false, note: "Payroll taxes and deductions are listed, but not take-home pay"}
+  pensions: {value: partial, note: "Retirement system payments are listed in only some months"}
+  bonds: {value: false, note: "Leases and equipment loans are listed, but no bond payments"}
+  purpose: {value: true, note: "A short description and bank account on each line"}
+
+category_basis: >-
+  Each line has a bank account and a short description but no department or ledger account, so
+  payments are sorted by payee and by words in the description.
+
+# ---------- Private people ----------
+# Payees shaped like a person's name are withheld unless listed under named_contractors,
+# elected_officials or named_organizations (payments.py, withhold). First matching label wins.
+withheld_individuals:
+  held_cash: Petty cash and change funds held by employees (names withheld)
+  # Withheld even for a listed contractor.
+  always: 'REFUND|JUROR|PER ?-?DIEM|MILEAGE|TUITION|SCHOLARSHIP|VICTIM'
+  labels:
+    - name: Refunds to individuals (names withheld)
+      pattern: 'REFUND|OVERPAYMENT|UNABLE TO (?:ATTEND|PARTICIPATE)|NOT ENOUGH PARTICIPANTS'
+    - name: Travel, training and reimbursements (names withheld)
+      pattern: >-
+        PER ?-?DIEM|REIMB|TRAVEL|MILEAGE|CONF\b|CONFERENCE|TRAINING|SEMINAR|WORKSHOP|ACADEMY|DEPLOY|TUITION|SUMMIT|EXPO\b|PRODUCE SHOW|LICENSE|MEETING|SCHOOL|CONGRESS|SYMPOSIUM
+    - name: Sports officials (names withheld)
+      pattern: 'OFFICIAL|OFFICAL|UMPIRE|REFEREE'
+    - name: Other payments to individuals (names withheld)
+
+# Individuals paid for contract work, kept by name. Read by hand on 2026-12-23: name-shaped payees
+# paid $5,000 or more for work or a business incentive, not aid, land, refunds or travel. New ones
+# are withheld until added here.
+named_contractors:
+  - ROLANDO MARTINEZ JR
+  - RICARDO RODRIGUEZ III
+  - SUZANNE KEATHLEY JOHNSON
+  - ROBERTO JAVIER SALINAS
+  - VICTOR T RIOS
+  - EZEQUIEL GONZALEZ
+  - JAIME JERRY MUNOZ
+  - RAUL CONDE
+  - ALFREDO RAMOS
+  - ALEXIS GARZA
+  - ALBERTO MORENO JR
+  - LARRY KOSLOSKE
+  - JOEL GAITAN
+  - NEIL BARRACLOUGH
+  - ELIAS ENRIQUEZ
+  - YVONNE V. VALDEZ
+  - TATE MACGREGOR
+  - STEPHEN HOFMANN
+  - ELIZA D ALVARADO
+  - EDNA ELIZABETH SANCHEZ
+  - RICARDO B MALDONADO
+  - RICARDO B. MALDONADO
+  - MERCEDES MATA DE GUILLEN
+  - MERCEDES MATA-GUILLEN
+  - REYNALDO SALINAS
+  - MARIA RIVERA
+  - JOSE LUIS ARANDA PUENTE
+  - GUADALUPE ALVARADO
+  - JAVIER HINOJOSA
+  - STEVEN P EGAN
+  - STEVEN P. EGAN
+  - RUBEN R ESCOBAR
+  - MARIA DEL CARMEN ALVAREZ
+  - ERIC GALVAN
+  - GABRIELA CAVAZOS
+  - DAVID STOKES
+  - BLANCA GARZA
+  - EDWARDO GARZA
+  - JOSE A VILLARREAL
+  - JOSE A VILLAREAL
+  - CYNTHIA M GARCIA
+  - GERARDO PEREZ
+  - DR RAUL BARREDA
+  - DR. RAUL BARREDA
+  - RAUL BARREDA JR
+  - ARACELY CANTU
+  - RAY CANO
+  - VALENTIN GARCIA
+  - ISRAEL OCANAS RODRIGUEZ
+  - RAUL MARIN
+  - RAUL O MARIN
+  - REYNALDO ESTRADA JR
+  - ADRIAN WEBB
+  - JOSE ANGEL GARZA
+  - SUSAN PUENTE
+  - EFRAIN MARTINEZ
+  - JAIME GUEVARA VILLARREAL
+  - JUAN HIDALGO
+  - JESUS CAVAZOS
+  - MONICA CURIEL
+  - RONALDO MUNOZ
+  - HECTOR SERNA
+  - LIZA MARIE GARCIA
+  - JOSE RAUL MARTINEZ JR
+  - JENNIFER ROSE MARTINEZ
+  - MIGUEL ANGEL SALINAS JR
+  - MARIO RODRIGUEZ
+  - MARY ANN PERALEZ
+  - ALBERT GARZA
+  - ALEX G DEL FIERRO
+  - SAMUEL R GARZA
+  - JESUS ROJAS
+  - GABRIEL LOZANO III
+  - LINO LUNA
+  - RICARDO VILLA
+  - RAUL R RIVAS RIVERA
+  - JUAN CISASI
+  - KARINA R HERRERA
+  - JOSE PARDO
+  - JACINTO CANO
+  - MICA ALEN LUNT
+  - HOMERO VILLARREAL JR.
+  - RUBEN ROSALES JR
+  - ELIAS GUTIERREZ
+  - JULIO ALBERTO HERNANDEZ
+  - ABIAN CANTU
+  - RUBEN MEDINA
+  - MARIO TORRES
+  - STEVEN LOUIS ANDERSON
+  - ROSENDO RODRIGUEZ
+  - WILLIAM C BAGGETT
+  - YOLANDA R CANTU
+  - ROGELIO PEREZ
+  - LAUREN CORZINE
+  - REBECCA MUNOZ
+  - JOSE A ABARCA PEREZ
+  - CIRILO A MENDOZA
+  - DUNCAN WOOD
+  - ARTURO SIERRA
+  - PEDRO GONZALEZ
+  - MIRIAM ROSADO
+  - ALFREDO VILLARREAL
+  - JOSE P ESCAMILLA
+  - JOHN L KING
+  - GUILLERMO CALDERON
+  - MICHAEL D MOORE
+  - MIRANDA LUTZOW
+  - MARIA FERNANDA CHAVEZ
+  - OMAR F. MOLINA
+  - SERGIO REYES
+  - ELVIA GARZA
+  - EDUARDO JESUS GARCIA
+  - JUAN QUINTERO
+  - JUAN CARLOS GRACIA
+  - OSCAR MARTINEZ
+  - JULIAN AYALA CHAVEZ
+  - JUAN D GARZA
+  - CARLOS ALBERTO GUTIERREZ GARCIA
+  - MILTON LOUIS GONZALEZ
+  - GEORGE J VILLEGAS JR
+  - FRANCISCO ARROYO
+  - ADALBERTO RODRIGUEZ
+  - LAURA CANTU
+  - GENEVA FLORES
+  - SERGIO A AGUILAR
+  - DAVID S WOODS
+  - IRMA CISNEROS
+  - JOSE ALEJANDRO INFANTE MONTALVO
+  - JAIME OZUNA
+  - JAVIER CORONADO
+  - ROGELIO AREVALO
+  - ABEL ALVAREZ
+  - OSCAR RODRIGUEZ
+  - ANTONIO GONZALEZ III
+  - LAWRENCE R DI CAMILLO
+  - KENNETH L MCMEANS
+  - PEDRO MARTINEZ
+  - BENITO CANO
+  - LINO LINA
+  - AURORA PERALES
+  - ORALIA LEAL
+  - VALERIA MONCADA
+  - CYNTHIA BENITEZ
+  - PATRICIA A RIGNEY
+  - ARTEMIO SAENZ
+  - ALMA REGIS
+  - CLYDE GORDON
+  - DANIEL E DEYEAR
+  - HUGO A MARTINEZ SANCHEZ
+  - JESSICA SALAZAR MCBRIDE   # "cultural arts initiative"; decided with the user on 2026-12-23
+
+# Mayor and commissioners (https://pharr-tx.gov/government/mayor-and-city-commissioners/, read
+# 2026-12-23): their travel stays public.
+elected_officials: [AMBROSIO HERNANDEZ, MICHAEL PACHECO, ROBERTO CARRILLO, ROBERT CARRILLO, RAMIRO CABALLERO,
+                    DANIEL CHAVEZ, RICARDO MEDINA, ITZA FLORES]
+
+# Name-shaped payees that are organizations (read by hand on 2026-12-23).
+named_organizations:
+  - UNITED STATES TREASURY
+  - KM INTERNATIONAL
+  - TX CHILD SUPPORT SDU
+  - "BEST BUY STORES, L.P."
+  - SOUTHERN COMPUTER WAREHOUSE
+  - CAPITAL ONE PUBLIC FUNDING
+  - AMCHEM INCORPORATED
+  - TML INTERGOVERNMENTAL RISK POOL
+  - SMARTCOM TELEPHONE
+  - CAXCAN SA DE CV
+  - VERIZON WIRELESS
+  - MUTUAL OF OMAHA
+  - T MOBILE
+  - AMERICAN SENTINEL
+  - AMERICAN FENCE
+  - PAVEMENT MARKINGS
+  - INFO TECH
+  - LOPEZ LAWN MAINTENANCE
+  - CARMEN'S CATERING
+  - CROWDLED BV
+  - PATHFINDER PUBLIC AFFAIRS
+  - TOGIVE INTERNATIONAL
+  - RIO GRANDE VALLEY PARTNERSHIP
+  - PHARR COMMUNITY THEATHER
+  - ADIDAS AMERICA
+  - GLOBAL AMCHEM INCORPORATED
+  - UTRGV ATHLETICS
+  - LRGVDC-AREA ON AGING
+  - BEACH WATERPARK
+  - PHARR PROFESSIONAL
+  - FISHING FOR HOPE
+  - WEBSEDGE LIMITED
+  - PRIORITY DISPATCH
+  - CBS BURTON
+  - UPPER VALLEY MAIL SERV.
+  - TERMO INTERNATIONAL PRODUCTIONS
+  - MCALLEN HYDRAULICS
+  - COLONIAL LIFE
+  - MCALLEN INTERNATIONAL MUSEUM
+  - TEAM MARIO
+  - MCALLEN HOSPITALS L.P.
+  - ENDURANCE SPLITS
+  - LIDHAR DEVELOPMENT
+  - RIO PAINTS
+  - METRO FIRE
+  - AVE FRONTERA
+  - NATIONAL LEAGUE OF CITIES
+  - MARAL DRILLING
+  - MONTGOMERY MORGAN
+  - RIO GRANDE GUARDIAN
+  - CAMCO WHEEL AND AXLE
+  - THE MONITOR
+  - HOLT CAT
+  - WINDSHIELDS XPRESS
+  - ALERT-ALL CORPORATIONS
+  - RABA KISTNER
+  - KINNEY BONDED WAREHOUSE
+  - UPPER VALLEY MATERIALS
+  - ENVIRONMENTAL RESOURCE ASSOCIATES
+  - CONNECT HUMANITY
+  - IDEA PUBLIC SCHOOLS
+  - IDEA PUBLIC SCHOOOLS
+  - GUMDROP BOOKS
+  - SILVER RIBBON COMMUNITY PARTNER
+  - PHARR ECONOMIC DEVELOPMENT COPORATION II
+  - REGION ONE EDUCATION
+  - BORDER TRADE ALLIANCE
+  - VAMOS SCHOLARS
+  - RGV METAL BARNS
+  - TUBE PRO INCORPORATED
+  - RGV PONY BASEBALL
+  - A FAST DELIVERY
+  - YAQUI ANIMAL RESCUE
+  - SALINAS REPAIRS
+  - SECURITY INTERNATIONAL
+  - FOREMOST PROMOTIONS
+  - VILLAGE IN THE VALLEY
+  - DESIGNS THAT COMPUTE
+  - VALERO FLEET
+  - RODCO STEEL DISTRIBUTORS
+  - VAMOS GOLF CUP TOURNAMENT
+  - NDS LEASING
+  - EPIC SPORTS
+  - MB GRAPHICS
+  - INFINITY GRAPHIX
+  - FERRO BLOCK II
+  - AIM MEDIA
+  - LEGAL SHIELD
+  - ROTARY INTERNATIONAL
+  - ANGELS OF LOVE
+  - TEACH FOR AMERICA
+  - ALTERNATE FORCE
+  - CULLIGAN WATER OF RGV
+  - ACI SAN ANTONIO CHAPTER
+  - PHARR POLICE
+  - ASOCIACION DE EMPRESARIOS MEXICANOS
+  - CUMMINS SOUTHERN PLAINS
+  - RICK'S QUICK STOP
+  - WASTE MANG.OF SOUTH TX
+  - MEZA'S PAINT SPRAYER PART
+  - OLD DOMINION BRUSH
+  - RGV PARTNERSHIP
+  - BEATTY NAVARRE STRAMA
+  - DURAN'S AIR CONDITION
+  - SUGARS MASCOT COSTUMES
+  - ON THE GRILL
+  - MCALLEN STAINED GLASS
+  - PENA DESIGNS
+  - IRRIGATION MART
+  - DAILEY WELLS COMMUNICATIONS
+  - AB EVENT PRODUCTIONS
+  - VALLEY VIEW I.S.D
+  - MCALLEN KNIGHTS RUGBY
+  - SUPERIOR ALARMS
+  - SYMBOL ARTS
+  - RGV HR CONSORTIUM
+  - THE SALVATION ARMY
+  - NIEVE MEXICANA KIKIRIBU
+  - SERVPRO OF MCALLEN
+  - CANTU'S SPECIAL EVENTS
+  - WYLIE SPRAYERS
+  - GOLF CART CROSSING
+  - ESPARZA PEST CONTROL
+  - PRESTIGE FLAG
+  - EMERGENCY TRAINING ALLIANCE BOARD
+  - MATT'S BUILDING MATERIALS
+  - A CLEAN PORTOCO
+  - JEAN'S RESTAURANT
+  - SONIC DRIVE IN
+  - RGV VALET PARKING
+  - ALL VALLEY RESTAURANT
+  - MCALLEN PEST CONTROL
+  - DHS SECURITY
+  - SWANNIES GOLF APPAREL
+  - EPOCH EYEWEAR
+  - COMPTROLLER OF PUBLIC ACCOUNTS
+  - ICMA MEMBERSHIP
+  - EL PATO MEXICAN FOOD
+  - BLUE BELL CREAMERIES L.P.
+  - OIL CAN HARRY'S
+  - MCALLEN PUBLIC LIBRARY
+  - HEARTS DELIGHT FLORAL DESIGNS
+  - PETER PIPER PIZZA
+  - MY RIVAL GEAR
+  - JUNIOR LIBRARY GUILD
+  - BUD GRIFFIN CUSTOMER SUPPORT
+  - BEN E. KEITH - SAN ANTONIO
+
+# Names inside other payees' descriptions become [name] (payments.py, scrub_descriptions).
+description_names:
+  # Common given names that are ordinary words, places or parts of business names here.
+  not_given_names: [APRIL, MAY, JUNE, AUGUST, SEPTEMBER, JAN, JANUARY, EASTER, SUMMER, SPRING, WINTER, SEASON, SUNDAY,
+                    ADA, AUSTIN, HOUSTON, CHRISTI, ANTONIO, DEL, DIA, DOT, EVE, FANNY, GALA, GRANT, HARMONY, HOPE, ILA, IRVING,
+                    GARLAND, JACK, JETTA, JUNIOR, KIT, LADY, LANE, LIBERTY, LIEN, LIN, LOAN, LONG, LUZ, MAC, MAN, MARK, MAX,
+                    MISS, MOON, NENA, ODESSA, PAGE, POLLY, ROD, ROYAL, SALLY, SANTA, SANTOS, SCOTTY, SOL, STAR, TIERRA, TRAN, VIDA,
+                    BEE, BELL, BILL, CHAS, CLAY, DIAMOND, MERCEDES, TYLER, ALTON, ELDORA, JACKSON, KELLY, CLARK, GLORIA,
+                    DESTINY, ROCKY, GOLDEN, ROSE, HAND, WILL, FAITH, ANGEL, PORT, MA, SU, SEE, SO, AN, IN, HA, NIEVES, DAILY,
+                    MISSION, VALLEY, BOOKER, DALLAS, DENVER, PHOENIX, ORLANDO, LAREDO, TEXAS, GENERAL, KEY, PARTS, SHERRI, AMBER, EBONY]
+  # Parks, streets, brands, performers and lawsuits' law firms that contain a given name or surname.
+  ordinary_phrases: [ALLEN WILLIAM, ALLEN & WILLIAM, ALAN & WILLIAM, ARNOLD WILLIAM, ARNOLD PARK, AUDIE MURPHY, WILLIAM PARK, WILLIAM PARKS,
+                     DORA GARZA, GABRIELA AVE, JOHN DEERE, JORDAN JOHNSON, JOSE PEPE, JOSEPH DIBERNARDO, LORE GARCIA, LORE PARK,
+                     LORENZO PARK, MALCOM BALDRIGE, MICHAEL PACHECHO, MIKE MYERS, VICTOR GARCIA, VICTOR GARCI,
+                     GUADALUPE CEMETARY, BERT ODGEN, RED WING, BRAXTON KEITH, CODY COLORING, DINO ACADEMY, VIVA FRESH, VIVA FRES,
+                     FOREST SERVICE, SAN MARCOS, ST MARIE, ST. ANNE, STEVE LN, JEFF ST, E. LONGORIA, CAMELIA COURT, CANDY BACKDROP,
+                     ART WORK, STEEL HORSE, MONICA DE LA CRUZ, RAY PACK, LUCIO PAELLA, EL DORA, SAN MIGUEL, BIG JOHN,
+                     RICK ST, LUCAS CHEST]
+  # Surnames of withheld payees that are ordinary words or places here.
+  not_surnames: [ANTONIO, HIDALGO, CASH, CUSTOMER, GEAR, GUILD, LANE, LIBRARY, MOORE, PALACIOS, PATCH, PENA, REGIS, SANTA, SANTOS,
+                 SUPPORT, WHITE, WOOD, ANGEL, BLANCO, MIGUEL, PARKER, PRINCE, BLUE, ROSE, PARK, CRUZ, BROWN, KING, GOLF, FLAG,
+                 NEWMAN, STONE, ROSA, MARIA, JOSE, JESUS, GUADALUPE, TAPIA, FUENTES, RIOS, CAMPOS, GARZA, FLORES]
+  # Lines that usually name the employee they were for.
+  attended: >-
+    TRAINING|REGIS|TUITION|CERTIF|\bCERT\b|LICENSE|MEMBERSHIP|\bCONF\b|CONFERENCE|RENEW|INSTR|POLYGRAPH|WORKSHOP|ACADEMY|EXAM|NOTARY|BUNKER GEAR|UNIFORMS? FOR|TCOLE|TCFP
+  after_initials: [PARK, CAGE, CAMP, MOORE, DICKER, NEWCOMBE, EGLY, VETERANS, KELLY, FERGUSON, GUMWOOD, PADRE, ELDORA, UNIT, UNITS, PLUS,
+                   HEALTH, UTILITIES, PHARR, TRAINING, SOFTWARE, YEAR, INSPECTOR, INSEPCTOR, WATER, MOVING, NIGHT, UNIFORMS, SAMPLES,
+                   MAINTENANCE, REPAIR, SYSTEM, FIBER, SHIRTS, LICENSE, CLASS, TEAM, JACKSON, SUGAR]
+
+# Labels applied on top of the above by core.categorize.withhold_private: none needed.
+withhold_payees: []
+
+unnamed_payee_pattern: 'names withheld'
+
+transactions:
+  payment_ids: true   # the published check number; bank drafts start with DFT
+  hide_descriptions_where:
+    # Paychecks garnished for child support and bankruptcy, housing aid, birth records, license checks:
+    # the descriptions are the person's name or case number.
+    - payee_contains: ["CHILD SUPPORT", "YVONNE V. VALDEZ", "STATE OF ARKANSAS", "U.S. DEPARTMENT OF THE TREASURY",
+                       "INTERNAL REVENUE", "AFFORDABLE HOMES", "VITAL STATISTIC", "OFFICE OF THE ATTORNEY GEN",
+                       "LAW OFFICE OF RICHARD"]
+    - description_contains: ["POLYGRAPH", "PSYCH", "PRE EMPLOY", "PRE-EMPLOY", "GARNISH", "PROFICIENCY"]
+  hidden_description_note: >-
+    Descriptions aren't shown for withheld names, child support, bankruptcy trustee and housing-aid
+    payments: they name a person or a court case.
+
+# First match wins.
+categories:
+  - name: Other governments & agencies
+    pass_through: true
+    fund_equals: [HCRMA]
+    payee_starts_with: ["UNITED STATES TREASURY", "DEPARTMENT OF HOMELAND", "HIDALGO COUNTY APPRAISAL", "HIDALGO COUNTY TAX",
+                        "CITY OF WESLACO", "CITY OF EDINBURG", "CITY OF MCALLEN", "CITY OF MISSION", "CITY OF SAN JUAN", "CITY OF ALAMO",
+                        "PHARR-SAN JUAN-ALAMO", "PSJA ISD", "CAMERON COUNTY REGIONAL", "SOUTH TEXAS ASSETS", LRGVDC,
+                        "LOWER RIO GRANDE VALLEY DEV", "AREA AGENCY ON AGING", "PABLO", "LAURA HINOJOSA", "TEXAS COMMISSION ON ENV", TCEQ,
+                        "TEXAS DEPARTMENT OF STATE", "TEXAS DEPARTMENT OF PUBLIC", "TEXAS DEPARTMENT OF LIC", "STATE COMPTROLLER",
+                        "COMPTROLLER OF", "TEXAS COMPTROLLER", "RAILROAD COMMISSION", "OFFICE OF THE ATTORNEY"]
+    description: >-
+      Bills of the Hidalgo County Regional Mobility Authority, a separate road agency whose checks are listed in
+      Pharr's registers, including its toll-road contractor. Also the county appraisal district, the school district's
+      swimming center staff, a $2.4 million payment to the U.S. Treasury described as a refund on 2021 bonds, and state fees.
+  - name: Payroll taxes, pensions & deductions
+    pass_through: true
+    payee_starts_with: ["CITY OF PHARR - PAYROLL", "CITY OF PHARR-PAYROLL", "TEXAS MUNICIPAL RETIRE",
+                        "INTERNATIONAL CITY MANAGEMENT ASSOCIATION RETIRE", "TX CHILD SUPPORT", "YVONNE V. VALDEZ", "COMMUNITY LOAN CENTER",
+                        AMERITAS, "COLONIAL LIFE", "COMBINED INSURANCE", "COMBINED LAW", "MUTUAL OF OMAHA", PAYLOGIX, "PHARR POLICE",
+                        "PHARR PROFESSIONAL", "PHARR UNITED", "PRE-PAID LEGAL", "LEGAL SHIELD", "MEDICAL AIR", "STATE OF ARKANSAS",
+                        "STATE OF WISCONSIN", "U.S. DEPARTMENT OF THE TREASURY", "INTERNAL REVENUE", "PROVIDENT LIFE",
+                        "THE LINCOLN NATIONAL", HEALTHIESTYOU]
+    description: >-
+      Taxes on each payday, contributions to the Texas Municipal Retirement System and other retirement plans,
+      insurance employees pay for, union dues, employee loans, and child support. Take-home pay isn't listed.
+  - name: Vehicle & equipment leases
+    payee_starts_with: ["ENTERPRISE FM", "U.S. BANCORP GOV", "US BANCORP GOV", "CAPITAL ONE PUBLIC", "FLAGSTAR PUBLIC", "YAMAHA MOTOR FINANCE",
+                        "HEWLETT-PACKARD FINANCIAL", "NDS LEASING", "PITNEY BOWES GLOBAL"]
+    description_contains: ["LEASE OF STRYKER", "VACTOR LEASE", "LEASE AGREEMENT OF VACTOR"]
+    description: >-
+      Leased city cars and trucks (Enterprise), ambulance equipment and golf carts, and loan payments on
+      vehicles and energy-saving lights.
+  - name: Grants & economic development
+    payee_starts_with: ["MCALLEN LEVCALL", "QUEENSTOWN PARK", "PTC MEMBER", "TOP GOLF", "DREAM LAND", "DREAMLAND", "HP DEVELOPERS",
+                        "MECA INVESTMENTS", "MEDIAN Z", "DELTA PROPERTIES", "LARRY KOSLOSKE", "LAN-ROD", "KUMAR ZAIBATSU", "GREATER PHARR CHAMBER",
+                        "THE POSSABLE DREAM", "PHARR HOUSING DEV", "NUEVA LUZ", "AFFORDABLE HOMES", "AMIGOS DEL VALLE", VIDA,
+                        "VALLEY INITIATIVE FOR DEV", "PHARR COMMUNITY THEA", "MUSEUM OF SOUTH TEXAS"]
+    description_contains: [INCENTIVE, "380 AG", "380 COMP", "SMALL BUSINESS GRANT", "SMALL BUSINESS LOAN", SPONSORSHIP, "INFRASTRUCTURE REIMB",
+                           "INCENTIVES"]
+    description: >-
+      Payments to developers and businesses under incentive agreements, many from the Pharr Economic
+      Development Corporation, plus job training, nonprofits, housing aid and sponsorships.
+  - name: Construction & engineering
+    payee_starts_with: ["IOC COMPANY", "D WILSON", "D. WILSON", "BROWNSTONE CONS", "PULICE", "MOR-WIL", "NM CONTRACTING", "NASSRI-WARREN",
+                        "TEXAS DEPARTMENT OF TRANSPORTATION", "A-SQUARED WATER", "LDG ENTERPRISES", "SAENZ BROTHERS", "ASAGO", "B2Z ENG",
+                        "SOUTHERN TRENCHLESS", "HALFF", "TRIMAD", "STRUCTURAL ENG", "TRESAN", "ROBERTO JAVIER SALINAS", "BORDER INFRASTRUCTURE",
+                        "RAMCON", "JIMENEZ ENG", "ROYALE CONTRACT", "BOB RODRIGUEZ", "GARCIA INFRASTRUCTURE", "TERRACON", "THE LEVY COMPANY",
+                        "RRP CONSULTING", "LEC ENG", "INFRASTRUCTURE SOLUTIONS", "CASTLE ENTERPRISES", "HERRCON", "MILLENNIUM ENG",
+                        "SIERRA TITLE", "VALLEY LAND TITLE", "LAW OFFICE OF RICHARD", "R. GUTIERREZ ENG", "CONSOR", "L&G CONSULT",
+                        "WOLF ON ROOF", "PAVEMENT MARKINGS", "GUADALUPE ALVARADO", "JAVIER HINOJOSA", "RUBEN R ESCOBAR", CAXCAN,
+                        "NEIL BARRACLOUGH", "MAGIC VALLEY ELECTRIC", "EZEQUIEL GONZALEZ", "SYNOLO", "FRONTERA MATERIALS", "VALLEY GARDEN"]
+    payee_contains: [CONSTRUCTION, ENGINEER, PAVING, ARCHITECT]
+    description_contains: ["PIB EXPANSION", "INTL BRIDGE EXP", "BRIDGE EXPANSION", "ROW ACQ"]
+    description: >-
+      The second span of the Pharr–Reynosa International Bridge and its inspection docks, water and sewer
+      projects, streets, parks and city buildings, with their engineers and project managers.
+  - name: Internet service & technology
+    payee_starts_with: ["ROLANDO MARTINEZ", "GRAYBAR", CALIX, "JSJ RODRIGUEZ", "TYLER TECH", "SHI GOV", "FREEIT", CAMVIO, "SOUTHERN COMPUTER",
+                        CARAHSOFT, "SOLID IT", NETSYNC, "GOTO GROUP", "INNERCITY FIBER", DELL, "SPECTRUM IMAGING", "KRONOS", "GALROD",
+                        "BROADBAND TELECOM", "IQGEO", "COBB, FENDLEY", "MGT IMPACT", "CLEARGOV", "IMAGETREND", "MITRATECH", "GRANICUS", "CARBYNE",
+                        "ZENDESK", "CIVICPLUS", "MYGOV", "AIR NETWORKS", "NOMIC", "SMARTCOM", "VERMEER EQUIPMENT", "POWERDMS", "AXON ENT",
+                        "JOTFORM", "LEXIPOL", "DSA BUSINESS"]
+    description_contains: ["FIBER OPTIC", "FIBER INSTALL", "PHARR CONNECT", SOFTWARE, "FIBER EXP"]
+    description: >-
+      Pharr Connect, the city's own fiber internet service (installation, equipment and billing), and the city's
+      computers, software, phones and police technology.
+
+# Spending chart: categories bottom to top, each with its palette slot (1-7). The default
+# category goes on top in gray. Neighbors must not be a pair that fails the palette check.
+chart_stack:
+  Construction & engineering: 1
+  Vehicle & equipment leases: 2
+  Payroll taxes, pensions & deductions: 3
+  Grants & economic development: 4
+  Other governments & agencies: 5
+  Internet service & technology: 6
+
+default_category: Everything else
+default_category_description: >-
+  All other payments: electricity, water and treatment chemicals, fuel, police and fire equipment, repairs,
+  legal, audit and lobbying fees, public relations, landscaping, festivals such as the Avocado Festival and the New Year's
+  ball drop, and payments to individuals whose names are withheld.
+
+# Spellings of one payee over time.
+payee_aliases:
+  City of Pharr Payroll Fund (payroll taxes): ["CITY OF PHARR - PAYROLL FD", "CITY OF PHARR-PAYROLL FD"]
+  Texas Municipal Retirement System: ["TEXAS MUNICIPAL RETIREMENT SYSTEM", "TEXAS MUNICIPAL RETIREMNT SYSTEM"]
+  D. Wilson Construction Company: ["D WILSON CONSTRUCTION COMPANY", "D. WILSON CONSTRUCTION"]
+  U.S. Bancorp Government Leasing and Finance: ["U.S. BANCORP GOVERNMENT LEASING AND FINANCING, INC", "US BANCORP GOVERNMENT LEASING&FINANCE"]
+  JSJ Rodriguez Inc: ["JSJ RODRIGUEZ INC", "JSJ RODRIGUEZ INC DBA TELEPRO COMMUNICATIONS", "JSJ RODRIGUEZ, INC.  DBA TELE-PRO COMMUNICATIONS",
+                      "JSJ RODRIGUEZ, INC. DBA TELE-PRO COMMUNICATIONS"]
+  Saenz Brothers Construction, LLC: ["SAENZ BROTHERS CONSTRUCTION, LLC", "SAENZ BROTHERS CONTRUCTION, LLC"]
+  Structural Engineering Associates, Inc.: ["STRUCTURAL ENGINEERING ASSOCIATES INC.", "STRUCTURAL ENGINEERING ASSOCIATES, INC"]
+  Bob Rodriguez Construction, LLC: ["BOB RODRIGUEZ CONSTRUCTION LLC", "BOB RODRIGUEZ CONSTRUCTION, LLC", "BOB RODRIGUEZ CONSTRUCTION, LLC.",
+                                    "BOB RODRIGUEZ CONTRUCTION LLC"]
+  Jimenez Engineering Solutions, LLC: ["JIMENEZ ENGINEERING SOLUTIONS", "JIMENEZ ENGINEERING SOLUTIONS, LLC"]
+  Capital One Public Funding, LLC: ["CAPITAL ONE PUBLIC FUNDING", "CAPITAL ONE PUBLIC FUNDING, LLC"]
+  Smartcom Telephone LLC: ["SMARTCOM TELEPHONE", "SMARTCOM TELEPHONE LLC"]
+  Chemtrade Chemicals: ["CHEMTRADE CHEMICALS CORPORATION", "CHEMTRADE CHEMICALS US LLC"]
+  Sweeping Corporation of America: ["SWEEPING CORPORATION OF AMERICA, LLC", "SWEEPING CORPORATION OF AMERICA, INC"]
+  Carahsoft Technology Corporation: ["CARAHSOFT TECHNOLOGY CORPORATION", "CARAHSOFT TECHNOLOGY CORP"]
+  Community Loan Center: ["COMMUNITY LOAN CENTER, CORP.", "COMMUNITY LOAN CENTER OF RIO GRANDE VALLEY"]
+  Vermeer Equipment of Texas: ["VERMEER EQUIPMENT OF TEXAS LLC", "VERMEER EQUIPMENT OF TEXAS, INC"]
+  Ben E. Keith Company: ["BEN E KEITH COMPANY", "BEN E. KEITH - SAN ANTONIO"]
+  HDR Engineering, Inc: ["HDR", "HDR ENGINEERING INC"]
+  Dream Land Estates, LLC: ["DREAM LAND ESTATES, LLC", "DREAMLAND ESTATES, LLC"]
+  Pharr-San Juan-Alamo ISD: ["PHARR-SAN JUAN-ALAMO INDEPENDENT SCHOOL DISTRICT", "PSJA ISD"]
+  Raul Barreda, MD: ["DR RAUL BARREDA", "Dr. RAUL BARREDA"]
+  Ricardo B. Maldonado: ["RICARDO B MALDONADO", "RICARDO B. MALDONADO"]
+  Steven P. Egan: ["STEVEN P EGAN", "STEVEN P. EGAN"]
+  Roberto Carrillo: ["ROBERTO CARRILLO", "ROBERT CARRILLO"]
+  Yvonne V. Valdez (bankruptcy trustee): ["YVONNE V. VALDEZ"]
+  Terracon Consultants, Inc: ["TERRACON", "TERRACON CONSULTANTS, INC"]
+
+# City-specific notes shown in the site's gaps panel.
+caveats:
+  - >-
+    The registers leave out employees' take-home pay. They list a payment to the city's payroll fund described as "taxes" on
+    each payday. We read it as the income, Social Security and Medicare tax sent to the IRS, which isn't listed any
+    other way, and count it; the city doesn't say so.
+  - >-
+    Payments to the Texas Municipal Retirement System are listed in only some months: $2.1 million in FY2025 and
+    $5.0 million in FY2026. That total shows what the registers list, not what the city owed for the year.
+  - >-
+    The Hidalgo County Regional Mobility Authority is a separate agency with offices in Pharr. Its own bills are in the
+    city's registers, $6.8 million of them in FY2026, mostly for toll-road construction. We count them as a
+    pass-through.
+  - >-
+    Bridge construction depends on when bills are paid, so a month or a year can jump by millions. Bridge tolls and
+    federal and state money help pay for it; the registers don't say which.
+  - >-
+    The lines have no department or account, so we sorted them by payee and description. Some construction and
+    technology purchases are likely still under "Everything else".
+
+records_request:
+  name: City of Pharr, Public Information Request
+  url: https://pharr-tx.gov/government/departments/city-clerks-office/public-information-request-pir/
+records_asks:
+  - title: The missing August 2024 register
+    why: The city's page lists August 2024 without a file, so FY2024 can't be totaled.
+    ask: >-
+      The City of Pharr's check register for August 2024, in Excel, with date, check number, fund, recipient,
+      description and amount. Please omit the names of individuals receiving refunds.
+  - title: Payroll and retirement totals
+    why: >-
+      The registers list payroll taxes but not take-home pay, and retirement contributions in only some months.
+    ask: >-
+      The City of Pharr's total gross pay, net pay, payroll taxes and contributions to the Texas Municipal Retirement
+      System for each month from October 2024 to date, as totals, not by employee.
+  - title: Bond payments
+    why: No payments of principal or interest on the city's bonds appear in the registers.
+    ask: >-
+      Records of the City of Pharr's debt service payments from January 2024 to date, showing date, paying agent, bond
+      issue, principal and interest.
+  - title: Contracts for the bridge expansion
+    why: >-
+      Contractors on the Pharr–Reynosa International Bridge were paid tens of millions, but the registers don't cite a contract or
+      commission vote.
+    ask: >-
+      The contracts, change orders and commission minutes approving them for payments to IOC Company LLC, D. Wilson
+      Construction Company and Brownstone Consultants LLC from October 1, 2023 to date.

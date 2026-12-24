@@ -26,6 +26,7 @@
       "monahans": "Lower Colorado River Authority",
       "new_braunfels": "LOWER COLORADO RIVER AUTHORITY",
       "pampa": "LOWER COLORADO RIVER AUTHORITY",
+      "pharr": "LOWER COLORADO RIVER AUTHORITY",
       "richwood": "LOWER COLORADO RIVER AUTHORITY",
       "round_rock": [
         "ENVIRONMENTAL LABORATORY SERVICES-LCRA",
@@ -90,6 +91,10 @@
         "TX DEPARTMENT OF TRANSPORTATION - AUSTIN",
         "TX DEPARTMENT OF TRANSPORTATION TRUST FD",
         "TX Department of Transporation"
+      ],
+      "pharr": [
+        "TEXAS DEPARTMENT OF TRANSPORTATION",
+        "TEXAS DEPT. OF TRANSPORTATION TRUST FUND"
       ],
       "round_rock": "TEXAS DEPARTMENT OF TRANSPORTATION",
       "south_padre_island": "TEXAS DEPT. OF TRANSPORTATION",
@@ -210,6 +215,11 @@
         "TEXAS COMPTROLLER OF PUBLIC A",
         "TEXAS COMPTROLLER OF PUBLIC AC"
       ],
+      "pharr": [
+        "COMPTROLLER OF PUBLIC ACCOUNTS",
+        "STATE COMPTROLLER OF PUBLIC ACCOUNTS",
+        "TEXAS COMPTROLLER OF PUBLIC ACCOUNTS"
+      ],
       "richwood": [
         "TEXAS COMPTROLLER OF PUBLIC ACCOUNTS",
         "TX COMPTROLLER OF PUBLIC ACCOUNTS"
@@ -257,6 +267,7 @@
       "granbury": "TMRS",
       "monahans": "TMRS",
       "pampa": "TEXAS MUNICIPAL RETIREMENT SYSTEM (TMRS)",
+      "pharr": "Texas Municipal Retirement System",
       "richwood": "TEXAS MUNICIPAL RETIREMENT SYSTEM",
       "round_rock": "TEXAS MUNICIPAL RETIREMENT SYSTEM",
       "south_padre_island": "Texas Municipal Retirement System",
@@ -324,6 +335,11 @@
       ],
       "new_braunfels": "TX DEPARTMENT OF PUBLIC SAFETY",
       "pampa": "TX DEPT OF PUBLIC SAFETY",
+      "pharr": [
+        "AGENCY 405 TEXAS DEPARTMENT OF PUBLIC SAFETY",
+        "AGENCY 405 TX DEPT OF PUBLIC SAFETY",
+        "TEXAS DEPARTMENT OF PUBLIC SAFETY"
+      ],
       "round_rock": "TEXAS DEPT OF PUBLIC SAFETY"
     },
     "reason": "Public agency named in full or by its own abbreviation in city payee fields, reviewed December 2026.",
@@ -429,6 +445,11 @@
         "DSHS CENTRAL LAB MC2004",
         "TEXAS DEPT OF STATE HEALTH SER"
       ],
+      "pharr": [
+        "DSHS CENTRAL LAB MC2004",
+        "TEXAS DEPARTMENT OF STATE HEALTH SERVICES",
+        "TEXAS DEPT. OF STATE HEALTH SERVICES"
+      ],
       "richwood": [
         "DSHS CENTRAL LAB MC2004",
         "TEXAS DEPARTMENT OF STATE HEALTH SERVICES",
@@ -500,6 +521,10 @@
       "pampa": [
         "TEXAS COMMISSION ON ENVI",
         "TEXAS COMMISSION ON ENVIRONMEN"
+      ],
+      "pharr": [
+        "TCEQ",
+        "TEXAS COMMISSION ON ENVIRONMENTAL QUALITY"
       ],
       "richwood": [
         "TCEQ",
@@ -617,6 +642,10 @@
         "Texas Department of Licensing & Regulation"
       ],
       "pampa": "TEXAS DEPT OF LICENSING & REGU",
+      "pharr": [
+        "TEXAS DEPARTMENT OF LICENSING & REGULATION",
+        "TEXAS DEPT. OF LICENSING & REGULATION"
+      ],
       "round_rock": "TEXAS DEPT OF LICENSING AND REGULATION",
       "waco": "TEXAS DEPT OF LICENSING & REGULATION"
     },
@@ -700,6 +729,10 @@
         "TEEX Engineering Extension Service",
         "TX A&M ENGINEERING EXTENSION SERVICE"
       ],
+      "pharr": [
+        "TEEX",
+        "TEXAS A&M ENGINEERING EXTENSION SERVICE"
+      ],
       "richwood": "TEEX-ITSI",
       "van": "Texas A & M Engineering Exte…",
       "waco": [
@@ -747,6 +780,7 @@
       "monahans": "Motorola Solutions, Inc.",
       "new_braunfels": "MOTOROLA SOLUTIONS INC",
       "pampa": "MOTOROLA SOLUTIONS, INC.",
+      "pharr": "MOTOROLA SOLUTIONS, INC.",
       "richwood": [
         "MOTOROLA",
         "Motorola Solutions, Inc."
@@ -804,6 +838,7 @@
         "AXON ENTERPRISE INC",
         "TASER INTERNATIONAL INC"
       ],
+      "pharr": "AXON ENTERPRISE",
       "richwood": [
         "AXON ENTERPRISE, INC.",
         "TASER INTERNATIONAL"
@@ -861,6 +896,7 @@
         "TYLER TECHNOLOGIES INC",
         "TYLER TECHNOLOGIES INCODE"
       ],
+      "pharr": "TYLER TECHNOLOGIES",
       "round_rock": "TYLER TECHNOLOGIES INC",
       "south_padre_island": "TYLER TECHNOLOGIES INC",
       "troup": "TYLER TECHNOLOGIES INC.",
@@ -882,6 +918,7 @@
       "georgetown": "Insight Public Sector, Inc.",
       "houston": "INSIGHT PUBLIC SECTOR INC",
       "new_braunfels": "INSIGHT PUBLIC SECTOR INC",
+      "pharr": "INSIGHT PUBLIC SECTOR INC",
       "south_padre_island": "INSIGHT PUBLIC SECTOR INC",
       "waco": "INSIGHT PUBLIC SECTOR INC"
     },
@@ -908,6 +945,7 @@
       "midland": "SHI-GOVERNMENT SOLUTIONS, INC",
       "new_braunfels": "SHI GOVERNMENT SOLUTIONS INC",
       "pampa": "SHI GOVERNMENT SOLUTIONS",
+      "pharr": "SHI GOVERNMENT SOLUTIONS, INC.",
       "round_rock": "SHI GOVERNMENT SOLUTIONS",
       "san_antonio": "SHI-GOVERNMENT SOLUTIONS INC",
       "south_padre_island": "SHI-GOVERNMENT SOLUTIONS INC",
@@ -979,6 +1017,7 @@
       "houston": "FREESE AND NICHOLS INC",
       "midland": "FREESE AND NICHOLS INC",
       "new_braunfels": "FREESE & NICHOLS INC",
+      "pharr": "FREESE AND NICHOLS, INC",
       "richwood": "FREESE AND NICHOLS, INC.",
       "round_rock": "FREESE AND NICHOLS INC",
       "san_antonio": "FREESE & NICHOLS INC",
@@ -1005,6 +1044,7 @@
       "granbury": "HALFF ASSOCIATES INC",
       "houston": "HALFF ASSOCIATES INC",
       "midland": "HALFF ASSOCIATES INC",
+      "pharr": "HALFF ASSOCIATES, INC.",
       "round_rock": "HALFF ASSOCIATES INC",
       "san_antonio": "HALFF ASSOCIATES INC",
       "south_padre_island": "HALFF ASSOCIATES INC.",
@@ -1038,6 +1078,7 @@
       "monahans": "Carahsoft Technology Corp.",
       "new_braunfels": "CARAHSOFT TECHNOLOGY CORPORATION",
       "pampa": "CARAHSOFT TECHNOLOGY CORPORATI",
+      "pharr": "Carahsoft Technology Corporation",
       "round_rock": "CARAHSOFT TECHNOLOGY CORP.",
       "south_padre_island": "CARAHSOFT TECHNOLOGY CORP.",
       "waco": "CARAHSOFT TECHNOLOGY CORPORATION"
@@ -1201,6 +1242,7 @@
       "midland": "SIDDONS MARTIN EMERGENCY GROUP LLC",
       "new_braunfels": "SIDDONS MARTIN EMERGENCY GROUP LLC",
       "pampa": "SIDDONS-MARTIN EMERGENCY GROUP",
+      "pharr": "SIDDONS MARTIN EMERGENCY GROUP, LLC",
       "richwood": "Siddons-Martin Emergency Group",
       "round_rock": "SIDDONS-MARTIN EMERGENCY GROUP",
       "san_antonio": "SIDDONS MARTIN EMERG",
@@ -1281,6 +1323,7 @@
       "midland": "CORE & MAIN LP",
       "monahans": "Core & Main",
       "pampa": "CORE & MAIN",
+      "pharr": "CORE & MAIN LP",
       "richwood": "CORE & MAIN",
       "round_rock": "CORE & MAIN LP",
       "san_antonio": "CORE & MAIN LP",
@@ -1344,6 +1387,7 @@
       "lufkin": "GRANICUS INC.",
       "midland": "GRANICUS, LLC",
       "new_braunfels": "GRANICUS INC",
+      "pharr": "GRANICUS LLC",
       "round_rock": "GRANICUS, LLC",
       "san_antonio": "GRANICUS LLC",
       "south_padre_island": "GRANICUS INC.",
@@ -1369,6 +1413,7 @@
       "georgetown": "HDR Engineering Inc",
       "houston": "HDR ENGINEERING INC",
       "midland": "HDR ENGINEERING INC",
+      "pharr": "HDR Engineering, Inc",
       "round_rock": "HDR ENGINEERING INC",
       "san_antonio": "HDR ENGINEERING INC",
       "south_padre_island": "HDR ENGINEERING INC.",
@@ -1402,6 +1447,7 @@
       "houston": "TERRACON CONSULTANTS INC",
       "midland": "TERRACON CONSULTANTS INC",
       "new_braunfels": "TERRACON CONSULTANTS INC",
+      "pharr": "Terracon Consultants, Inc",
       "richwood": "TERRACON CONSULTANTS, INC",
       "round_rock": "TERRACON CONSULTANTS INC",
       "south_padre_island": "TERRACON CONSULTANTS INC.",

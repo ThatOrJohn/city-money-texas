@@ -1,6 +1,6 @@
 # city-money-texas
 
-Plain-language views of how Texas cities' money moves: where it comes from, what was approved or borrowed, and where it actually goes. It covers 30 cities, listed under [City adapters](#city-adapters). Adding a city must stay a matter of writing one adapter, not restructuring.
+Plain-language views of how Texas cities' money moves: where it comes from, what was approved or borrowed, and where it actually goes. It covers 31 cities, listed under [City adapters](#city-adapters). Adding a city must stay a matter of writing one adapter, not restructuring.
 
 **Keeping data current:** [docs/DATA_UPDATES.md](docs/DATA_UPDATES.md) is the one place that
 says which cities update automatically and which need a manual download (where, how to name
@@ -142,6 +142,7 @@ Certificates of interested parties: who controls a company contracting with a go
 | [Monahans](docs/cities/monahans.md) | download | payment lines |
 | [New Braunfels](docs/cities/new_braunfels.md) | download | payment lines |
 | [Pampa](docs/cities/pampa.md) | download | payment lines |
+| [Pharr](docs/cities/pharr.md) | automatic | payment lines |
 | [Richwood](docs/cities/richwood.md) | download | payment lines |
 | [Round Rock](docs/cities/round_rock.md) | download | payment lines |
 | [San Antonio](docs/cities/san_antonio.md) | automatic | yearly totals |
@@ -190,7 +191,7 @@ Certificates of interested parties: who controls a company contracting with a go
   - Accessibility conventions, checked against the modern-web-guidance guides (accessibility, tooltip, responsive-table, sortable-table, navbar, dark-mode): one tab stop per chart with arrow/Home/End between columns; tooltips anchored beside the column, hoverable and closed by Escape (WCAG 1.4.13); one hidden `role="status"` region each for search counts (debounced) and table sorting, no announcements for loading text; sortable tables use header buttons with `commandfor`/`command="--sort"` (click fallback when invoker commands are missing), `aria-sort` on one `th`, and move existing rows. Keep new UI to these patterns.
 - **Hosting:** Cloudflare Pages or GitHub Pages; keep the build portable so either works. *Chosen: GitHub Pages* via `.github/workflows/pages.yml` (deploys on every push to main; live at https://thatorjohn.github.io/city-money-texas/). Vite `base: "./"` keeps all URLs relative, so the same build also works on Cloudflare Pages. Add a Worker (or Vercel function) only when something truly needs a server, e.g. querying Austin-scale data live.
 - **Refresh:** a scheduled GitHub Action pulls the statewide sources monthly. Round Rock files may need a manual drop into `data/raw/`; try an automated fetch, and fall back to manual if the site blocks it.
-  - *As built:* `.github/workflows/refresh.yml` runs on the 15th of each month: `core.build --refresh`, then pytest (not the site tests); if the cached responses in `data/raw/state/`, `data/raw/austin/`, `data/raw/houston/`, `data/raw/dallas/`, or the caches for College Station, Granbury, San Antonio and South Padre Island changed and the tests pass, it commits them and starts the deploy. A failing test stops the refresh, so a revised source gets a human look.
+  - *As built:* `.github/workflows/refresh.yml` runs on the 15th of each month: `core.build --refresh`, then pytest (not the site tests); if the cached responses in `data/raw/state/`, `data/raw/austin/`, `data/raw/houston/`, `data/raw/dallas/`, or the caches for College Station, Granbury, Pharr, San Antonio and South Padre Island changed and the tests pass, it commits them and starts the deploy. A failing test stops the refresh, so a revised source gets a human look.
   - Round Rock (checked 2026-12-09): the finance page can be fetched (no blocking), but it doesn't link the FY2026 annual file, and its newest monthly file is Feb 2026, so an automated fetch would be unreliable. Keep Round Rock as a manual drop into `data/raw/round_rock/` and list new files in `rules.yaml`. Fort Worth and Waco are the same (manual download, then `seed`).
 - **Tests:** pytest. Reconciliation tests for every source; unit tests for date fixes, redaction handling, resolution extraction and vendor normalization.
 
