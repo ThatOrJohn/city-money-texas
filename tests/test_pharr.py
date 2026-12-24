@@ -233,6 +233,9 @@ def test_withheld_surname_on_the_ordinary_word_list(rules):
 
 def test_moving_the_review_date_publishes_no_payee(rules):
     lines = made_up_lines(("2099-01-05", "ZYZZWICK", "CATERING"), ("2099-01-05", "ACME PIPE LLC", "PIPE FOR WELL"))
+    cake = made_up_lines(*[(day, "ACME PIPE LLC", "CAKE - ZYZZWICK") for day in ("2099-01-05", "2099-02-05")])
+    out, _ = pharr.withhold(pd.concat([lines, cake], ignore_index=True), {**rules, "reviewed_through": "2099-01"})
+    assert out["description_raw"].fillna("").tolist() == ["", "PIPE FOR WELL", "", ""]
     out, _ = pharr.withhold(lines, {**rules, "reviewed_through": "2099-01"})
     assert out["payee_raw"].tolist() == [rules["withheld_individuals"]["unreviewed"], "ACME PIPE LLC"]
     listed = {**rules, "named_organizations": [*rules["named_organizations"], "ZYZZWICK"]}

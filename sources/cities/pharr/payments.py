@@ -327,17 +327,18 @@ def withhold(df: pd.DataFrame, rules: dict[str, Any]) -> tuple[pd.DataFrame, pd.
     label = label.fillna(by_rule.astype("object"))
     # In registers nobody has read yet, lines that usually name an employee also lose their description.
     out.loc[unread & text.str.contains(rules["description_names"]["attended"], regex=True), "description_raw"] = None
-    # So does any line with a word from a payee withheld in them ("CAKE FOR ZYZZWICK"). Words from
-    # descriptions already read are ordinary only if the payee has no given name ("ZYZZ REPAIR").
+    # So does any line, there or after `payees_read_through`, with a word from a payee withheld in them
+    # ("CAKE FOR ZYZZWICK"). Words from descriptions through that month are ordinary only if the payee
+    # has no given name ("ZYZZ REPAIR").
     held_back = {HELD_CASH.sub("", p).strip(" -") for p in plain[(unread | new) & label.notna()].unique()} - {""}
     persons = {p for p in held_back if p in people or has_given_name(p)}
     people |= persons
-    seen = {w for t in text[~unread].unique() for w in re.findall(r"[A-Z]{3,}", _fold(t))}
+    seen = {w for t in text[~unread & ~later].unique() for w in re.findall(r"[A-Z]{3,}", _fold(t))}
     private = ({w for p in persons for w in re.findall(r"[A-Z]{3,}", p)}
                | {w for p in held_back - persons for w in re.findall(r"[A-Z]{3,}", p)} - seen)
     if private:
         named = text.map(lambda t: not private.isdisjoint(re.findall(r"[A-Z]{3,}", _fold(t)))).astype(bool)
-        out.loc[unread & named, "description_raw"] = None
+        out.loc[(unread | later) & named, "description_raw"] = None
     out["description_raw"] = scrub_descriptions(out["description_raw"], people - officials, officials,
                                                 rules["description_names"])
     return out, label
