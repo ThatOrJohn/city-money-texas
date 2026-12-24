@@ -197,16 +197,28 @@ def test_unread_registers_publish_less(rules):
 
 @pytest.mark.parametrize("payee", [
     "JOSÉ ZYZZWICK", "O\u2019ZYZZ, PAT", "ANA & JOSE ZYZZWICK", "ANA ZYZZWICK/JOSE ZYZZWICK", "ANA AND JOSE ZYZZWICK",
-    "ANA ZYZZWICK (REISSUE)", "ANA ZYZZWICK 2", "ZYZZWICK", "ROBERT FORD", "ANA MARIA DE LA ZYZZ DE LOS QUILL"])
+    "ANA ZYZZWICK (REISSUE)", "ANA ZYZZWICK 2", "ZYZZWICK", "ROBERT FORD", "ANA MARIA DE LA ZYZZ DE LOS QUILL",
+    "FORD, ROBERT", "MR ROBERT FORD", "ESTATE OF ANA ZYZZWICK", "ESTATE OF ZYZZWICK", "ZYZZWICK FAMILY TRUST", "ZYZZWICK LAW"])
 def test_new_payees_withheld_until_reviewed(rules, payee):
     out, label = pharr.withhold(made_up_lines(("2099-01-05", payee, "CATERING"),
                                               ("2099-01-05", "ACME PIPE LLC", f"CAKE FOR {payee}")), rules)
     assert out["payee_raw"].tolist() == [label[0], "ACME PIPE LLC"] and "names withheld" in label[0]
+    assert "ZYZZ" not in str(out["description_raw"].tolist())
+
+
+@pytest.mark.parametrize("payee", ["ZYZZWICK/QUILL", "ANA & JOSE ZYZZWICK (REISSUE) 2", "Q ZYZZWICK"])
+def test_withheld_names_leave_other_descriptions(rules, payee):
+    """A name alone in another payee's description, in a register nobody has read."""
+    out, _ = pharr.withhold(made_up_lines(
+        ("2026-11-03", "ACME PIPE LLC", "PIPE FOR WELL"), ("2099-01-05", payee, "CATERING"),
+        ("2099-01-05", "ACME PIPE LLC", "CAKE - ZYZZWICK"), ("2099-01-05", "ACME PIPE LLC", "PIPE FOR WELL")), rules)
+    assert out["description_raw"].fillna("").tolist() == ["PIPE FOR WELL", "", "", "PIPE FOR WELL"]
 
 
 def test_read_payees_and_businesses_stay_named(rules):
-    names = ["ZYZZ & QUILL ASSOCIATES", "ZYZZ & QUILL ASSOCIATES", "BOB ZYZZWICK CONSTRUCTION LLC", "ZYZZ PAVING", "VICTOR T RIOS"]
-    days = ["2026-11-03"] + ["2099-01-05"] * 4
+    names = ["ZYZZ & QUILL ASSOCIATES", "ZYZZ & QUILL ASSOCIATES", "BOB ZYZZWICK CONSTRUCTION LLC", "ZYZZ PAVING", "VICTOR T RIOS",
+             "CITY OF SAN JUAN"]
+    days = ["2026-11-03"] + ["2099-01-05"] * 5
     out, label = pharr.withhold(made_up_lines(*[(d, n, "WORK") for d, n in zip(days, names)]), rules)
     assert out["payee_raw"].tolist() == names and label.isna().all()
 

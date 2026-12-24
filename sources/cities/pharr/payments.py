@@ -200,11 +200,18 @@ def _plain(name: object) -> str:
 LEGAL_FORM = re.compile(r"\b(INC|L\.?L\.?C|LTD|L\.?P|L\.?L\.?P|PLLC|CO|CORP|CORPORATION|COMPANY)\b")
 
 
+PUBLIC_BODY = re.compile(r"^(CITY|COUNTY|TOWN|STATE|UNIVERSITY) OF ")
+# Business words that are also surnames, or part of a person's affairs.
+AMBIGUOUS = re.compile(r"\b(FORD|LAW|INN|DODGE|ESTATE|TRUST|STATE|FUND|BANK|CHURCH|FARMS?|RANCH|MARINE|OFFICE|OFFICERS|"
+                       r"SCHOOL|COLLEGE|CENTER|TITLE|HOMES|SALES|PARTS|TOOLS|SHOES|FLOWERS|HEALTH|MEDICAL|PROGRAM|PC|DO)\b")
+
+
 def is_clearly_business(plain: str) -> bool:
-    """Has a business word, and a legal form too if it starts with a common given name ("JOHN FORD")."""
-    if not _NOT_A_PERSON.search(plain):
-        return False
-    return re.split(r"[^A-Z]", plain)[0] not in _names("given_names.txt") or LEGAL_FORM.search(plain) is not None
+    """A legal form (LLC), a public body, or an unambiguous business word with no common given name."""
+    if LEGAL_FORM.search(plain) or PUBLIC_BODY.search(plain):
+        return True
+    return (_NOT_A_PERSON.search(AMBIGUOUS.sub(" ", plain)) is not None
+            and not set(re.findall(r"[A-Z]{3,}", plain)) & _names("given_names.txt"))
 
 
 def is_individual(name: object, organizations: frozenset[str]) -> bool:
@@ -306,7 +313,6 @@ def withhold(df: pd.DataFrame, rules: dict[str, Any]) -> tuple[pd.DataFrame, pd.
     known = set(plain[~unread & label.isna()]) | contractors | officials | organizations
     new = unread & label.isna() & ~plain.isin(known) & ~plain.map(is_clearly_business).astype(bool)
     label[new] = rules["withheld_individuals"]["unreviewed"]
-    people |= {p for p in plain[new].unique() if p.split()[0] in _names("given_names.txt")}
     out.loc[label.notna(), "payee_raw"] = label[label.notna()]
     out.loc[label.notna(), "description_raw"] = None
     out["payee_raw"] = out["payee_raw"].str.replace(r"\s*-?\s*\bATTN:.*$", "", regex=True)
@@ -314,6 +320,14 @@ def withhold(df: pd.DataFrame, rules: dict[str, Any]) -> tuple[pd.DataFrame, pd.
     label = label.fillna(by_rule.astype("object"))
     # In those registers, lines that usually name an employee also lose their description.
     out.loc[unread & text.str.contains(rules["description_names"]["attended"], regex=True), "description_raw"] = None
+    # So does any line with a word from a payee withheld in them ("CAKE FOR ZYZZWICK"), unless the
+    # word is common in descriptions already read and isn't one of the withheld people's names.
+    surnames = {w for p in people for w in re.findall(r"[A-Z]{3,}", p)[1:]}
+    seen = {w for t in text[~unread].unique() for w in re.findall(r"[A-Z]{3,}", _fold(t))}
+    private = {w for p in plain[unread & label.notna()].unique() for w in re.findall(r"[A-Z]{3,}", p)} - (seen - surnames)
+    if private:
+        named = text.map(lambda t: not private.isdisjoint(re.findall(r"[A-Z]{3,}", _fold(t)))).astype(bool)
+        out.loc[unread & named, "description_raw"] = None
     out["description_raw"] = scrub_descriptions(out["description_raw"], people - officials, officials,
                                                 rules["description_names"])
     return out, label
