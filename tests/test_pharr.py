@@ -216,12 +216,19 @@ def test_withheld_names_leave_other_descriptions(rules, payee):
     assert out["description_raw"].fillna("").tolist() == ["PIPE FOR WELL", "", "", "PIPE FOR WELL"]
 
 
-@pytest.mark.parametrize("payee", ["ROBERT FORD", "FORD, ROBERT"])
+@pytest.mark.parametrize("payee", ["ROBERT FORD", "FORD, ROBERT", "ROBERT JACKSON FORD", "FORD JACKSON"])
 def test_withheld_surname_that_is_also_an_ordinary_word(rules, payee):
     out, _ = pharr.withhold(made_up_lines(
         ("2026-11-03", "ACME PIPE LLC", "FORD TRUCK"), ("2099-01-05", payee, "CATERING"),
         ("2099-01-05", "ACME PIPE LLC", "CAKE FOR OFFICER FORD"), ("2099-01-05", "ACME PIPE LLC", "PIPE FOR WELL")), rules)
     assert out["description_raw"].fillna("").tolist() == ["FORD TRUCK", "", "", "PIPE FOR WELL"]
+
+
+def test_withheld_surname_on_the_ordinary_word_list(rules):
+    assert "JACKSON" in rules["description_names"]["not_given_names"]
+    out, _ = pharr.withhold(made_up_lines(
+        ("2099-01-05", "ROBERT JACKSON", "CATERING"), ("2099-01-05", "ACME PIPE LLC", "CAKE - JACKSON")), rules)
+    assert out["description_raw"].isna().all()
 
 
 def test_read_payees_and_businesses_stay_named(rules):

@@ -330,8 +330,7 @@ def withhold(df: pd.DataFrame, rules: dict[str, Any]) -> tuple[pd.DataFrame, pd.
     persons = {p for p in held_back if p in people or has_given_name(p)}
     people |= persons
     seen = {w for t in text[~unread].unique() for w in re.findall(r"[A-Z]{3,}", _fold(t))}
-    ordinary = set(rules["description_names"]["not_given_names"])
-    private = ({w for p in persons for w in re.findall(r"[A-Z]{3,}", p)} - ordinary
+    private = ({w for p in persons for w in re.findall(r"[A-Z]{3,}", p)}
                | {w for p in held_back - persons for w in re.findall(r"[A-Z]{3,}", p)} - seen)
     if private:
         named = text.map(lambda t: not private.isdisjoint(re.findall(r"[A-Z]{3,}", _fold(t)))).astype(bool)
