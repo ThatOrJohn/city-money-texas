@@ -15,7 +15,8 @@ RAW = ROOT / "data" / "raw" / "austin"
 
 # Per fiscal year, from the portal on 2026-12-09
 # ($select=fy_dc, count(*), sum(amount) $group=fy_dc), and identical in the downloaded
-# CSV (version 859). Complete years only: the current year changes weekly.
+# CSV (version 859). FY2026 is from 2026-12-23, after the city removed 15 lines (docs/cities/austin.md).
+# Complete years only: the current year changes weekly.
 TARGETS = {
     2019: (105_694, 2_013_018_309.10),
     2020: (97_541, 2_247_397_492.80),
@@ -24,7 +25,7 @@ TARGETS = {
     2023: (102_955, 2_878_190_894.56),
     2024: (120_813, 3_531_772_367.02),
     2025: (117_560, 3_723_618_481.04),
-    2026: (121_970, 4_024_967_415.34),
+    2026: (121_955, 4_024_660_022.16),
 }
 
 

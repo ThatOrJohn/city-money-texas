@@ -168,8 +168,17 @@ def test_payment_ids_unique_and_published(city):
 
 
 def test_gap_notes(city):
-    assert any("purchasing-card lines" in n and "298,264 exact copies" in n for n in city.notes)
-    assert any("610 invoice numbers" in n for n in city.notes)
+    years = json.loads((RAW / "meta.json").read_text())["years"]
+
+    def count(key, field, through):
+        return sum(m.get(key, {}).get(field, 0) for m in years if m["fiscal_year"] <= through)
+
+    # Pinned for complete years only: the current year's repeats grow with every refresh.
+    assert count("card_repeats", "rows", 2026) == 291_236
+    assert count("shared_invoices", "invoices", 2026) == 609
+    latest = years[-1]["fiscal_year"]
+    assert any("purchasing-card lines" in n and f"{count('card_repeats', 'rows', latest):,} exact copies" in n for n in city.notes)
+    assert any(f"{count('shared_invoices', 'invoices', latest):,} invoice numbers" in n for n in city.notes)
 
 
 def test_numbered_vendors_ranked_but_not_one_time(city, rules):
