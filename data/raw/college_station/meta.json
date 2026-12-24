@@ -116,11 +116,11 @@
   },
   {
    "fiscal_year": 2027,
-   "published_rows": 17291,
-   "published_total": 57608104.12,
+   "published_rows": 18838,
+   "published_total": 61776382.8,
    "card_repeats": {
-    "rows": 7028,
-    "amount": 2130990.97
+    "rows": 7187,
+    "amount": 2197686.24
    },
    "shared_invoices": {
     "invoices": 1,
@@ -129,10 +129,10 @@
     "amount_dropped": 7129.35,
     "amount_kept": 7129.35
    },
-   "lines": 7192,
-   "total": 55469983.8,
-   "last_date": "2026-12-14"
+   "lines": 8229,
+   "total": 59571567.21,
+   "last_date": "2026-12-18"
   }
  ],
- "retrieved": "2026-12-16"
+ "retrieved": "2026-12-24"
 }

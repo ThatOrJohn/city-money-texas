@@ -1,4 +1,4 @@
-{"through": "2026-12-19", "retrieved": "2026-12-21", "certificates": [
+{"through": "2026-12-21", "retrieved": "2026-12-24", "certificates": [
 {"certificate": "2016-3011", "acknowledged": "2016-02-03", "business": "Mazanec Construction Co., Inc.", "contract": "2015-062", "description": "new sidewalks", "people": {}, "organizations": []},
 {"certificate": "2016-3273", "acknowledged": "2016-02-02", "business": "Cen-Tex Hispanic Chamber of Commerce", "contract": "2016-021", "description": "economic development services", "people": {}, "organizations": []},
 {"certificate": "2016-3908", "acknowledged": "2016-01-25", "business": "Dell Marketing, L.P.", "contract": "2016-023", "description": "KACE K1200 (Hardware) with 1500 nodes & 3 years of support", "people": {"controlling": 1}, "organizations": []},
