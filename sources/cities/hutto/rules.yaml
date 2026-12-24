@@ -234,6 +234,22 @@ named_organizations:
   - HUTTO GROCERY STORE
   - WOODY'S COUNTRY MART
   - CVS PHARMACY
+  # Start with a given name and carry no INC or LLC
+  - DR. TANIA GLENN & ASSOCIATES PA
+  - LARRY GADDES TAX ASSESSOR/COLLECTOR
+  - TRAVIS COUNTY CONSTABLE PRECINCT 2
+  - KEVIN COPELAND SAND AND GRAVEL
+  - ELLIOTT ELECTRIC SUPPLY
+  - CRAIG W. JOHNSON ENTERPRISES
+  - HUTTO VETERINARY CLINIC PA
+  - MARX PUMP SERVICE
+  - DANA SAFETY SUPPLY
+  - JOE BLAND CONSTRUCTION
+  - CONSTRUCTION SANTA CLARA
+  - JORDAN FOSTER CONSTRUCTION
+  - AUSTIN BUSINESS JOURNAL
+  - HOWARD INDUSTRIES
+  - TEMPLE COLLEGE
 
 unnamed_payee_pattern: 'names withheld'
 
@@ -248,6 +264,10 @@ descriptions:
   personal_words: 'train|travel|conf|seminar|per diem|reimb|refund|deposit|uniform|boots|shirt|pants|mileage|candidate|finger|drug|cobra|child|longevity|payroll|paycheck|restitution|week ending|interview|funeral|flowers|variance|badge|plate|business card|retire|arrest|warrant|physical|psych|well lease|easement'
   addresses: '\b\d{2,6}\s+(?:[NSEW]\.?\s+)?[A-Z]+(?:\s+[A-Z]+){0,2}\s+(?:ST|STREET|DR|DRIVE|LN|LANE|CV|COVE|CT|COURT|TRL|TRAIL|WAY|PASS|PATH|CIR|LOOP|BEND|RD|ROAD|AVE|BLVD|PL|RUN)\b'
   personal_payees: [GALLS, "EVINS PERSONNEL", "TEXAS STATE DISBURSEMENT", "UNITED HEALTHCARE", "HEALTH CARE SERVICE", "LIFE INSURANCE COMPANY", "PROVIDENT LIFE", "INTERNAL REVENUE", "CONSTABLE PAUL", "TRAVIS COUNTY CONST", "ST. DAVID"]
+  # Two-letter words and abbreviations that are kept, read in context on 2026-12-23. The rest are
+  # treated as possible names.
+  short_words: [of, to, at, on, in, up, it, no, us, st, re, id, my, by, or, as, be, pd, pw, fy, cr, co, op, th, go, ww, fm, po,
+                rd, ac, ls, ub, tx, tv, dc, hr, nw, se, sw, ne, dr, yr, pm, am, ft, sq, qt, oz, ln, lp, hp, uv, ip, rr]
   # Words that are also given names or surnames, read in context on 2026-12-23. Never add a surname.
   ordinary_words: [for, and, the, may, april, june, august, january, jan, september, summer, winter, spring, easter,
                    bill, kit, hall, job, lock, wells, inc, dot, red, blue, green, white, gray, black, manual, family,

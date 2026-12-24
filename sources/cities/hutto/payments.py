@@ -25,6 +25,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import unicodedata
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 from pathlib import Path
@@ -137,19 +138,36 @@ def to_lines(reports: list[tuple[str, dict[str, Any]]]) -> pd.DataFrame:
 # ---------- Keeping private names out ----------
 
 def _plain(name: object) -> str:
-    return " ".join(str(name).upper().replace(",", " ").replace("’", "'").split())
+    return " ".join(_fold(name).replace(",", " ").split())
+
+
+def _fold(name: object) -> str:
+    """Capitals without accents ("José" is "JOSE"), so a name can't hide behind one."""
+    text = unicodedata.normalize("NFKD", str(name).replace("’", "'"))
+    return "".join(c for c in text if not unicodedata.combining(c)).upper()
+
+
+FAMILY = re.compile(r"\bTRUSTEE\b|\bFAMILY TRUST\b|\bESTATE OF\b|\bESTATE$|\bHEIRS?\b|\bDECEASED\b")
+# Only a registered business carries one of these. FORD, LAW or FLOWERS can also be a surname.
+REGISTERED = re.compile(r"\b(?:INC|INCORPORATED|LLC|L\.L\.C|LTD|LP|L\.P|LLP|PLLC|PC|P\.C|CORP|CORPORATION|COMPANY)\b")
 
 
 def is_individual(name: str, organizations: frozenset[str]) -> bool:
-    """Shaped like a person's name, a couple, several people, or a family's trust."""
+    """Shaped like a person's name, a couple, several people, or a family's trust or estate.
+
+    A payee that starts with a given name ("Robin Ford", "Ford, Robin") counts as a person too,
+    unless it is a registered business or listed in rules.yaml: a wrong guess hides a business,
+    which can be listed, rather than publishing a person."""
     plain = _plain(name)
     if not plain or plain in organizations:
         return False
-    if could_be_person(plain, organizations) or re.search(r"\bTRUSTEE\b|\bFAMILY TRUST\b", plain):
+    if could_be_person(plain, organizations) or FAMILY.search(plain):
         return True
     given = _names("given_names.txt")
-    parts = [p.split() for p in re.split(r"\s*(?:&|/|,|\bAND\b)\s*", str(name).upper()) if p.strip()]
-    return len(parts) > 1 and all(p[0] in given and len(p) <= 4 for p in parts)
+    if REGISTERED.search(plain):
+        return False
+    parts = [p.split() for p in re.split(r"\s*(?:&|/|,|\bAND\b)\s*", _fold(name)) if p.strip()]
+    return any(p[0].strip(".'\"") in given for p in parts)
 
 
 def withhold(df: pd.DataFrame, rules: dict[str, Any]) -> tuple[pd.DataFrame, pd.Series]:
@@ -181,8 +199,8 @@ def clean_descriptions(df: pd.DataFrame, individual: pd.Series, rules: dict[str,
 
     The reports name employees and residents in free text (training, uniforms, refunds, court
     cases). Lines on accounts about people lose the description: the account's name still says
-    what the money was for. Elsewhere every word must be ordinary: part of an account's name or an
-    organization's, or used on lines of several payees (not counting the lines above); and none may be a given name or part of
+    what the money was for. Elsewhere every word must be ordinary: part of an account's name or
+    of the payee's own (for an organization), or used on lines of several payees (not counting the lines above); and none may be a given name or part of
     the name of any person paid, unless listed in `descriptions.ordinary_words`.
     """
     config = rules["descriptions"]
@@ -198,13 +216,16 @@ def clean_descriptions(df: pd.DataFrame, individual: pd.Series, rules: dict[str,
         for w in ws:
             shared[w].add(payee)
     known = {w for w, payees in shared.items() if len(payees) >= SHARED_WORD}
-    for names in (df["account_name"].dropna().unique(), df.loc[~individual, "payee_raw"].unique()):
-        known |= {w.lower().removesuffix("'s") for n in names for w in WORD.findall(n)}
-    people = {w.lower().removesuffix("'s") for n in df.loc[individual, "payee_raw"].unique() for w in WORD.findall(n) if len(w) > 2}
-    people |= {n.lower() for n in _names("given_names.txt") if len(n) > 2}
-    allowed = (known - people) | ordinary
-    ok = words.map(lambda ws: all(len(w) <= 2 or w in allowed for w in ws)) & ~hidden
-    return desc.where(ok)
+    known |= {w.lower().removesuffix("'s") for n in df["account_name"].dropna().unique() for w in WORD.findall(n)}
+    # An organization's name can hold a surname, so its words are ordinary only on its own lines.
+    own = {n: {w.lower().removesuffix("'s") for w in WORD.findall(n)} for n in df.loc[~individual, "payee_raw"].unique()}
+    people = {w.lower().removesuffix("'s") for n in df.loc[individual, "payee_raw"].unique() for w in WORD.findall(n)}
+    people |= {n.lower() for n in _names("given_names.txt")}
+    short = set(config["short_words"])  # two letters are as likely a name (Ed, Vu, Li) as an abbreviation
+    allowed = {w for w in known - people if len(w) > 2} | ordinary | short
+    ok = pd.Series([all(len(w) == 1 or w in allowed or (w in own.get(payee, ()) and w not in people) for w in ws)
+                    for ws, payee in zip(words, df["payee_raw"])], index=df.index)
+    return desc.where(ok & ~hidden)
 
 
 # ---------- Seeding ----------

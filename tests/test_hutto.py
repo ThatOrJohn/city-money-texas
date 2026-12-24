@@ -89,9 +89,10 @@ def test_no_individuals_names_survive(raw, rules):
 
 def test_couples_lists_and_family_trusts_are_individuals():
     for name in ("Pat & Chris Example", "PAT Q. & CHRIS EXAMPLE", "Pat Example, Trustee of the Example Trust",
-                 "Mary Example, John Example, James Example", "Example Family Trust"):
+                 "Mary Example, John Example, James Example", "Example Family Trust", "Estate of Q Example",
+                 "Example Heirs", "Robert Ford", "Ford, Robert", "Mary Flowers", "José Church", "Robert Q. Example-Law Jr"):
         assert hutto.is_individual(name, frozenset()), name
-    for name in ("Core & Main LP", "Hejl, Lee & Associates, Inc.", "Archer Western Construction"):
+    for name in ("Core & Main LP", "Hejl, Lee & Associates, Inc.", "Archer Western Construction", "Robert Ford Inc"):
         assert not hutto.is_individual(name, frozenset()), name
 
 
@@ -107,6 +108,15 @@ def test_descriptions_that_could_name_someone_are_dropped(rules):
     df = pd.DataFrame(lines, columns=["payee_raw", "account_name", "description_raw"])
     kept = hutto.clean_descriptions(df, df["payee_raw"].eq("Mary Zebulon"), rules)
     assert kept.notna().tolist() == [True, True, True] + [False] * 5 + [True]
+
+
+def test_a_firms_surname_and_two_letter_names_are_not_ordinary_words(rules):
+    lines = [("Quixano Pumps Inc", "PRINTER TONER QUIXANO"), ("Beta Supply Inc", "PRINTER TONER"), ("Gamma Supply Inc", "PRINTER TONER"),
+             ("Delta Supply Inc", "PRINTER TONER"), ("Beta Supply Inc", "PRINTER TONER QUIXANO"), ("Beta Supply Inc", "PRINTER TONER VU"),
+             ("Beta Supply Inc", "TONER OF PRINTER")]
+    df = pd.DataFrame(lines, columns=["payee_raw", "description_raw"]).assign(account_name="Office Supplies")
+    kept = hutto.clean_descriptions(df, pd.Series(False, index=df.index), rules)
+    assert kept.notna().tolist() == [True, True, True, True, False, False, True]
 
 
 def test_hidden_descriptions_show_the_account_instead(city):
