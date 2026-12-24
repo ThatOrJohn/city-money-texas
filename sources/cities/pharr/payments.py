@@ -330,7 +330,7 @@ def withhold(df: pd.DataFrame, rules: dict[str, Any]) -> tuple[pd.DataFrame, pd.
     # So does any line, there or after `payees_read_through`, with a word from a payee withheld in them
     # ("CAKE FOR ZYZZWICK"). Words from descriptions through that month are ordinary only if the payee
     # has no given name ("ZYZZ REPAIR").
-    held_back = {HELD_CASH.sub("", p).strip(" -") for p in plain[(unread | new) & label.notna()].unique()} - {""}
+    held_back = {HELD_CASH.sub("", p).strip(" -") for p in plain[(unread | later) & label.notna()].unique()} - {""}
     persons = {p for p in held_back if p in people or has_given_name(p)}
     people |= persons
     seen = {w for t in text[~unread & ~later].unique() for w in re.findall(r"[A-Z]{3,}", _fold(t))}
