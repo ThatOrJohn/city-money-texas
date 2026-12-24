@@ -16,7 +16,7 @@ The search landing loads the city summary and directory. On submit or when openi
 
 ## Measurements
 
-Local build with the repository's cached source records. Gzip figures are estimates for comparing assets. HTTP transfer depends on the host and browser.
+Local build with the repository's cached source records on December 21, 2026. Gzip figures are estimates for comparing assets. HTTP transfer depends on the host and browser.
 
 | Asset | Records | Raw | Gzip |
 |---|---:|---:|---:|

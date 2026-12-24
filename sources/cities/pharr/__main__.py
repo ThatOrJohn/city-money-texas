@@ -2,7 +2,8 @@
 
 The monthly refresh updates Pharr by itself (`core.build --refresh`). `fetch` downloads the
 registers that aren't in data/raw/pharr/ yet, then seeds; `seed` rebuilds the cache from the
-files already there. Both print withheld people paid $5,000 or more:
+files already there. Both print every new payee not listed in rules.yaml yet, and
+withheld people paid $5,000 or more:
 uv run python -m sources.cities.pharr fetch
 """
 

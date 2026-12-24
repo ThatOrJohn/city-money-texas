@@ -58,12 +58,12 @@ HELD_CASH = re.compile(r"\bFOR (?:THE )?(?:CITY )?BENEFIT\b.*|\bPETTY CASH$|^PET
 NAME = "[name]"
 DELAY = 1  # seconds between downloads
 USER_AGENT = "Mozilla/5.0 (compatible; check-register-fetch/1.0)"
-REVIEW_FROM = 5_000  # withheld payees paid this much are printed by the seed
+REVIEW_FROM = 5_000  # withheld people paid this much are printed by the seed (new payees: any amount)
 
 
 def rules_fingerprint(rules: dict[str, Any]) -> str:
     """The rules applied while seeding: changing any of them means the cache must be rewritten."""
-    keys = ("first_month", "reviewed_through", "missing_months", "own_transfers", "withheld_individuals", "named_contractors",
+    keys = ("first_month", "reviewed_through", "payees_read_through", "missing_months", "own_transfers", "withheld_individuals", "named_contractors",
             "elected_officials", "named_organizations", "description_names", "withhold_payees", "transactions",
             "fund_aliases")
     used = {k: rules.get(k) for k in keys}
@@ -311,22 +311,25 @@ def withhold(df: pd.DataFrame, rules: dict[str, Any]) -> tuple[pd.DataFrame, pd.
     held = plain.str.contains(HELD_CASH)
     people = set(plain[hit]) | {name for p in plain[held].unique() if (name := HELD_CASH.sub("", p).strip(" -"))}
     label[held] = rules["withheld_individuals"]["held_cash"]
-    # Registers nobody has read yet: a new payee is withheld unless it's clearly a business, however
-    # its name is shaped (joint payees, initials, a name the shape rules miss).
-    unread = out["date"].dt.strftime("%Y-%m") > str(rules["reviewed_through"])
-    known = set(plain[~unread & label.isna()]) | contractors | officials | organizations
-    new = unread & label.isna() & ~plain.isin(known) & ~plain.map(is_clearly_business).astype(bool)
+    # Payees that first appear after the full read of the payee list are withheld unless clearly a
+    # business or listed, however the name is shaped (joint payees, initials, a name the shape rules
+    # miss). Moving `reviewed_through` doesn't publish them: a private name never has to be listed.
+    month = out["date"].dt.strftime("%Y-%m")
+    unread = month > str(rules["reviewed_through"])
+    later = month > str(rules["payees_read_through"])
+    known = set(plain[~later & label.isna()]) | contractors | officials | organizations
+    new = later & label.isna() & ~plain.isin(known) & ~plain.map(is_clearly_business).astype(bool)
     label[new] = rules["withheld_individuals"]["unreviewed"]
     out.loc[label.notna(), "payee_raw"] = label[label.notna()]
     out.loc[label.notna(), "description_raw"] = None
     out["payee_raw"] = out["payee_raw"].str.replace(r"\s*-?\s*\bATTN:.*$", "", regex=True)
     out, by_rule = withhold_private(out, rules)
     label = label.fillna(by_rule.astype("object"))
-    # In those registers, lines that usually name an employee also lose their description.
+    # In registers nobody has read yet, lines that usually name an employee also lose their description.
     out.loc[unread & text.str.contains(rules["description_names"]["attended"], regex=True), "description_raw"] = None
     # So does any line with a word from a payee withheld in them ("CAKE FOR ZYZZWICK"). Words from
     # descriptions already read are ordinary only if the payee has no given name ("ZYZZ REPAIR").
-    held_back = {HELD_CASH.sub("", p).strip(" -") for p in plain[unread & label.notna()].unique()} - {""}
+    held_back = {HELD_CASH.sub("", p).strip(" -") for p in plain[(unread | new) & label.notna()].unique()} - {""}
     persons = {p for p in held_back if p in people or has_given_name(p)}
     people |= persons
     seen = {w for t in text[~unread].unique() for w in re.findall(r"[A-Z]{3,}", _fold(t))}
@@ -358,7 +361,11 @@ def seed(raw_dir: Path, rules: dict[str, Any], show_withheld: bool = False) -> t
     published = df["payee_raw"]
     df, withheld = withhold(df, rules)
     if show_withheld:  # for review: work goes in named_contractors, organizations in named_organizations
-        large = df["amount"].groupby(published[withheld.notna() & df["not_payment"].isna()]).sum()
+        paid_to = withheld.notna() & df["not_payment"].isna()
+        unlisted = paid_to & withheld.eq(rules["withheld_individuals"]["unreviewed"])
+        for name, total in df["amount"].groupby(published[unlisted]).sum().sort_values(ascending=False).items():
+            print(f"new, not listed: {name} ${total:,.2f}")
+        large = df["amount"].groupby(published[paid_to & ~unlisted]).sum()
         for name, total in large[large >= REVIEW_FROM].sort_values(ascending=False).items():
             print(f"withheld: {name} ${total:,.2f}")
     df["withheld"] = withheld.where(df["not_payment"].isna())
@@ -434,8 +441,8 @@ def gap_notes(raw_dir: Path = RAW_DIR, rules: dict[str, Any] | None = None) -> l
                  f"(${back['amount'].clip(lower=0).sum() / 1e6:,.1f} million) that were written and then voided, are left out.")
     unreviewed = raw["withheld"].eq(rules["withheld_individuals"]["unreviewed"]).fillna(False).astype(bool)
     if unreviewed.any():
-        notes.append(f"{int(unreviewed.sum()):,} payments (${raw.loc[unreviewed, 'amount'].sum():,.0f}) in the newest registers went "
-                     "to payees we haven't reviewed yet. Their names are withheld until we know they aren't private people.")
+        notes.append(f"{int(unreviewed.sum()):,} payments (${raw.loc[unreviewed, 'amount'].sum():,.0f}) went to newer payees that "
+                     "aren't clearly businesses. Their names are withheld unless we confirm they aren't private people.")
     w = raw[raw["withheld"].notna() & ~unreviewed]
     notes.append(f"{len(w):,} payments (${w['amount'].sum() / 1e6:,.1f} million) went to people whose names we withhold: "
                  "travel and training, refunds, jurors, sports officials and other individuals. They are counted, but "

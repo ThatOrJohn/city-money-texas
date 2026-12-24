@@ -2,7 +2,7 @@
 
 What would make someone who has never opened a check register want to explore one? Start with a road they drive, a price they recognize or a change in their neighborhood. Give them a way to check the story against the records.
 
-These are proposals for discussion. The [investigative roadmap](ROADMAP.md) tracks current work. The ratings below are initial judgments, with no user testing behind them.
+These are the original proposals. City Receipt, Vendor Universe and Automated City Beat have since shipped. The [investigative roadmap](ROADMAP.md) tracks current work. The ratings below are initial judgments, with no user testing behind them.
 
 | Idea | Wow factor | Public utility | Build difficulty |
 | --- | ---: | ---: | --- |

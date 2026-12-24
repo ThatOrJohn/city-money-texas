@@ -17,7 +17,7 @@ Changes stay listed until **Mark reviewed**. An item whose records were republis
 
 ## Published file
 
-The build writes `data/out/refresh.json` ([core/watch.py](../core/watch.py)): per city, a revision (hash of the published payee, line and purpose files), coverage dates, complete years and totals by month or year, plus a revision for the vendor directory. It contains no payee names. It was 53 KB (19 KB gzipped) for 29 cities in December 2026 and loads only for readers who follow something. Payment data loads only for items whose revision changed.
+The build writes `data/out/refresh.json` ([core/watch.py](../core/watch.py)): per city, a revision (hash of the published payee, line and purpose files), coverage dates, complete years and totals by month or year, plus a revision for the vendor directory. It contains no payee names. It was 57 KB (20 KB gzipped) for 31 cities on December 24, 2026 and loads only for readers who follow something. Payment data loads only for items whose revision changed.
 
 ## Storage and privacy
 

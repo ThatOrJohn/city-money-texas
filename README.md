@@ -16,6 +16,8 @@ Payments are cash going out, not the budget. Some payments are pass-throughs (he
 | Payments, Austin | [Austin eCheckbook](https://data.austintexas.gov/d/8c6z-qnmj), data.austintexas.gov `8c6z-qnmj` (totals fetched from the API) | FY2019 to date (Oct–Sep) |
 | Payments, Houston | [Houston checkbook](https://data.houstontx.gov/dataset/checkbook), data.houstontx.gov (CKAN; totals computed on the portal with SQL) | FY2019 to date (Jul–Jun) |
 | Payments, Dallas | [Vendor Payments for Fiscal Year 2019 - Present](https://www.dallasopendata.com/d/x5ih-idh7), www.dallasopendata.com (Socrata; totals grouped on the portal) | FY2019 to date (Oct–Sep) |
+| Payments, Fort Worth | [Check register](https://www.fortworthtexas.gov/departments/finance/check-register) (yearly Excel files, saved by hand, summarized by fiscal year, account and payee; void lines left out) | FY2021–FY2026 (Oct–Sep) |
+| Payments, Waco | [Open Expenditures](https://wacotexas.spending.socrata.com/) (yearly CSV downloads, saved by hand; refunds, child support and other payments to private people withheld) | Oct 2022 to Oct 2026 (Oct–Sep fiscal year) |
 | Payments, Corpus Christi | [Archived Check Registers](https://www.corpuschristitx.gov/department-directory/finance-procurement/financial-transparency-reports/archived-check-registers/) (Excel, summarized by fiscal year and payee) | Oct 2013–Nov 2026 (Oct–Sep fiscal year) |
 | Payments, Amarillo | [Monthly pool-account check registers](https://www.amarillo.gov/finance/financial-transparency/) (Excel) | Jul 2022–Oct 2026 (Oct–Sep fiscal year) |
 | Payments, Midland | [Check Register Archive](https://www.midlandtexas.gov/Archive/71) (Excel, summarized by fiscal year and payee) | Jan 2022–Jun 2026 (Oct–Sep fiscal year) |
@@ -59,7 +61,7 @@ uv run python -m core.build            # writes data/out/<city>/*.parquet
 uv run python -m core.build --refresh  # re-download statewide and automatic city sources
 ```
 
-To build and preview the site (requires Node 22+):
+To build and preview the site (requires Node 22.12+):
 
 ```sh
 uv run python -m core.build   # writes data/out/<city>/summary.json and payees.json
