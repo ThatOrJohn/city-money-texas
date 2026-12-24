@@ -31,13 +31,18 @@ Each city's `rules.yaml` has an `updates` block that drives this:
 `.github/workflows/refresh.yml` runs on the 15th of each month: `core.build --refresh`, then
 pytest. If the tests pass it commits `data/raw/state`, `data/raw/austin`, `data/raw/houston`,
 `data/raw/dallas`, College Station's `lines.parquet` and `meta.json`, Granbury's and South Padre Island's
-`lines.parquet`, Pharr's `lines.parquet` and `meta.json`, San Antonio's `disbursement_totals.parquet` and `data/raw/refreshed.json`,
-and starts the deploy. It doesn't run the site tests; the deploy redraws the share cards. A failed run means a
-source changed or was revised: look at the failing reconciliation test before changing targets.
+`lines.parquet`, Pharr's `lines.parquet` and `meta.json`, San Antonio's `disbursement_totals.parquet`, `data/raw/refreshed.json`
+and `data/beat.json` (City Beat's findings), and starts the deploy. It doesn't run the site tests; the deploy redraws the share cards. A failed run means a
+source changed or was revised: nothing is saved for any city, so look at the failing reconciliation test before changing
+targets. A city can revise a closed year (Austin removed 15 FY2026 lines in December 2026). To accept a revision, commit that
+city's refreshed cache with the new target, since the tests compare the two. To run it by hand:
+`gh workflow run refresh.yml --ref main`. Runs took 7 to 19 minutes in December 2026, mostly Granbury's download. Don't push
+to main meanwhile, or the workflow's own push is rejected.
 
 | Source | What's fetched | Run it locally |
 |---|---|---|
 | Comptroller sales tax (`vfba-b57j`) and BRB debt (`3qmf-seku`), every city | Monthly allocations; yearly debt | `uv run python -m core.build --refresh` |
+| Consumer prices (BLS `CUUR0000SA0`) | One national series | `uv run python -m core.build --refresh` |
 | Texas Ethics Commission Form 1295, cities with a `disclosures` block | Three CSV files (about 220 MB) read from a temporary folder; only certificates with individuals' names removed are saved, in `data/raw/state/ethics_disclosures/` | `uv run python -m sources.state.ethics_disclosures` (`--from DIR` for files already downloaded) |
 | Austin eCheckbook (`8c6z-qnmj`) | Three grouped queries | `uv run python -m core.build --city austin --refresh` |
 | Houston checkbook (CKAN) | Four SQL queries per fiscal-year resource | `uv run python -m sources.cities.houston fetch` |
@@ -56,7 +61,8 @@ month. New people are withheld. In months after `reviewed_through`, so is any ne
 business name, and descriptions that usually name an employee are left out. Every few months, run `uv run python -m sources.cities.pharr fetch` to
 review them: it prints withheld people paid $5,000 or more (add those paid for work to
 `named_contractors` and organizations to `named_organizations`). Read the new descriptions, move
-`reviewed_through`, then run `seed` again. Move an old file out of `data/raw/pharr/` first if the city revised it.
+`reviewed_through`, then run `seed` again. Moving that date also publishes smaller new payees unless their names look like
+a person's, and `fetch` doesn't list those, so look for them in the new registers first. Move an old file out of `data/raw/pharr/` first if the city revised it.
 
 College Station's fetch stops with an error if two vendors' checks sharing an invoice number
 ever carry different lines: the cleanup assumes identical copies, so look before changing it.
@@ -119,15 +125,16 @@ manual update of each needs its whole archive downloaded; after that, only new o
 ## After any update
 
 1. Set `updates.retrieved` in the city's `rules.yaml` to the day you downloaded or fetched (skip for `automatic`).
-2. When a fiscal year closes, add its reconciliation target (rows and total) to `tests/test_<city>.py`.
-3. `uv run python -m core.build --city <city>`, then `uv run pytest` and `npm --prefix site test`.
+2. When a fiscal year closes, add its reconciliation target (rows and total) to `tests/test_<city>.py`. Don't pin figures
+   that include the current year of an `automatic` city: they change with every refresh and stop it.
+3. `uv run python -m core.build --city <city> --record-beat` (saves [City Beat](city-beat.md) findings), then `uv run pytest` and `npm --prefix site test`.
 4. For a new city, draw its share cards: `uv run python scripts/og_image.py --cities-only` (needs a local Chrome), and commit
    that city's two files. After that there is nothing to redraw: every deploy, including the one after the monthly refresh,
    draws all the city and flow cards from the data it publishes. The committed cards are the fallback if that step fails
    (it shows as an error on the deploy run without stopping it). Mac and Linux Chrome render text slightly differently, so
    a local redraw changes most files even when no figure did.
 5. If the source's layout, gaps or targets changed, update the city's page in `docs/cities/`.
-6. Commit the cache files (`data/raw/<city>/…`; the raw downloads are gitignored, except Round Rock's workbooks), `rules.yaml` and the cards in `site/public/og/`. Pushing to main deploys.
+6. Commit the cache files (`data/raw/<city>/…`; the raw downloads are gitignored, except Round Rock's workbooks), `data/beat.json`, `rules.yaml` and the cards in `site/public/og/`. Pushing to main deploys.
 
 ### Rebuilding the statewide vendor directory
 
