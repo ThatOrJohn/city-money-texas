@@ -7,9 +7,9 @@ How this project chooses and draws charts. Three references, each with its own j
 | Jonathan Schwabish, *Better Data Visualizations* (Columbia University Press, 2021) | Principles: what a chart should say, how text and graphics work together, which form suits which comparison. The book is the user's copy; nothing from it is reproduced here, only our paraphrase of its guidance. |
 | [Data Viz Project](https://datavizproject.com) (Ferdio) | Finding a form: ~166 chart types filterable by **Function** (Comparison, Correlation, Distribution, Geolocation, Part to whole, Trend over time, Concept visualization), **Family**, **Shape** and **Input** (data shape). Each entry lists aliases and examples. |
 | [Data Viz Catalogue](https://datavizcatalogue.com) (Severino Ribecca) | Checking a form: ~60 chart types searchable by function (Comparisons, Proportions, Part-to-a-whole, Distribution, Range, Data over time, Location, Movement or flow, …). Each entry has a description with the form's known weaknesses, an anatomy diagram and similar charts. |
-| `dataviz` skill + the rules in `CLAUDE.md` | Execution: palette and its validator, mark specs (bar widths, rounding, gaps), tooltips, keyboard access, a table version of every chart, light and dark. |
+| `dataviz` skill + the [drawing rules](#drawing-rules) below | Execution: palette and its validator, mark specs (bar widths, rounding, gaps), tooltips, keyboard access, a table version of every chart, light and dark. |
 
-**Precedence.** The skill and `CLAUDE.md` rules decide *how* a mark is drawn and colored; they were validated and are enforced by tests. Schwabish and the catalogs decide *which* form to use and *what the words around it say*. If they ever conflict on execution, keep the validated rule and note the tension here.
+**Precedence.** The skill and the drawing rules decide *how* a mark is drawn and colored; they were validated and are enforced by tests. Schwabish and the catalogs decide *which* form to use and *what the words around it say*. If they ever conflict on execution, keep the validated rule and note the tension here.
 
 ## Workflow for a new or changed chart
 
@@ -18,7 +18,7 @@ How this project chooses and draws charts. Three references, each with its own j
 3. **Start with gray.** Draw everything in the neutral/recessive tone, then color only what carries the sentence. Category color is fixed per category (see `chart_stack`), so emphasis comes from muting the rest, not from new hues.
 4. **Integrate text.** An active title (the sentence, or close to it), a plain subtitle with units and years, direct labels in place of a legend where space allows, and an annotation on the point that matters.
 5. **Cut clutter.** No gridlines the reader doesn't need, no tick labels more precise than the story, no borders, shadows or 3-D. Every chart still keeps its source and as-of line.
-6. **Check against the principles below**, then the skill's validator and the accessibility conventions in `CLAUDE.md`.
+6. **Check against the principles below**, then the skill's validator and the [accessibility conventions](site.md#accessibility).
 
 ## Principles (paraphrased from Schwabish)
 
@@ -34,6 +34,22 @@ How this project chooses and draws charts. Three references, each with its own j
 - **Tables are visualizations too.** Right-align numbers, use tabular figures, light or no rules, emphasize the important row; heatmap shading or in-cell bars where a pattern matters.
 - **Know the audience.** Residents, not analysts: plain words, units on every number, the "so what" in the title.
 - **Accessibility is design.** Contrast, not color alone, keyboard and screen-reader paths, alt text that states the takeaway.
+
+## Drawing rules
+
+- Bars are at most 24px wide with 4px rounded data ends and 2px surface gaps between segments. Baselines use the recessive `--axis` gray.
+- Every chart has a tooltip on hover and keyboard focus, a table version, its source and its as-of date.
+- Heatmaps use the blue sequential ramp (`--heat-1..5`: steps 150–650 on light, 700–150 on dark, chosen per mode).
+- Sparklines are a 2px recessive line with the latest value as an `--s1` dot.
+
+### Category colors
+
+The categorical palette has 7 slots, light and dark, and passed the `dataviz` validator. Re-run the validator if it changes. `tests/test_publish.py` enforces the slot and neighbor rules.
+
+- Each city's `chart_stack` in `rules.yaml` lists its categories bottom to top with a slot (1–7), published as `color` in `summary.json`. Color follows the category, never its rank or growth, so it survives refreshes.
+- Slots mean the same thing across cities where they can: 1 construction, 2 debt service, 3 pensions and benefits, 4 grants and incentives, 5 other public bodies, 6 utilities or equipment, 7 land, payroll or tourism. A name used in two cities must get the same slot.
+- The default category is always on top, in neutral gray (`--other`).
+- These pairs fail the palette check in light or dark mode, so they can't be stack neighbors: 1-7, 2-4, 2-5, 2-6, 3-5, 3-6, 4-6.
 
 ## Our usual forms, by function
 

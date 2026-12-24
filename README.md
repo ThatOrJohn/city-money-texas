@@ -106,7 +106,7 @@ tests/                pytest
 docs/                 guidance, with source notes for each city in docs/cities/
 ```
 
-Adding a city means writing one adapter (`load_city`, returning `core.totals.CityPayments`) and one `rules.yaml` under `sources/cities/`, registering it in `sources/cities/__init__.py`, and writing its source notes in `docs/cities/<city>.md`.
+Adding a city means writing one adapter (`load_city`, returning `core.totals.CityPayments`) and one `rules.yaml` under `sources/cities/`, registering it in `sources/cities/__init__.py`, and writing its source notes in `docs/cities/<city>.md`. See [Adding a city](docs/adding-a-city.md) for the full checklist.
 
 ## Investigating city payments
 
@@ -136,3 +136,7 @@ See [the explorer architecture and measured asset sizes](docs/explorer.md) and [
 - [Projects](docs/projects.md) follows payment references. Try `projects.html?city=round_rock&ref=R2024-199`. A reference alone cannot establish contract scope.
 
 Run the data build before `npm --prefix site test` and `npm --prefix site run build`. Browser features require HTTP serving. No account or request submission service is involved.
+
+## License
+
+[MIT](LICENSE). It covers this project's own code and docs. The city and state records under `data/` come from the public sources listed above. The bundled fonts ([SIL Open Font License](site/public/licenses)) and search input ([MIT](site/public/rich-input-LICENSE.txt)) keep their own licenses.
