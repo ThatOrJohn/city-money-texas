@@ -52,8 +52,8 @@ New fiscal year for Houston: nothing to do (resources are listed with `package_s
 
 Pharr's refresh stops with an error if a month is skipped or August 2024 appears (edit `missing_months`
 in its `rules.yaml`), a posted register disappears, a printed total doesn't match or a payment is dated in another
-month. New people are withheld, and in months after `reviewed_through` descriptions that usually name
-an employee are left out. Every few months, run `uv run python -m sources.cities.pharr fetch` to
+month. New people are withheld. In months after `reviewed_through`, so is any new payee without a clear
+business name, and descriptions that usually name an employee are left out. Every few months, run `uv run python -m sources.cities.pharr fetch` to
 review them: it prints withheld people paid $5,000 or more (add those paid for work to
 `named_contractors` and organizations to `named_organizations`). Read the new descriptions, move
 `reviewed_through`, then run `seed` again. Move an old file out of `data/raw/pharr/` first if the city revised it.

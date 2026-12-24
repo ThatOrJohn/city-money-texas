@@ -27,6 +27,7 @@ import json
 import re
 import tempfile
 import time
+import unicodedata
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
@@ -129,7 +130,9 @@ def _cents(value: float) -> int:
 
 
 def read_register(path: Path) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """One month's lines as published, and what the register says about itself."""
+    """One month's lines as published, and what the register says about itself.
+
+    Errors give the row but never what a cell holds: it can be a name, and the refresh's log is public."""
     month = path.stem
     book = openpyxl.load_workbook(path, data_only=True)
     if len(book.worksheets) != 1:
@@ -137,19 +140,21 @@ def read_register(path: Path) -> tuple[pd.DataFrame, dict[str, Any]]:
     rows = [(tuple(r) + (None,) * 6)[:6] for r in book.worksheets[0].iter_rows(values_only=True)]
     title = TITLE.match(str(rows[1][0]).strip())
     if not title or datetime.strptime(f"{title[1]} {title[2]}", "%B %Y").strftime("%Y-%m") != month:
-        raise ValueError(f"{month}: the register's title is {rows[1][0]!r}")
+        raise ValueError(f"{month}: unexpected title in row 2")
     if rows[2] != HEADER:
-        raise ValueError(f"{month}: unexpected columns {rows[2]}")
+        raise ValueError(f"{month}: unexpected columns in row 3")
     lines, printed = [], None
     for i, (day, number, fund, payee, desc, amount) in enumerate(rows[3:], 4):
         if day is None:
-            if desc == "TOTAL" and printed is None:
+            if desc == "TOTAL" and printed is None and isinstance(amount, (int, float)):
                 printed = float(amount)
             elif payee or desc or amount is not None:
                 raise ValueError(f"{month} row {i}: a line without a date")
             continue
         if printed is not None or not number or not payee or not isinstance(amount, (int, float)):
             raise ValueError(f"{month} row {i}: unexpected line")
+        if not re.fullmatch(r"\d\d/\d\d/\d{4}", str(day)):
+            raise ValueError(f"{month} row {i}: unexpected date")
         lines.append({"row": i, "date": pd.to_datetime(day, format="%m/%d/%Y"), "number": str(number).strip(),
                       "fund": clean_text(fund), "payee_raw": clean_text(payee), "description_raw": clean_text(desc),
                       "amount": float(amount)})
@@ -182,8 +187,24 @@ def find_not_payments(df: pd.DataFrame, rules: dict[str, Any]) -> pd.Series:
 
 # ---------- Keeping private names out ----------
 
+def _fold(text: object) -> str:
+    """Capitals without accents, curly quotes or repeated spaces."""
+    folded = unicodedata.normalize("NFKD", str(text)).replace("\u2019", "'").replace("\u2018", "'")
+    return " ".join("".join(c for c in folded if not unicodedata.combining(c)).upper().split())
+
+
 def _plain(name: object) -> str:
-    return " ".join(str(name).upper().replace(",", " ").split())
+    return " ".join(_fold(name).replace(",", " ").split())
+
+
+LEGAL_FORM = re.compile(r"\b(INC|L\.?L\.?C|LTD|L\.?P|L\.?L\.?P|PLLC|CO|CORP|CORPORATION|COMPANY)\b")
+
+
+def is_clearly_business(plain: str) -> bool:
+    """Has a business word, and a legal form too if it starts with a common given name ("JOHN FORD")."""
+    if not _NOT_A_PERSON.search(plain):
+        return False
+    return re.split(r"[^A-Z]", plain)[0] not in _names("given_names.txt") or LEGAL_FORM.search(plain) is not None
 
 
 def is_individual(name: object, organizations: frozenset[str]) -> bool:
@@ -229,7 +250,7 @@ def scrub_descriptions(desc: pd.Series, people: set[str], officials: set[str], c
     def scrub(text: object) -> object:
         if not isinstance(text, str):
             return text
-        t = " ".join(text.upper().split())
+        t = _fold(text)
         before = t
         held: list[str] = []
 
@@ -279,13 +300,19 @@ def withhold(df: pd.DataFrame, rules: dict[str, Any]) -> tuple[pd.DataFrame, pd.
     held = plain.str.contains(HELD_CASH)
     people = set(plain[hit]) | {name for p in plain[held].unique() if (name := HELD_CASH.sub("", p).strip(" -"))}
     label[held] = rules["withheld_individuals"]["held_cash"]
+    # Registers nobody has read yet: a new payee is withheld unless it's clearly a business, however
+    # its name is shaped (joint payees, initials, a name the shape rules miss).
+    unread = out["date"].dt.strftime("%Y-%m") > str(rules["reviewed_through"])
+    known = set(plain[~unread & label.isna()]) | contractors | officials | organizations
+    new = unread & label.isna() & ~plain.isin(known) & ~plain.map(is_clearly_business).astype(bool)
+    label[new] = rules["withheld_individuals"]["unreviewed"]
+    people |= {p for p in plain[new].unique() if p.split()[0] in _names("given_names.txt")}
     out.loc[label.notna(), "payee_raw"] = label[label.notna()]
     out.loc[label.notna(), "description_raw"] = None
     out["payee_raw"] = out["payee_raw"].str.replace(r"\s*-?\s*\bATTN:.*$", "", regex=True)
     out, by_rule = withhold_private(out, rules)
     label = label.fillna(by_rule.astype("object"))
-    # Registers nobody has read yet: lines that usually name an employee lose their description.
-    unread = out["date"].dt.strftime("%Y-%m") > str(rules["reviewed_through"])
+    # In those registers, lines that usually name an employee also lose their description.
     out.loc[unread & text.str.contains(rules["description_names"]["attended"], regex=True), "description_raw"] = None
     out["description_raw"] = scrub_descriptions(out["description_raw"], people - officials, officials,
                                                 rules["description_names"])
@@ -384,7 +411,11 @@ def gap_notes(raw_dir: Path = RAW_DIR, rules: dict[str, Any] | None = None) -> l
     void, back = raw[raw["not_payment"] == VOID_LABEL], raw[raw["not_payment"] == REVERSED_LABEL]
     notes.append(f"{len(void):,} voided check numbers listed with $0, and {back['number'].nunique():,} checks "
                  f"(${back['amount'].clip(lower=0).sum() / 1e6:,.1f} million) that were written and then voided, are left out.")
-    w = raw[raw["withheld"].notna()]
+    unreviewed = raw["withheld"].eq(rules["withheld_individuals"]["unreviewed"]).fillna(False).astype(bool)
+    if unreviewed.any():
+        notes.append(f"{int(unreviewed.sum()):,} payments (${raw.loc[unreviewed, 'amount'].sum():,.0f}) in the newest registers went "
+                     "to payees we haven't reviewed yet. Their names are withheld until we know they aren't private people.")
+    w = raw[raw["withheld"].notna() & ~unreviewed]
     notes.append(f"{len(w):,} payments (${w['amount'].sum() / 1e6:,.1f} million) went to people whose names we withhold: "
                  "travel and training, refunds, jurors, sports officials and other individuals. They are counted, but "
                  "without a name. Individual contractors we reviewed and elected officials keep theirs.")

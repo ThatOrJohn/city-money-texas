@@ -23,7 +23,8 @@ updates:
 first_month: "2024-01"
 missing_months: ["2024-08"]
 # Last register whose names and descriptions were read by hand. In later ones, descriptions that
-# usually name an employee (training, licenses, memberships) are left out until this is moved.
+# usually name an employee (training, licenses, memberships) are left out, and new payees without a
+# clear business name are withheld, until this is moved.
 reviewed_through: "2026-11"
 
 # The register's spellings of its bank accounts.
@@ -69,6 +70,8 @@ category_basis: >-
 # elected_officials or named_organizations (payments.py, withhold). First matching label wins.
 withheld_individuals:
   held_cash: Petty cash and change funds held by employees (names withheld)
+  # In registers after `reviewed_through`: any new payee that isn't clearly a business.
+  unreviewed: New payees not reviewed yet (names withheld)
   # Withheld even for a listed contractor.
   always: 'REFUND|JUROR|PER ?-?DIEM|MILEAGE|TUITION|SCHOLARSHIP|VICTIM'
   labels:

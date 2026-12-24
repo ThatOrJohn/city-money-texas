@@ -8,6 +8,7 @@ import json
 import re
 import shutil
 
+import openpyxl
 import pandas as pd
 import pytest
 
@@ -135,7 +136,9 @@ def test_private_people_withheld(as_of_cutoff, cache, rules):
     reviewed = {pharr._plain(n) for k in ("named_contractors", "elected_officials", "named_organizations")
                 for n in rules[k]}
     names = {pharr._plain(n) for n in cache.loc[cache["withheld"].isna(), "payee_raw"]}
-    assert {n for n in names if could_be_person(n, frozenset())} <= reviewed
+    unlisted = {n for n in names if could_be_person(n, frozenset())} - reviewed
+    if unlisted:  # a count only: the refresh's log is public
+        pytest.fail(f"{len(unlisted)} name-shaped payees are published without review")
     assert not any(re.search(r"PETTY CASH|FOR THE BENEFIT|\bATTN\b", n) for n in names if "NAMES WITHHELD" not in n)
 
 
@@ -190,6 +193,38 @@ def test_unread_registers_publish_less(rules):
     assert out["description_raw"].fillna("").tolist() == ["WATER LICENSE CLASS", "", "PIPE FOR WELL 3", ""]
     assert label.isna().tolist() == [True, True, True, False]
     assert not out.astype(str).apply(lambda c: c.str.contains("ZYZZWICK")).any().any()
+
+
+@pytest.mark.parametrize("payee", [
+    "JOSÉ ZYZZWICK", "O\u2019ZYZZ, PAT", "ANA & JOSE ZYZZWICK", "ANA ZYZZWICK/JOSE ZYZZWICK", "ANA AND JOSE ZYZZWICK",
+    "ANA ZYZZWICK (REISSUE)", "ANA ZYZZWICK 2", "ZYZZWICK", "ROBERT FORD", "ANA MARIA DE LA ZYZZ DE LOS QUILL"])
+def test_new_payees_withheld_until_reviewed(rules, payee):
+    out, label = pharr.withhold(made_up_lines(("2099-01-05", payee, "CATERING"),
+                                              ("2099-01-05", "ACME PIPE LLC", f"CAKE FOR {payee}")), rules)
+    assert out["payee_raw"].tolist() == [label[0], "ACME PIPE LLC"] and "names withheld" in label[0]
+
+
+def test_read_payees_and_businesses_stay_named(rules):
+    names = ["ZYZZ & QUILL ASSOCIATES", "ZYZZ & QUILL ASSOCIATES", "BOB ZYZZWICK CONSTRUCTION LLC", "ZYZZ PAVING", "VICTOR T RIOS"]
+    days = ["2026-11-03"] + ["2099-01-05"] * 4
+    out, label = pharr.withhold(made_up_lines(*[(d, n, "WORK") for d, n in zip(days, names)]), rules)
+    assert out["payee_raw"].tolist() == names and label.isna().all()
+
+
+@pytest.mark.parametrize("rows", [
+    [["CITY OF PHARR"], ["ANA ZYZZWICK"], list(pharr.HEADER)],
+    [["CITY OF PHARR"], ["CHECK REGISTER JANUARY 2099"], ["DATE", "ANA ZYZZWICK"]],
+    [["CITY OF PHARR"], ["CHECK REGISTER JANUARY 2099"], list(pharr.HEADER), ["ANA ZYZZWICK", "1", "POOLED", "X", "Y", 5]],
+    [["CITY OF PHARR"], ["CHECK REGISTER JANUARY 2099"], list(pharr.HEADER), [None, None, None, None, "TOTAL", "ANA ZYZZWICK"]],
+])
+def test_errors_never_print_a_name(tmp_path, rows):
+    book = openpyxl.Workbook()
+    for row in rows:
+        book.active.append(row)
+    book.save(tmp_path / "2099-01.xlsx")
+    with pytest.raises(ValueError) as error:
+        pharr.read_register(tmp_path / "2099-01.xlsx")
+    assert "ZYZZWICK" not in str(error.value)
 
 
 def test_refresh_replaces_the_cache_without_printing_names(rules, tmp_path, monkeypatch, capsys):
