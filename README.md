@@ -136,3 +136,7 @@ See [the explorer architecture and measured asset sizes](docs/explorer.md) and [
 - [Projects](docs/projects.md) follows payment references. Try `projects.html?city=round_rock&ref=R2024-199`. A reference alone cannot establish contract scope.
 
 Run the data build before `npm --prefix site test` and `npm --prefix site run build`. Browser features require HTTP serving. No account or request submission service is involved.
+
+## License
+
+[MIT](LICENSE). It covers this project's own code and docs. The city and state records under `data/` come from the public sources listed above. The bundled fonts ([SIL Open Font License](site/public/licenses)) and search input ([MIT](site/public/rich-input-LICENSE.txt)) keep their own licenses.
